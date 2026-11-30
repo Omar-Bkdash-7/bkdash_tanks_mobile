@@ -1,0 +1,8 @@
+name: bkdash_money
+description: Money, UnitPrice, Quantity and Rate over a decimal, never a double.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0

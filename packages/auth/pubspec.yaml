@@ -1,0 +1,18 @@
+name: bkdash_auth
+description: Session, OTP flows, token store and the permissions helper.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  bkdash_core:
+    path: ../core
+  bkdash_api_client:
+    path: ../api_client
+  bkdash_observability:
+    path: ../observability

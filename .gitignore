@@ -1,0 +1,38 @@
+# Flutter/Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+coverage/
+doc/api/
+
+# The resolved SDK is local; `.fvmrc` (the pinned version) is committed.
+.fvm/
+.fvm/flutter_sdk
+
+# Platform build output
+**/android/.gradle/
+**/android/local.properties
+**/android/key.properties
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/ephemeral/
+# Generated Dart is committed, not ignored: P2.1 fails CI when the committed
+# client differs from a fresh generation, which needs the file in the repository.
+
+# Secrets: never commit a signing key or an environment file
+**/*.jks
+**/*.keystore
+.env
+.env.*
+config/local.json
+
+# OS noise
+.DS_Store
+Thumbs.db
