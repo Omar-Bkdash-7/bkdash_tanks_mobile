@@ -1,12 +1,12 @@
 # 01 — Summary, decisions, risks
 
 ## Goal
-Two production-grade mobile apps (Android first, iOS supported) on the existing Bkdash backend:
+Two production-grade Android apps on the existing Bkdash backend (iOS is out of scope: it needs a macOS host we do not have):
 - **Customer app** — wholesale customers self-register, see *their* prices and availability, place orders, read their account statement.
 - **Staff app** — owner/admin and staff run daily operations from the phone, limited by permissions.
 
 ## Scope
-In: Android + iOS, Arabic (default) + English, online-first with cached reference data, shared packages, CI/CD, internal and store distribution.
+In: Android, Arabic (default) + English, online-first with cached reference data, shared packages, CI/CD, internal and store distribution.
 Out (v1): web/desktop, offline financial writes, online payments, hardware printing, analytics SDKs, push notifications (planned behind P0.7).
 
 ## Locked decisions
@@ -14,7 +14,7 @@ Out (v1): web/desktop, offline financial writes, online payments, hardware print
 |---|---|---|---|
 | D1 | Two apps + shared packages in **one monorepo** | Different audiences/stores, one copy of auth/money/HTTP | One app with role switch (bloat, risky review); two repos (code drift) |
 | D2 | **Dart pub workspace** (Melos only if scripts need it) | Native tooling, single resolution | Path deps by hand |
-| D3 | Flutter stable pinned (3.50 / Dart 3.14 at writing; pin in P1.1) | Reproducible builds | `latest` |
+| D3 | Flutter pinned to 3.47.9 / Dart 3.13.7 (`.fvmrc`, ADR-001) | Reproducible builds | `latest` |
 | D4 | Official Flutter app architecture: View + ViewModel, Repository + Service, optional domain layer | Maintained guidance, testable | Ad-hoc setState/service locators |
 | D5 | **Riverpod** (`Notifier`/`AsyncNotifier`), no Riverpod codegen; `freezed`/`json_serializable` only where needed | Compile-safe DI + state, small surface | BLoC (more boilerplate for solo dev), GetX |
 | D6 | **go_router** with guards for auth, account state, permission | Declarative deep links | Navigator 1.0 |
