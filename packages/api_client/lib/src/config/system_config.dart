@@ -1,0 +1,177 @@
+/// The `GET /v1/config` payload: what this deployment uses and what it allows.
+///
+/// Every field is required by the contract, and every one is validated here:
+/// a client that silently accepted a short `currencies` list or a missing
+/// `pagination` block would show wrong money later, far from the cause.
+library;
+
+/// The fixed decimal places of the contract's money types.
+final class MoneyLimits {
+  const MoneyLimits({
+    required this.amountDecimals,
+    required this.priceDecimals,
+    required this.quantityDecimals,
+  });
+
+  factory MoneyLimits.fromJson(Object? json) {
+    final map = _object(json, 'money');
+    return MoneyLimits(
+      amountDecimals: _int(map, 'amountDecimals', 'money'),
+      priceDecimals: _int(map, 'priceDecimals', 'money'),
+      quantityDecimals: _int(map, 'quantityDecimals', 'money'),
+    );
+  }
+
+  final int amountDecimals;
+  final int priceDecimals;
+  final int quantityDecimals;
+
+  @override
+  String toString() =>
+      'MoneyLimits(amount: $amountDecimals, price: $priceDecimals, '
+      'quantity: $quantityDecimals)';
+}
+
+/// The list defaults the API applies when a request sends no `limit`.
+final class PaginationLimits {
+  const PaginationLimits({required this.defaultLimit, required this.maxLimit});
+
+  factory PaginationLimits.fromJson(Object? json) {
+    final map = _object(json, 'pagination');
+    return PaginationLimits(
+      defaultLimit: _int(map, 'defaultLimit', 'pagination'),
+      maxLimit: _int(map, 'maxLimit', 'pagination'),
+    );
+  }
+
+  final int defaultLimit;
+  final int maxLimit;
+
+  @override
+  String toString() => 'PaginationLimits(default: $defaultLimit, max: $maxLimit)';
+}
+
+/// The transitions each audience may perform from one order status (ADR-084).
+final class OrderTransitions {
+  const OrderTransitions({required this.customer, required this.staff});
+
+  factory OrderTransitions.fromJson(Object? json, String status) {
+    final map = _object(json, 'orderStates.$status');
+    return OrderTransitions(
+      customer: _actions(map, 'customer', status),
+      staff: _actions(map, 'staff', status),
+    );
+  }
+
+  final List<String> customer;
+  final List<String> staff;
+
+  static const Set<String> _knownActions = {'confirm', 'cancel', 'reject'};
+
+  static List<String> _actions(Map<String, Object?> map, String audience, String status) {
+    final raw = map[audience];
+    if (raw is! List<Object?>) {
+      throw FormatException('orderStates.$status.$audience must be a list');
+    }
+    return [
+      for (final action in raw)
+        if (action is String && _knownActions.contains(action))
+          action
+        else
+          throw FormatException('orderStates.$status.$audience has an unknown action: $action'),
+    ];
+  }
+
+  @override
+  String toString() => 'OrderTransitions(customer: $customer, staff: $staff)';
+}
+
+/// One deployment's bootstrap configuration, cached for the whole session.
+final class SystemConfig {
+  const SystemConfig({
+    required this.apiVersion,
+    required this.contractVersion,
+    required this.baseCurrency,
+    required this.secondaryCurrency,
+    required this.currencies,
+    required this.factoryTimezone,
+    required this.money,
+    required this.pagination,
+    required this.accessTokenTtlSeconds,
+    required this.orderStates,
+  });
+
+  /// Parses and validates the response body; throws [FormatException] with the
+  /// offending path, so a contract drift names itself in the crash.
+  factory SystemConfig.fromJson(Map<String, Object?> json) {
+    final currencies = _stringList(map: json, key: 'currencies', path: '');
+    if (currencies.length != 2) {
+      throw FormatException('currencies must hold exactly two codes, got ${currencies.length}');
+    }
+    final rawOrderStates = _object(json['orderStates'], 'orderStates');
+    final auth = _object(json['auth'], 'auth');
+
+    return SystemConfig(
+      apiVersion: _string(map: json, key: 'apiVersion', path: ''),
+      contractVersion: _string(map: json, key: 'contractVersion', path: ''),
+      baseCurrency: _string(map: json, key: 'baseCurrency', path: ''),
+      secondaryCurrency: _string(map: json, key: 'secondaryCurrency', path: ''),
+      currencies: currencies,
+      factoryTimezone: _string(map: json, key: 'factoryTimezone', path: ''),
+      money: MoneyLimits.fromJson(json['money']),
+      pagination: PaginationLimits.fromJson(json['pagination']),
+      accessTokenTtlSeconds: _int(auth, 'accessTokenTtlSeconds', 'auth'),
+      orderStates: {
+        for (final entry in rawOrderStates.entries)
+          entry.key: OrderTransitions.fromJson(entry.value, entry.key),
+      },
+    );
+  }
+
+  final String apiVersion;
+  final String contractVersion;
+  final String baseCurrency;
+  final String secondaryCurrency;
+
+  /// The only currencies a sales document may use, base first.
+  final List<String> currencies;
+  final String factoryTimezone;
+  final MoneyLimits money;
+  final PaginationLimits pagination;
+  final int accessTokenTtlSeconds;
+  final Map<String, OrderTransitions> orderStates;
+
+  @override
+  String toString() =>
+      'SystemConfig($contractVersion, $baseCurrency/$secondaryCurrency, $factoryTimezone)';
+}
+
+Map<String, Object?> _object(Object? value, String path) {
+  if (value is Map<String, Object?>) return value;
+  throw FormatException('$path must be an object, got ${value.runtimeType}');
+}
+
+String _string({required Map<String, Object?> map, required String key, required String path}) {
+  final value = map[key];
+  if (value is String && value.isNotEmpty) return value;
+  final where = path.isEmpty ? key : '$path.$key';
+  throw FormatException('$where must be a non-empty string, got $value');
+}
+
+int _int(Map<String, Object?> map, String key, String path) {
+  final value = map[key];
+  if (value is int) return value;
+  throw FormatException('$path.$key must be an integer, got $value');
+}
+
+List<String> _stringList({
+  required Map<String, Object?> map,
+  required String key,
+  required String path,
+}) {
+  final value = map[key];
+  if (value is List<Object?> && value.every((item) => item is String)) {
+    return List<String>.unmodifiable(value.cast<String>());
+  }
+  throw FormatException('${path.isEmpty ? '' : '$path.'}$key must be a list of strings');
+}

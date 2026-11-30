@@ -1,16 +1,11 @@
+import 'package:bkdash_core/bkdash_core.dart';
 import 'package:flutter/material.dart';
 
+import 'app/app.dart';
+
+/// The configuration is compiled in: a build that forgot
+/// `--dart-define-from-file=config/<environment>.json` fails here, before any
+/// screen exists.
 void main() {
-  runApp(const MainApp());
-}
-
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
-    );
-  }
+  runApp(BkdashCustomerApp(config: AppConfig.fromEnvironment()));
 }
