@@ -28,8 +28,8 @@ No secret can live in these files: a `--dart-define` value is readable in the
 binary, and they are committed.
 
 `dev` points at `http://10.0.2.2:3000` (the Android emulator's alias for the
-host); pass `--dart-define=API_BASE_URL=http://localhost:3000` for the iOS
-simulator or the host's LAN address for a physical device. `staging` and `prod`
+host); pass `--dart-define=API_BASE_URL=http://localhost:3000`, or the host's LAN
+address for a physical device. `staging` and `prod`
 use `https://api.{staging.,}bkdash.example` **placeholders** until the real
 hosts exist — they are greppable on purpose.
 
@@ -47,19 +47,17 @@ application id is suffixed, which is what lets all three install side by side.
 The launcher name comes from `@string/app_name`, overridden per flavor with
 `resValue`; the icons live in `android/app/src/<flavor>/res/mipmap-*/`.
 
-### iOS
-The same three names as **shared schemes** (`dev`, `staging`, `prod`) and, per
-scheme, the build configurations `Debug-<flavor>`, `Profile-<flavor>` and
-`Release-<flavor>` that `flutter build ios --flavor <flavor>` looks for. Each
-Runner configuration carries its own `PRODUCT_BUNDLE_IDENTIFIER`
-(`com.bkdash.customer[.dev|.staging]`) and `APP_DISPLAY_NAME`, which
-`Info.plist` reads through `CFBundleDisplayName`.
+### iOS — out of scope
+**Decision (2026-11-30):** the apps are **Android only**. Building and shipping
+iOS needs a macOS host with Xcode, which this project does not have; an
+unbuildable, untested iOS project in the repository is worse than none, because
+it silently rots and every later change pays for it.
 
-The template's base configurations (`Debug`, `Release`, `Profile`) keep the
-**production** identity. Only the flavor schemes are supported — CI never builds
-the `Runner` scheme. iOS icons are not per flavor yet: they need real artwork
-and a macOS lane to produce them, so they stay on the template icon (recorded as
-an open item).
+The generated `ios/` folders, the eighteen flavor build configurations, the
+three shared schemes and the `CFBundleDisplayName` substitution were therefore
+**removed**. If iOS is ever needed, `flutter create --platforms=ios` regenerates
+the platform folder and the flavor wiring is a day of work repeating the Android
+table below; nothing in `packages/` or `lib/` is Android-specific.
 
 ### App icon placeholders
 The thirty Android PNGs are generated placeholders (a colour per flavor plus
@@ -89,9 +87,9 @@ whose `test_api` is that version. Bumping Flutter means bumping this pin.
   supported build; there is no unflavored output to accidentally ship.
 - The three builds are installable together on one device, which is what makes
   "test dev before staging" practical.
-- Bundle ids, names and the two defines are duplicated across Android/iOS and
-  the two apps: a rename touches `build.gradle.kts`, `project.pbxproj`, the
-  schemes and `config/*.json`. Accepted — it changes once.
+- Bundle ids, names and the two defines are duplicated across the two apps and
+  the three flavors: a rename touches both `build.gradle.kts` files, the icon
+  folders and `config/*.json`. Accepted — it changes once.
 - A build error is the only failure mode for a missing define, which is louder
   than a default pointing at production.
 
