@@ -1,0 +1,24 @@
+name: bkdash_testing
+description: Fakes, fixtures, pump and golden helpers for both apps.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  bkdash_core:
+    path: ../core
+  bkdash_money:
+    path: ../money
+  bkdash_l10n:
+    path: ../l10n
+  bkdash_api_client:
+    path: ../api_client
+  bkdash_auth:
+    path: ../auth
+  bkdash_design_system:
+    path: ../design_system

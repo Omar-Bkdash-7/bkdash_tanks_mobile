@@ -1,0 +1,16 @@
+name: bkdash_data_cache
+description: The Drift database and the cache policies built on it.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  bkdash_core:
+    path: ../core
+  bkdash_money:
+    path: ../money

@@ -1,0 +1,18 @@
+name: bkdash_design_system
+description: Tokens, theme and the shared widget set, with its gallery.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  bkdash_core:
+    path: ../core
+  bkdash_money:
+    path: ../money
+  bkdash_l10n:
+    path: ../l10n
