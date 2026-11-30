@@ -1,0 +1,25 @@
+#!/usr/bin/env sh
+# Install once per clone:  git config core.hooksPath tool/git-hooks
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+dart_bin=dart
+flutter_bin=flutter
+if [ -x .fvm/flutter_sdk/bin/dart ]; then
+  dart_bin=.fvm/flutter_sdk/bin/dart
+  flutter_bin=.fvm/flutter_sdk/bin/flutter
+elif [ -x .fvm/flutter_sdk/bin/dart.bat ]; then
+  dart_bin=.fvm/flutter_sdk/bin/dart.bat
+  flutter_bin=.fvm/flutter_sdk/bin/flutter.bat
+fi
+
+echo "pre-commit: format"
+"$dart_bin" format --output=none --set-exit-if-changed .
+
+echo "pre-commit: analyze"
+"$flutter_bin" analyze --fatal-infos
+
+echo "pre-commit: package boundaries"
+"$dart_bin" run tool/check_boundaries.dart

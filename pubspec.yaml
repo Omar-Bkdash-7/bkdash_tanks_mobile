@@ -1,0 +1,24 @@
+# The Dart pub workspace root for the two Bkdash apps.
+# Members resolve together and share one lockfile (`pubspec.lock` at this level).
+name: bkdash_workspace
+description: Workspace root for the Bkdash customer and staff Flutter apps.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+workspace:
+  - apps/customer
+  - apps/staff
+  - packages/core
+  - packages/money
+  - packages/l10n
+  - packages/api_client
+  - packages/auth
+  - packages/design_system
+  - packages/data_cache
+  - packages/observability
+  - packages/testing
+
+dev_dependencies:
+  flutter_lints: 6.0.0

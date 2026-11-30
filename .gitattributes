@@ -1,0 +1,17 @@
+# One checkout on every OS: LF in the repository and in the working tree, so the
+# formatter gate never disagrees with a Windows clone.
+* text=auto eol=lf
+
+# Binaries and generated artefacts that must never be line-ending converted.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.jar binary
+*.keystore binary
+*.xcscheme text eol=lf
+*.pbxproj text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf

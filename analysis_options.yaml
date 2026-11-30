@@ -1,0 +1,41 @@
+# One analyzer configuration for the whole workspace. A member package does not
+# carry its own `analysis_options.yaml`; it inherits this file.
+include: package:flutter_lints/flutter.yaml
+
+formatter:
+  page_width: 100
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    # A print in an app ends up in a release log without a correlation id.
+    avoid_print: error
+    # A stale TODO is a promise nobody keeps.
+    todo: ignore
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/generated/**"
+
+linter:
+  rules:
+    - always_declare_return_types
+    - avoid_print
+    - avoid_slow_async_io
+    - cancel_subscriptions
+    - close_sinks
+    - directives_ordering
+    - prefer_final_locals
+    - prefer_single_quotes
+    - sort_constructors_first
+    - unawaited_futures
+    - unnecessary_lambdas
+    - use_super_parameters
+
+# Rules this file cannot express, enforced elsewhere:
+# - money and quantities are never `double`: P1.5 adds the analyzer test that
+#   rejects `double` in `packages/money` and in money-bearing fields, and
+#   `tool/check_boundaries.dart` keeps the package graph honest.

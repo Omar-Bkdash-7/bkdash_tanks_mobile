@@ -1,0 +1,12 @@
+name: bkdash_observability
+description: Logging sinks and the crash-reporter interface.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
