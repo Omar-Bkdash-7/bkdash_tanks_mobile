@@ -9,6 +9,8 @@ build/
 .vscode/
 coverage/
 doc/api/
+# Write-in-place artefact of tool/size_report.sh
+size-report.md
 
 # The resolved SDK is local; `.fvmrc` (the pinned version) is committed.
 .fvm/
