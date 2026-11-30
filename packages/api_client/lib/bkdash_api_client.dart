@@ -1,2 +1,5 @@
-/// The generated /v1 client, its Dio stack and the BkdashApi facade.
+/// The `/v1` client: generated DTOs, the Dio stack and the facades both apps use.
 library;
+
+export 'src/config/system_config.dart';
+export 'src/config/system_config_client.dart';
