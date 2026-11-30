@@ -106,6 +106,39 @@ void main() {
     });
   });
 
+  group('model details', () {
+    test('every value object prints itself, so a log is readable', () {
+      final config = SystemConfig.fromJson(configBody());
+
+      expect(config.toString(), contains('USD/SYP'));
+      expect(config.money.toString(), contains('price: 6'));
+      expect(config.pagination.toString(), contains('max: 200'));
+      expect(config.orderStates['draft'].toString(), contains('customer'));
+      expect(const SystemConfigException('boom').toString(), 'SystemConfigException: boom');
+    });
+
+    test('a transition must be a list of known actions', () {
+      final notAList = jsonDecode(jsonEncode(configBody())) as Map<String, Object?>;
+      notAList['orderStates'] = {
+        'draft': {'customer': 'confirm', 'staff': <String>[]},
+      };
+      expect(() => SystemConfig.fromJson(notAList), throwsFormatException);
+    });
+
+    test('a blank string, a non-list currency and a non-object money block are rejected', () {
+      Map<String, Object?> body() => jsonDecode(jsonEncode(configBody())) as Map<String, Object?>;
+
+      final blank = body()..['factoryTimezone'] = '';
+      expect(() => SystemConfig.fromJson(blank), throwsFormatException);
+
+      final currencies = body()..['currencies'] = 'USD';
+      expect(() => SystemConfig.fromJson(currencies), throwsFormatException);
+
+      final money = body()..['money'] = 'amount';
+      expect(() => SystemConfig.fromJson(money), throwsFormatException);
+    });
+  });
+
   group('SystemConfigClient', () {
     test('fetches once, then serves the cache without another request', () async {
       final (:client, :adapter) = build((_) async => _json(configBody()));
@@ -185,6 +218,30 @@ void main() {
       await expectLater(client.load(), throwsA(isA<SystemConfigException>()));
       await expectLater(client.load(), throwsA(isA<SystemConfigException>()));
       expect(adapter.requests, hasLength(2));
+    });
+
+    test('clearCache forces a cold revalidation without a validator', () async {
+      final (:client, :adapter) = build((_) async => _json(configBody()));
+
+      await client.load();
+      client.clearCache();
+      await client.load();
+
+      expect(adapter.requests, hasLength(2));
+      expect(adapter.requests.last.headers.containsKey('If-None-Match'), isFalse);
+    });
+
+    test('a 304 with nothing cached is an error', () async {
+      final (:client, adapter: _) = build(
+        (_) async => _json(<String, Object?>{}, status: 304, etag: null),
+      );
+
+      await expectLater(
+        client.load(),
+        throwsA(
+          isA<SystemConfigException>().having((error) => error.message, 'message', contains('304')),
+        ),
+      );
     });
 
     test('a network failure surfaces as SystemConfigException, not a raw DioException', () async {
