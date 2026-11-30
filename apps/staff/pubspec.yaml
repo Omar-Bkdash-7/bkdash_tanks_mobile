@@ -11,6 +11,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  bkdash_core:
+    path: ../../packages/core
+  bkdash_design_system:
+    path: ../../packages/design_system
 
 dev_dependencies:
   flutter_test:

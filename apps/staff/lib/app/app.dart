@@ -1,0 +1,56 @@
+import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_design_system/bkdash_design_system.dart';
+import 'package:flutter/material.dart';
+
+/// The staff app root.
+///
+/// It owns nothing but the wiring every later screen depends on: the compiled
+/// configuration and the environment badge. Navigation, theme and the
+/// providers arrive with S0.
+class BkdashStaffApp extends StatelessWidget {
+  const BkdashStaffApp({super.key, required this.config});
+
+  final AppConfig config;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'BKDash Staff',
+      theme: ThemeData(colorSchemeSeed: const Color(0xFF1D4ED8), useMaterial3: true),
+      builder: (context, child) => EnvironmentBadge(
+        environment: config.environment,
+        child: child ?? const SizedBox.shrink(),
+      ),
+      home: _StartScreen(config: config),
+    );
+  }
+}
+
+/// A placeholder until the dashboard lands in S1: it proves which environment
+/// and which origin this build talks to.
+class _StartScreen extends StatelessWidget {
+  const _StartScreen({required this.config});
+
+  final AppConfig config;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: const Text('BKDash Staff')),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('BKDash staff', style: theme.textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text(
+              '${config.environment.label} · ${config.apiBaseUrl.host}',
+              style: theme.textTheme.bodyMedium,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

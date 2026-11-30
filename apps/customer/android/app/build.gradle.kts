@@ -5,7 +5,9 @@ plugins {
 }
 
 android {
-    namespace = "com.bkdash.bkdash_customer"
+    // The Kotlin package stays `com.bkdash.customer`; the flavors below only
+    // suffix the application id, which is what a device installs side by side.
+    namespace = "com.bkdash.customer"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,18 +17,41 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.bkdash.bkdash_customer"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        applicationId = "com.bkdash.customer"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // AGP keeps generated resource values off by default; the flavors below
+    // use `resValue` to give each build its own launcher name.
+    buildFeatures {
+        resValues = true
+    }
+
+    // One dimension: the deployment this build talks to. Every build must name
+    // a flavor (`flutter build apk --flavor dev --dart-define-from-file=config/dev.json`),
+    // so no artefact can exist without knowing its environment.
+    flavorDimensions += "environment"
+
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            // `res/values/strings.xml` in the main set holds the production
+            // name; each flavor overrides the one string the launcher shows.
+            resValue("string", "app_name", "BKDash Dev")
+        }
+        create("staging") {
+            dimension = "environment"
+            applicationIdSuffix = ".staging"
+            resValue("string", "app_name", "BKDash Staging")
+        }
+        create("prod") {
+            dimension = "environment"
+            resValue("string", "app_name", "BKDash")
+        }
     }
 
     buildTypes {
