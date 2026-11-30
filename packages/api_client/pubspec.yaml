@@ -10,9 +10,14 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  dio: ^5.11.1
   bkdash_core:
     path: ../core
   bkdash_money:
     path: ../money
   bkdash_observability:
     path: ../observability
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

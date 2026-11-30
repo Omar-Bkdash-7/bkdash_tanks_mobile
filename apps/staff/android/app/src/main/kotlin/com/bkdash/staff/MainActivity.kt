@@ -1,4 +1,4 @@
-package com.bkdash.bkdash_staff
+package com.bkdash.staff
 
 import io.flutter.embedding.android.FlutterActivity
 

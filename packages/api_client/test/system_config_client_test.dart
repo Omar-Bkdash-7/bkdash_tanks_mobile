@@ -1,0 +1,204 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:bkdash_api_client/bkdash_api_client.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// The real contract body, as the gateway serves it (M7.9).
+Map<String, Object?> configBody() => <String, Object?>{
+  'apiVersion': 'v1',
+  'contractVersion': '2026-11-30.1',
+  'baseCurrency': 'USD',
+  'secondaryCurrency': 'SYP',
+  'currencies': ['USD', 'SYP'],
+  'factoryTimezone': 'Asia/Damascus',
+  'money': {'amountDecimals': 2, 'priceDecimals': 6, 'quantityDecimals': 3},
+  'pagination': {'defaultLimit': 50, 'maxLimit': 200},
+  'auth': {'accessTokenTtlSeconds': 900},
+  'orderStates': {
+    'draft': {
+      'customer': ['confirm', 'cancel'],
+      'staff': ['confirm'],
+    },
+  },
+};
+
+class _FakeAdapter implements HttpClientAdapter {
+  _FakeAdapter(this.responder);
+
+  final Future<ResponseBody> Function(RequestOptions options) responder;
+  final List<RequestOptions> requests = <RequestOptions>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) {
+    requests.add(options);
+    return responder(options);
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+ResponseBody _json(Object? body, {int status = 200, String? etag = '"config-1"'}) =>
+    ResponseBody.fromString(
+      jsonEncode(body),
+      status,
+      headers: {
+        Headers.contentTypeHeader: ['application/json'],
+        if (etag != null) 'etag': [etag],
+      },
+    );
+
+({SystemConfigClient client, _FakeAdapter adapter}) build(
+  Future<ResponseBody> Function(RequestOptions options) responder, {
+  DateTime Function()? clock,
+}) {
+  final adapter = _FakeAdapter(responder);
+  final dio = Dio(BaseOptions(baseUrl: 'https://api.bkdash.example'))..httpClientAdapter = adapter;
+  return (
+    client: SystemConfigClient(dio: dio, clock: clock, maxAge: const Duration(hours: 1)),
+    adapter: adapter,
+  );
+}
+
+void main() {
+  group('SystemConfig.fromJson', () {
+    test('parses the whole body', () {
+      final config = SystemConfig.fromJson(configBody());
+
+      expect(config.apiVersion, 'v1');
+      expect(config.currencies, ['USD', 'SYP']);
+      expect(config.money.priceDecimals, 6);
+      expect(config.pagination.maxLimit, 200);
+      expect(config.accessTokenTtlSeconds, 900);
+      expect(config.orderStates['draft']!.customer, ['confirm', 'cancel']);
+    });
+
+    test('names the offending path when a required field is missing', () {
+      final body = configBody()..remove('pagination');
+      expect(() => SystemConfig.fromJson(body), throwsFormatException);
+
+      final shortCurrencies = configBody()..['currencies'] = ['USD'];
+      expect(
+        () => SystemConfig.fromJson(shortCurrencies),
+        throwsA(isA<FormatException>().having((e) => e.message, 'message', contains('two'))),
+      );
+
+      final badMoney = configBody()..['money'] = {'amountDecimals': '2'};
+      expect(
+        () => SystemConfig.fromJson(badMoney),
+        throwsA(isA<FormatException>().having((e) => e.message, 'message', contains('money'))),
+      );
+
+      final badTransition = jsonDecode(jsonEncode(configBody())) as Map<String, Object?>;
+      badTransition['orderStates'] = {
+        'draft': {
+          'customer': ['approve'],
+          'staff': <String>[],
+        },
+      };
+      expect(() => SystemConfig.fromJson(badTransition), throwsFormatException);
+    });
+  });
+
+  group('SystemConfigClient', () {
+    test('fetches once, then serves the cache without another request', () async {
+      final (:client, :adapter) = build((_) async => _json(configBody()));
+
+      final first = await client.load();
+      final second = await client.load();
+
+      expect(adapter.requests, hasLength(1));
+      expect(second, same(first));
+      expect(adapter.requests.single.uri.toString(), 'https://api.bkdash.example/v1/config');
+      expect(adapter.requests.single.headers.containsKey('If-None-Match'), isFalse);
+    });
+
+    test('revalidates with the ETag and reuses the body on 304', () async {
+      var now = DateTime.utc(2026, 11, 30, 8);
+      final (:client, :adapter) = build(
+        (options) async => options.headers['If-None-Match'] == '"config-1"'
+            ? _json(<String, Object?>{}, status: 304, etag: null)
+            : _json(configBody()),
+        clock: () => now,
+      );
+
+      final first = await client.load();
+      now = now.add(const Duration(hours: 2));
+      final second = await client.load();
+
+      expect(adapter.requests, hasLength(2));
+      expect(adapter.requests.last.headers['If-None-Match'], '"config-1"');
+      expect(second, same(first));
+    });
+
+    test('a 304 refreshes the freshness window', () async {
+      var now = DateTime.utc(2026, 11, 30, 8);
+      final (:client, :adapter) = build(
+        (options) async => options.headers.containsKey('If-None-Match')
+            ? _json(<String, Object?>{}, status: 304, etag: null)
+            : _json(configBody()),
+        clock: () => now,
+      );
+
+      await client.load();
+      now = now.add(const Duration(minutes: 50));
+      await client.load(); // revalidate, 304, window restarts
+      now = now.add(const Duration(minutes: 50));
+      await client.load(); // still inside the window: no request
+
+      expect(adapter.requests, hasLength(2));
+    });
+
+    test('forceRefresh ignores a fresh cache', () async {
+      final (:client, :adapter) = build((_) async => _json(configBody()));
+
+      await client.load();
+      await client.load(forceRefresh: true);
+
+      expect(adapter.requests, hasLength(2));
+    });
+
+    test('concurrent callers share one request', () async {
+      final (:client, :adapter) = build((_) async => _json(configBody()));
+
+      await Future.wait([client.load(), client.load(), client.load()]);
+
+      expect(adapter.requests, hasLength(1));
+    });
+
+    test('a contract drift is reported, not cached', () async {
+      final (:client, :adapter) = build(
+        (options) async => _json(
+          options.headers.containsKey('If-None-Match')
+              ? <String, Object?>{}
+              : (configBody()..remove('money')),
+          status: options.headers.containsKey('If-None-Match') ? 304 : 200,
+        ),
+      );
+
+      await expectLater(client.load(), throwsA(isA<SystemConfigException>()));
+      await expectLater(client.load(), throwsA(isA<SystemConfigException>()));
+      expect(adapter.requests, hasLength(2));
+    });
+
+    test('a network failure surfaces as SystemConfigException, not a raw DioException', () async {
+      final (:client, adapter: _) = build(
+        (options) async => throw DioException.connectionError(
+          requestOptions: options,
+          reason: 'connection refused',
+        ),
+      );
+
+      await expectLater(
+        client.load(),
+        throwsA(isA<SystemConfigException>().having((e) => e.cause, 'cause', isA<DioException>())),
+      );
+    });
+  });
+}
