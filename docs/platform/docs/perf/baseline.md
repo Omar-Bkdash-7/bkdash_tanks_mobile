@@ -54,11 +54,11 @@ Line coverage, enforced in CI with the floors of `design/08`:
 
 | Package | Lines | Hit | % | Floor |
 |---|---:|---:|---:|---:|
-| `packages/core` | 39 | 39 | 100.0 | 95 |
+| `packages/core` | 263 | 263 | 100.0 | 95 |
 | `packages/api_client` | 108 | 108 | 100.0 | 85 |
 | `apps/customer` | 19 | 19 | 100.0 | 80 |
 | `apps/staff` | 19 | 19 | 100.0 | 80 |
 
 The floors are deliberately below the current numbers: they catch a drop, not a
-style. They rise with P1.4 (core grows), P2.1 (the generated client) and with
-each feature task that adds screens.
+style. They rise with P2.1 (the generated client) and with each feature task that
+adds screens.
