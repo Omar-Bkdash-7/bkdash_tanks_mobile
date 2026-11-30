@@ -21,6 +21,12 @@ void main() {
       expect(AppEnvironment.staging.isProduction, isFalse);
       expect(AppEnvironment.prod.isProduction, isTrue);
     });
+
+    test('each environment has its badge label', () {
+      expect(AppEnvironment.dev.label, 'DEV');
+      expect(AppEnvironment.staging.label, 'STAGING');
+      expect(AppEnvironment.prod.label, 'PROD');
+    });
   });
 
   group('AppConfig.fromDefines', () {
@@ -54,6 +60,12 @@ void main() {
         build(url: 'https://api.bkdash.example/gateway/').endpoint('/v1/config'),
         Uri.parse('https://api.bkdash.example/gateway/v1/config'),
       );
+    });
+
+    test('a build without the dart-defines fails instead of guessing an origin', () {
+      // In a test the defines are absent, which is exactly the missing
+      // --dart-define-from-file case.
+      expect(AppConfig.fromEnvironment, throwsArgumentError);
     });
 
     test('compares by value and prints the environment, never a secret', () {

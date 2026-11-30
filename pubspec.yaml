@@ -22,3 +22,6 @@ workspace:
 
 dev_dependencies:
   flutter_lints: 6.0.0
+  # tool/ci_check.dart parses the workflow files with the real YAML parser, so a
+  # broken workflow fails here instead of on GitHub.
+  yaml: ^3.1.4
