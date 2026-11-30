@@ -23,3 +23,6 @@ echo "pre-commit: analyze"
 
 echo "pre-commit: package boundaries"
 "$dart_bin" run tool/check_boundaries.dart
+
+echo "pre-commit: CI configuration"
+"$dart_bin" run tool/ci_check.dart
