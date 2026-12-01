@@ -1,0 +1,9 @@
+# Arabic is the source language: `app_ar.arb` is the template and every other
+# ARB must cover the same keys (test/l10n_keys_test.dart enforces it).
+arb-dir: lib/l10n
+template-arb-file: app_ar.arb
+output-localization-file: app_localizations.dart
+output-dir: lib/src/l10n
+nullable-getter: false
+preferred-supported-locales:
+  - ar
