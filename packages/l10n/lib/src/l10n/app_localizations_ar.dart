@@ -10,54 +10,54 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'بكداش';
+  String get app_title => 'بكداش';
 
   @override
-  String get actionRetry => 'إعادة المحاولة';
+  String get common_actionRetry => 'إعادة المحاولة';
 
   @override
-  String get actionCancel => 'إلغاء';
+  String get common_actionCancel => 'إلغاء';
 
   @override
-  String get stateLoading => 'جارٍ التحميل…';
+  String get common_loading => 'جارٍ التحميل…';
 
   @override
-  String get stateEmpty => 'لا توجد بيانات بعد';
+  String get common_empty => 'لا توجد بيانات بعد';
 
   @override
-  String get stateOffline => 'لا يوجد اتصال بالإنترنت';
+  String get common_offline => 'لا يوجد اتصال بالإنترنت';
 
   @override
-  String get stateForbidden => 'لا تملك صلاحية لهذا الإجراء';
+  String get common_forbidden => 'لا تملك صلاحية لهذا الإجراء';
 
   @override
-  String get errorUnexpected => 'حدث خطأ غير متوقع';
+  String get error_unexpected => 'حدث خطأ غير متوقع';
 
   @override
-  String get errorUnknownCode => 'تعذر عرض هذه الرسالة، راجع الدعم';
+  String get error_unknownCode => 'تعذر عرض هذه الرسالة، راجع الدعم';
 
   @override
-  String errorSupportCode(String code) {
+  String error_supportCode(String code) {
     return 'رمز المتابعة: $code';
   }
 
   @override
-  String get errorNetwork => 'تعذر الاتصال بالخادم';
+  String get error_network => 'تعذر الاتصال بالخادم';
 
   @override
-  String get errorTimeout => 'انتهت مهلة الاتصال، أعد المحاولة';
+  String get error_timeout => 'انتهت مهلة الاتصال، أعد المحاولة';
 
   @override
-  String get errorUnauthorized => 'انتهت الجلسة، سجّل الدخول من جديد';
+  String get error_unauthorized => 'انتهت الجلسة، سجّل الدخول من جديد';
 
   @override
-  String get errorRateLimited => 'محاولات كثيرة، انتظر قليلاً';
+  String get error_rateLimited => 'محاولات كثيرة، انتظر قليلاً';
 
   @override
-  String get timeJustNow => 'الآن';
+  String get time_justNow => 'الآن';
 
   @override
-  String timeMinutesAgo(int count) {
+  String time_minutesAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -72,7 +72,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String timeHoursAgo(int count) {
+  String time_hoursAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -87,5 +87,5 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get timeYesterday => 'أمس';
+  String get time_yesterday => 'أمس';
 }

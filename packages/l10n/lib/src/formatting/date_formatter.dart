@@ -61,17 +61,17 @@ final class DateFormatter {
   }) {
     final difference = now.toUtc().difference(instant.toUtc());
     if (difference.isNegative || difference < const Duration(minutes: 1)) {
-      return strings.timeJustNow;
+      return strings.time_justNow;
     }
     if (difference < const Duration(hours: 1)) {
-      return strings.timeMinutesAgo(difference.inMinutes);
+      return strings.time_minutesAgo(difference.inMinutes);
     }
     if (difference < const Duration(hours: 24)) {
-      return strings.timeHoursAgo(difference.inHours);
+      return strings.time_hoursAgo(difference.inHours);
     }
     final day = zone.businessDate(instant);
     if (day == zone.businessDate(now).addDays(-1)) {
-      return strings.timeYesterday;
+      return strings.time_yesterday;
     }
     return businessDate(day);
   }

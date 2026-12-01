@@ -72,11 +72,11 @@ void main() {
             strings: ar,
             zone: zone,
           ),
-          ar.timeJustNow,
+          ar.time_justNow,
         );
         expect(
           plain.relative(now.add(const Duration(minutes: 5)), now: now, strings: ar, zone: zone),
-          ar.timeJustNow,
+          ar.time_justNow,
         );
       });
 
@@ -141,7 +141,7 @@ void main() {
             strings: en,
             zone: zone,
           ),
-          en.timeYesterday,
+          en.time_yesterday,
         );
         expect(
           plain.relative(now.subtract(const Duration(days: 4)), now: now, strings: ar, zone: zone),

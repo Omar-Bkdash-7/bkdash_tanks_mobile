@@ -8,6 +8,7 @@ library;
 
 export 'src/backend_error_codes.g.dart';
 export 'src/errors/error_messages.dart';
+export 'src/formatting/app_formatter.dart';
 export 'src/formatting/bidi.dart';
 export 'src/formatting/date_formatter.dart';
 export 'src/formatting/factory_zone.dart';
