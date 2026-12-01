@@ -56,6 +56,7 @@ Line coverage, enforced in CI with the floors of `design/08`:
 |---|---:|---:|---:|---:|
 | `packages/core` | 263 | 263 | 100.0 | 95 |
 | `packages/money` | 167 | 166 | 99.4 | 95 |
+| `packages/l10n` | 212 | 211 | 99.5 | 85 |
 | `packages/api_client` | 108 | 108 | 100.0 | 85 |
 | `apps/customer` | 19 | 19 | 100.0 | 80 |
 | `apps/staff` | 19 | 19 | 100.0 | 80 |

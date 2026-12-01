@@ -10,7 +10,20 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # The generated AppLocalizations needs the material delegates and Intl's
+  # plural/select helpers.
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  bkdash_core:
+    path: ../core
+  bkdash_money:
+    path: ../money
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
+flutter:
+  # `flutter pub get` / `flutter gen-l10n` regenerate lib/src/l10n from the ARBs.
+  generate: true

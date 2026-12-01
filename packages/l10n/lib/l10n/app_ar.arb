@@ -1,0 +1,91 @@
+{
+  "@@locale": "ar",
+  "appTitle": "بكداش",
+  "@appTitle": {
+    "description": "Application name, shown in the task switcher and the header."
+  },
+  "actionRetry": "إعادة المحاولة",
+  "@actionRetry": {
+    "description": "Retry button on a failed load."
+  },
+  "actionCancel": "إلغاء",
+  "@actionCancel": {
+    "description": "Cancel button, the safe choice in a dialog."
+  },
+  "stateLoading": "جارٍ التحميل…",
+  "@stateLoading": {
+    "description": "Loading placeholder text."
+  },
+  "stateEmpty": "لا توجد بيانات بعد",
+  "@stateEmpty": {
+    "description": "Empty list state."
+  },
+  "stateOffline": "لا يوجد اتصال بالإنترنت",
+  "@stateOffline": {
+    "description": "Offline banner."
+  },
+  "stateForbidden": "لا تملك صلاحية لهذا الإجراء",
+  "@stateForbidden": {
+    "description": "403 state."
+  },
+  "errorUnexpected": "حدث خطأ غير متوقع",
+  "@errorUnexpected": {
+    "description": "Generic error headline."
+  },
+  "errorUnknownCode": "تعذر عرض هذه الرسالة، راجع الدعم",
+  "@errorUnknownCode": {
+    "description": "Shown when the server sends an error code this build does not know."
+  },
+  "errorSupportCode": "رمز المتابعة: {code}",
+  "@errorSupportCode": {
+    "description": "The correlation id shown under an error message.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "8f14e45f"
+      }
+    }
+  },
+  "errorNetwork": "تعذر الاتصال بالخادم",
+  "@errorNetwork": {
+    "description": "Shown for a network failure, before the user retries."
+  },
+  "errorTimeout": "انتهت مهلة الاتصال، أعد المحاولة",
+  "@errorTimeout": {
+    "description": "Shown when the server did not answer in time."
+  },
+  "errorUnauthorized": "انتهت الجلسة، سجّل الدخول من جديد",
+  "@errorUnauthorized": {
+    "description": "Shown when the session can no longer be refreshed."
+  },
+  "errorRateLimited": "محاولات كثيرة، انتظر قليلاً",
+  "@errorRateLimited": {
+    "description": "Shown when the server throttles the client."
+  },
+  "timeJustNow": "الآن",
+  "@timeJustNow": {
+    "description": "Relative time under a minute."
+  },
+  "timeMinutesAgo": "{count, plural, =0{الآن} one{قبل دقيقة} two{قبل دقيقتين} few{قبل {count} دقائق} many{قبل {count} دقيقة} other{قبل {count} دقيقة}}",
+  "@timeMinutesAgo": {
+    "description": "Relative time in minutes; Arabic has six plural forms.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{count, plural, =0{الآن} one{قبل ساعة} two{قبل ساعتين} few{قبل {count} ساعات} many{قبل {count} ساعة} other{قبل {count} ساعة}}",
+  "@timeHoursAgo": {
+    "description": "Relative time in hours, only used under 24 hours.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeYesterday": "أمس",
+  "@timeYesterday": {
+    "description": "Relative day for an event exactly one business day ago."
+  }
+}
