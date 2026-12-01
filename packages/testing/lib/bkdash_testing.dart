@@ -1,2 +1,15 @@
-/// Fakes, fixtures, pump and golden helpers for both apps.
+/// Fakes, fixtures and builders for both apps' tests.
+///
+/// A `dev_dependency` only: no production code imports this package, and the
+/// boundary check enforces that. Everything here is deterministic — a fake clock
+/// with a fixed default instant, ids that never change between runs, and vectors
+/// the backend produced — so a failure is the app's, not the fixture's.
 library;
+
+export 'src/fakes/failures.dart';
+export 'src/fakes/fake_clock.dart';
+export 'src/fakes/ids.dart';
+export 'src/fakes/paging.dart';
+export 'src/fakes/recording_logger.dart';
+export 'src/fixtures/money_fixtures.dart';
+export 'src/fixtures/money_vectors.g.dart';
