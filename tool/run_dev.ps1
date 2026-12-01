@@ -25,6 +25,9 @@ param(
     [ValidateSet('debug', 'profile', 'release')]
     [string]$Mode = 'debug',
 
+    # Print the exact command and exit, without touching adb or running Flutter.
+    [switch]$DryRun,
+
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$ExtraArgs
 )
@@ -66,11 +69,6 @@ $runArgs = @(
 )
 
 if ($Target -eq 'usb') {
-    $adb = Find-Adb
-    & $adb reverse "tcp:$Port" "tcp:$Port" | Out-Host
-    if ($LASTEXITCODE -ne 0) {
-        throw "adb reverse tcp:$Port failed. Is the phone connected and authorized?"
-    }
     # The config already uses 127.0.0.1:3000; keep a non-default port working.
     $runArgs += "--dart-define=API_BASE_URL=http://127.0.0.1:$Port"
 }
@@ -88,6 +86,20 @@ if ($ExtraArgs) {
 }
 
 $flutter = Find-Flutter
+
+if ($DryRun) {
+    Write-Host "Dry run: $flutter $($runArgs -join ' ')"
+    exit 0
+}
+
+if ($Target -eq 'usb') {
+    $adb = Find-Adb
+    & $adb reverse "tcp:$Port" "tcp:$Port" | Out-Host
+    if ($LASTEXITCODE -ne 0) {
+        throw "adb reverse tcp:$Port failed. Is the phone connected and authorized?"
+    }
+}
+
 Write-Host "Running $App ($Mode, $Target) against $configPath" -ForegroundColor Cyan
 Write-Host "  $flutter $($runArgs -join ' ')" -ForegroundColor DarkGray
 
