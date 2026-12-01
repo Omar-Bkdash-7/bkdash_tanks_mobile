@@ -78,6 +78,37 @@ errorEnvelope(code: 'insufficient_stock') // the contract's {code, message, corr
 A screen test walks `sampleFailures` instead of picking two cases and hoping the
 rest render.
 
+### Mock Dio adapter
+
+`MockDioAdapter` replaces the socket, not Dio: interceptors, status validation,
+decoding and `DioException` mapping still run, so a client or repository test
+exercises the same path production does.
+
+```dart
+final adapter = MockDioAdapter.json({'ok': true});
+final dio = Dio(BaseOptions(baseUrl: 'https://api.example'))
+  ..httpClientAdapter = adapter;
+
+await client.load();
+
+expect(adapter.requests.single.path, '/v1/config');
+```
+
+Use a handler when the answer depends on the request, and `jsonResponse` to
+build the body:
+
+```dart
+final adapter = MockDioAdapter(
+  (request) => jsonResponse(
+    {'path': request.path},
+    statusCode: request.path == '/missing' ? 404 : 200,
+  ),
+);
+```
+
+`requests` is a snapshot; `clearRequests()` starts a second phase without
+throwing away a list a test is still holding.
+
 ### Money fixtures
 
 The golden vectors the backend produced (see
@@ -116,7 +147,6 @@ Tracked in `tasks/p1.md` (P1.7) and pulled in when the thing they need exists:
 |---|---|
 | `pumpApp` (providers, locale, direction, text scale) | the provider graph from P2.x |
 | Golden helpers (ar/en × light/dark × 1.0/1.3) | design-system components (P1.8); see the decision below |
-| Mock Dio adapter | the generated client (P2.1) |
 | In-memory secure storage | `bkdash_auth` secure storage (P2.2) |
 | Fixtures from OpenAPI examples | the generated models (P2.1) |
 | `integration_test` harness with role-based login | staging deployment and accounts |
