@@ -83,8 +83,11 @@ jobs:
             --lcov --in=coverage --out=coverage/lcov.info --report-on=lib
           dart run ../../tool/check_coverage.dart coverage/lcov.info 95
 
-      - name: Tests (l10n)
-        run: cd packages/l10n && flutter test
+      - name: Tests with coverage (l10n)
+        run: |
+          cd packages/l10n
+          flutter test --coverage
+          dart run ../../tool/check_coverage.dart coverage/lcov.info 85
 
       - name: Tests with coverage (packages and apps)
         run: |
