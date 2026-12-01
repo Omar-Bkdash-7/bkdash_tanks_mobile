@@ -15,7 +15,7 @@ class BkdashCustomerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'BKDash',
+      title: 'Bkdash',
       theme: ThemeData(colorSchemeSeed: const Color(0xFF0F766E), useMaterial3: true),
       builder: (context, child) => EnvironmentBadge(
         environment: config.environment,
@@ -37,12 +37,12 @@ class _StartScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('BKDash')),
+      appBar: AppBar(title: const Text('Bkdash')),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('BKDash customer', style: theme.textTheme.titleLarge),
+            Text('Bkdash customer', style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(
               '${config.environment.label} · ${config.apiBaseUrl.host}',
