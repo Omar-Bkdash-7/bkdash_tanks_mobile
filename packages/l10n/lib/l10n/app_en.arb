@@ -1,42 +1,42 @@
 {
   "@@locale": "en",
-  "appTitle": "Bkdash",
-  "actionRetry": "Retry",
-  "actionCancel": "Cancel",
-  "stateLoading": "Loading…",
-  "stateEmpty": "Nothing here yet",
-  "stateOffline": "No internet connection",
-  "stateForbidden": "You do not have permission for this action",
-  "errorUnexpected": "Something went wrong",
-  "errorUnknownCode": "This message cannot be shown, please contact support",
-  "errorSupportCode": "Support code: {code}",
-  "@errorSupportCode": {
+  "app_title": "Bkdash",
+  "common_actionRetry": "Retry",
+  "common_actionCancel": "Cancel",
+  "common_loading": "Loading…",
+  "common_empty": "Nothing here yet",
+  "common_offline": "No internet connection",
+  "common_forbidden": "You do not have permission for this action",
+  "error_unexpected": "Something went wrong",
+  "error_unknownCode": "This message cannot be shown, please contact support",
+  "error_supportCode": "Support code: {code}",
+  "@error_supportCode": {
     "placeholders": {
       "code": {
         "type": "String"
       }
     }
   },
-  "errorNetwork": "Could not reach the server",
-  "errorTimeout": "The connection timed out, please retry",
-  "errorUnauthorized": "Your session ended, please sign in again",
-  "errorRateLimited": "Too many attempts, please wait",
-  "timeJustNow": "just now",
-  "timeMinutesAgo": "{count, plural, =0{just now} one{1 minute ago} other{{count} minutes ago}}",
-  "@timeMinutesAgo": {
+  "error_network": "Could not reach the server",
+  "error_timeout": "The connection timed out, please retry",
+  "error_unauthorized": "Your session ended, please sign in again",
+  "error_rateLimited": "Too many attempts, please wait",
+  "time_justNow": "just now",
+  "time_minutesAgo": "{count, plural, =0{just now} one{1 minute ago} other{{count} minutes ago}}",
+  "@time_minutesAgo": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "timeHoursAgo": "{count, plural, =0{just now} one{1 hour ago} other{{count} hours ago}}",
-  "@timeHoursAgo": {
+  "time_hoursAgo": "{count, plural, =0{just now} one{1 hour ago} other{{count} hours ago}}",
+  "@time_hoursAgo": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "timeYesterday": "yesterday"
+  "time_yesterday": "yesterday"
 }

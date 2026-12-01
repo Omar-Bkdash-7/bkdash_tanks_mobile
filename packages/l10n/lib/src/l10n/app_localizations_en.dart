@@ -10,54 +10,54 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Bkdash';
+  String get app_title => 'Bkdash';
 
   @override
-  String get actionRetry => 'Retry';
+  String get common_actionRetry => 'Retry';
 
   @override
-  String get actionCancel => 'Cancel';
+  String get common_actionCancel => 'Cancel';
 
   @override
-  String get stateLoading => 'Loading…';
+  String get common_loading => 'Loading…';
 
   @override
-  String get stateEmpty => 'Nothing here yet';
+  String get common_empty => 'Nothing here yet';
 
   @override
-  String get stateOffline => 'No internet connection';
+  String get common_offline => 'No internet connection';
 
   @override
-  String get stateForbidden => 'You do not have permission for this action';
+  String get common_forbidden => 'You do not have permission for this action';
 
   @override
-  String get errorUnexpected => 'Something went wrong';
+  String get error_unexpected => 'Something went wrong';
 
   @override
-  String get errorUnknownCode => 'This message cannot be shown, please contact support';
+  String get error_unknownCode => 'This message cannot be shown, please contact support';
 
   @override
-  String errorSupportCode(String code) {
+  String error_supportCode(String code) {
     return 'Support code: $code';
   }
 
   @override
-  String get errorNetwork => 'Could not reach the server';
+  String get error_network => 'Could not reach the server';
 
   @override
-  String get errorTimeout => 'The connection timed out, please retry';
+  String get error_timeout => 'The connection timed out, please retry';
 
   @override
-  String get errorUnauthorized => 'Your session ended, please sign in again';
+  String get error_unauthorized => 'Your session ended, please sign in again';
 
   @override
-  String get errorRateLimited => 'Too many attempts, please wait';
+  String get error_rateLimited => 'Too many attempts, please wait';
 
   @override
-  String get timeJustNow => 'just now';
+  String get time_justNow => 'just now';
 
   @override
-  String timeMinutesAgo(int count) {
+  String time_minutesAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -69,7 +69,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String timeHoursAgo(int count) {
+  String time_hoursAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -81,5 +81,5 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get timeYesterday => 'yesterday';
+  String get time_yesterday => 'yesterday';
 }

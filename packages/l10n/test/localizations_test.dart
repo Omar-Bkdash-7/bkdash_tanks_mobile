@@ -23,30 +23,30 @@ void main() {
 
     for (final strings in [ar, en]) {
       for (final value in [
-        strings.appTitle,
-        strings.actionRetry,
-        strings.actionCancel,
-        strings.stateLoading,
-        strings.stateEmpty,
-        strings.stateOffline,
-        strings.stateForbidden,
-        strings.errorUnexpected,
-        strings.errorUnknownCode,
-        strings.errorNetwork,
-        strings.errorTimeout,
-        strings.errorUnauthorized,
-        strings.errorRateLimited,
-        strings.timeJustNow,
-        strings.timeYesterday,
-        strings.errorSupportCode('c-1'),
-        strings.timeMinutesAgo(3),
-        strings.timeHoursAgo(2),
+        strings.app_title,
+        strings.common_actionRetry,
+        strings.common_actionCancel,
+        strings.common_loading,
+        strings.common_empty,
+        strings.common_offline,
+        strings.common_forbidden,
+        strings.error_unexpected,
+        strings.error_unknownCode,
+        strings.error_network,
+        strings.error_timeout,
+        strings.error_unauthorized,
+        strings.error_rateLimited,
+        strings.time_justNow,
+        strings.time_yesterday,
+        strings.error_supportCode('c-1'),
+        strings.time_minutesAgo(3),
+        strings.time_hoursAgo(2),
       ]) {
         expect(value.trim(), isNotEmpty, reason: '${strings.localeName}: $value');
       }
     }
-    expect(ar.appTitle, 'بكداش');
-    expect(en.appTitle, 'Bkdash');
+    expect(ar.app_title, 'بكداش');
+    expect(en.app_title, 'Bkdash');
     expect(ar.localeName, 'ar');
     expect(en.localeName, 'en');
   });
@@ -63,7 +63,7 @@ void main() {
         delegates: AppLocalizations.localizationsDelegates,
         child: Builder(
           builder: (context) {
-            title = AppLocalizations.of(context).appTitle;
+            title = AppLocalizations.of(context).app_title;
             return Text(title, textDirection: TextDirection.rtl);
           },
         ),

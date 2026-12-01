@@ -97,109 +97,109 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'بكداش'**
-  String get appTitle;
+  String get app_title;
 
   /// Retry button on a failed load.
   ///
   /// In ar, this message translates to:
   /// **'إعادة المحاولة'**
-  String get actionRetry;
+  String get common_actionRetry;
 
   /// Cancel button, the safe choice in a dialog.
   ///
   /// In ar, this message translates to:
   /// **'إلغاء'**
-  String get actionCancel;
+  String get common_actionCancel;
 
   /// Loading placeholder text.
   ///
   /// In ar, this message translates to:
   /// **'جارٍ التحميل…'**
-  String get stateLoading;
+  String get common_loading;
 
   /// Empty list state.
   ///
   /// In ar, this message translates to:
   /// **'لا توجد بيانات بعد'**
-  String get stateEmpty;
+  String get common_empty;
 
   /// Offline banner.
   ///
   /// In ar, this message translates to:
   /// **'لا يوجد اتصال بالإنترنت'**
-  String get stateOffline;
+  String get common_offline;
 
   /// 403 state.
   ///
   /// In ar, this message translates to:
   /// **'لا تملك صلاحية لهذا الإجراء'**
-  String get stateForbidden;
+  String get common_forbidden;
 
   /// Generic error headline.
   ///
   /// In ar, this message translates to:
   /// **'حدث خطأ غير متوقع'**
-  String get errorUnexpected;
+  String get error_unexpected;
 
   /// Shown when the server sends an error code this build does not know.
   ///
   /// In ar, this message translates to:
   /// **'تعذر عرض هذه الرسالة، راجع الدعم'**
-  String get errorUnknownCode;
+  String get error_unknownCode;
 
   /// The correlation id shown under an error message.
   ///
   /// In ar, this message translates to:
   /// **'رمز المتابعة: {code}'**
-  String errorSupportCode(String code);
+  String error_supportCode(String code);
 
   /// Shown for a network failure, before the user retries.
   ///
   /// In ar, this message translates to:
   /// **'تعذر الاتصال بالخادم'**
-  String get errorNetwork;
+  String get error_network;
 
   /// Shown when the server did not answer in time.
   ///
   /// In ar, this message translates to:
   /// **'انتهت مهلة الاتصال، أعد المحاولة'**
-  String get errorTimeout;
+  String get error_timeout;
 
   /// Shown when the session can no longer be refreshed.
   ///
   /// In ar, this message translates to:
   /// **'انتهت الجلسة، سجّل الدخول من جديد'**
-  String get errorUnauthorized;
+  String get error_unauthorized;
 
   /// Shown when the server throttles the client.
   ///
   /// In ar, this message translates to:
   /// **'محاولات كثيرة، انتظر قليلاً'**
-  String get errorRateLimited;
+  String get error_rateLimited;
 
   /// Relative time under a minute.
   ///
   /// In ar, this message translates to:
   /// **'الآن'**
-  String get timeJustNow;
+  String get time_justNow;
 
   /// Relative time in minutes; Arabic has six plural forms.
   ///
   /// In ar, this message translates to:
   /// **'{count, plural, =0{الآن} one{قبل دقيقة} two{قبل دقيقتين} few{قبل {count} دقائق} many{قبل {count} دقيقة} other{قبل {count} دقيقة}}'**
-  String timeMinutesAgo(int count);
+  String time_minutesAgo(int count);
 
   /// Relative time in hours, only used under 24 hours.
   ///
   /// In ar, this message translates to:
   /// **'{count, plural, =0{الآن} one{قبل ساعة} two{قبل ساعتين} few{قبل {count} ساعات} many{قبل {count} ساعة} other{قبل {count} ساعة}}'**
-  String timeHoursAgo(int count);
+  String time_hoursAgo(int count);
 
   /// Relative day for an event exactly one business day ago.
   ///
   /// In ar, this message translates to:
   /// **'أمس'**
-  String get timeYesterday;
+  String get time_yesterday;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
