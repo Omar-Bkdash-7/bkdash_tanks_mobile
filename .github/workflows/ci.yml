@@ -96,8 +96,14 @@ jobs:
           if-no-files-found: error
 
   android:
-    name: Android builds and size
+    name: Android build (${{ matrix.app }})
     runs-on: ubuntu-latest
+    # One runner per app: four Gradle builds in one job exhausted the 7 GB
+    # runner (the job died during the second release build with no logs).
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [customer, staff]
     steps:
       - uses: actions/checkout@v6
 
@@ -117,35 +123,26 @@ jobs:
 
       # An unflavored build is not a supported artefact (ADR-004), so CI only
       # builds flavors and always passes the matching configuration file.
-      - name: Build customer (dev)
-        run: cd apps/customer && flutter build apk --debug --flavor dev --dart-define-from-file=../../config/dev.json
-
-      - name: Build staff (dev)
-        run: cd apps/staff && flutter build apk --debug --flavor dev --dart-define-from-file=../../config/dev.json
+      - name: Build ${{ matrix.app }} (dev)
+        run: cd apps/${{ matrix.app }} && flutter build apk --debug --flavor dev --dart-define-from-file=../../config/dev.json
 
       # The release shell is what ships. It is debug-signed until P2.8, but the
       # native-library alignment is already the release one, so check it now.
-      - name: Build customer (dev release)
-        run: cd apps/customer && flutter build apk --release --flavor dev --dart-define-from-file=../../config/dev.json
+      - name: Build ${{ matrix.app }} (dev release)
+        run: cd apps/${{ matrix.app }} && flutter build apk --release --flavor dev --dart-define-from-file=../../config/dev.json
 
-      - name: Build staff (dev release)
-        run: cd apps/staff && flutter build apk --release --flavor dev --dart-define-from-file=../../config/dev.json
+      - name: Check 16 KB page alignment (${{ matrix.app }})
+        run: bash tool/check_apk_alignment.sh apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-dev-release.apk
 
-      - name: Check 16 KB page alignment (customer)
-        run: bash tool/check_apk_alignment.sh apps/customer/build/app/outputs/flutter-apk/app-dev-release.apk
-
-      - name: Check 16 KB page alignment (staff)
-        run: bash tool/check_apk_alignment.sh apps/staff/build/app/outputs/flutter-apk/app-dev-release.apk
-
-      - name: Size report
-        run: bash tool/size_report.sh size-report.md
+      - name: Size report (${{ matrix.app }})
+        run: bash tool/size_report.sh size-report-${{ matrix.app }}.md
 
       - name: Upload the APKs and the size report
         uses: actions/upload-artifact@v4
         with:
-          name: android-apks
+          name: android-apks-${{ matrix.app }}
           path: |
-            apps/*/build/app/outputs/flutter-apk/app-dev-debug.apk
-            apps/*/build/app/outputs/flutter-apk/app-dev-release.apk
-            size-report.md
+            apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-dev-debug.apk
+            apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-dev-release.apk
+            size-report-${{ matrix.app }}.md
           if-no-files-found: error
