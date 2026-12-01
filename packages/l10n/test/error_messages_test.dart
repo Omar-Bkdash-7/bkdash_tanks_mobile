@@ -30,9 +30,9 @@ void main() {
     final message = ar.forCode('a_code_from_a_newer_server');
 
     expect(message, ar.forCode('a_code_from_a_newer_server'));
-    expect(message, AppLocalizationsAr().errorUnknownCode);
+    expect(message, AppLocalizationsAr().error_unknownCode);
     expect(message, isNot(contains('a_code_from_a_newer_server')));
-    expect(ar.forCode(null), AppLocalizationsAr().errorUnknownCode);
+    expect(ar.forCode(null), AppLocalizationsAr().error_unknownCode);
   });
 
   test('the support code is appended when the server sent one', () {
@@ -47,14 +47,14 @@ void main() {
 
   group('failures map to copy the app owns', () {
     test('transport failures', () {
-      expect(ar.forFailure(const NetworkFailure()), AppLocalizationsAr().errorNetwork);
-      expect(ar.forFailure(const TimeoutFailure()), AppLocalizationsAr().errorTimeout);
-      expect(ar.forFailure(const UnauthorizedFailure()), AppLocalizationsAr().errorUnauthorized);
+      expect(ar.forFailure(const NetworkFailure()), AppLocalizationsAr().error_network);
+      expect(ar.forFailure(const TimeoutFailure()), AppLocalizationsAr().error_timeout);
+      expect(ar.forFailure(const UnauthorizedFailure()), AppLocalizationsAr().error_unauthorized);
       expect(
         ar.forFailure(const RateLimitedFailure(retryAfter: Duration(seconds: 30))),
-        AppLocalizationsAr().errorRateLimited,
+        AppLocalizationsAr().error_rateLimited,
       );
-      expect(ar.forFailure(const ForbiddenFailure()), AppLocalizationsAr().stateForbidden);
+      expect(ar.forFailure(const ForbiddenFailure()), AppLocalizationsAr().common_forbidden);
     });
 
     test('a business failure shows the catalogue text for its code', () {
@@ -76,7 +76,7 @@ void main() {
         const ConflictFailure(ConflictReason.inProgress),
         const ValidationFailure({}),
       ]) {
-        expect(ar.forFailure(failure), AppLocalizationsAr().errorUnexpected, reason: failure.code);
+        expect(ar.forFailure(failure), AppLocalizationsAr().error_unexpected, reason: failure.code);
       }
     });
   });

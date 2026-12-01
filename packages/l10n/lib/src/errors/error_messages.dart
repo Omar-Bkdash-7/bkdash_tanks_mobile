@@ -12,7 +12,7 @@ import '../l10n/app_localizations.dart';
 /// instead of needing a string change here.
 ///
 /// Codes the build does not know (a newer server) fall back to
-/// [AppLocalizations.errorUnknownCode] — never to the raw code, which would be
+/// [AppLocalizations.error_unknownCode] — never to the raw code, which would be
 /// untranslatable noise on a screen.
 final class ErrorMessageResolver {
   const ErrorMessageResolver(this.strings);
@@ -23,7 +23,7 @@ final class ErrorMessageResolver {
   String forCode(String? code, {String? supportCode}) {
     final row = code == null ? null : backendErrorCodeFor(code);
     final message = row == null
-        ? strings.errorUnknownCode
+        ? strings.error_unknownCode
         : (strings.localeName.startsWith('ar') ? row.ar : row.en);
     return _withSupport(message, supportCode);
   }
@@ -36,20 +36,20 @@ final class ErrorMessageResolver {
   String forFailure(AppFailure failure) {
     final support = failure.correlationId;
     return switch (failure) {
-      NetworkFailure() => _withSupport(strings.errorNetwork, support),
-      TimeoutFailure() => _withSupport(strings.errorTimeout, support),
-      UnauthorizedFailure() => _withSupport(strings.errorUnauthorized, support),
-      RateLimitedFailure() => _withSupport(strings.errorRateLimited, support),
-      ForbiddenFailure() => _withSupport(strings.stateForbidden, support),
+      NetworkFailure() => _withSupport(strings.error_network, support),
+      TimeoutFailure() => _withSupport(strings.error_timeout, support),
+      UnauthorizedFailure() => _withSupport(strings.error_unauthorized, support),
+      RateLimitedFailure() => _withSupport(strings.error_rateLimited, support),
+      ForbiddenFailure() => _withSupport(strings.common_forbidden, support),
       BusinessFailure(:final businessCode) => forCode(businessCode, supportCode: support),
       ValidationFailure() ||
       NotFoundFailure() ||
       ConflictFailure() ||
       ServerFailure() ||
-      UnknownFailure() => _withSupport(strings.errorUnexpected, support),
+      UnknownFailure() => _withSupport(strings.error_unexpected, support),
     };
   }
 
   String _withSupport(String message, String? supportCode) =>
-      supportCode == null ? message : '$message\n${strings.errorSupportCode(supportCode)}';
+      supportCode == null ? message : '$message\n${strings.error_supportCode(supportCode)}';
 }
