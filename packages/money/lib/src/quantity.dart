@@ -11,11 +11,19 @@ import 'money_scale.dart';
 /// (3 places by default, the contract's `quantityDecimals`).
 final class Quantity implements Comparable<Quantity> {
   /// Keeps [value] as given; throws when it has more than [decimals] places.
+  ///
+  /// Three places is the contract's `quantityDecimals` and a hard cap: a caller
+  /// that passes a larger ceiling (a mis-read config, say) does not widen the
+  /// type, because a quantity with four places can never be stored anyway.
   Quantity(Decimal value, {int decimals = 3})
-    : value = _checkedDecimal(value, decimals, 'quantity');
+    : value = _checkedDecimal(value, decimals, 'quantity', ceiling: 3);
 
   factory Quantity.parse(String input, {int decimals = 3}) => Quantity(
-    parseDecimal(input, label: 'quantity', maxDecimals: decimals),
+    parseDecimal(
+      input,
+      label: 'quantity',
+      maxDecimals: decimals < Quantity.maxDecimals ? decimals : Quantity.maxDecimals,
+    ),
     decimals: decimals,
   );
 
@@ -25,6 +33,9 @@ final class Quantity implements Comparable<Quantity> {
     }
     return Quantity.parse(json, decimals: decimals);
   }
+
+  /// The contract's hard ceiling for a quantity, whatever a caller asks for.
+  static const int maxDecimals = 3;
 
   final Decimal value;
 
@@ -97,14 +108,16 @@ final class UnitPrice implements Comparable<UnitPrice> {
 /// Refuses a value that has more decimal places than its type allows.
 ///
 /// Kept file-private and shared by the three non-currency types: the rule is
-/// identical, only the ceiling and the error label differ.
-Decimal _checkedDecimal(Decimal value, int decimals, String label) {
+/// identical, only the label and the ceiling differ. [ceiling] is absolute — a
+/// caller-supplied [decimals] larger than it is clamped, never honoured.
+Decimal _checkedDecimal(Decimal value, int decimals, String label, {int ceiling = 6}) {
   if (decimals < 0 || decimals > 6) {
     throw InvalidAmountException('$label allows at most 6 decimal places ($decimals)');
   }
-  if (value.scale > decimals) {
+  final limit = decimals < ceiling ? decimals : ceiling;
+  if (value.scale > limit) {
     throw InvalidAmountException(
-      '$label allows at most $decimals decimal places (${value.toString()})',
+      '$label allows at most $limit decimal places (${value.toString()})',
     );
   }
   return value;
