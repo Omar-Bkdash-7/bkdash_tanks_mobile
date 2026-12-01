@@ -149,17 +149,41 @@ void main() {
         );
       });
 
-      test('"yesterday" follows the factory day, not the elapsed hours', () {
-        // 01:00 UTC is 04:00 in the factory; 20 hours earlier is 05:00 the
-        // previous factory day, so it is "yesterday" although 20 h < 24 h would
-        // have shown hours. The rule is the business day.
-        final morning = DateTime.utc(2026, 12, 1, 1);
-        final lateYesterday = DateTime.utc(2026, 11, 30, 5);
+      test('more than a day elapsed, exactly one factory day apart: yesterday', () {
+        // 24 hours are not the divisor of the rule — the business day is. This
+        // pair is 27 h apart and one factory day apart (12-01 vs 11-30), so the
+        // hours branch must not win: it is yesterday.
+        final morning = DateTime.utc(2026, 12, 1, 0, 30); // 03:30 on 12-01
+        final previousNight = DateTime.utc(2026, 11, 29, 21, 30); // 00:30 on 11-30
 
+        expect(morning.difference(previousNight).inHours, 27);
+        expect(morning.difference(previousNight), greaterThanOrEqualTo(const Duration(hours: 24)));
+        expect(zone.businessDate(morning).differenceInDays(zone.businessDate(previousNight)), 1);
         expect(
-          plain.relative(lateYesterday, now: morning, strings: en, zone: zone),
-          '20 hours ago',
-          reason: 'under 24 hours stays relative',
+          plain.relative(previousNight, now: morning, strings: en, zone: zone),
+          en.time_yesterday,
+        );
+        expect(
+          plain.relative(previousNight, now: morning, strings: ar, zone: zone),
+          ar.time_yesterday,
+        );
+      });
+
+      test('a large elapsed time whose factory day is further back: the date', () {
+        // 99 h apart and four factory days apart, so neither hours nor yesterday
+        // applies and the day is printed instead.
+        final morning = DateTime.utc(2026, 12, 1, 0, 30); // 03:30 on 12-01
+        final fourDaysEarlier = DateTime.utc(2026, 11, 26, 21, 30); // 00:30 on 11-27
+
+        expect(morning.difference(fourDaysEarlier).inHours, 99);
+        expect(zone.businessDate(morning).differenceInDays(zone.businessDate(fourDaysEarlier)), 4);
+        expect(
+          plain.relative(fourDaysEarlier, now: morning, strings: en, zone: zone),
+          '27/11/2026',
+        );
+        expect(
+          plain.relative(fourDaysEarlier, now: morning, strings: ar, zone: zone),
+          '27/11/2026',
         );
       });
     });
