@@ -50,6 +50,12 @@ jobs:
       - name: Package boundaries
         run: dart run tool/check_boundaries.dart
 
+      # design/05: no binary float may reach a money path. A custom analyzer
+      # plugin is not worth its weight yet, so the rule is a scan that fails the
+      # pull request.
+      - name: No binary floats in money paths
+        run: dart run tool/check_no_double.dart
+
       - name: API client regeneration (stub until P2.1)
         run: |
           if [ -x tool/gen_api.sh ]; then
@@ -64,6 +70,14 @@ jobs:
       - name: Unit tests with coverage (core)
         run: |
           cd packages/core
+          dart test --coverage=coverage
+          dart pub global run coverage:format_coverage \
+            --lcov --in=coverage --out=coverage/lcov.info --report-on=lib
+          dart run ../../tool/check_coverage.dart coverage/lcov.info 95
+
+      - name: Unit tests with coverage (money)
+        run: |
+          cd packages/money
           dart test --coverage=coverage
           dart pub global run coverage:format_coverage \
             --lcov --in=coverage --out=coverage/lcov.info --report-on=lib

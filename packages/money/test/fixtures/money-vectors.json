@@ -1,0 +1,198 @@
+{
+  "_comment": "Generated from the backend libs/money by tool/gen_money_vectors.mjs — do not edit by hand.",
+  "source": "bkdash_backend/libs/money",
+  "sourceCommit": "eb46c3e",
+  "config": {
+    "base": {
+      "code": "SYP",
+      "decimals": 0
+    },
+    "secondary": {
+      "code": "USD",
+      "decimals": 2
+    }
+  },
+  "rounding": [
+    {
+      "input": "1000.005",
+      "currency": "USD",
+      "api": "1000.01"
+    },
+    {
+      "input": "1.005",
+      "currency": "USD",
+      "api": "1.01"
+    },
+    {
+      "input": "2.675",
+      "currency": "USD",
+      "api": "2.68"
+    },
+    {
+      "input": "0.004",
+      "currency": "USD",
+      "api": "0.00"
+    },
+    {
+      "input": "-1.005",
+      "currency": "USD",
+      "api": "-1.01"
+    },
+    {
+      "input": "1250",
+      "currency": "USD",
+      "api": "1250.00"
+    },
+    {
+      "input": "0",
+      "currency": "USD",
+      "api": "0.00"
+    }
+  ],
+  "roundingBase": [
+    {
+      "input": "0.5",
+      "currency": "SYP",
+      "api": "1"
+    },
+    {
+      "input": "1.5",
+      "currency": "SYP",
+      "api": "2"
+    },
+    {
+      "input": "1500.4",
+      "currency": "SYP",
+      "api": "1500"
+    }
+  ],
+  "quantities": [
+    {
+      "input": "1.333",
+      "api": "1.333"
+    },
+    {
+      "input": "3",
+      "api": "3"
+    },
+    {
+      "input": "0.001",
+      "api": "0.001"
+    },
+    {
+      "input": "12.5",
+      "api": "12.5"
+    }
+  ],
+  "lineTotal": [
+    {
+      "quantity": "3",
+      "price": "1.005",
+      "currency": "USD",
+      "api": "3.03"
+    },
+    {
+      "quantity": "1.333",
+      "price": "2.50",
+      "currency": "USD",
+      "api": "3.33"
+    },
+    {
+      "quantity": "0.001",
+      "price": "1234567.891",
+      "currency": "USD",
+      "api": "1234.57"
+    }
+  ],
+  "documentTotals": [
+    {
+      "currency": "USD",
+      "lines": [
+        "3.02"
+      ],
+      "discount": "0.02",
+      "deliveryFee": "1",
+      "tax": "0",
+      "api": "4.00"
+    },
+    {
+      "currency": "USD",
+      "lines": [
+        "0.005",
+        "0.005"
+      ],
+      "discount": "0",
+      "deliveryFee": "0",
+      "tax": "0",
+      "api": "0.02"
+    },
+    {
+      "currency": "USD",
+      "lines": [],
+      "api": "0.00"
+    },
+    {
+      "currency": "SYP",
+      "lines": [
+        "1000",
+        "2500"
+      ],
+      "discount": "500",
+      "api": "3000"
+    }
+  ],
+  "toBase": [
+    {
+      "amount": "1000",
+      "currency": "USD",
+      "fxRate": "15000",
+      "baseCurrency": "SYP",
+      "api": "15000000"
+    },
+    {
+      "amount": "1.005",
+      "currency": "USD",
+      "fxRate": "15000",
+      "baseCurrency": "SYP",
+      "api": "15150"
+    },
+    {
+      "amount": "2500",
+      "currency": "SYP",
+      "fxRate": "1",
+      "baseCurrency": "SYP",
+      "api": "2500"
+    }
+  ],
+  "convertSettle": [
+    {
+      "tender": "7500000",
+      "tenderCurrency": "SYP",
+      "tenderFxRate": "1",
+      "settleCurrency": "USD",
+      "settleFxRate": "15000",
+      "api": "500.00"
+    },
+    {
+      "tender": "7500",
+      "tenderCurrency": "USD",
+      "tenderFxRate": "1",
+      "settleCurrency": "USD",
+      "settleFxRate": "1",
+      "api": "7500.00"
+    },
+    {
+      "tender": "100",
+      "tenderCurrency": "USD",
+      "tenderFxRate": "15000",
+      "settleCurrency": "SYP",
+      "settleFxRate": "1",
+      "api": "1500000"
+    }
+  ],
+  "errors": {
+    "currencyMismatch": "money: currency mismatch",
+    "unknownCurrency": "unknown currency \"EUR\"",
+    "nonPositiveRate": "money: fxRate must be > 0"
+  }
+}
