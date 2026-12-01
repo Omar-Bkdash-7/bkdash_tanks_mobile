@@ -3,7 +3,7 @@
 #
 #   bash tool/size_report.sh size-report.md
 #
-# It is the CI counterpart of docs/perf/baseline.md: the baseline is measured by
+# It is the CI counterpart of docs/platform/docs/perf/baseline.md: the baseline is measured by
 # hand once, this table is what every later pull request can compare against.
 set -euo pipefail
 

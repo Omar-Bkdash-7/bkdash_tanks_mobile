@@ -35,6 +35,12 @@ jobs:
       - name: Resolve the workspace
         run: flutter pub get
 
+      - name: Pinned contract
+        run: dart run tool/check_contract.dart
+
+      - name: Error catalogue regeneration
+        run: dart run tool/gen_error_codes.dart --check
+
       - name: Format
         run: dart format --output=none --set-exit-if-changed .
 
@@ -49,7 +55,7 @@ jobs:
           if [ -x tool/gen_api.sh ]; then
             ./tool/gen_api.sh --check
           else
-            echo "No generator yet: the committed client is generated in P2.1."
+            echo "No generator yet: P2.1 reads contracts/openapi.json."
           fi
 
       - name: Install the coverage formatter
@@ -63,11 +69,14 @@ jobs:
             --lcov --in=coverage --out=coverage/lcov.info --report-on=lib
           dart run ../../tool/check_coverage.dart coverage/lcov.info 95
 
+      - name: Tests (l10n)
+        run: cd packages/l10n && flutter test
+
       - name: Tests with coverage (packages and apps)
         run: |
           set -euo pipefail
           # package:floor — the floors of design/08, measured today (see
-          # docs/perf/baseline.md); a drop below them fails the pull request.
+          # docs/platform/docs/perf/baseline.md); a drop below them fails the pull request.
           run() {
             echo "::group::$1 (floor $2 %)"
             (cd "$1" && flutter test --coverage && dart run ../../tool/check_coverage.dart coverage/lcov.info "$2")
@@ -114,14 +123,29 @@ jobs:
       - name: Build staff (dev)
         run: cd apps/staff && flutter build apk --debug --flavor dev --dart-define-from-file=../../config/dev.json
 
+      # The release shell is what ships. It is debug-signed until P2.8, but the
+      # native-library alignment is already the release one, so check it now.
+      - name: Build customer (dev release)
+        run: cd apps/customer && flutter build apk --release --flavor dev --dart-define-from-file=../../config/dev.json
+
+      - name: Build staff (dev release)
+        run: cd apps/staff && flutter build apk --release --flavor dev --dart-define-from-file=../../config/dev.json
+
+      - name: Check 16 KB page alignment (customer)
+        run: bash tool/check_apk_alignment.sh apps/customer/build/app/outputs/flutter-apk/app-dev-release.apk
+
+      - name: Check 16 KB page alignment (staff)
+        run: bash tool/check_apk_alignment.sh apps/staff/build/app/outputs/flutter-apk/app-dev-release.apk
+
       - name: Size report
         run: bash tool/size_report.sh size-report.md
 
-      - name: Upload the debug APKs and the size report
+      - name: Upload the APKs and the size report
         uses: actions/upload-artifact@v4
         with:
-          name: android-debug
+          name: android-apks
           path: |
             apps/*/build/app/outputs/flutter-apk/app-dev-debug.apk
+            apps/*/build/app/outputs/flutter-apk/app-dev-release.apk
             size-report.md
           if-no-files-found: error
