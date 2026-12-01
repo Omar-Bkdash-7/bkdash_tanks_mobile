@@ -6,3 +6,12 @@ resolution: workspace
 
 environment:
   sdk: ^3.13.0
+
+dependencies:
+  # 3.2.7 is the current major: arbitrary-precision decimal with explicit
+  # rounding, the Dart counterpart of the backend's decimal.js.
+  decimal: ^3.2.7
+
+dev_dependencies:
+  # 1.31.1 is the last `test` whose test_api (0.7.12) matches the Flutter SDK pin.
+  test: 1.31.1
