@@ -73,3 +73,20 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+// A bare `flutter run` asks Gradle for `assembleDebug`, but every variant
+// belongs to a flavor, so that task produces no APK and Flutter reports a
+// misleading "Gradle build failed to produce an .apk file". Fail with the
+// command to use instead.
+gradle.taskGraph.whenReady {
+    val unflavored = allTasks.any {
+        it.name == "assembleDebug" || it.name == "assembleProfile" || it.name == "assembleRelease"
+    }
+    if (unflavored) {
+        throw GradleException(
+            "Unflavored builds are not supported: this app has product flavors. " +
+                "From apps/staff run `.\\run.cmd` for the USB phone, or " +
+                "`flutter run --flavor dev --dart-define-from-file=../../config/dev-device.json`."
+        )
+    }
+}

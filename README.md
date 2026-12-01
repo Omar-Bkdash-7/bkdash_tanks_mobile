@@ -12,19 +12,30 @@ not exist, and Flutter reports that it could not find an APK. Always pass the
 flavor and the matching config file.
 
 The quickest path is the script, which also sets up `adb reverse` for a USB
-phone:
+phone. It uses the built-in Windows PowerShell, so `pwsh` is not required:
 
 ```powershell
-pwsh -File tool/run_dev.ps1 -App customer -Target usb
-pwsh -File tool/run_dev.ps1 -App staff -Target emulator
+tool\run_dev.cmd -App customer -Target usb
+tool\run_dev.cmd -App staff -Target emulator
 ```
 
-Or run Flutter directly:
+From an app folder the wrapper defaults to the USB phone:
 
-```bash
+```powershell
+cd apps\customer
+.\run.cmd
+```
+
+Or run Flutter directly (the command must name a flavor):
+
+```powershell
 cd apps/customer
-flutter run --flavor dev --dart-define-from-file=../../config/dev.json
+flutter run --flavor dev --dart-define-from-file=../../config/dev.json          # emulator
+flutter run --flavor dev --dart-define-from-file=../../config/dev-device.json   # USB, after adb reverse
 ```
+
+A bare `flutter run` is now rejected by Gradle with the command to use, instead
+of the misleading "Gradle build failed to produce an .apk file".
 
 For a physical phone, `10.0.2.2` is not the host. Run
 `adb reverse tcp:3000 tcp:3000` and use `config/dev-device.json` (it points at
@@ -40,6 +51,13 @@ In Android Studio, open `apps/customer` or `apps/staff` and choose the
 uses the reverse-tunnel config; run the `adb reverse` command once first. Both
 configurations pass the flavor and the config file, so the APK is produced under
 `apps/<app>/build/app/outputs/flutter-apk/`.
+
+In VS Code, open `bkdash.code-workspace` (or the `bkdash_frontend` folder),
+choose **Customer (dev, USB phone)** / **Staff (dev, USB phone)** and press F5;
+the `adb reverse` task runs first. The same configurations live in each app's
+`.vscode/` folder, so opening `apps/customer` or `apps/staff` directly also
+works. Pressing F5 on a bare generated "Dart & Flutter" configuration bypasses
+the folder configs and is not supported.
 
 Build without running:
 
