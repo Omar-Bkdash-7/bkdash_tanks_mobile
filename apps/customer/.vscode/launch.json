@@ -1,0 +1,30 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Customer (dev, USB phone)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "adb reverse 3000",
+      "args": [
+        "--flavor",
+        "dev",
+        "--dart-define-from-file=../../config/dev-device.json"
+      ]
+    },
+    {
+      "name": "Customer (dev, emulator)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--flavor",
+        "dev",
+        "--dart-define-from-file=../../config/dev.json"
+      ]
+    }
+  ]
+}
