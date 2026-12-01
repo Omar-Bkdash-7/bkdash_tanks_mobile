@@ -20,5 +20,10 @@ jobs:
     name: OSV-Scanner
     uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@v2.7.0
     with:
+      # Code scanning is a GitHub Advanced Security feature for private
+      # repositories, and this account does not have it; the SARIF upload
+      # otherwise fails with 403 after a successful scan. The reporter still
+      # fails the job when the PR introduces a vulnerability.
+      upload-sarif: false
       scan-args: |-
         --lockfile=./pubspec.lock

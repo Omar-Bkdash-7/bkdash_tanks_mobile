@@ -1,0 +1,23 @@
+# The pinned OpenAPI contract is a verbatim copy of the backend's generated
+# file. Its examples contain token-shaped placeholders (`refreshToken` values
+# that are truncated JWTs), not credentials. Allowlist only the generated file
+# for the rule that fires on those examples, so a real key anywhere else still
+# fails the scan.
+#
+# `logging_test.dart` feeds a JWT-shaped string to the redactor on purpose; the
+# test asserts that it is masked before a log line is written.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+paths = [
+  '''contracts/openapi\.json$''',
+  '''packages/core/test/logging_test\.dart$''',
+]
+
+[[rules]]
+id = "jwt"
+[[rules.allowlists]]
+paths = ['''packages/core/test/logging_test\.dart$''']
