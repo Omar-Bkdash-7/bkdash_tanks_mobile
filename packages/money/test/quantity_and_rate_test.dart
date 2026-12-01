@@ -16,6 +16,25 @@ void main() {
       expect(() => Quantity.parse('1.333', decimals: 2), throwsFormatException);
     });
 
+    test('never accepts more than three places, even when the caller asks for more', () {
+      // 3 is the contract's `quantityDecimals` and a hard cap: a caller with a
+      // mis-read config must not be able to widen the type.
+      expect(Quantity.maxDecimals, 3);
+      expect(() => Quantity.parse('1.3335', decimals: 6), throwsFormatException);
+      expect(
+        () => Quantity(Decimal.parse('1.3335'), decimals: 6),
+        throwsA(
+          isA<InvalidAmountException>().having(
+            (e) => e.message,
+            'message',
+            contains('at most 3 decimal places'),
+          ),
+        ),
+      );
+      expect(Quantity.parse('1.333', decimals: 6).toApiString(), '1.333');
+      expect(Quantity.parse('1.33', decimals: 2).toApiString(), '1.33');
+    });
+
     test('refuses a JSON number', () {
       expect(() => Quantity.fromJson(3), throwsFormatException);
       expect(Quantity.fromJson('3').toApiString(), '3');
