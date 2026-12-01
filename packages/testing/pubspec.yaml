@@ -10,6 +10,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # The mock adapter is an HttpClientAdapter, so the kit needs the same Dio
+  # version the API client uses.
+  dio: ^5.11.1
   bkdash_core:
     path: ../core
   bkdash_money:

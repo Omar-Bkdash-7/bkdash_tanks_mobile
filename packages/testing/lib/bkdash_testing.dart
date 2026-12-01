@@ -6,6 +6,7 @@
 /// the backend produced — so a failure is the app's, not the fixture's.
 library;
 
+export 'src/fakes/dio_adapter.dart';
 export 'src/fakes/failures.dart';
 export 'src/fakes/fake_clock.dart';
 export 'src/fakes/ids.dart';
