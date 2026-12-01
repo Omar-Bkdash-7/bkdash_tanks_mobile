@@ -41,6 +41,9 @@ jobs:
       - name: Error catalogue regeneration
         run: dart run tool/gen_error_codes.dart --check
 
+      - name: Money fixtures regeneration
+        run: dart run tool/gen_money_fixtures.dart --check
+
       - name: Format
         run: dart format --output=none --set-exit-if-changed .
 
@@ -86,6 +89,12 @@ jobs:
       - name: Tests with coverage (l10n)
         run: |
           cd packages/l10n
+          flutter test --coverage
+          dart run ../../tool/check_coverage.dart coverage/lcov.info 85
+
+      - name: Tests with coverage (testing kit)
+        run: |
+          cd packages/testing
           flutter test --coverage
           dart run ../../tool/check_coverage.dart coverage/lcov.info 85
 
