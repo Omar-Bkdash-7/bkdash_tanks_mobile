@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Profile builds only. They are used for performance measurements against the
+  dev backend, which runs on the host over plain HTTP. Release builds have no
+  network security config, so cleartext stays blocked there.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

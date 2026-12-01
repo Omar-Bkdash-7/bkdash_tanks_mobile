@@ -16,7 +16,11 @@ migrate_working_dir/
 *.iml
 *.ipr
 *.iws
-.idea/
+# Project state stays local; the Flutter run configurations are shared so a
+# fresh checkout gets the mandatory flavor and config file.
+.idea/*
+!/.idea/runConfigurations/
+!/.idea/runConfigurations/*.xml
 
 # The .vscode folder contains launch configuration and tasks you configure in
 # VS Code which you may wish to be included in version control, so this line

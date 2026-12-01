@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug builds only. The dev backend runs on the host over plain HTTP:
+  10.0.2.2 from the Android emulator, or the host's LAN address / an adb
+  reverse tunnel from a physical device. Release builds have no network
+  security config, so cleartext is blocked by the platform default.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

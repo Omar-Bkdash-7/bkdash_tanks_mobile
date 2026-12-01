@@ -2,7 +2,77 @@
 
 Plan for the Flutter apps that sit on top of the Bkdash backend (NestJS, ~144 gateway routes, passwordless OTP auth, dual currency SYP/USD). It uses the same method that built the backend: **design → tasks → one task per PR → verification record**.
 
-This folder is the root of the Flutter workspace. The backend it targets is the sibling repository `../bkdash_backend`; its frozen contract is `../bkdash_backend/docs/openapi/openapi.json` and its error catalogue is `../bkdash_backend/docs/openapi/error-codes.json`.
+This folder is the root of the Flutter workspace. The backend it targets is the sibling repository `../bkdash_backend`; its frozen contract is pinned in [`contracts/`](contracts/README.md), copied from the backend's `docs/openapi/openapi.json` and `docs/openapi/error-codes.json`.
+
+## Run it on Android
+
+The workspace has product flavors (`dev`, `staging`, `prod`). An **unflavored**
+`flutter run` is not supported: Gradle then looks for `assembleDebug`, which does
+not exist, and Flutter reports that it could not find an APK. Always pass the
+flavor and the matching config file.
+
+The quickest path is the script, which also sets up `adb reverse` for a USB
+phone:
+
+```powershell
+pwsh -File tool/run_dev.ps1 -App customer -Target usb
+pwsh -File tool/run_dev.ps1 -App staff -Target emulator
+```
+
+Or run Flutter directly:
+
+```bash
+cd apps/customer
+flutter run --flavor dev --dart-define-from-file=../../config/dev.json
+```
+
+For a physical phone, `10.0.2.2` is not the host. Run
+`adb reverse tcp:3000 tcp:3000` and use `config/dev-device.json` (it points at
+`127.0.0.1:3000`); the script does both. `config/dev.json` expects the gateway
+on `3000`. The compose gateway publishes host `8080`, so pass `-Port 8080`; the
+kind cluster from `scripts/k8s-up.sh` also publishes `8080`, so run only one of
+them. The backend's `npm run start:dev -- gateway` is currently broken because
+`apps/gateway` is not a Nest CLI project; the compose image is the working local
+path until that backend follow-up lands.
+
+In Android Studio, open `apps/customer` or `apps/staff` and choose the
+**main.dart (dev)** run configuration. The **main.dart (dev, USB device)** one
+uses the reverse-tunnel config; run the `adb reverse` command once first. Both
+configurations pass the flavor and the config file, so the APK is produced under
+`apps/<app>/build/app/outputs/flutter-apk/`.
+
+Build without running:
+
+```bash
+cd apps/customer
+flutter build apk --debug --flavor dev --dart-define-from-file=../../config/dev.json
+```
+
+The same command works in `apps/staff`. CI builds both flavors this way.
+
+> **SDK XML warning.** `Warning: SDK processing. This version only understands
+> SDK XML versions up to 3 but an SDK XML file of version 4 was encountered` is
+> emitted by the Android SDK tooling when the command-line tools and the
+> installed platform packages come from different releases. It is not fatal;
+> `flutter doctor` and the builds pass. Update Android Studio and the SDK
+> command-line tools together when a newer package is available.
+
+## Contract workflow
+
+The frontend never reads `../bkdash_backend` in CI. It reads the pinned bundle:
+
+```bash
+dart run tool/sync_contract.dart ../bkdash_backend  # after a backend contract change
+dart run tool/check_contract.dart                   # CI and local check
+dart run tool/gen_error_codes.dart                  # after a contract sync
+dart run tool/gen_error_codes.dart --check          # CI staleness check
+```
+
+`contracts/contract.lock.json` records the backend commit, contract version,
+counts and SHA-256 of each file. See [`contracts/README.md`](contracts/README.md).
+The backend remains the source of truth; if the contract cannot express what a
+screen needs, open a backend task instead of hand-editing the bundle or the
+generated client.
 
 ## Structure
 

@@ -1,0 +1,55 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Customer (dev, emulator)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}/apps/customer",
+      "args": [
+        "--flavor",
+        "dev",
+        "--dart-define-from-file=../../config/dev.json"
+      ]
+    },
+    {
+      "name": "Staff (dev, emulator)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}/apps/staff",
+      "args": [
+        "--flavor",
+        "dev",
+        "--dart-define-from-file=../../config/dev.json"
+      ]
+    },
+    {
+      "name": "Customer (dev, USB device)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}/apps/customer",
+      "preLaunchTask": "adb reverse 3000",
+      "args": [
+        "--flavor",
+        "dev",
+        "--dart-define-from-file=../../config/dev-device.json"
+      ]
+    },
+    {
+      "name": "Staff (dev, USB device)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}/apps/staff",
+      "preLaunchTask": "adb reverse 3000",
+      "args": [
+        "--flavor",
+        "dev",
+        "--dart-define-from-file=../../config/dev-device.json"
+      ]
+    }
+  ]
+}
