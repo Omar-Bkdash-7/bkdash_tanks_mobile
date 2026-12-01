@@ -1,0 +1,78 @@
+{
+  "_comment": "Pinned copy of the backend permission catalogue; regenerate with tool/sync_contract.dart, never by hand.",
+  "source": "bkdash_backend/libs/common/src/permissions.ts",
+  "sourceCommit": "bb2223f",
+  "modules": {
+    "users": [
+      "users:manage"
+    ],
+    "inventory": [
+      "inventory:read",
+      "inventory:write",
+      "inventory:adjust"
+    ],
+    "procurement": [
+      "procurement:read",
+      "procurement:write",
+      "procurement:pay"
+    ],
+    "production": [
+      "production:read",
+      "production:write"
+    ],
+    "sales": [
+      "sales:read",
+      "sales:write",
+      "sales:confirm",
+      "sales:pay",
+      "sales:void",
+      "sales:override-credit",
+      "sales:override-price"
+    ],
+    "hr": [
+      "hr:read",
+      "hr:write",
+      "payroll:approve",
+      "payroll:pay"
+    ],
+    "finance": [
+      "finance:read",
+      "finance:write",
+      "rates:write"
+    ],
+    "reports": [
+      "reports:read",
+      "costs:read",
+      "audit:read"
+    ]
+  },
+  "permissions": [
+    "audit:read",
+    "costs:read",
+    "finance:read",
+    "finance:write",
+    "hr:read",
+    "hr:write",
+    "inventory:adjust",
+    "inventory:read",
+    "inventory:write",
+    "payroll:approve",
+    "payroll:pay",
+    "procurement:pay",
+    "procurement:read",
+    "procurement:write",
+    "production:read",
+    "production:write",
+    "rates:write",
+    "reports:read",
+    "sales:confirm",
+    "sales:override-credit",
+    "sales:override-price",
+    "sales:pay",
+    "sales:read",
+    "sales:void",
+    "sales:write",
+    "users:manage"
+  ],
+  "contractVersion": "1.0.0"
+}

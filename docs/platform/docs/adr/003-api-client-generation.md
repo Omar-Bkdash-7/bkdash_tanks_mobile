@@ -3,7 +3,10 @@
 ## Context
 144 routes; hand-written models would drift.
 ## Decision
-Generate DTOs/services from the committed OpenAPI (`../bkdash_backend/docs/openapi/openapi.json`); hand-written Dio interceptors and a `BkdashApi` facade. Generator chosen by the spike criteria.
+Generate DTOs/services from the pinned OpenAPI (`contracts/openapi.json`, copied
+from the backend by `tool/sync_contract.dart`); hand-written Dio interceptors and
+a `BkdashApi` facade. Generator chosen by the spike criteria. The backend remains
+the source of truth; the pinned copy is what CI can see.
 
 Pinned for the hand-written stack: `dio 5.11.1` (SDK ≥2.18.0),
 `freezed 4.0.3` / `json_serializable 6.15.2` / `build_runner 2.17.1` for the

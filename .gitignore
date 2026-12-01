@@ -5,8 +5,15 @@ build/
 .flutter-plugins
 .flutter-plugins-dependencies
 *.iml
-.idea/
-.vscode/
+# IDE project state stays local; only run configurations are shared.
+.idea/*
+!**/.idea/runConfigurations/
+!**/.idea/runConfigurations/*.xml
+# Editor settings: share launch configs and extension recommendations only.
+.vscode/*
+!**/.vscode/launch.json
+!**/.vscode/extensions.json
+!**/.vscode/tasks.json
 coverage/
 doc/api/
 # Write-in-place artefact of tool/size_report.sh
