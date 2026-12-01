@@ -1,43 +1,43 @@
 {
   "@@locale": "ar",
-  "appTitle": "بكداش",
-  "@appTitle": {
+  "app_title": "بكداش",
+  "@app_title": {
     "description": "Application name, shown in the task switcher and the header."
   },
-  "actionRetry": "إعادة المحاولة",
-  "@actionRetry": {
+  "common_actionRetry": "إعادة المحاولة",
+  "@common_actionRetry": {
     "description": "Retry button on a failed load."
   },
-  "actionCancel": "إلغاء",
-  "@actionCancel": {
+  "common_actionCancel": "إلغاء",
+  "@common_actionCancel": {
     "description": "Cancel button, the safe choice in a dialog."
   },
-  "stateLoading": "جارٍ التحميل…",
-  "@stateLoading": {
+  "common_loading": "جارٍ التحميل…",
+  "@common_loading": {
     "description": "Loading placeholder text."
   },
-  "stateEmpty": "لا توجد بيانات بعد",
-  "@stateEmpty": {
+  "common_empty": "لا توجد بيانات بعد",
+  "@common_empty": {
     "description": "Empty list state."
   },
-  "stateOffline": "لا يوجد اتصال بالإنترنت",
-  "@stateOffline": {
+  "common_offline": "لا يوجد اتصال بالإنترنت",
+  "@common_offline": {
     "description": "Offline banner."
   },
-  "stateForbidden": "لا تملك صلاحية لهذا الإجراء",
-  "@stateForbidden": {
+  "common_forbidden": "لا تملك صلاحية لهذا الإجراء",
+  "@common_forbidden": {
     "description": "403 state."
   },
-  "errorUnexpected": "حدث خطأ غير متوقع",
-  "@errorUnexpected": {
+  "error_unexpected": "حدث خطأ غير متوقع",
+  "@error_unexpected": {
     "description": "Generic error headline."
   },
-  "errorUnknownCode": "تعذر عرض هذه الرسالة، راجع الدعم",
-  "@errorUnknownCode": {
+  "error_unknownCode": "تعذر عرض هذه الرسالة، راجع الدعم",
+  "@error_unknownCode": {
     "description": "Shown when the server sends an error code this build does not know."
   },
-  "errorSupportCode": "رمز المتابعة: {code}",
-  "@errorSupportCode": {
+  "error_supportCode": "رمز المتابعة: {code}",
+  "@error_supportCode": {
     "description": "The correlation id shown under an error message.",
     "placeholders": {
       "code": {
@@ -46,28 +46,28 @@
       }
     }
   },
-  "errorNetwork": "تعذر الاتصال بالخادم",
-  "@errorNetwork": {
+  "error_network": "تعذر الاتصال بالخادم",
+  "@error_network": {
     "description": "Shown for a network failure, before the user retries."
   },
-  "errorTimeout": "انتهت مهلة الاتصال، أعد المحاولة",
-  "@errorTimeout": {
+  "error_timeout": "انتهت مهلة الاتصال، أعد المحاولة",
+  "@error_timeout": {
     "description": "Shown when the server did not answer in time."
   },
-  "errorUnauthorized": "انتهت الجلسة، سجّل الدخول من جديد",
-  "@errorUnauthorized": {
+  "error_unauthorized": "انتهت الجلسة، سجّل الدخول من جديد",
+  "@error_unauthorized": {
     "description": "Shown when the session can no longer be refreshed."
   },
-  "errorRateLimited": "محاولات كثيرة، انتظر قليلاً",
-  "@errorRateLimited": {
+  "error_rateLimited": "محاولات كثيرة، انتظر قليلاً",
+  "@error_rateLimited": {
     "description": "Shown when the server throttles the client."
   },
-  "timeJustNow": "الآن",
-  "@timeJustNow": {
+  "time_justNow": "الآن",
+  "@time_justNow": {
     "description": "Relative time under a minute."
   },
-  "timeMinutesAgo": "{count, plural, =0{الآن} one{قبل دقيقة} two{قبل دقيقتين} few{قبل {count} دقائق} many{قبل {count} دقيقة} other{قبل {count} دقيقة}}",
-  "@timeMinutesAgo": {
+  "time_minutesAgo": "{count, plural, =0{الآن} one{قبل دقيقة} two{قبل دقيقتين} few{قبل {count} دقائق} many{قبل {count} دقيقة} other{قبل {count} دقيقة}}",
+  "@time_minutesAgo": {
     "description": "Relative time in minutes; Arabic has six plural forms.",
     "placeholders": {
       "count": {
@@ -75,8 +75,8 @@
       }
     }
   },
-  "timeHoursAgo": "{count, plural, =0{الآن} one{قبل ساعة} two{قبل ساعتين} few{قبل {count} ساعات} many{قبل {count} ساعة} other{قبل {count} ساعة}}",
-  "@timeHoursAgo": {
+  "time_hoursAgo": "{count, plural, =0{الآن} one{قبل ساعة} two{قبل ساعتين} few{قبل {count} ساعات} many{قبل {count} ساعة} other{قبل {count} ساعة}}",
+  "@time_hoursAgo": {
     "description": "Relative time in hours, only used under 24 hours.",
     "placeholders": {
       "count": {
@@ -84,8 +84,8 @@
       }
     }
   },
-  "timeYesterday": "أمس",
-  "@timeYesterday": {
+  "time_yesterday": "أمس",
+  "@time_yesterday": {
     "description": "Relative day for an event exactly one business day ago."
   }
 }
