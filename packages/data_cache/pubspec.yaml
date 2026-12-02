@@ -10,7 +10,20 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  drift: ^2.35.4
   bkdash_core:
     path: ../core
   bkdash_money:
     path: ../money
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  # The table classes are generated, never hand-written (ADR-001 pins the
+  # versions). `flutter pub run build_runner build` regenerates them, and CI
+  # fails when the committed file differs from a fresh run.
+  build_runner: ^2.4.0
+  drift_dev: ^2.35.3
+  # Test-only: the migration test writes a v1 file with the raw driver, so it
+  # does not depend on the code it is checking.
+  sqlite3: ^3.0.0

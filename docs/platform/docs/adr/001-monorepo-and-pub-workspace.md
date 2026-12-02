@@ -48,12 +48,17 @@ None of these is added by P1.1 except the lints; the tasks that need them add th
 | HTTP | `dio` | 5.11.1 | ≥2.18.0 |
 | Models | `freezed` / `freezed_annotation` | 4.0.3 / 3.1.0 | ≥3.13.0 |
 | JSON | `json_annotation` / `json_serializable` | 4.12.0 / 6.15.2 | ^3.9.0 / ^3.12.0 |
-| Codegen | `build_runner` | 2.17.1 | ^3.11.0 |
+| Codegen | `build_runner` | 2.16.1 | ^3.11.0 |
 | Database | `drift` / `drift_flutter` / `drift_dev` | 2.35.4 / 0.3.1 / 2.35.3 | ≥3.10.0 |
 | Secure storage | `flutter_secure_storage` | 11.2.0 | ≥3.8.0 |
 | Decimal | `decimal` | 3.2.7 | ≥3.3.0 |
 | Formatting | `intl` | 0.20.3 | ^3.9.0 |
 | Test doubles | `mocktail` | 1.0.5 | ≥2.12.0 |
+
+`build_runner` is the one pin that moved: 2.17.1 needs `analyzer ^14.3.0`, and
+the `test 1.31.1` this workspace keeps (the version `flutter_test` pairs with,
+see P1.7) caps `analyzer` below 14. P2.6 resolved to 2.16.1, which generates the
+same drift code; the pin moves when `test` does, in its own change.
 
 `golden_toolkit` is **discontinued** on pub.dev — P1.7 uses the `flutter_test`
 golden matchers plus a small helper of our own instead.
