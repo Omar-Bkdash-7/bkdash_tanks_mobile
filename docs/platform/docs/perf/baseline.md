@@ -48,7 +48,7 @@ Budget from `design/07`: first frame under 2 s on the reference device
 (cold start, mid-range Android). This line stays "pending" until a device
 exists; CI cannot measure it either (runners have no GPU device).
 
-## Coverage baseline (2026-11-30)
+## Coverage baseline (2026-12-02)
 
 Line coverage, enforced in CI with the floors of `design/08`:
 
@@ -56,11 +56,12 @@ Line coverage, enforced in CI with the floors of `design/08`:
 |---|---:|---:|---:|---:|
 | `packages/core` | 263 | 263 | 100.0 | 95 |
 | `packages/money` | 167 | 166 | 99.4 | 95 |
-| `packages/l10n` | 236 | 235 | 99.6 | 85 |
-| `packages/testing` | 72 | 72 | 100.0 | 85 |
+| `packages/l10n` | 252 | 235 | 93.3 | 85 |
+| `packages/testing` | 87 | 87 | 100.0 | 85 |
+| `packages/design_system` | 986 | 972 | 98.6 | 85 |
 | `packages/api_client` | 108 | 108 | 100.0 | 85 |
-| `apps/customer` | 19 | 19 | 100.0 | 80 |
-| `apps/staff` | 19 | 19 | 100.0 | 80 |
+| `apps/customer` | 20 | 20 | 100.0 | 80 |
+| `apps/staff` | 20 | 20 | 100.0 | 80 |
 
 The floors are deliberately below the current numbers: they catch a drop, not a
 style. They rise with P2.1 (the generated client) and with each feature task that

@@ -1,5 +1,6 @@
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_customer/app/app.dart';
+import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,6 +18,16 @@ void main() {
 
     expect(environmentBanners(tester).single.message, 'DEV');
     expect(find.textContaining('api.bkdash.example'), findsOneWidget);
+  });
+
+  testWidgets('the shared customer theme is applied', (tester) async {
+    await tester.pumpWidget(BkdashCustomerApp(config: configFor('dev')));
+
+    final context = tester.element(find.text('Bkdash customer'));
+    final theme = Theme.of(context);
+    expect(theme.extension<BkdColors>(), isNotNull);
+    expect(theme.textTheme.bodyMedium!.fontFamily, BkdTypography.fontFamily);
+    expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).darkTheme, isNotNull);
   });
 
   testWidgets('a staging build is badged, a production build is not', (tester) async {

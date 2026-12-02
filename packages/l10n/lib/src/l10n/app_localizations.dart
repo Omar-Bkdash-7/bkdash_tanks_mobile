@@ -135,6 +135,48 @@ abstract class AppLocalizations {
   /// **'لا تملك صلاحية لهذا الإجراء'**
   String get common_forbidden;
 
+  /// Clear the search field.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح'**
+  String get common_actionClear;
+
+  /// Search field placeholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث'**
+  String get common_searchHint;
+
+  /// Placeholder for the typed reason in a destructive-action dialog.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب السبب'**
+  String get common_reasonHint;
+
+  /// Validation message when the typed reason is too short.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب سببًا من {min} أحرف على الأقل'**
+  String common_reasonRequired(int min);
+
+  /// Footer action for a paged list.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل المزيد'**
+  String get common_loadMore;
+
+  /// Footer note when a paged list has no more pages.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مزيد من العناصر'**
+  String get common_noMore;
+
+  /// The next step shown in a 403 state.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب من المسؤول منحك الصلاحية'**
+  String get common_askAdmin;
+
   /// Generic error headline.
   ///
   /// In ar, this message translates to:

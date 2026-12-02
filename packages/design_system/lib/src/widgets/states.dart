@@ -1,0 +1,369 @@
+import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_l10n/bkdash_l10n.dart';
+import 'package:flutter/material.dart';
+
+import '../tokens/bkd_colors.dart';
+import '../tokens/bkd_tokens.dart';
+import 'buttons.dart';
+
+/// A calm empty state with an optional next action.
+class BkdEmptyState extends StatelessWidget {
+  const BkdEmptyState({
+    super.key,
+    this.title,
+    this.message,
+    this.icon = Icons.inbox_outlined,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String? title;
+  final String? message;
+  final IconData icon;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return _StateLayout(
+      icon: icon,
+      title: title ?? AppLocalizations.of(context).common_empty,
+      message: message,
+      actionLabel: actionLabel,
+      onAction: onAction,
+    );
+  }
+}
+
+/// A load failure with a retry and the support code the server sent.
+class BkdErrorState extends StatelessWidget {
+  const BkdErrorState({
+    super.key,
+    this.title,
+    this.message,
+    this.supportCode,
+    this.onRetry,
+    this.icon = Icons.error_outline,
+  });
+
+  final String? title;
+  final String? message;
+  final String? supportCode;
+  final VoidCallback? onRetry;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _StateLayout(
+      icon: icon,
+      title: title ?? l10n.error_unexpected,
+      message: message,
+      supportCode: supportCode == null ? null : l10n.error_supportCode(supportCode!),
+      actionLabel: onRetry == null ? null : l10n.common_actionRetry,
+      onAction: onRetry,
+    );
+  }
+}
+
+/// No connection; retrying is the only action that can help.
+class BkdOfflineState extends StatelessWidget {
+  const BkdOfflineState({super.key, this.message, this.onRetry});
+
+  final String? message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BkdErrorState(
+      icon: Icons.wifi_off,
+      title: l10n.common_offline,
+      message: message ?? l10n.error_network,
+      onRetry: onRetry,
+    );
+  }
+}
+
+/// Authenticated but not allowed; the only next step is asking an administrator.
+class BkdForbiddenState extends StatelessWidget {
+  const BkdForbiddenState({super.key, this.message});
+
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BkdErrorState(
+      icon: Icons.lock_outline,
+      title: l10n.common_forbidden,
+      message: message ?? l10n.common_askAdmin,
+    );
+  }
+}
+
+/// A placeholder block that keeps the final layout from jumping.
+class BkdSkeleton extends StatefulWidget {
+  const BkdSkeleton({super.key, this.width, this.height = 16, this.borderRadius});
+
+  final double? width;
+  final double height;
+  final BorderRadius? borderRadius;
+
+  @override
+  State<BkdSkeleton> createState() => _BkdSkeletonState();
+}
+
+class _BkdSkeletonState extends State<BkdSkeleton> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: BkdMotion.slow,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.repeat(reverse: true);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (BkdMotion.reduced(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = BkdColors.of(context);
+    final color = BkdMotion.reduced(context)
+        ? colors.skeletonBase
+        : Color.lerp(colors.skeletonBase, colors.skeletonHighlight, _controller.value)!;
+
+    return Container(
+      width: widget.width,
+      height: widget.height,
+      decoration: BoxDecoration(color: color, borderRadius: widget.borderRadius ?? BkdRadii.smAll),
+    );
+  }
+}
+
+/// A column of skeleton rows for a first load.
+class BkdSkeletonList extends StatelessWidget {
+  const BkdSkeletonList({
+    super.key,
+    this.itemCount = 6,
+    this.itemHeight = 56,
+    this.padding = const EdgeInsets.all(BkdSpacing.md),
+  });
+
+  final int itemCount;
+  final double itemHeight;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: padding,
+      child: Column(
+        children: [
+          for (var index = 0; index < itemCount; index++) ...[
+            BkdSkeleton(height: itemHeight, borderRadius: BkdRadii.mdAll),
+            if (index != itemCount - 1) const SizedBox(height: BkdSpacing.sm),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The state every async screen renders through.
+sealed class BkdAsyncState<T> {
+  const BkdAsyncState();
+}
+
+final class BkdAsyncData<T> extends BkdAsyncState<T> {
+  const BkdAsyncData(this.value, {this.stale = false});
+
+  final T value;
+
+  /// The value is from cache and a refresh is in flight; keep it visible.
+  final bool stale;
+}
+
+final class BkdAsyncLoading<T> extends BkdAsyncState<T> {
+  const BkdAsyncLoading({this.skeleton});
+
+  /// A screen-specific skeleton; the default is [BkdSkeletonList].
+  final Widget? skeleton;
+}
+
+final class BkdAsyncEmpty<T> extends BkdAsyncState<T> {
+  const BkdAsyncEmpty({this.title, this.message, this.actionLabel, this.onAction});
+
+  final String? title;
+  final String? message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+}
+
+final class BkdAsyncFailure<T> extends BkdAsyncState<T> {
+  const BkdAsyncFailure(this.failure, {this.onRetry});
+
+  final AppFailure failure;
+  final VoidCallback? onRetry;
+}
+
+final class BkdAsyncOffline<T> extends BkdAsyncState<T> {
+  const BkdAsyncOffline({this.onRetry});
+
+  final VoidCallback? onRetry;
+}
+
+final class BkdAsyncForbidden<T> extends BkdAsyncState<T> {
+  const BkdAsyncForbidden({this.message});
+
+  final String? message;
+}
+
+/// Renders the five async states with one layout and one error vocabulary.
+class BkdAsyncView<T> extends StatelessWidget {
+  const BkdAsyncView({
+    super.key,
+    required this.state,
+    required this.builder,
+    this.skeleton,
+    this.padding = const EdgeInsets.all(BkdSpacing.md),
+  });
+
+  final BkdAsyncState<T> state;
+  final Widget Function(BuildContext context, T value) builder;
+  final Widget? skeleton;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (state) {
+      BkdAsyncData<T>(:final value, :final stale) => Stack(
+        children: [
+          builder(context, value),
+          if (stale)
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: LinearProgressIndicator(minHeight: 2),
+            ),
+        ],
+      ),
+      BkdAsyncLoading<T>(:final skeleton) => Padding(
+        padding: padding,
+        child: skeleton ?? this.skeleton ?? const BkdSkeletonList(),
+      ),
+      BkdAsyncEmpty<T>(:final title, :final message, :final actionLabel, :final onAction) =>
+        Padding(
+          padding: padding,
+          child: BkdEmptyState(
+            title: title,
+            message: message,
+            actionLabel: actionLabel,
+            onAction: onAction,
+          ),
+        ),
+      BkdAsyncFailure<T>(:final failure, :final onRetry) => Padding(
+        padding: padding,
+        child: BkdErrorState(
+          message: failure.message,
+          supportCode: failure.correlationId,
+          onRetry: onRetry,
+        ),
+      ),
+      BkdAsyncOffline<T>(:final onRetry) => Padding(
+        padding: padding,
+        child: BkdOfflineState(onRetry: onRetry),
+      ),
+      BkdAsyncForbidden<T>(:final message) => Padding(
+        padding: padding,
+        child: BkdForbiddenState(message: message),
+      ),
+    };
+  }
+}
+
+class _StateLayout extends StatelessWidget {
+  const _StateLayout({
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.supportCode,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? message;
+  final String? supportCode;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(BkdSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // The halo keeps the empty page calm: the icon sits on a tinted
+            // circle instead of floating in the middle of nothing.
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(color: scheme.surfaceContainerHigh, shape: BoxShape.circle),
+              child: Icon(icon, size: 30, color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: BkdSpacing.md),
+            Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+            if (message != null) ...[
+              const SizedBox(height: BkdSpacing.xs),
+              Text(
+                message!,
+                style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                textAlign: TextAlign.center,
+              ),
+            ],
+            if (supportCode != null) ...[
+              const SizedBox(height: BkdSpacing.xs),
+              Text(
+                supportCode!,
+                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                textAlign: TextAlign.center,
+              ),
+            ],
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: BkdSpacing.md),
+              BkdButton(
+                label: actionLabel!,
+                onPressed: onAction,
+                variant: BkdButtonVariant.secondary,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
