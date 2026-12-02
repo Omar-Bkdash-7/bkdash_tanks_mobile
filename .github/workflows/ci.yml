@@ -7,6 +7,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      update_goldens:
+        description: "Re-render the design-system goldens on Linux and upload them"
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -120,6 +125,37 @@ jobs:
           path: |
             packages/*/coverage/lcov.info
             apps/*/coverage/lcov.info
+          if-no-files-found: error
+
+  # Goldens are compared byte-for-byte, so they are rendered on one reference
+  # platform: this runner. A Windows or macOS checkout uses the same code but a
+  # different rasteriser, which is why this job — not a laptop — is where the
+  # images are made. Dispatch it with update_goldens=true, download the
+  # `goldens` artifact and commit it.
+  goldens:
+    name: Regenerate goldens (Linux)
+    if: github.event_name == 'workflow_dispatch' && inputs.update_goldens
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Resolve the workspace
+        run: flutter pub get
+
+      - name: Render the golden matrix
+        run: cd packages/design_system && flutter test --update-goldens test/golden_test.dart
+
+      - name: Upload the goldens
+        uses: actions/upload-artifact@v4
+        with:
+          name: goldens
+          path: packages/design_system/test/goldens/*.png
           if-no-files-found: error
 
   android:
