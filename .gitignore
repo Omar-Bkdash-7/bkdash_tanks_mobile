@@ -45,3 +45,6 @@ config/local.json
 # OS noise
 .DS_Store
 Thumbs.db
+
+# Local task prompts: kept on disk, never in the repository.
+docs/platform/docs/prompts/
