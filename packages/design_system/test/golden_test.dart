@@ -57,80 +57,88 @@ void main() {
                 states: 1620,
               );
 
-        testWidgets('overview $suffix', (tester) async {
-          await _pumpSheet(
-            tester,
-            _DashboardSheet(height: heights.overview),
-            locale: locale,
-            brightness: brightness,
-            textScale: scale,
-            height: heights.overview,
-          );
-          await expectLater(
-            find.byKey(_goldenKey),
-            matchesGoldenFile('goldens/overview_$suffix.png'),
-          );
-        });
-
-        testWidgets('foundations $suffix', (tester) async {
-          await _pumpSheet(
-            tester,
-            _FoundationsSheet(height: heights.foundations),
-            locale: locale,
-            brightness: brightness,
-            textScale: scale,
-            height: heights.foundations,
-          );
-          await expectLater(
-            find.byKey(_goldenKey),
-            matchesGoldenFile('goldens/foundations_$suffix.png'),
-          );
-        });
-
-        testWidgets('controls $suffix', (tester) async {
-          await _pumpSheet(
-            tester,
-            _ControlsSheet(height: heights.controls),
-            locale: locale,
-            brightness: brightness,
-            textScale: scale,
-            height: heights.controls,
-          );
-          await expectLater(
-            find.byKey(_goldenKey),
-            matchesGoldenFile('goldens/controls_$suffix.png'),
-          );
-        });
-
-        testWidgets('data $suffix', (tester) async {
-          await _pumpSheet(
-            tester,
-            _DataSheet(height: heights.data),
-            locale: locale,
-            brightness: brightness,
-            textScale: scale,
-            height: heights.data,
-          );
-          await expectLater(find.byKey(_goldenKey), matchesGoldenFile('goldens/data_$suffix.png'));
-        });
-
-        testWidgets('states $suffix', (tester) async {
-          await _pumpSheet(
-            tester,
-            _StatesSheet(height: heights.states, scale: scale),
-            locale: locale,
-            brightness: brightness,
-            textScale: scale,
-            height: heights.states,
-          );
-          await expectLater(
-            find.byKey(_goldenKey),
-            matchesGoldenFile('goldens/states_$suffix.png'),
-          );
-        });
+        _sheetTest(
+          name: 'overview',
+          suffix: suffix,
+          height: heights.overview,
+          locale: locale,
+          brightness: brightness,
+          textScale: scale,
+          build: (height) => _DashboardSheet(height: height),
+        );
+        _sheetTest(
+          name: 'foundations',
+          suffix: suffix,
+          height: heights.foundations,
+          locale: locale,
+          brightness: brightness,
+          textScale: scale,
+          build: (height) => _FoundationsSheet(height: height),
+        );
+        _sheetTest(
+          name: 'controls',
+          suffix: suffix,
+          height: heights.controls,
+          locale: locale,
+          brightness: brightness,
+          textScale: scale,
+          build: (height) => _ControlsSheet(height: height),
+        );
+        _sheetTest(
+          name: 'data',
+          suffix: suffix,
+          height: heights.data,
+          locale: locale,
+          brightness: brightness,
+          textScale: scale,
+          build: (height) => _DataSheet(height: height),
+        );
+        _sheetTest(
+          name: 'states',
+          suffix: suffix,
+          height: heights.states,
+          locale: locale,
+          brightness: brightness,
+          textScale: scale,
+          build: (height) => _StatesSheet(height: height, scale: scale),
+        );
       }
     }
   }
+}
+
+/// Golden bytes are only reproducible on one rasteriser, so the comparison
+/// runs on the Linux runner CI uses (`.github/workflows/ci.yml`, job
+/// `goldens`, which is also how the images are made). Elsewhere the same sheet
+/// is still built and laid out — an overflow or an exception fails the run —
+/// but the pixels are not compared, because a Windows or macOS Skia writes a
+/// different file for the same tree.
+final _comparesGoldens = Platform.isLinux;
+
+void _sheetTest({
+  required String name,
+  required String suffix,
+  required double height,
+  required Locale locale,
+  required Brightness brightness,
+  required double textScale,
+  required Widget Function(double height) build,
+}) {
+  testWidgets('$name $suffix${_comparesGoldens ? '' : ' (layout only)'}', (tester) async {
+    await _pumpSheet(
+      tester,
+      build(height),
+      locale: locale,
+      brightness: brightness,
+      textScale: textScale,
+      height: height,
+    );
+    if (_comparesGoldens) {
+      await expectLater(find.byKey(_goldenKey), matchesGoldenFile('goldens/${name}_$suffix.png'));
+    } else {
+      expect(tester.takeException(), isNull);
+    }
+  });
 }
 
 /// The measured sheet heights at text scale 1.0 and 1.3.

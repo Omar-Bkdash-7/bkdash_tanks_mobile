@@ -160,3 +160,19 @@ Use Flutter's built-in `matchesGoldenFile` with `flutter test --update-goldens`.
 CI-tagging, which the built-in runner now covers with `--tags`. Arabic text
 needs a font that is bundled with the test, which is exactly the work P2.5 does
 when the first component exists — a golden of the empty app proves nothing.
+
+**The bytes belong to one platform.** The same tree rendered by Windows and by
+Linux Skia produces different PNGs, so the committed images are the Linux ones
+the CI runner produces. Regenerate them with the `ci.yml` workflow (Actions →
+run workflow → `update_goldens`), then download the `goldens` artifact over
+`packages/design_system/test/goldens`. Locally, `flutter test` still builds and
+lays out every sheet on any host — a overflow or an exception fails — but only
+the Linux run compares pixels; elsewhere the test name carries `(layout only)`.
+Do not "fix" a golden by regenerating it on a laptop: the artifact is the only
+sanctioned source.
+
+Two things in the test provide determinism rather than depend on the host: the
+IBM Plex faces and the Material icon font are files under the package (the
+latter under `test/assets`, with its licence), not lookups in the SDK cache —
+the Linux SDK has no `artifacts/material_fonts`, and a missing icon font makes
+every icon a box.
