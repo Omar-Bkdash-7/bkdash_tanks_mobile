@@ -16,6 +16,7 @@ workspace:
   - packages/api_client
   - packages/auth
   - packages/design_system
+  - packages/design_system/example
   - packages/data_cache
   - packages/observability
   - packages/testing

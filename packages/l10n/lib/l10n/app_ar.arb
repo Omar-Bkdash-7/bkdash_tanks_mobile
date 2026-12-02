@@ -28,6 +28,40 @@
   "@common_forbidden": {
     "description": "403 state."
   },
+  "common_actionClear": "مسح",
+  "@common_actionClear": {
+    "description": "Clear the search field."
+  },
+  "common_searchHint": "بحث",
+  "@common_searchHint": {
+    "description": "Search field placeholder."
+  },
+  "common_reasonHint": "اكتب السبب",
+  "@common_reasonHint": {
+    "description": "Placeholder for the typed reason in a destructive-action dialog."
+  },
+  "common_reasonRequired": "اكتب سببًا من {min} أحرف على الأقل",
+  "@common_reasonRequired": {
+    "description": "Validation message when the typed reason is too short.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "common_loadMore": "تحميل المزيد",
+  "@common_loadMore": {
+    "description": "Footer action for a paged list."
+  },
+  "common_noMore": "لا مزيد من العناصر",
+  "@common_noMore": {
+    "description": "Footer note when a paged list has no more pages."
+  },
+  "common_askAdmin": "اطلب من المسؤول منحك الصلاحية",
+  "@common_askAdmin": {
+    "description": "The next step shown in a 403 state."
+  },
   "error_unexpected": "حدث خطأ غير متوقع",
   "@error_unexpected": {
     "description": "Generic error headline."

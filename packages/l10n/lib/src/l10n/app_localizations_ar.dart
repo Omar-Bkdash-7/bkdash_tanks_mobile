@@ -31,6 +31,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_forbidden => 'لا تملك صلاحية لهذا الإجراء';
 
   @override
+  String get common_actionClear => 'مسح';
+
+  @override
+  String get common_searchHint => 'بحث';
+
+  @override
+  String get common_reasonHint => 'اكتب السبب';
+
+  @override
+  String common_reasonRequired(int min) {
+    return 'اكتب سببًا من $min أحرف على الأقل';
+  }
+
+  @override
+  String get common_loadMore => 'تحميل المزيد';
+
+  @override
+  String get common_noMore => 'لا مزيد من العناصر';
+
+  @override
+  String get common_askAdmin => 'اطلب من المسؤول منحك الصلاحية';
+
+  @override
   String get error_unexpected => 'حدث خطأ غير متوقع';
 
   @override

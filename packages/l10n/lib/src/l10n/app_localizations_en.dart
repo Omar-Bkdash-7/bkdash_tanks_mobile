@@ -31,6 +31,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_forbidden => 'You do not have permission for this action';
 
   @override
+  String get common_actionClear => 'Clear';
+
+  @override
+  String get common_searchHint => 'Search';
+
+  @override
+  String get common_reasonHint => 'Write the reason';
+
+  @override
+  String common_reasonRequired(int min) {
+    return 'Enter a reason of at least $min characters';
+  }
+
+  @override
+  String get common_loadMore => 'Load more';
+
+  @override
+  String get common_noMore => 'No more items';
+
+  @override
+  String get common_askAdmin => 'Ask an administrator for access';
+
+  @override
   String get error_unexpected => 'Something went wrong';
 
   @override

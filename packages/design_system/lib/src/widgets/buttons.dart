@@ -1,0 +1,178 @@
+import 'dart:async';
+
+import 'package:bkdash_l10n/bkdash_l10n.dart';
+import 'package:flutter/material.dart';
+
+import '../tokens/bkd_tokens.dart';
+
+/// The three button intents; the colour is the theme's job.
+enum BkdButtonVariant { primary, secondary, destructive }
+
+/// A button with the product's three intents and a loading state that cannot
+/// be tapped twice.
+class BkdButton extends StatelessWidget {
+  const BkdButton({
+    super.key,
+    required this.label,
+    this.onPressed,
+    this.variant = BkdButtonVariant.primary,
+    this.icon,
+    this.loading = false,
+    this.expand = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final BkdButtonVariant variant;
+  final IconData? icon;
+
+  /// While true the action is disabled and a spinner replaces the icon.
+  final bool loading;
+
+  /// Stretch to the width of the parent (the usual primary action on a phone).
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final effectiveOnPressed = loading ? null : onPressed;
+    final child = _ButtonContent(label: label, icon: icon, loading: loading);
+
+    final button = switch (variant) {
+      BkdButtonVariant.primary => FilledButton(onPressed: effectiveOnPressed, child: child),
+      BkdButtonVariant.secondary => OutlinedButton(onPressed: effectiveOnPressed, child: child),
+      BkdButtonVariant.destructive => FilledButton(
+        onPressed: effectiveOnPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: scheme.error,
+          foregroundColor: scheme.onError,
+          disabledBackgroundColor: scheme.error.withValues(alpha: 0.38),
+          disabledForegroundColor: scheme.onError.withValues(alpha: 0.6),
+        ),
+        child: child,
+      ),
+    };
+
+    return expand ? SizedBox(width: double.infinity, child: button) : button;
+  }
+}
+
+/// A button for a write that must not be submitted twice.
+///
+/// It ignores taps while the future is running, shows a spinner, then a check
+/// for [resetAfter] so the user sees that the action landed. If the future
+/// throws, the button returns to its normal state and [onError] receives the
+/// error; the screen decides whether to show a snackbar or a banner.
+class BkdIdempotentButton extends StatefulWidget {
+  const BkdIdempotentButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.variant = BkdButtonVariant.primary,
+    this.icon,
+    this.completedLabel,
+    this.completedIcon = Icons.check,
+    this.resetAfter = const Duration(seconds: 2),
+    this.onError,
+    this.expand = false,
+  });
+
+  final String label;
+  final Future<void> Function()? onPressed;
+  final BkdButtonVariant variant;
+  final IconData? icon;
+  final String? completedLabel;
+  final IconData completedIcon;
+  final Duration resetAfter;
+  final ValueChanged<Object>? onError;
+  final bool expand;
+
+  @override
+  State<BkdIdempotentButton> createState() => _BkdIdempotentButtonState();
+}
+
+class _BkdIdempotentButtonState extends State<BkdIdempotentButton> {
+  bool _inFlight = false;
+  bool _completed = false;
+  Timer? _reset;
+
+  Future<void> _handle() async {
+    final callback = widget.onPressed;
+    if (callback == null || _inFlight || _completed) return;
+
+    setState(() => _inFlight = true);
+    try {
+      await callback();
+      if (!mounted) return;
+      setState(() {
+        _inFlight = false;
+        _completed = true;
+      });
+      _reset?.cancel();
+      _reset = Timer(widget.resetAfter, () {
+        if (mounted) setState(() => _completed = false);
+      });
+    } catch (error) {
+      if (mounted) setState(() => _inFlight = false);
+      widget.onError?.call(error);
+    }
+  }
+
+  @override
+  void dispose() {
+    _reset?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BkdButton(
+      label: _completed ? (widget.completedLabel ?? widget.label) : widget.label,
+      icon: _completed ? widget.completedIcon : widget.icon,
+      loading: _inFlight,
+      onPressed: widget.onPressed == null ? null : _handle,
+      variant: widget.variant,
+      expand: widget.expand,
+    );
+  }
+}
+
+class _ButtonContent extends StatelessWidget {
+  const _ButtonContent({required this.label, this.icon, required this.loading});
+
+  final String label;
+  final IconData? icon;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              semanticsLabel: AppLocalizations.of(context).common_loading,
+            ),
+          ),
+          const SizedBox(width: BkdSpacing.xs),
+          Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+        ],
+      );
+    }
+
+    if (icon == null) return Text(label, overflow: TextOverflow.ellipsis);
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 18),
+        const SizedBox(width: BkdSpacing.xs),
+        Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+      ],
+    );
+  }
+}

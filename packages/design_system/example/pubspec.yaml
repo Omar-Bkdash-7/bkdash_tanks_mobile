@@ -1,0 +1,22 @@
+name: bkdash_design_system_gallery
+description: Runnable gallery of the Bkdash design system, used for reviews and goldens.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  bkdash_design_system:
+    path: ..
+  bkdash_l10n:
+    path: ../../l10n
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

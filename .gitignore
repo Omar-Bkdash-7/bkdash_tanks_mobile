@@ -15,6 +15,9 @@ build/
 !**/.vscode/extensions.json
 !**/.vscode/tasks.json
 coverage/
+# Golden-test diff artefacts (test/failures/<name>_testImage.png) are regenerated
+# on every mismatch; they are debugging output, not fixtures.
+test/failures/
 doc/api/
 # Write-in-place artefact of tool/size_report.sh
 size-report.md
