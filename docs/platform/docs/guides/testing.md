@@ -141,20 +141,22 @@ To change the numbers, regenerate the JSON from a compiled backend checkout
 
 ## Not in the kit yet
 
-Tracked in `tasks/p1.md` (P1.7) and pulled in when the thing they need exists:
+The P1.7 items that needed a later dependency were re-scoped on 2026-12-02 to
+the task that supplies it; that task carries the follow-up so the work is not
+lost:
 
-| Missing | Needs |
-|---|---|
-| `pumpApp` (providers, locale, direction, text scale) | the provider graph from P2.x |
-| Golden helpers (ar/en × light/dark × 1.0/1.3) | design-system components (P1.8); see the decision below |
-| In-memory secure storage | `bkdash_auth` secure storage (P2.2) |
-| Fixtures from OpenAPI examples | the generated models (P2.1) |
-| `integration_test` harness with role-based login | staging deployment and accounts |
+| Missing | Owner | Needs |
+|---|---|---|
+| `pumpApp` (providers, locale, direction, text scale) | P2.2, extended in P2.4 | the Dio/config provider graph, then session overrides |
+| Golden helpers (ar/en × light/dark × 1.0/1.3) | P2.5 | design-system components and the bundled font; see the decision below |
+| In-memory secure storage | P2.4 | the real `bkdash_auth` secure store to sit beside |
+| Fixtures from OpenAPI examples | P2.1 | the generated models |
+| `integration_test` harness with role-based login | P0.9 | staging deployment, seeded accounts and deterministic OTP retrieval |
 
 ### Golden library decision
 
 Use Flutter's built-in `matchesGoldenFile` with `flutter test --update-goldens`.
 `golden_toolkit` is discontinued, and `alchemist`'s value is its font loading and
 CI-tagging, which the built-in runner now covers with `--tags`. Arabic text
-needs a font that is bundled with the test, which is exactly the work P1.8 does
+needs a font that is bundled with the test, which is exactly the work P2.5 does
 when the first component exists — a golden of the empty app proves nothing.
