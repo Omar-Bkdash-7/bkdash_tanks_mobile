@@ -58,6 +58,15 @@ jobs:
       - name: Package boundaries
         run: dart run tool/check_boundaries.dart
 
+      # The Drift table classes are generated (design/02). CI regenerates them
+      # and fails on a difference, so a hand edit of the committed file cannot
+      # pass review by looking plausible.
+      - name: Drift code generation is up to date
+        run: |
+          cd packages/data_cache
+          dart run build_runner build
+          git diff --exit-code -- lib
+
       # design/05: no binary float may reach a money path. A custom analyzer
       # plugin is not worth its weight yet, so the rule is a scan that fails the
       # pull request.
@@ -109,12 +118,15 @@ jobs:
           # package:floor — the floors of design/08, measured today (see
           # docs/platform/docs/perf/baseline.md); a drop below them fails the pull request.
           run() {
-            echo "::group::$1 (floor $2 %)"
-            (cd "$1" && flutter test --coverage && dart run ../../tool/check_coverage.dart coverage/lcov.info "$2")
+            echo "::group::$1 (floor $2 %, excluding ${3:-nothing})"
+            (cd "$1" && flutter test --coverage && dart run ../../tool/check_coverage.dart coverage/lcov.info "$2" ${3:+--exclude="$3"})
             echo "::endgroup::"
           }
           run packages/api_client 85
           run packages/design_system 85
+          # drift's generated table plumbing is not code anyone wrote; counting
+          # it would hide the coverage of the cache itself.
+          run packages/data_cache 85 .g.dart
           run apps/customer 80
           run apps/staff 80
 
