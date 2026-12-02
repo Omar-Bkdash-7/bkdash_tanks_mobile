@@ -65,6 +65,10 @@ jobs:
         run: |
           cd packages/data_cache
           dart run build_runner build
+          # The generator writes its own 80-column layout; the committed file is
+          # in the repository's 100-column one, so format before comparing or
+          # the check fails on line breaks and nothing else.
+          dart format lib
           git diff --exit-code -- lib
 
       # design/05: no binary float may reach a money path. A custom analyzer
