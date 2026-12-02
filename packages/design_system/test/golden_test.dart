@@ -179,28 +179,18 @@ Future<void> _loadFamily(String family, List<String> files) async {
 }
 
 /// Loads the real Material icon font; the test runner otherwise substitutes
-/// Ahem and every icon in the goldens is a box. The font ships with the SDK,
-/// beside the Dart executable that is running the test.
+/// Ahem and every icon in the goldens is a box.
+///
+/// The font is a copy of the one the SDK ships, kept under `test/assets` on
+/// purpose: the Linux SDK cache does not always carry `artifacts/material_fonts`
+/// (CI failed the whole sheet on that), and a font found by walking the SDK
+/// directories makes the goldens depend on which host renders them. It is
+/// test-only, so it never reaches the app bundle, and its licence sits beside
+/// it.
 Future<void> _loadMaterialIcons() async {
-  File? font;
-  var dir = Directory(Platform.resolvedExecutable).parent;
-  for (var depth = 0; depth < 8 && font == null; depth++) {
-    for (final candidate in [
-      File('${dir.path}/artifacts/material_fonts/materialicons-regular.otf'),
-      File('${dir.path}/bin/cache/artifacts/material_fonts/materialicons-regular.otf'),
-    ]) {
-      if (candidate.existsSync()) {
-        font = candidate;
-        break;
-      }
-    }
-    dir = dir.parent;
-  }
-  if (font == null) {
-    throw StateError('Material icon font not found above ${Platform.resolvedExecutable}');
-  }
+  final file = File('test/assets/materialicons-regular.otf');
   final loader = FontLoader('MaterialIcons')
-    ..addFont(Future.value(ByteData.sublistView(font.readAsBytesSync())));
+    ..addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
   await loader.load();
 }
 
