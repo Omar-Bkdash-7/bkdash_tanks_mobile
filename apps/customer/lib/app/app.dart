@@ -1,12 +1,13 @@
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
+import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 
 /// The customer app root.
 ///
 /// It owns nothing but the wiring every later screen depends on: the compiled
-/// configuration and the environment badge. Navigation, theme and the
-/// providers arrive with C0.
+/// configuration, the shared theme and the environment badge. Navigation and
+/// the providers arrive with C0.
 class BkdashCustomerApp extends StatelessWidget {
   const BkdashCustomerApp({super.key, required this.config});
 
@@ -16,7 +17,11 @@ class BkdashCustomerApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Bkdash',
-      theme: ThemeData(colorSchemeSeed: const Color(0xFF0F766E), useMaterial3: true),
+      theme: BkdTheme.light(brand: BkdBrand.customer),
+      darkTheme: BkdTheme.dark(brand: BkdBrand.customer),
+      themeMode: ThemeMode.system,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       builder: (context, child) => EnvironmentBadge(
         environment: config.environment,
         child: child ?? const SizedBox.shrink(),
