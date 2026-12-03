@@ -33,8 +33,11 @@ final class ErrorMessageResolver {
   /// Transport failures get the app's own copy (the server never saw the
   /// request); business failures show the server's message for their code,
   /// because that text is the contract's.
-  String forFailure(AppFailure failure) {
-    final support = failure.correlationId;
+  ///
+  /// Pass `includeSupportCode: false` when the caller shows the support code
+  /// itself (the full-screen failure), so it is not written twice.
+  String forFailure(AppFailure failure, {bool includeSupportCode = true}) {
+    final support = includeSupportCode ? failure.correlationId : null;
     return switch (failure) {
       NetworkFailure() => _withSupport(strings.error_network, support),
       TimeoutFailure() => _withSupport(strings.error_timeout, support),

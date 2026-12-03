@@ -8,6 +8,7 @@ export 'src/concurrency/debouncer.dart';
 export 'src/config/app_config.dart';
 export 'src/config/app_environment.dart';
 export 'src/failures/app_failure.dart';
+export 'src/failures/field_errors.dart';
 export 'src/ids/id_generator.dart';
 export 'src/logging/log_level.dart';
 export 'src/logging/log_redactor.dart';
