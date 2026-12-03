@@ -12,5 +12,6 @@ export 'src/fakes/fake_clock.dart';
 export 'src/fakes/ids.dart';
 export 'src/fakes/paging.dart';
 export 'src/fakes/recording_logger.dart';
+export 'src/fakes/secure_storage.dart';
 export 'src/fixtures/money_fixtures.dart';
 export 'src/fixtures/money_vectors.g.dart';

@@ -4,6 +4,7 @@
 /// without a widget binding and reused by a CLI or an isolate later.
 library;
 
+export 'src/cache/cache_cipher.dart';
 export 'src/concurrency/debouncer.dart';
 export 'src/config/app_config.dart';
 export 'src/config/app_environment.dart';
