@@ -25,34 +25,31 @@ from the committed one.
 
 ## What the contract contains
 
-Verified on 2026-11-30 against backend `main` @ `bb2223f`:
+Verified on 2026-12-04 against backend `main` @ `ea7044f`:
 
-- **144 operations** over 25 tags, every one with an `operationId`, a documented
+- **151 operations** over 26 tags, every one with an `operationId`, a documented
   200 (or 201) body, documented failure responses (400/401/403/404/409/422/429/
   500/503 as they apply) and an `x-permission` list (`[]` = signed-in is enough).
-- one error model, `components.schemas.ErrorEnvelope`, referenced by every
-  failure response;
+- **153 named components** in `components.schemas`; every request body and
+  success response is a `$ref`, with no inline object bodies and no dangling
+  references. `ErrorEnvelope` is the one failure model, referenced by every
+  failure response.
 - `securitySchemes.authAccessToken` (bearer JWT) and `servers` naming the origin
   that generated the document;
-- **95** error codes in `error-codes.json`, each with its status and its Arabic
+- **150** error codes in `error-codes.json`, each with its status and its Arabic
   and English message;
 - 13 operations document an `Idempotency-Key` header — read `required` per
   operation instead of assuming it (see below).
 
-The families are the contract tags: `auth`, `config`, `me`, `users`, `customers`,
-`orders`, `invoices`, `payments`, `returns`, `price-lists`, `items`, `categories`,
-`units`, `stock`, `stock-adjustments`, `suppliers`, `purchase-invoices`,
-`supplier-payments`, `workers`, `attendance`, `wage-adjustments`, `payroll`,
-`production`, `finance`, `dashboard`. Their paths and payloads are in
-`openapi.json` only.
+The families are the contract tags: `attendance`, `auth`, `categories`,
+`config`, `customers`, `dashboard`, `finance`, `invoices`, `items`, `me`,
+`orders`, `payments`, `payroll`, `price-lists`, `production`,
+`purchase-invoices`, `reports`, `returns`, `stock`, `stock-adjustments`,
+`supplier-payments`, `suppliers`, `units`, `users`, `wage-adjustments`,
+`workers`. Their paths and payloads are in `openapi.json` only.
 
-**Codegen gap (P0.1 follow-up).** Only `ErrorEnvelope` is a named component; the
-success and request schemas are inline (1,364 schema nodes), and operation IDs
-are `Controller_method` (`ConfigController_get`). A generator will duplicate
-models and produce unstable names until the backend emits named
-`components.schemas` and semantic `operationId`s. Fix that in a backend P0 task
-before P2.1; the pinned copy is the current contract, not a promise that it is
-generator-friendly.
+P2.1 generates the client from this named contract; it no longer has to invent
+one anonymous class per endpoint.
 
 ## Conventions that are not in the contract file
 
