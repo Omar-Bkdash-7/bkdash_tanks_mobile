@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 
 import '../storage/secure_storage.dart';
@@ -7,15 +8,23 @@ import '../storage/secure_storage.dart';
 /// The resend cooldown of one identity, persisted so a restart does not reset
 /// it (design/04, OTP step 2).
 ///
-/// The interval is the backend's `AUTH_OTP_RESEND_SECONDS` default. `/v1/config`
-/// carries no field for it yet — its `auth` object has `accessTokenTtlSeconds`
-/// only — so this build uses the default rather than inventing a field, and the
-/// task record lists the gap.
+/// The interval is the deployment's, read from `GET /v1/config`
+/// (`auth.otpResendIntervalSeconds`) — the number auth itself enforces, not a
+/// constant here: a guess of 60 against a deployment of 120 told the user
+/// "resend now" while the server answered 429.
 final class OtpResendCooldown {
-  OtpResendCooldown({required this.storage, required this.clock, this.interval = backendDefault});
+  OtpResendCooldown({required this.storage, required this.clock, required this.interval});
 
-  /// The backend's default resend interval.
-  static const Duration backendDefault = Duration(seconds: 60);
+  /// The cooldown the deployment publishes, for the value the server enforces.
+  factory OtpResendCooldown.of(
+    SystemConfig config, {
+    required SecureStorage storage,
+    required Clock clock,
+  }) => OtpResendCooldown(
+    storage: storage,
+    clock: clock,
+    interval: Duration(seconds: config.otpResendIntervalSeconds),
+  );
 
   /// One record for every identity on this device, never one key per address.
   static const String key = 'bkdash.otp.resend';

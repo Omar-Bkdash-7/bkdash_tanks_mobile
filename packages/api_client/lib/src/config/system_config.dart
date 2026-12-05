@@ -98,6 +98,7 @@ final class SystemConfig {
     required this.money,
     required this.pagination,
     required this.accessTokenTtlSeconds,
+    required this.otpResendIntervalSeconds,
     required this.orderStates,
   });
 
@@ -121,6 +122,9 @@ final class SystemConfig {
       money: MoneyLimits.fromJson(json['money']),
       pagination: PaginationLimits.fromJson(json['pagination']),
       accessTokenTtlSeconds: _int(auth, 'accessTokenTtlSeconds', 'auth'),
+      otpResendIntervalSeconds: auth['otpResendIntervalSeconds'] == null
+          ? _oldServerResendInterval
+          : _int(auth, 'otpResendIntervalSeconds', 'auth'),
       orderStates: {
         for (final entry in rawOrderStates.entries)
           entry.key: OrderTransitions.fromJson(entry.value, entry.key),
@@ -139,6 +143,22 @@ final class SystemConfig {
   final MoneyLimits money;
   final PaginationLimits pagination;
   final int accessTokenTtlSeconds;
+
+  /// The seconds the login screen must wait between two OTP requests — the
+  /// value auth enforces (`docs/platform/docs/design/04-auth-security.md`,
+  /// OTP step 2). The app counts this down instead of a constant of its own:
+  /// a client that guessed 60 against a deployment of 120 told the user
+  /// "resend now" while the server answered 429.
+  ///
+  /// The field is optional in the contract (a new required response property
+  /// is a breaking change), always sent by this gateway. An absent one means a
+  /// gateway older than the field, whose auth enforced the default 60 s — so
+  /// the fallback is that server's value, not a guess about a new one.
+  final int otpResendIntervalSeconds;
+
+  /// The resend interval of a gateway older than the config field.
+  static const int _oldServerResendInterval = 60;
+
   final Map<String, OrderTransitions> orderStates;
 
   @override

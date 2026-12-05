@@ -15,7 +15,7 @@ Map<String, Object?> configBody() => <String, Object?>{
   'factoryTimezone': 'Asia/Damascus',
   'money': {'amountDecimals': 2, 'priceDecimals': 6, 'quantityDecimals': 3},
   'pagination': {'defaultLimit': 50, 'maxLimit': 200},
-  'auth': {'accessTokenTtlSeconds': 900},
+  'auth': {'accessTokenTtlSeconds': 900, 'otpResendIntervalSeconds': 60},
   'orderStates': {
     'draft': {
       'customer': ['confirm', 'cancel'],
@@ -76,6 +76,7 @@ void main() {
       expect(config.money.priceDecimals, 6);
       expect(config.pagination.maxLimit, 200);
       expect(config.accessTokenTtlSeconds, 900);
+      expect(config.otpResendIntervalSeconds, 60);
       expect(config.orderStates['draft']!.customer, ['confirm', 'cancel']);
     });
 
@@ -93,6 +94,14 @@ void main() {
       expect(
         () => SystemConfig.fromJson(badMoney),
         throwsA(isA<FormatException>().having((e) => e.message, 'message', contains('money'))),
+      );
+
+      final noResend = jsonDecode(jsonEncode(configBody())) as Map<String, Object?>;
+      noResend['auth'] = {'accessTokenTtlSeconds': 900};
+      expect(
+        SystemConfig.fromJson(noResend).otpResendIntervalSeconds,
+        60,
+        reason: 'an absent field is a gateway older than it, and its auth enforced 60 s',
       );
 
       final badTransition = jsonDecode(jsonEncode(configBody())) as Map<String, Object?>;
