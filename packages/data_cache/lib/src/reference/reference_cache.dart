@@ -6,20 +6,6 @@ import 'package:drift/drift.dart';
 import '../database/bkd_cache_database.dart';
 import '../policy/cache_policy.dart';
 
-/// Encrypts a payload before it reaches the disk.
-///
-/// ADR-005 allows exactly two states for personal data: encrypted, or absent.
-/// The interface lives here, the implementation belongs to whoever owns the key
-/// (P2.4 wires it to the platform keystore); the cache only decides whether it
-/// may write at all.
-abstract interface class CacheCipher {
-  /// Turns the JSON text into the text that is stored.
-  String encrypt(String plainText);
-
-  /// Reverses [encrypt]. Throws when the ciphertext is not this device's.
-  String decrypt(String cipherText);
-}
-
 /// A record that was found and may be shown.
 final class CachedReference {
   const CachedReference({
@@ -78,7 +64,9 @@ final class ReferenceCache {
   /// The record, or null when it is absent or older than the stale window.
   ///
   /// An expired row is deleted on the way out: keeping it would only make the
-  /// size cap evict a record somebody still uses.
+  /// size cap evict a record somebody still uses. A personal row is decrypted
+  /// with the cipher the cache was built with; without one the read fails
+  /// loudly rather than returning a record that looks complete.
   Future<CachedReference?> read(ReferenceKind kind, String recordId) async {
     final row =
         await (database.select(database.referenceRecords)..where(
@@ -103,7 +91,7 @@ final class ReferenceCache {
         .write(ReferenceRecordsCompanion(lastUsedAt: Value(now)));
 
     return CachedReference(
-      payload: _decode(row),
+      payload: await _decode(row),
       // Drift stores the instant as epoch seconds and hands back a local
       // DateTime. Returning it unconverted would show "12:00" to a device in
       // UTC+3 for a record the server answered at 09:00Z; every caller reads
@@ -129,7 +117,7 @@ final class ReferenceCache {
     final cipher = this.cipher;
     if (encrypted && cipher == null) return CacheWriteOutcome.skippedPersonalData;
 
-    final stored = encrypted ? cipher!.encrypt(json) : json;
+    final stored = encrypted ? await cipher!.encrypt(json) : json;
     if (utf8.encode(stored).length > policy.maxBytesPerEntry) {
       return CacheWriteOutcome.skippedOversized;
     }
@@ -198,8 +186,8 @@ final class ReferenceCache {
           ))
           .go();
 
-  Map<String, Object?> _decode(ReferenceRecord row) {
-    final text = row.encrypted ? _requireCipher().decrypt(row.payload) : row.payload;
+  Future<Map<String, Object?>> _decode(ReferenceRecord row) async {
+    final text = row.encrypted ? await _requireCipher().decrypt(row.payload) : row.payload;
     final decoded = jsonDecode(text);
     if (decoded is! Map<String, Object?>) {
       throw FormatException('the cached ${row.kind}/${row.recordId} is not a JSON object');

@@ -25,7 +25,14 @@ dependencies:
     path: ../auth
   bkdash_design_system:
     path: ../design_system
+  # The contract test wires the keystore-backed cipher to the Drift cache, so
+  # the kit is the one place that sees both ends of the seam.
+  bkdash_data_cache:
+    path: ../data_cache
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # The contract test asserts the MAC failure the cipher reports, so it needs
+  # the type `auth` uses.
+  cryptography: ^2.9.0
