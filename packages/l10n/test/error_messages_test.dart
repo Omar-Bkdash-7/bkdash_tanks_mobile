@@ -9,7 +9,7 @@ void main() {
   final en = ErrorMessageResolver(AppLocalizationsEn());
 
   test('every catalogue code has Arabic and English text', () {
-    expect(backendErrorCodes, hasLength(95));
+    expect(backendErrorCodes, hasLength(150));
     final missing = [
       for (final entry in backendErrorCodes.entries)
         if (entry.value.ar.trim().isEmpty || entry.value.en.trim().isEmpty) entry.key,
