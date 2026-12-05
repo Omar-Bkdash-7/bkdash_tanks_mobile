@@ -10,15 +10,18 @@ final class ReversingCipher implements CacheCipher {
   const ReversingCipher();
 
   @override
-  String encrypt(String plainText) => 'enc:${plainText.split('').reversed.join()}';
+  Future<String> encrypt(String plainText) async => 'enc:${plainText.split('').reversed.join()}';
 
   @override
-  String decrypt(String cipherText) {
+  Future<String> decrypt(String cipherText) async {
     if (!cipherText.startsWith('enc:')) {
       throw const FormatException('not a row this cipher wrote');
     }
     return cipherText.substring(4).split('').reversed.join();
   }
+
+  @override
+  Future<void> discardKey() async {}
 }
 
 /// A customer record with Arabic text and a decimal-string amount.
@@ -305,7 +308,7 @@ void main() {
         cipher: const ReversingCipher(),
       ).write(ReferenceKind.customers, 'c-1', customer);
 
-      expect(() => cacheFor('user-1').read(ReferenceKind.customers, 'c-1'), throwsStateError);
+      await expectLater(cacheFor('user-1').read(ReferenceKind.customers, 'c-1'), throwsStateError);
     });
 
     test('a public kind is stored in clear even when a cipher exists', () async {

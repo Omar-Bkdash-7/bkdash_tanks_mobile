@@ -16,3 +16,11 @@ dependencies:
     path: ../api_client
   bkdash_observability:
     path: ../observability
+  # The session pair and the cache keys live in the platform keystore, and the
+  # payload is AES-GCM: both are runtime code, not test code (ADR-008).
+  flutter_secure_storage: ^11.2.0
+  cryptography: ^2.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

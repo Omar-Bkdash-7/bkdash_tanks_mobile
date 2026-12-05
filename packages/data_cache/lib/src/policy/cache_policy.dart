@@ -28,7 +28,8 @@ final class ReferenceKind {
   final Duration? timeToLive;
 
   /// ADR-005: personal data is encrypted or not cached at all. A kind that
-  /// carries it is only stored when a [CacheCipher] is configured.
+  /// carries it is only stored when a cipher (`core`'s `CacheCipher`) is
+  /// configured.
   final bool containsPersonalData;
 
   /// Items, categories, units, accounts and price lists change slowly.
