@@ -5,7 +5,7 @@
 
 ## OTP login
 1. `POST /auth/otp/request {email}` → neutral response (no account enumeration).
-2. UI starts a resend cooldown (value from `GET /v1/config`, persisted so a restart does not reset it).
+2. UI starts a resend cooldown with `auth.otpResendIntervalSeconds` from `GET /v1/config` — the number auth itself enforces, never a constant of its own — persisted so a restart does not reset it.
 3. `POST /auth/otp/verify {email, code}` → token pair. Show remaining attempts / lockout from error codes; 429 shows `Retry-After`.
 4. Code input: numeric keypad, `AutofillHints.oneTimeCode`, paste support, auto-submit at full length, no logging of the code.
 

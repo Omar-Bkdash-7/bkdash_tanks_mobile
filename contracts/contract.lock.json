@@ -1,5 +1,5 @@
 {
-  "backendCommit": "ea7044f",
+  "backendCommit": "28a350c",
   "contractVersion": "1.0.0",
   "pathCount": 114,
   "operationCount": 151,
@@ -7,15 +7,15 @@
   "permissionCount": 26,
   "files": {
     "openapi.json": {
-      "sha256": "c2576cb4e6e8cb8d652845df8dfb98d02914cb8d1a37ab7b4d3e4712bdc2b652",
-      "bytes": 989395
+      "sha256": "8c3c8a117de49c00539fa1747d2087fd86ac38da3f0394ffb41fb9a3a964563c",
+      "bytes": 1027559
     },
     "error-codes.json": {
       "sha256": "bf870998f68ad27a4ff4fe7a0a9b0e3aee2311d4c1a16d76973df5ea19e3ff4c",
       "bytes": 24359
     },
     "permissions.json": {
-      "sha256": "1c83f1b1b80235576ca6eeff315e70e23346a89df1339691586444afc02f074c",
+      "sha256": "9e02807291c4bb2febedfebd729b3edece8f793efe1e3d86fa3e3d528dff6d42",
       "bytes": 1617
     }
   }
