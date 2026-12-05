@@ -12,6 +12,7 @@ export 'src/widgets/buttons.dart';
 export 'src/widgets/currency_strip.dart';
 export 'src/widgets/dialogs.dart';
 export 'src/widgets/document_header.dart';
+export 'src/widgets/failure_presentation.dart';
 export 'src/widgets/fields.dart';
 export 'src/widgets/overview.dart';
 export 'src/widgets/paged_list.dart';
