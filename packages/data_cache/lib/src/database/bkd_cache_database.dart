@@ -58,10 +58,5 @@ class BkdCacheDatabase extends _$BkdCacheDatabase {
         );
       }
     },
-    beforeOpen: (details) async {
-      // Rows are only ever read by owner, kind and id; the composite primary key
-      // covers that. No foreign keys are declared, so nothing to enable — the
-      // cache is a flat store by design.
-    },
   );
 }
