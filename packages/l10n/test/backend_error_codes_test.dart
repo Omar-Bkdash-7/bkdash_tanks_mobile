@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('contains the pinned backend error catalogue', () {
-    expect(backendErrorCodes, hasLength(95));
+    expect(backendErrorCodes, hasLength(150));
     expect(backendErrorCodesContractVersion, '1.0.0');
 
     final validation = backendErrorCodeFor('body_validation');

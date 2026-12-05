@@ -1,21 +1,21 @@
 {
-  "backendCommit": "bb2223f",
+  "backendCommit": "ea7044f",
   "contractVersion": "1.0.0",
-  "pathCount": 110,
-  "operationCount": 144,
-  "errorCodeCount": 95,
+  "pathCount": 114,
+  "operationCount": 151,
+  "errorCodeCount": 150,
   "permissionCount": 26,
   "files": {
     "openapi.json": {
-      "sha256": "ffa307b984b24bc89fee773160f45ecc63bebe63365cd80d40e7e02d37865225",
-      "bytes": 1509581
+      "sha256": "c2576cb4e6e8cb8d652845df8dfb98d02914cb8d1a37ab7b4d3e4712bdc2b652",
+      "bytes": 989395
     },
     "error-codes.json": {
-      "sha256": "6eaab507428f89f80b86f664053b5c4713e093f46ea57fdca1a3cbd7a609701f",
-      "bytes": 15141
+      "sha256": "bf870998f68ad27a4ff4fe7a0a9b0e3aee2311d4c1a16d76973df5ea19e3ff4c",
+      "bytes": 24359
     },
     "permissions.json": {
-      "sha256": "3165b2fb23d7233ca4be9e4a2e1fc15052fd5bb273a280f990345fb1d5f6ada7",
+      "sha256": "1c83f1b1b80235576ca6eeff315e70e23346a89df1339691586444afc02f074c",
       "bytes": 1617
     }
   }

@@ -32,6 +32,12 @@ class BackendErrorCode {
 
 /// Every error code of the pinned backend contract, by wire code.
 const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCode>{
+  "account_not_deletable": BackendErrorCode(
+    code: "account_not_deletable",
+    status: 403,
+    en: "This account cannot be deleted from the customer app",
+    ar: "لا يمكن حذف هذا الحساب من تطبيق العميل",
+  ),
   "allocation_exceeds_outstanding": BackendErrorCode(
     code: "allocation_exceeds_outstanding",
     status: 422,
@@ -74,11 +80,23 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "The document is already voided",
     ar: "المستند ملغى بالفعل",
   ),
+  "archived": BackendErrorCode(
+    code: "archived",
+    status: 422,
+    en: "The record is archived and cannot change",
+    ar: "السجل مؤرشف ولا يمكن تعديله",
+  ),
   "archived_item": BackendErrorCode(
     code: "archived_item",
     status: 422,
     en: "The item is archived",
     ar: "الصنف مؤرشف",
+  ),
+  "balance_not_zero": BackendErrorCode(
+    code: "balance_not_zero",
+    status: 409,
+    en: "The account cannot be deleted while a balance is not zero",
+    ar: "لا يمكن حذف الحساب مع وجود رصيد غير صفري",
   ),
   "base_currency": BackendErrorCode(
     code: "base_currency",
@@ -98,11 +116,29 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "Credit limit exceeded",
     ar: "تجاوز حد الائتمان",
   ),
+  "currency_mismatch": BackendErrorCode(
+    code: "currency_mismatch",
+    status: 422,
+    en: "The currency does not match the document",
+    ar: "العملة لا تطابق المستند",
+  ),
+  "custom": BackendErrorCode(
+    code: "custom",
+    status: 400,
+    en: "A field rule refused the value",
+    ar: "رفضت قاعدة الحقل القيمة",
+  ),
   "customer_inactive": BackendErrorCode(
     code: "customer_inactive",
     status: 409,
     en: "The customer account is not active",
     ar: "حساب العميل غير نشط",
+  ),
+  "customer_mismatch": BackendErrorCode(
+    code: "customer_mismatch",
+    status: 422,
+    en: "The record belongs to another customer",
+    ar: "السجل يخص عميلًا آخر",
   ),
   "customer_not_found": BackendErrorCode(
     code: "customer_not_found",
@@ -146,6 +182,30 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "The item is already on this document",
     ar: "الصنف موجود بالفعل في هذا المستند",
   ),
+  "duplicate_item_tier": BackendErrorCode(
+    code: "duplicate_item_tier",
+    status: 422,
+    en: "The item already has a tier for this quantity",
+    ar: "للصنف شريحة لهذه الكمية بالفعل",
+  ),
+  "duplicate_line": BackendErrorCode(
+    code: "duplicate_line",
+    status: 422,
+    en: "The same line appears more than once",
+    ar: "البند نفسه متكرر",
+  ),
+  "duplicate_material": BackendErrorCode(
+    code: "duplicate_material",
+    status: 422,
+    en: "The same input material appears more than once",
+    ar: "المادة الداخلة نفسها متكررة",
+  ),
+  "duplicate_output": BackendErrorCode(
+    code: "duplicate_output",
+    status: 422,
+    en: "The same output appears more than once",
+    ar: "الناتج نفسه متكرر",
+  ),
   "duplicate_period": BackendErrorCode(
     code: "duplicate_period",
     status: 409,
@@ -176,17 +236,35 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "A user for this contact already exists",
     ar: "مستخدم لهذه القناة موجود بالفعل",
   ),
+  "empty_invoice": BackendErrorCode(
+    code: "empty_invoice",
+    status: 422,
+    en: "An invoice needs at least one line",
+    ar: "الفاتورة تحتاج بندًا واحدًا على الأقل",
+  ),
   "empty_order": BackendErrorCode(
     code: "empty_order",
     status: 409,
     en: "The order has no lines",
     ar: "الطلب بلا أسطر",
   ),
+  "empty_return": BackendErrorCode(
+    code: "empty_return",
+    status: 422,
+    en: "A return needs at least one line",
+    ar: "المرتجع يحتاج بندًا واحدًا على الأقل",
+  ),
   "entries_exist": BackendErrorCode(
     code: "entries_exist",
     status: 409,
     en: "Ledger entries exist for this document",
     ar: "توجد قيود دفتر لهذا المستند",
+  ),
+  "equipment_not_found": BackendErrorCode(
+    code: "equipment_not_found",
+    status: 404,
+    en: "No such equipment",
+    ar: "لا توجد معدة بهذا المعرّف",
   ),
   "exceeds_sold_quantity": BackendErrorCode(
     code: "exceeds_sold_quantity",
@@ -206,11 +284,29 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "The caller does not have the required permission",
     ar: "ليس لدى المُتصل الصلاحية المطلوبة",
   ),
+  "forbidden_field": BackendErrorCode(
+    code: "forbidden_field",
+    status: 422,
+    en: "A field in this request is set by the server",
+    ar: "حقل في هذا الطلب تحدده الخدمة فقط",
+  ),
+  "fuel_item_not_found": BackendErrorCode(
+    code: "fuel_item_not_found",
+    status: 404,
+    en: "No such fuel item",
+    ar: "لا يوجد صنف وقود بهذا المعرّف",
+  ),
   "header_validation": BackendErrorCode(
     code: "header_validation",
     status: 400,
     en: "A required header is missing or invalid",
     ar: "عنوان مطلوب مفقود أو غير صالح",
+  ),
+  "inactive_account": BackendErrorCode(
+    code: "inactive_account",
+    status: 422,
+    en: "The account is not active",
+    ar: "الحساب غير مفعّل",
   ),
   "insufficient_stock": BackendErrorCode(
     code: "insufficient_stock",
@@ -278,6 +374,12 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "Invalid period",
     ar: "فترة غير صالحة",
   ),
+  "invalid_quantity": BackendErrorCode(
+    code: "invalid_quantity",
+    status: 422,
+    en: "The quantity is invalid",
+    ar: "الكمية غير صالحة",
+  ),
   "invalid_query": BackendErrorCode(
     code: "invalid_query",
     status: 422,
@@ -290,11 +392,41 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "Invalid date range",
     ar: "نطاق تاريخ غير صالح",
   ),
+  "invalid_string": BackendErrorCode(
+    code: "invalid_string",
+    status: 400,
+    en: "The text does not match the required format",
+    ar: "النص لا يطابق الصيغة المطلوبة",
+  ),
   "invalid_token": BackendErrorCode(
     code: "invalid_token",
     status: 401,
     en: "Invalid or revoked access token",
     ar: "رمز الوصول غير صالح أو ملغى",
+  ),
+  "invalid_type": BackendErrorCode(
+    code: "invalid_type",
+    status: 400,
+    en: "The value has the wrong type",
+    ar: "قيمة من نوع غير صحيح",
+  ),
+  "invalid_union": BackendErrorCode(
+    code: "invalid_union",
+    status: 400,
+    en: "The value matches none of the accepted shapes",
+    ar: "القيمة لا تطابق أي شكل مقبول",
+  ),
+  "invalid_value": BackendErrorCode(
+    code: "invalid_value",
+    status: 400,
+    en: "The value is not one of the accepted values",
+    ar: "القيمة ليست من القيم المقبولة",
+  ),
+  "invoice_not_confirmed": BackendErrorCode(
+    code: "invoice_not_confirmed",
+    status: 422,
+    en: "The invoice is not confirmed",
+    ar: "الفاتورة غير مؤكدة",
   ),
   "invoice_not_found": BackendErrorCode(
     code: "invoice_not_found",
@@ -313,6 +445,18 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     status: 409,
     en: "Idempotency key reused with a different body",
     ar: "إعادة استخدام مفتاح التكرار مع جسم مختلف",
+  ),
+  "lines_not_allowed": BackendErrorCode(
+    code: "lines_not_allowed",
+    status: 422,
+    en: "This request does not take lines",
+    ar: "هذا الطلب لا يقبل بنودًا",
+  ),
+  "merged_customer": BackendErrorCode(
+    code: "merged_customer",
+    status: 422,
+    en: "The customer was merged into another customer",
+    ar: "تم دمج العميل في عميل آخر",
   ),
   "missing_cost": BackendErrorCode(
     code: "missing_cost",
@@ -368,6 +512,12 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "The order is not in a state that can be cancelled",
     ar: "الطلب ليس في حالة تسمح بالإلغاء",
   ),
+  "not_completable": BackendErrorCode(
+    code: "not_completable",
+    status: 422,
+    en: "The run cannot be completed in its current state",
+    ar: "لا يمكن إكمال التشغيل في حالته الحالية",
+  ),
   "not_confirmable": BackendErrorCode(
     code: "not_confirmable",
     status: 409,
@@ -386,6 +536,12 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "The document is not a draft",
     ar: "المستند ليس مسودة",
   ),
+  "not_editable": BackendErrorCode(
+    code: "not_editable",
+    status: 422,
+    en: "The document is not editable in its current state",
+    ar: "المستند غير قابل للتعديل في حالته الحالية",
+  ),
   "not_failed": BackendErrorCode(
     code: "not_failed",
     status: 409,
@@ -398,11 +554,41 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "No matching resource",
     ar: "لا يوجد مورد مطابق",
   ),
+  "not_multiple_of": BackendErrorCode(
+    code: "not_multiple_of",
+    status: 400,
+    en: "The value is not a permitted multiple",
+    ar: "القيمة ليست من مضاعفات مسموحة",
+  ),
+  "not_planned": BackendErrorCode(
+    code: "not_planned",
+    status: 422,
+    en: "The run is not in the planned state",
+    ar: "التشغيل ليس في حالة التخطيط",
+  ),
+  "not_registered": BackendErrorCode(
+    code: "not_registered",
+    status: 422,
+    en: "The consumption is not registered yet",
+    ar: "الاستهلاك غير مسجل بعد",
+  ),
   "not_rejectable": BackendErrorCode(
     code: "not_rejectable",
     status: 409,
     en: "The order is not in a state that can be rejected",
     ar: "الطلب ليس في حالة تسمح بالرفض",
+  ),
+  "not_resendable": BackendErrorCode(
+    code: "not_resendable",
+    status: 422,
+    en: "The run cannot be re-sent in its current state",
+    ar: "لا يمكن إعادة إرسال التشغيل في حالته الحالية",
+  ),
+  "not_reversible": BackendErrorCode(
+    code: "not_reversible",
+    status: 422,
+    en: "The run cannot be reversed in its current state",
+    ar: "لا يمكن عكس التشغيل في حالته الحالية",
   ),
   "not_staff": BackendErrorCode(
     code: "not_staff",
@@ -410,11 +596,35 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "The user is not a staff account",
     ar: "المستخدم ليس حساب موظف",
   ),
+  "not_voidable": BackendErrorCode(
+    code: "not_voidable",
+    status: 422,
+    en: "The document cannot be voided in its current state",
+    ar: "لا يمكن إلغاء المستند في حالته الحالية",
+  ),
+  "nothing_to_invoice": BackendErrorCode(
+    code: "nothing_to_invoice",
+    status: 422,
+    en: "There is nothing left to invoice",
+    ar: "لا يوجد ما يمكن فوترته",
+  ),
   "nothing_to_restock": BackendErrorCode(
     code: "nothing_to_restock",
     status: 422,
     en: "Nothing left to restock",
     ar: "لا يوجد ما يُعاد إلى المخزون",
+  ),
+  "open_orders": BackendErrorCode(
+    code: "open_orders",
+    status: 409,
+    en: "The account cannot be deleted while orders are open",
+    ar: "لا يمكن حذف الحساب مع وجود طلبات مفتوحة",
+  ),
+  "order_not_confirmed": BackendErrorCode(
+    code: "order_not_confirmed",
+    status: 422,
+    en: "The order is not confirmed",
+    ar: "الطلب غير مؤكد",
   ),
   "order_not_found": BackendErrorCode(
     code: "order_not_found",
@@ -422,11 +632,23 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "Order not found",
     ar: "الطلب غير موجود",
   ),
+  "order_not_invoiceable": BackendErrorCode(
+    code: "order_not_invoiceable",
+    status: 422,
+    en: "The order cannot be invoiced in its current state",
+    ar: "لا يمكن فوترة الطلب في حالته الحالية",
+  ),
   "otp_locked": BackendErrorCode(
     code: "otp_locked",
     status: 429,
     en: "Too many attempts, request a new code",
     ar: "محاولات كثيرة جدًا، اطلب رمزًا جديدًا",
+  ),
+  "over_invoiced": BackendErrorCode(
+    code: "over_invoiced",
+    status: 422,
+    en: "The quantity exceeds what the order allows",
+    ar: "الكمية تتجاوز ما يسمح به الطلب",
   ),
   "partially_recovered": BackendErrorCode(
     code: "partially_recovered",
@@ -476,6 +698,18 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "Too many attempts, please try again later",
     ar: "تمّت العديد من المحاولات، حاول لاحقًا",
   ),
+  "recipe_not_active": BackendErrorCode(
+    code: "recipe_not_active",
+    status: 422,
+    en: "The recipe is not active",
+    ar: "الوصفة غير مفعّلة",
+  ),
+  "recipe_not_found": BackendErrorCode(
+    code: "recipe_not_found",
+    status: 404,
+    en: "No such recipe",
+    ar: "لا توجد وصفة بهذا المعرّف",
+  ),
   "record_not_found": BackendErrorCode(
     code: "record_not_found",
     status: 404,
@@ -494,6 +728,12 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "An identical request is still in progress",
     ar: "طلب مطابق قيد التنفيذ",
   ),
+  "required": BackendErrorCode(
+    code: "required",
+    status: 400,
+    en: "A required field is missing",
+    ar: "حقل مطلوب مفقود",
+  ),
   "return_not_found": BackendErrorCode(
     code: "return_not_found",
     status: 404,
@@ -511,6 +751,24 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     status: 429,
     en: "Route budget spent for this window",
     ar: "نفدت ميزانية هذا المسار لهذه النافذة",
+  ),
+  "run_not_found": BackendErrorCode(
+    code: "run_not_found",
+    status: 404,
+    en: "No such production run",
+    ar: "لا يوجد تشغيل إنتاج بهذا المعرّف",
+  ),
+  "same_account": BackendErrorCode(
+    code: "same_account",
+    status: 422,
+    en: "The source and destination accounts are the same",
+    ar: "حساب المصدر والوجهة نفسه",
+  ),
+  "self_merge": BackendErrorCode(
+    code: "self_merge",
+    status: 422,
+    en: "A customer cannot be merged into itself",
+    ar: "لا يمكن دمج العميل في نفسه",
   ),
   "service_unavailable": BackendErrorCode(
     code: "service_unavailable",
@@ -536,6 +794,42 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "Supplier not found",
     ar: "المورد غير موجود",
   ),
+  "tank_spec_not_allowed": BackendErrorCode(
+    code: "tank_spec_not_allowed",
+    status: 422,
+    en: "Only a tank takes a specification",
+    ar: "المواصفات للخزانات فقط",
+  ),
+  "tank_spec_required": BackendErrorCode(
+    code: "tank_spec_required",
+    status: 422,
+    en: "A tank needs its specification",
+    ar: "الخزان يحتاج مواصفاته",
+  ),
+  "target_has_user": BackendErrorCode(
+    code: "target_has_user",
+    status: 422,
+    en: "The target customer already has a login",
+    ar: "العميل الهدف لديه حساب دخول بالفعل",
+  ),
+  "target_not_available": BackendErrorCode(
+    code: "target_not_available",
+    status: 422,
+    en: "The target customer cannot be merged into",
+    ar: "لا يمكن الدمج في العميل الهدف",
+  ),
+  "too_big": BackendErrorCode(
+    code: "too_big",
+    status: 400,
+    en: "The value is above the maximum",
+    ar: "القيمة أعلى من الحد الأقصى",
+  ),
+  "too_small": BackendErrorCode(
+    code: "too_small",
+    status: 400,
+    en: "The value is below the minimum",
+    ar: "القيمة أقل من الحد الأدنى",
+  ),
   "transfer_not_found": BackendErrorCode(
     code: "transfer_not_found",
     status: 404,
@@ -547,6 +841,12 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     status: 409,
     en: "The unit cannot be changed after creation",
     ar: "لا يمكن تغيير الوحدة بعد إنشائها",
+  ),
+  "unknown_account": BackendErrorCode(
+    code: "unknown_account",
+    status: 422,
+    en: "Unknown account",
+    ar: "حساب غير معروف",
   ),
   "unknown_category": BackendErrorCode(
     code: "unknown_category",
@@ -566,6 +866,30 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "Unknown item",
     ar: "صنف غير معروف",
   ),
+  "unknown_line": BackendErrorCode(
+    code: "unknown_line",
+    status: 422,
+    en: "Unknown line",
+    ar: "بند غير معروف",
+  ),
+  "unknown_material": BackendErrorCode(
+    code: "unknown_material",
+    status: 422,
+    en: "Unknown material",
+    ar: "مادة غير معروفة",
+  ),
+  "unknown_order": BackendErrorCode(
+    code: "unknown_order",
+    status: 422,
+    en: "Unknown order",
+    ar: "طلب غير معروف",
+  ),
+  "unknown_price_list": BackendErrorCode(
+    code: "unknown_price_list",
+    status: 422,
+    en: "Unknown price list",
+    ar: "قائمة أسعار غير معروفة",
+  ),
   "unknown_unit": BackendErrorCode(
     code: "unknown_unit",
     status: 422,
@@ -577,6 +901,12 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     status: 422,
     en: "Unknown worker",
     ar: "عامل غير معروف",
+  ),
+  "unrecognized_keys": BackendErrorCode(
+    code: "unrecognized_keys",
+    status: 400,
+    en: "The object has fields this request does not accept",
+    ar: "يحتوي الكائن على حقول لا يقبلها الطلب",
   ),
   "unsupported_currency": BackendErrorCode(
     code: "unsupported_currency",
