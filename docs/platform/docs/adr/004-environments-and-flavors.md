@@ -38,11 +38,11 @@ One flavor dimension, `environment`, with `dev`, `staging` and `prod`:
 
 | Flavor | applicationId | Launcher name | Icon |
 |---|---|---|---|
-| `dev` | `com.bkdash.customer.dev` / `com.bkdash.staff.dev` | BKDash Dev / BKDash Staff Dev | amber |
+| `dev` | `com.bkdash.tanks.customer.dev` / `com.bkdash.tanks.staff.dev` | BKDash Dev / BKDash Staff Dev | amber |
 | `staging` | `…​.staging` | BKDash Staging / … Staging | violet |
-| `prod` | `com.bkdash.customer` / `com.bkdash.staff` | BKDash / BKDash Staff | teal / blue |
+| `prod` | `com.bkdash.tanks.customer` / `com.bkdash.tanks.staff` | BKDash / BKDash Staff | teal / blue |
 
-The Kotlin package is `com.bkdash.{customer,staff}` and does not move; only the
+The Kotlin package is `com.bkdash.tanks.{customer,staff}` and does not move; only the
 application id is suffixed, which is what lets all three install side by side.
 The launcher name comes from `@string/app_name`, overridden per flavor with
 `resValue`; the icons live in `android/app/src/<flavor>/res/mipmap-*/`.

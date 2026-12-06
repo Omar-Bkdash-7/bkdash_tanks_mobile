@@ -18,9 +18,9 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    // The Kotlin package stays `com.bkdash.staff`; the flavors below only
+    // The Kotlin package stays `com.bkdash.tanks.staff`; the flavors below only
     // suffix the application id, which is what a device installs side by side.
-    namespace = "com.bkdash.staff"
+    namespace = "com.bkdash.tanks.staff"
     // Pinned, not inherited from the Flutter SDK: an SDK bump then changes one
     // line on purpose instead of silently changing the Android target.
     // Flutter 3.47.9 defaults are 36 / 24 / 36.
@@ -33,7 +33,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.bkdash.staff"
+        applicationId = "com.bkdash.tanks.staff"
         minSdk = 24
         targetSdk = 36
         versionCode = flutter.versionCode
