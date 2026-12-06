@@ -49,6 +49,9 @@ jobs:
       - name: Money fixtures regeneration
         run: dart run tool/gen_money_fixtures.dart --check
 
+      - name: OpenAPI fixtures regeneration
+        run: dart run tool/gen_api_fixtures.dart --check
+
       - name: Format
         run: dart format --output=none --set-exit-if-changed .
 
@@ -77,13 +80,8 @@ jobs:
       - name: No binary floats in money paths
         run: dart run tool/check_no_double.dart
 
-      - name: API client regeneration (stub until P2.1)
-        run: |
-          if [ -x tool/gen_api.sh ]; then
-            ./tool/gen_api.sh --check
-          else
-            echo "No generator yet: P2.1 reads contracts/openapi.json."
-          fi
+      - name: API client regeneration
+        run: bash tool/gen_api.sh --check
 
       - name: Install the coverage formatter
         run: dart pub global activate coverage
@@ -114,7 +112,7 @@ jobs:
         run: |
           cd packages/testing
           flutter test --coverage
-          dart run ../../tool/check_coverage.dart coverage/lcov.info 85
+          dart run ../../tool/check_coverage.dart coverage/lcov.info 85 --exclude=openapi_examples.g.dart
 
       - name: Tests with coverage (packages and apps)
         run: |
@@ -126,7 +124,7 @@ jobs:
             (cd "$1" && flutter test --coverage && dart run ../../tool/check_coverage.dart coverage/lcov.info "$2" ${3:+--exclude="$3"})
             echo "::endgroup::"
           }
-          run packages/api_client 85
+          run packages/api_client 85 generated
           run packages/design_system 85
           # drift's generated table plumbing is not code anyone wrote; counting
           # it would hide the coverage of the cache itself.

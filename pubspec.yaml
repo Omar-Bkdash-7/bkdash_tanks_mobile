@@ -29,3 +29,5 @@ dev_dependencies:
   # tool/sync_contract.dart and tool/check_contract.dart hash the pinned
   # contract files, so the frontend can detect a hand-edited or stale bundle.
   crypto: ^3.0.6
+  # Pinned by ADR-003: tool/gen_api.dart owns the committed API client.
+  swagger_parser: 2.4.0

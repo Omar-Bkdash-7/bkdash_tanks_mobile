@@ -20,17 +20,17 @@ checkout does not need the sibling backend.
 Do not copy routes into this file again. A copied route list is how the app and
 the backend drift; when the contract and this document disagree, the contract
 wins and this document is the bug. P2.1 generates the Dart client from the
-pinned `contracts/openapi.json` and fails CI when the regenerated client differs
-from the committed one.
+pinned `contracts/openapi.json`; `bash tool/gen_api.sh --check` fails CI when
+the regenerated client differs from the committed one.
 
 ## What the contract contains
 
-Verified on 2026-12-04 against backend `main` @ `ea7044f`:
+Verified on 2026-12-06 against backend `main` @ `28a350c`:
 
 - **151 operations** over 26 tags, every one with an `operationId`, a documented
   200 (or 201) body, documented failure responses (400/401/403/404/409/422/429/
   500/503 as they apply) and an `x-permission` list (`[]` = signed-in is enough).
-- **153 named components** in `components.schemas`; every request body and
+- **151 named components** in `components.schemas`; every request body and
   success response is a `$ref`, with no inline object bodies and no dangling
   references. `ErrorEnvelope` is the one failure model, referenced by every
   failure response.
