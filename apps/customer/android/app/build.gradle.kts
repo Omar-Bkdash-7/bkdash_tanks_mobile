@@ -5,6 +5,8 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Add the Google services Gradle plugin
+    id("com.google.gms.google-services")
 }
 
 
@@ -113,6 +115,18 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Import the Firebase BoM
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+
+    // Firebase Crashlytics for P2.7
+    implementation("com.google.firebase:firebase-crashlytics")
+    implementation("com.google.firebase:firebase-analytics")
+
+    // Firebase Cloud Messaging for P0.7
+    implementation("com.google.firebase:firebase-messaging")
 }
 
 // A bare `flutter run` asks Gradle for `assembleDebug`, but every variant
