@@ -131,6 +131,25 @@ dart run tool/gen_money_fixtures.dart --check  # CI does this
 To change the numbers, regenerate the JSON from a compiled backend checkout
 (`tool/gen_money_vectors.mjs`), then this file — never edit it by hand.
 
+### OpenAPI example fixtures
+
+`openapi_examples.g.dart` carries every request, response and schema example
+from the pinned contract as a typed DTO and its raw payload:
+
+```dart
+for (final fixture in openApiExampleFixtures) {
+  final dto = fixture.decode(fixture.payload);
+  // fixture.operationId, fixture.direction, fixture.source
+}
+```
+
+It is generated from `contracts/openapi.json`, never edited:
+
+```bash
+dart run tool/gen_api_fixtures.dart          # regenerate
+dart run tool/gen_api_fixtures.dart --check  # CI does this
+```
+
 ## Rules
 
 1. **No real time, no real randomness.** `DateTime.now()` and `Random.secure()`
@@ -150,7 +169,6 @@ lost:
 | `pumpApp` (providers, locale, direction, text scale) | P2.2, extended in P2.4 | the Dio/config provider graph, then session overrides |
 | Golden helpers (ar/en × light/dark × 1.0/1.3) | P2.5 | design-system components and the bundled font; see the decision below |
 | In-memory secure storage | P2.4 | the real `bkdash_auth` secure store to sit beside |
-| Fixtures from OpenAPI examples | P2.1 | the generated models |
 | `integration_test` harness with role-based login | P0.9 | staging deployment, seeded accounts and deterministic OTP retrieval |
 
 ### Golden library decision
