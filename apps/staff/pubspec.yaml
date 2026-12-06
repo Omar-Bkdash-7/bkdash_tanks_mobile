@@ -19,6 +19,10 @@ dependencies:
     path: ../../packages/l10n
   # The root ProviderScope of ADR-002; S0 fills it with the auth module.
   flutter_riverpod: 3.5.0
+  bkdash_observability:
+    path: ../../packages/observability
+  # Firebase Cloud Messaging for P0.7
+  firebase_messaging: ^15.1.6
 
 dev_dependencies:
   flutter_test:
