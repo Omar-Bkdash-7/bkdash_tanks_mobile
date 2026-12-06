@@ -9,36 +9,28 @@ import 'package:flutter_riverpod/misc.dart';
 import 'providers.dart';
 import 'router.dart';
 
+/// The overrides every customer boot applies: the compiled configuration and
+/// the auth stack built from it.
+///
+/// `main` mounts them on the root [ProviderScope]; a test spreads this list
+/// and adds its fakes, so the app's real wiring is exercised rather than
+/// rebuilt. Keeping the scope in `main` also makes the root explicit — the
+/// analyzer's `missing_provider_scope` rule cannot see a scope built inside a
+/// widget.
+List<Override> customerAppOverrides(AppConfig config) => <Override>[
+  appConfigProvider.overrideWithValue(config),
+  // The provider the auth package exposes is the seam every session consumer
+  // reads; the app's own stack is what fills it.
+  authModuleProvider.overrideWith((ref) => ref.watch(authStackProvider)),
+];
+
 /// The customer app root.
 ///
-/// It owns the wiring every screen depends on: the compiled configuration, the
-/// one provider scope, the shared theme and localisations, and the router.
-///
-/// [overrides] is the test seam: a test replaces the bootstrap inputs (the
-/// auth stack and the configuration) without rebuilding the app shell.
-class BkdashCustomerApp extends StatelessWidget {
-  const BkdashCustomerApp({super.key, required this.config, this.overrides = const <Override>[]});
-
-  final AppConfig config;
-  final List<Override> overrides;
-
-  @override
-  Widget build(BuildContext context) {
-    return ProviderScope(
-      overrides: <Override>[
-        appConfigProvider.overrideWithValue(config),
-        // The provider the auth package exposes is the seam every session
-        // consumer reads; the app's own stack is what fills it.
-        authModuleProvider.overrideWith((ref) => ref.watch(authStackProvider)),
-        ...overrides,
-      ],
-      child: const _CustomerRoot(),
-    );
-  }
-}
-
-class _CustomerRoot extends ConsumerWidget {
-  const _CustomerRoot();
+/// It owns the shared theme, localisations and router. It must be mounted
+/// under the root [ProviderScope] (`main` does it; a test wraps it with
+/// [customerAppOverrides] and its own fakes).
+class BkdashCustomerApp extends ConsumerWidget {
+  const BkdashCustomerApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

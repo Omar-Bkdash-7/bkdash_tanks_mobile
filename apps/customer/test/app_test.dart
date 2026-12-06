@@ -83,15 +83,16 @@ Future<AuthModule> pumpCustomer(
 }) async {
   final module = fakeAuthModule(session: session);
   await tester.pumpWidget(
-    BkdashCustomerApp(
-      config: configFor('dev'),
+    ProviderScope(
       overrides: <Override>[
+        ...customerAppOverrides(configFor('dev')),
         authStackProvider.overrideWithValue(module),
         systemConfigProvider.overrideWith((ref) async {
           if (failConfig) throw const NetworkFailure(message: 'offline');
           return config ?? testConfig();
         }),
       ],
+      child: const BkdashCustomerApp(),
     ),
   );
   await tester.pumpAndSettle();

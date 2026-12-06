@@ -61,7 +61,12 @@ class WelcomeScreen extends ConsumerWidget {
                     label: Text(l10n.account_diagnostics),
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => BkdDiagnosticsScreen(report: diagnosticsReport(config)),
+                        builder: (_) => BkdDiagnosticsScreen(
+                          report: diagnosticsReport(
+                            config,
+                            generatedAt: ref.read(clockProvider).now(),
+                          ),
+                        ),
                       ),
                     ),
                   ),

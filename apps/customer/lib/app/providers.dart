@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
@@ -26,12 +28,16 @@ final loggerProvider = Provider<BkdashLogger>((ref) => ConsoleLogSink());
 /// a production session on the same device.
 final authStackProvider = Provider<AuthModule>((ref) {
   final config = ref.watch(appConfigProvider);
-  return AuthModule(
+  final module = AuthModule(
     baseUrl: config.apiBaseUrl,
     logger: ref.watch(loggerProvider),
     store: SecureSessionStore(storage: PlatformSecureStorage(), environment: config.environment),
     clock: ref.watch(clockProvider),
   );
+  // The provider that built the stack owns it: disposing the scope closes the
+  // HTTP pool even when no screen ever read the session controller.
+  ref.onDispose(() => unawaited(module.dispose()));
+  return module;
 });
 
 /// Reads `GET /v1/config` through the same transport every other call uses, so

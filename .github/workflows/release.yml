@@ -5,6 +5,7 @@ name: Release
 #
 # Secrets used:
 #   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD  (required)
+#   GOOGLE_SERVICES_JSON_CUSTOMER/_STAFF                         (required)
 #   DISTRIBUTION_URL, DISTRIBUTION_TOKEN                         (optional)
 #   FIREBASE_TOKEN, CRASHLYTICS_APP_ID_CUSTOMER/_STAFF           (optional)
 on:
@@ -76,6 +77,22 @@ jobs:
 
       - name: Resolve the workspace
         run: flutter pub get
+
+      # The client configuration is gitignored. A release without it would
+      # build an APK that cannot reach Crashlytics or FCM, so a missing secret
+      # fails here instead of shipping silently.
+      - name: Write the Firebase Android configuration
+        env:
+          GOOGLE_SERVICES_JSON_CUSTOMER: ${{ secrets.GOOGLE_SERVICES_JSON_CUSTOMER }}
+          GOOGLE_SERVICES_JSON_STAFF: ${{ secrets.GOOGLE_SERVICES_JSON_STAFF }}
+        run: |
+          set -euo pipefail
+          app="${{ steps.meta.outputs.app }}"
+          variable="GOOGLE_SERVICES_JSON_$(printf '%s' "$app" | tr '[:lower:]' '[:upper:]')"
+          value="${!variable:-}"
+          [[ -n "$value" ]] || (echo "$variable is not set" && exit 1)
+          printf '%s' "$value" | base64 -d > "apps/$app/android/app/google-services.json"
+          dart run tool/check_google_services.dart --app "$app"
 
       - name: Write the upload keystore
         env:

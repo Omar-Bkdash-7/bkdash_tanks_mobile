@@ -140,6 +140,7 @@ void _checkReferencedFiles() {
   const paths = [
     'tool/check_boundaries.dart',
     'tool/check_coverage.dart',
+    'tool/check_google_services.dart',
     'tool/size_report.sh',
     'config/dev.json',
     'config/staging.json',

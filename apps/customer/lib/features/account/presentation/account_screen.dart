@@ -24,9 +24,13 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   Future<void> _signOut() async {
     setState(() => _signingOut = true);
     // The router leaves this screen when the session state changes, so there is
-    // no "done" state to show; the guard only protects a widget that is gone.
-    await ref.read(authStackProvider).signOut();
-    if (mounted) setState(() => _signingOut = false);
+    // no "done" state to show; the finally clause only protects a widget that
+    // failed before the session changed.
+    try {
+      await ref.read(authStackProvider).signOut();
+    } finally {
+      if (mounted) setState(() => _signingOut = false);
+    }
   }
 
   @override
@@ -62,7 +66,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             expand: true,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => BkdDiagnosticsScreen(report: diagnosticsReport(config)),
+                builder: (_) => BkdDiagnosticsScreen(
+                  report: diagnosticsReport(config, generatedAt: ref.read(clockProvider).now()),
+                ),
               ),
             ),
           ),
