@@ -3,6 +3,8 @@ import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 
+import 'diagnostics.dart';
+
 /// The customer app root.
 ///
 /// It owns nothing but the wiring every later screen depends on: the compiled
@@ -42,7 +44,20 @@ class _StartScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Bkdash')),
+      appBar: AppBar(
+        title: const Text('Bkdash'),
+        actions: <Widget>[
+          IconButton(
+            tooltip: AppLocalizations.of(context).diagnostics_action,
+            icon: const Icon(Icons.bug_report_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => BkdDiagnosticsScreen(report: diagnosticsReport(config)),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,

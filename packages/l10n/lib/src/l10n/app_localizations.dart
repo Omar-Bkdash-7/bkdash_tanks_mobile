@@ -242,6 +242,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أمس'**
   String get time_yesterday;
+
+  /// Screen title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشخيص التطبيق'**
+  String get diagnostics_title;
+
+  /// Label of the app name, version and build.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق'**
+  String get diagnostics_app;
+
+  /// Label of the deployment environment.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيئة'**
+  String get diagnostics_environment;
+
+  /// Label of the API origin.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخادم'**
+  String get diagnostics_api;
+
+  /// Label of the contract version.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة العقد'**
+  String get diagnostics_config;
+
+  /// Label of the last connectivity state.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاتصال'**
+  String get diagnostics_connectivity;
+
+  /// Label of the recent correlation ids.
+  ///
+  /// In ar, this message translates to:
+  /// **'رموز الدعم'**
+  String get diagnostics_supportCodes;
+
+  /// Shown when no correlation id was recorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد رموز بعد'**
+  String get diagnostics_noCodes;
+
+  /// Button that shares the report.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة مع الدعم'**
+  String get diagnostics_share;
+
+  /// Label of the report creation time.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت التوليد'**
+  String get diagnostics_generated;
+
+  /// Tooltip and label of the diagnostics action.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشخيص التطبيق'**
+  String get diagnostics_action;
+
+  /// Confirmation after the report is copied for support.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ التقرير'**
+  String get diagnostics_copied;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

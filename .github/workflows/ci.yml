@@ -12,6 +12,10 @@ on:
         description: "Re-render the design-system goldens on Linux and upload them"
         type: boolean
         default: false
+      upload_symbols:
+        description: "Build an obfuscated release and upload its symbols to Crashlytics"
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -126,6 +130,7 @@ jobs:
           }
           run packages/api_client 85 generated
           run packages/design_system 85
+          run packages/observability 85
           # drift's generated table plumbing is not code anyone wrote; counting
           # it would hide the coverage of the cache itself.
           run packages/data_cache 85 .g.dart
@@ -140,6 +145,51 @@ jobs:
             packages/*/coverage/lcov.info
             apps/*/coverage/lcov.info
           if-no-files-found: error
+
+  # P2.7's symbolication gate. It needs a Firebase project, so it runs only on
+  # dispatch with `upload_symbols`; the repository itself has no credentials.
+  # `GOOGLE_SERVICES_JSON` is the base64 of the customer app's file,
+  # `CRASHLYTICS_APP_ID` the Firebase Android app id and `FIREBASE_TOKEN` a CI
+  # token from `firebase login:ci`.
+  crashlytics:
+    name: Upload Crashlytics symbols
+    if: github.event_name == 'workflow_dispatch' && inputs.upload_symbols
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Resolve the workspace
+        run: flutter pub get
+
+      - name: Write the Firebase Android configuration
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          test -n "$GOOGLE_SERVICES_JSON" || (echo 'GOOGLE_SERVICES_JSON is not set' && exit 1)
+          echo "$GOOGLE_SERVICES_JSON" | base64 -d > apps/customer/android/app/google-services.json
+
+      - name: Build the customer app with symbols
+        run: |
+          cd apps/customer
+          flutter build apk --release --flavor prod \
+            --dart-define-from-file=../../config/prod.json \
+            --obfuscate --split-debug-info=../../build/symbols/customer
+
+      - name: Upload the symbols
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          CRASHLYTICS_APP_ID: ${{ secrets.CRASHLYTICS_APP_ID }}
+        run: |
+          set -euo pipefail
+          npm install --global firebase-tools
+          firebase crashlytics:symbols:upload --app="$CRASHLYTICS_APP_ID" build/symbols/customer
 
   # Goldens are compared byte-for-byte, so they are rendered on one reference
   # platform: this runner. A Windows or macOS checkout uses the same code but a
