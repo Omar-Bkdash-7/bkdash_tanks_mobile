@@ -85,6 +85,8 @@ final class MemoryLogger implements BkdashLogger {
 buildHttp({
   FutureOr<ResponseBody> Function(RequestOptions request)? responder,
   String? token,
+  AccessTokenProvider? accessToken,
+  Future<bool> Function()? onUnauthorized,
   int maxAttempts = 1,
   bool requireIdempotencyKey = true,
 }) {
@@ -96,7 +98,8 @@ buildHttp({
   final http = BkdashHttp(
     baseUrl: Uri.parse('https://api.example'),
     logger: logger,
-    accessToken: token == null ? null : () async => token,
+    accessToken: accessToken ?? (token == null ? null : () async => token),
+    onUnauthorized: onUnauthorized,
     maxAttempts: maxAttempts,
     requireIdempotencyKey: requireIdempotencyKey,
     correlationIds: FixedIdGenerator(<String>['00000000-0000-4000-8000-000000000001']),

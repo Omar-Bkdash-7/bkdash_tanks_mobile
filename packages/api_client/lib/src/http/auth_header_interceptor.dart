@@ -21,6 +21,18 @@ final class AuthHeaderInterceptor extends Interceptor {
 
   static const String defaultHeader = 'Authorization';
 
+  /// Where a caller marks a request that must not carry the session token.
+  ///
+  /// `POST /v1/auth/refresh` and the OTP/register routes authenticate with the
+  /// body they send, not with the access token of the session they may replace.
+  static const String skipKey = 'skipAuthHeader';
+
+  /// Where the interceptor records that it added the header.
+  ///
+  /// A 401 refresh may only replace a token this interceptor added; a caller
+  /// that set its own `Authorization` keeps it, exactly as in [onRequest].
+  static const String addedKey = 'authHeaderAdded';
+
   /// Where the session's current access token comes from.
   final AccessTokenProvider accessToken;
 
@@ -32,7 +44,7 @@ final class AuthHeaderInterceptor extends Interceptor {
 
   @override
   Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
-    if (_hasHeader(options.headers, header)) {
+    if (options.extra[skipKey] == true || _hasHeader(options.headers, header)) {
       handler.next(options);
       return;
     }
@@ -56,6 +68,7 @@ final class AuthHeaderInterceptor extends Interceptor {
 
     if (token != null && token.isNotEmpty) {
       options.headers[header] = '$scheme $token';
+      options.extra[addedKey] = true;
     }
     handler.next(options);
   }

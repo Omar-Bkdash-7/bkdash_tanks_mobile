@@ -20,6 +20,11 @@ dependencies:
   # payload is AES-GCM: both are runtime code, not test code (ADR-008).
   flutter_secure_storage: ^11.2.0
   cryptography: ^2.9.0
+  # ADR-002: the app's DI container, and the auth module's first provider graph.
+  flutter_riverpod: 3.5.0
+  # The repository builds the auth requests' Options (the two contract
+  # exemptions); Dio is already the transport behind the generated client.
+  dio: ^5.11.1
 
 dev_dependencies:
   flutter_test:

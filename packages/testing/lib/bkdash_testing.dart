@@ -17,3 +17,4 @@ export 'src/fixtures/money_fixtures.dart';
 export 'src/fixtures/money_vectors.g.dart';
 export 'src/fixtures/openapi_example_fixture.dart';
 export 'src/fixtures/openapi_examples.g.dart';
+export 'src/pump_app.dart';

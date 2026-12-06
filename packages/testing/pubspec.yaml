@@ -10,6 +10,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # `pumpApp` takes a WidgetTester, so the kit's public library needs the test
+  # bindings, not only its own test files.
+  flutter_test:
+    sdk: flutter
   # The mock adapter is an HttpClientAdapter, so the kit needs the same Dio
   # version the API client uses.
   dio: ^5.11.1
@@ -29,10 +33,10 @@ dependencies:
   # the kit is the one place that sees both ends of the seam.
   bkdash_data_cache:
     path: ../data_cache
+  # `pumpApp` wraps every test in the same ProviderScope the app uses.
+  flutter_riverpod: 3.5.0
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
   # The contract test asserts the MAC failure the cipher reports, so it needs
   # the type `auth` uses.
   cryptography: ^2.9.0
