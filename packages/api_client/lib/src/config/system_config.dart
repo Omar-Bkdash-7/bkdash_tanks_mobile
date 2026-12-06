@@ -100,6 +100,8 @@ final class SystemConfig {
     required this.accessTokenTtlSeconds,
     required this.otpResendIntervalSeconds,
     required this.orderStates,
+    this.minAppVersion,
+    this.latestAppVersion,
   });
 
   /// Parses and validates the response body; throws [FormatException] with the
@@ -129,6 +131,8 @@ final class SystemConfig {
         for (final entry in rawOrderStates.entries)
           entry.key: OrderTransitions.fromJson(entry.value, entry.key),
       },
+      minAppVersion: _optionalString(json, 'minAppVersion'),
+      latestAppVersion: _optionalString(json, 'latestAppVersion'),
     );
   }
 
@@ -161,6 +165,14 @@ final class SystemConfig {
 
   final Map<String, OrderTransitions> orderStates;
 
+  /// The oldest build this deployment still serves; the update gate blocks
+  /// below it (design/08). Null until backend P0.4 adds the field — the pinned
+  /// contract does not carry it yet, so an absent value must mean "no gate".
+  final String? minAppVersion;
+
+  /// The newest published build; a running build behind it gets a soft prompt.
+  final String? latestAppVersion;
+
   @override
   String toString() =>
       'SystemConfig($contractVersion, $baseCurrency/$secondaryCurrency, $factoryTimezone)';
@@ -176,6 +188,16 @@ String _string({required Map<String, Object?> map, required String key, required
   if (value is String && value.isNotEmpty) return value;
   final where = path.isEmpty ? key : '$path.$key';
   throw FormatException('$where must be a non-empty string, got $value');
+}
+
+String? _optionalString(Map<String, Object?> map, String key) {
+  final value = map[key];
+  if (value == null) return null;
+  if (value is! String) {
+    throw FormatException('$key must be a string when present, got $value');
+  }
+  final trimmed = value.trim();
+  return trimmed.isEmpty ? null : trimmed;
 }
 
 int _int(Map<String, Object?> map, String key, String path) {

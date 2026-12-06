@@ -20,3 +20,5 @@ export 'src/permissions/permission.dart';
 export 'src/permissions/role.dart';
 export 'src/time/business_date.dart';
 export 'src/time/clock.dart';
+export 'src/version/app_version.dart';
+export 'src/version/update_policy.dart';

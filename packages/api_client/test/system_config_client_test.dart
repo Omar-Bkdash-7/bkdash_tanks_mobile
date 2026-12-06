@@ -80,6 +80,20 @@ void main() {
       expect(config.orderStates['draft']!.customer, ['confirm', 'cancel']);
     });
 
+    test('reads the optional update fields; absent means no gate', () {
+      final withFields = configBody()
+        ..['minAppVersion'] = '1.4.0'
+        ..['latestAppVersion'] = '1.6.0';
+      final config = SystemConfig.fromJson(withFields);
+
+      expect(config.minAppVersion, '1.4.0');
+      expect(config.latestAppVersion, '1.6.0');
+      expect(SystemConfig.fromJson(configBody()).minAppVersion, isNull);
+
+      final bad = configBody()..['minAppVersion'] = 4;
+      expect(() => SystemConfig.fromJson(bad), throwsFormatException);
+    });
+
     test('names the offending path when a required field is missing', () {
       final body = configBody()..remove('pagination');
       expect(() => SystemConfig.fromJson(body), throwsFormatException);
