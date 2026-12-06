@@ -105,4 +105,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get time_yesterday => 'yesterday';
+
+  @override
+  String get diagnostics_title => 'App diagnostics';
+
+  @override
+  String get diagnostics_app => 'App';
+
+  @override
+  String get diagnostics_environment => 'Environment';
+
+  @override
+  String get diagnostics_api => 'API';
+
+  @override
+  String get diagnostics_config => 'Contract';
+
+  @override
+  String get diagnostics_connectivity => 'Connectivity';
+
+  @override
+  String get diagnostics_supportCodes => 'Support codes';
+
+  @override
+  String get diagnostics_noCodes => 'No codes yet';
+
+  @override
+  String get diagnostics_share => 'Share with support';
+
+  @override
+  String get diagnostics_generated => 'Generated';
+
+  @override
+  String get diagnostics_action => 'App diagnostics';
+
+  @override
+  String get diagnostics_copied => 'Report copied';
 }

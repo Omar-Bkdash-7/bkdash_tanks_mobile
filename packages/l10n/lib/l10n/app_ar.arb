@@ -121,5 +121,53 @@
   "time_yesterday": "أمس",
   "@time_yesterday": {
     "description": "Relative day for an event exactly one business day ago."
+  },
+  "diagnostics_title": "تشخيص التطبيق",
+  "@diagnostics_title": {
+    "description": "Screen title."
+  },
+  "diagnostics_app": "التطبيق",
+  "@diagnostics_app": {
+    "description": "Label of the app name, version and build."
+  },
+  "diagnostics_environment": "البيئة",
+  "@diagnostics_environment": {
+    "description": "Label of the deployment environment."
+  },
+  "diagnostics_api": "الخادم",
+  "@diagnostics_api": {
+    "description": "Label of the API origin."
+  },
+  "diagnostics_config": "نسخة العقد",
+  "@diagnostics_config": {
+    "description": "Label of the contract version."
+  },
+  "diagnostics_connectivity": "الاتصال",
+  "@diagnostics_connectivity": {
+    "description": "Label of the last connectivity state."
+  },
+  "diagnostics_supportCodes": "رموز الدعم",
+  "@diagnostics_supportCodes": {
+    "description": "Label of the recent correlation ids."
+  },
+  "diagnostics_noCodes": "لا توجد رموز بعد",
+  "@diagnostics_noCodes": {
+    "description": "Shown when no correlation id was recorded."
+  },
+  "diagnostics_share": "مشاركة مع الدعم",
+  "@diagnostics_share": {
+    "description": "Button that shares the report."
+  },
+  "diagnostics_generated": "وقت التوليد",
+  "@diagnostics_generated": {
+    "description": "Label of the report creation time."
+  },
+  "diagnostics_action": "تشخيص التطبيق",
+  "@diagnostics_action": {
+    "description": "Tooltip and label of the diagnostics action."
+  },
+  "diagnostics_copied": "تم نسخ التقرير",
+  "@diagnostics_copied": {
+    "description": "Confirmation after the report is copied for support."
   }
 }

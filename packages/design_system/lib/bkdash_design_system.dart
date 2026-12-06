@@ -10,6 +10,8 @@ export 'src/tokens/bkd_typography.dart';
 export 'src/widgets/badges.dart';
 export 'src/widgets/buttons.dart';
 export 'src/widgets/currency_strip.dart';
+export 'src/widgets/diagnostics_screen.dart';
+export 'src/widgets/diagnostics_view.dart';
 export 'src/widgets/dialogs.dart';
 export 'src/widgets/document_header.dart';
 export 'src/widgets/failure_presentation.dart';
