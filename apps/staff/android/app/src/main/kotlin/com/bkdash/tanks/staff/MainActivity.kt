@@ -1,4 +1,4 @@
-package com.bkdash.customer
+package com.bkdash.tanks.staff
 
 import io.flutter.embedding.android.FlutterActivity
 
