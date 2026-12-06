@@ -206,6 +206,12 @@ final class SessionController {
     } on AppFailure {
       _expireOrKeep(current);
       rethrow;
+    } catch (error, stackTrace) {
+      // The refresh answer is not a pair this build can read. The server has
+      // already rotated the family, so the old token is dead: keeping the
+      // session would only fail the next request, and a loud end is honest.
+      await _lose(SessionLostReason.refused, null, error, stackTrace: stackTrace);
+      throw const UnauthorizedFailure(message: 'the refresh answer cannot be read');
     }
 
     final TokenClaims claims;

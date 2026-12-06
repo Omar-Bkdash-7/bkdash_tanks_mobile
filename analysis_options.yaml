@@ -2,6 +2,11 @@
 # carry its own `analysis_options.yaml`; it inherits this file.
 include: package:flutter_lints/flutter.yaml
 
+# ADR-002: riverpod_lint 3.2.0 uses the analyzer's plugin system (not the older
+# custom_lint runner), so `flutter analyze` / `dart analyze` enforce it.
+plugins:
+  riverpod_lint: 3.2.0
+
 formatter:
   page_width: 100
 

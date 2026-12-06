@@ -1,8 +1,9 @@
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-void main() => runApp(const GalleryApp());
+void main() => runApp(const ProviderScope(child: GalleryApp()));
 
 /// The gallery toggles the three axes a review needs: theme, locale and text
 /// scale. It is deliberately a separate app so the components stay usable
