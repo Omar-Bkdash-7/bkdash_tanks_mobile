@@ -1,3 +1,4 @@
+import 'package:bkdash_core/bkdash_core.dart';
 import 'package:dio/dio.dart';
 
 import 'system_config.dart';
@@ -70,6 +71,10 @@ final class SystemConfigClient {
       );
     } on DioException catch (error) {
       throw SystemConfigException('GET /v1/config failed: ${error.message}', error);
+    } on AppFailure catch (error) {
+      // Through BkdashHttp the stack has already classified the failure; this
+      // client still reports it as bootstrap configuration, with the cause kept.
+      throw SystemConfigException('GET /v1/config failed: ${error.code}', error);
     }
 
     final cached = _cached;
