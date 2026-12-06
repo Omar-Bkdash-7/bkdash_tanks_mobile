@@ -1,0 +1,162 @@
+name: Release
+
+# P2.8: a signed APK per app, built from a tag and published to the factory's
+# APK server (ADR-006). The keystore lives in Actions secrets, never here.
+#
+# Secrets used:
+#   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD  (required)
+#   DISTRIBUTION_URL, DISTRIBUTION_TOKEN                         (optional)
+#   FIREBASE_TOKEN, CRASHLYTICS_APP_ID_CUSTOMER/_STAFF           (optional)
+on:
+  push:
+    tags:
+      - "customer-v*"
+      - "staff-v*"
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Which app to release"
+        type: choice
+        options: [customer, staff]
+        required: true
+      version:
+        description: "Version, like 1.4.0"
+        required: true
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.47.9"
+  JAVA_VERSION: "17"
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    # `secrets` cannot be read from an `if:` expression, so the two optional
+    # integrations are exposed as job-level environment values and the steps
+    # test those.
+    env:
+      FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+      DISTRIBUTION_URL: ${{ secrets.DISTRIBUTION_URL }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Resolve the app and version
+        id: meta
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            app="${GITHUB_REF_NAME%%-v*}"
+            version="${GITHUB_REF_NAME#*-v}"
+          else
+            app="${{ inputs.app }}"
+            version="${{ inputs.version }}"
+          fi
+          [[ "$app" == "customer" || "$app" == "staff" ]] || (echo "unknown app '$app'" && exit 1)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || (echo "version '$version' is not x.y.z" && exit 1)
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve the workspace
+        run: flutter pub get
+
+      - name: Write the upload keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [[ -n "${!name:-}" ]] || (echo "$name is not set; see docs/platform/docs/release/android-signing.md" && exit 1)
+          done
+          app="${{ steps.meta.outputs.app }}"
+          echo "$KEYSTORE_BASE64" | base64 -d > "apps/$app/android/app/upload-keystore.jks"
+          cat > "apps/$app/android/key.properties" <<EOF
+          storePassword=$KEYSTORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: Build the signed release
+        run: |
+          app="${{ steps.meta.outputs.app }}"
+          cd "apps/$app"
+          flutter build apk --release --flavor prod \
+            --dart-define-from-file=../../config/prod.json \
+            --dart-define=APP_VERSION="${{ steps.meta.outputs.version }}" \
+            --build-name="${{ steps.meta.outputs.version }}" \
+            --build-number="$GITHUB_RUN_NUMBER" \
+            --obfuscate --split-debug-info=../../build/symbols/$app
+
+      - name: Verify the signature is not the debug key
+        run: |
+          set -euo pipefail
+          apk="apps/${{ steps.meta.outputs.app }}/build/app/outputs/flutter-apk/app-prod-release.apk"
+          # A modern APK is signed with APK Signature Scheme v2/v3, which is not
+          # a JAR signature: `keytool -printcert -jarfile` answers "Not a signed
+          # jar file". apksigner reads the real signature.
+          sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          apksigner="$(find "$sdk/build-tools" -name apksigner | sort -V | tail -1)"
+          "$apksigner" verify --print-certs "$apk" | tee signature.txt
+          grep -q "CN=BKDash" signature.txt || (
+            echo "the APK is not signed with the BKDash upload key; refusing to publish" && exit 1
+          )
+
+      - name: Size report
+        run: bash tool/size_report.sh "size-report-${{ steps.meta.outputs.app }}.md"
+
+      - name: Upload the symbols to Crashlytics
+        if: env.FIREBASE_TOKEN != ''
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          CRASHLYTICS_APP_ID: ${{ steps.meta.outputs.app == 'staff' && secrets.CRASHLYTICS_APP_ID_STAFF || secrets.CRASHLYTICS_APP_ID_CUSTOMER }}
+        run: |
+          set -euo pipefail
+          [[ -n "${CRASHLYTICS_APP_ID:-}" ]] || (echo "CRASHLYTICS_APP_ID for this app is not set" && exit 1)
+          npm install --global firebase-tools
+          firebase crashlytics:symbols:upload --app="$CRASHLYTICS_APP_ID" "build/symbols/${{ steps.meta.outputs.app }}"
+
+      - name: Publish to the APK server
+        if: env.DISTRIBUTION_URL != ''
+        env:
+          DISTRIBUTION_URL: ${{ secrets.DISTRIBUTION_URL }}
+          DISTRIBUTION_TOKEN: ${{ secrets.DISTRIBUTION_TOKEN }}
+        run: |
+          set -euo pipefail
+          app="${{ steps.meta.outputs.app }}"
+          version="${{ steps.meta.outputs.version }}"
+          apk="apps/$app/build/app/outputs/flutter-apk/app-prod-release.apk"
+          target="${DISTRIBUTION_URL%/}/$app/$version/bkdash-$app-$version.apk"
+          curl --fail-with-body --silent --show-error --upload-file "$apk" \
+            -H "Authorization: Bearer $DISTRIBUTION_TOKEN" "$target"
+          echo "Published $target"
+
+      - name: Upload the artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ steps.meta.outputs.app }}-${{ steps.meta.outputs.version }}
+          path: |
+            apps/${{ steps.meta.outputs.app }}/build/app/outputs/flutter-apk/app-prod-release.apk
+            size-report-${{ steps.meta.outputs.app }}.md
+            build/symbols/${{ steps.meta.outputs.app }}/**
+          if-no-files-found: error
