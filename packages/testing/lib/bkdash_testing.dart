@@ -15,3 +15,5 @@ export 'src/fakes/recording_logger.dart';
 export 'src/fakes/secure_storage.dart';
 export 'src/fixtures/money_fixtures.dart';
 export 'src/fixtures/money_vectors.g.dart';
+export 'src/fixtures/openapi_example_fixture.dart';
+export 'src/fixtures/openapi_examples.g.dart';
