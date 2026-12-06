@@ -111,4 +111,40 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get time_yesterday => 'أمس';
+
+  @override
+  String get diagnostics_title => 'تشخيص التطبيق';
+
+  @override
+  String get diagnostics_app => 'التطبيق';
+
+  @override
+  String get diagnostics_environment => 'البيئة';
+
+  @override
+  String get diagnostics_api => 'الخادم';
+
+  @override
+  String get diagnostics_config => 'نسخة العقد';
+
+  @override
+  String get diagnostics_connectivity => 'الاتصال';
+
+  @override
+  String get diagnostics_supportCodes => 'رموز الدعم';
+
+  @override
+  String get diagnostics_noCodes => 'لا توجد رموز بعد';
+
+  @override
+  String get diagnostics_share => 'مشاركة مع الدعم';
+
+  @override
+  String get diagnostics_generated => 'وقت التوليد';
+
+  @override
+  String get diagnostics_action => 'تشخيص التطبيق';
+
+  @override
+  String get diagnostics_copied => 'تم نسخ التقرير';
 }

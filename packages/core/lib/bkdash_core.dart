@@ -8,6 +8,7 @@ export 'src/cache/cache_cipher.dart';
 export 'src/concurrency/debouncer.dart';
 export 'src/config/app_config.dart';
 export 'src/config/app_environment.dart';
+export 'src/diagnostics/diagnostics_report.dart';
 export 'src/failures/app_failure.dart';
 export 'src/failures/field_errors.dart';
 export 'src/ids/id_generator.dart';

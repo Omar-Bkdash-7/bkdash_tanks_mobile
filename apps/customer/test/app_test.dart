@@ -1,5 +1,6 @@
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_customer/app/app.dart';
+import 'package:bkdash_customer/app/diagnostics.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,5 +37,27 @@ void main() {
 
     await tester.pumpWidget(BkdashCustomerApp(config: configFor('prod')));
     expect(environmentBanners(tester), isEmpty);
+  });
+
+  test('the diagnostics report reads the compiled configuration', () {
+    final DiagnosticsReport report = diagnosticsReport(
+      configFor('prod'),
+      correlationIds: <String>['corr-1'],
+    );
+
+    expect(report.appName, 'Bkdash customer');
+    expect(report.environment, 'PROD');
+    expect(report.apiOrigin, 'https://api.bkdash.example');
+    expect(report.lastCorrelationIds, <String>['corr-1']);
+  });
+
+  testWidgets('the diagnostics action opens the report screen', (tester) async {
+    await tester.pumpWidget(BkdashCustomerApp(config: configFor('dev')));
+
+    await tester.tap(find.byIcon(Icons.bug_report_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('0.1.0+1'), findsOneWidget);
+    expect(find.text('DEV'), findsOneWidget);
   });
 }
