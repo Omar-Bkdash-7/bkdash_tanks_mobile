@@ -141,4 +141,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diagnostics_copied => 'Report copied';
+
+  @override
+  String get nav_catalogue => 'Catalogue';
+
+  @override
+  String get nav_orders => 'Orders';
+
+  @override
+  String get nav_statement => 'Statement';
+
+  @override
+  String get nav_account => 'Account';
+
+  @override
+  String get welcome_headline => 'Order from the factory';
+
+  @override
+  String get welcome_body => 'Your prices, orders and statement in one place.';
+
+  @override
+  String get welcome_sign_in => 'Sign in';
+
+  @override
+  String get welcome_create_account => 'Create an account';
+
+  @override
+  String get startup_loading => 'Starting up…';
+
+  @override
+  String get startup_failed_title => 'The app could not start';
+
+  @override
+  String get startup_failed_body =>
+      'We could not read the service configuration. Check your connection and try again.';
+
+  @override
+  String get update_required_title => 'Update required';
+
+  @override
+  String update_required_body(String latest) {
+    return 'This version is no longer supported. Install version $latest to continue.';
+  }
+
+  @override
+  String update_current_version(String current) {
+    return 'Your version: $current';
+  }
+
+  @override
+  String get auth_login_title => 'Sign in';
+
+  @override
+  String get auth_register_title => 'Create an account';
+
+  @override
+  String get auth_coming_soon => 'This screen arrives soon.';
+
+  @override
+  String get gate_preparing_title => 'Preparing your account';
+
+  @override
+  String get gate_preparing_body =>
+      'This usually takes under a minute. We will move you on automatically.';
+
+  @override
+  String get gate_pending_title => 'Your account is under review';
+
+  @override
+  String get gate_pending_body =>
+      'The sales team is reviewing your request. Ordering opens after approval.';
+
+  @override
+  String get gate_blocked_title => 'Account suspended';
+
+  @override
+  String get gate_blocked_body => 'Contact the sales team to find out why.';
+
+  @override
+  String get catalogue_placeholder => 'Products and your prices will appear here.';
+
+  @override
+  String get orders_placeholder => 'Your orders will appear here.';
+
+  @override
+  String get statement_placeholder => 'Your statement will appear here.';
+
+  @override
+  String get account_user_id => 'Account id';
+
+  @override
+  String get account_role => 'Role';
+
+  @override
+  String get account_diagnostics => 'App diagnostics';
+
+  @override
+  String get account_sign_out => 'Sign out';
+
+  @override
+  String get route_not_found_title => 'Page not found';
+
+  @override
+  String get route_not_found_body => 'The link you opened does not belong to this app.';
 }

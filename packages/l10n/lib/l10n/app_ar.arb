@@ -169,5 +169,145 @@
   "diagnostics_copied": "تم نسخ التقرير",
   "@diagnostics_copied": {
     "description": "Confirmation after the report is copied for support."
+  },
+  "nav_catalogue": "الكتالوج",
+  "@nav_catalogue": {
+    "description": "Bottom navigation label: the catalogue tab."
+  },
+  "nav_orders": "الطلبات",
+  "@nav_orders": {
+    "description": "Bottom navigation label: the orders tab."
+  },
+  "nav_statement": "كشف الحساب",
+  "@nav_statement": {
+    "description": "Bottom navigation label: the statement tab."
+  },
+  "nav_account": "حسابي",
+  "@nav_account": {
+    "description": "Bottom navigation label: the account tab."
+  },
+  "welcome_headline": "اطلب من المصنع مباشرة",
+  "@welcome_headline": {
+    "description": "Headline on the welcome screen before sign-in."
+  },
+  "welcome_body": "أسعارك، طلباتك، وكشف حسابك في مكان واحد.",
+  "@welcome_body": {
+    "description": "One-sentence explanation under the welcome headline."
+  },
+  "welcome_sign_in": "تسجيل الدخول",
+  "@welcome_sign_in": {
+    "description": "Primary action on the welcome screen."
+  },
+  "welcome_create_account": "إنشاء حساب",
+  "@welcome_create_account": {
+    "description": "Secondary action on the welcome screen for new customers."
+  },
+  "startup_loading": "جارٍ التهيئة…",
+  "@startup_loading": {
+    "description": "Shown while the bootstrap configuration and the session load."
+  },
+  "startup_failed_title": "تعذر تشغيل التطبيق",
+  "@startup_failed_title": {
+    "description": "Headline when the bootstrap configuration cannot be read."
+  },
+  "startup_failed_body": "لم نتمكن من قراءة إعدادات الخدمة. تحقق من اتصالك ثم أعد المحاولة.",
+  "@startup_failed_body": {
+    "description": "Explanation under the startup failure headline."
+  },
+  "update_required_title": "التحديث مطلوب",
+  "@update_required_title": {
+    "description": "Headline of the hard update gate."
+  },
+  "update_required_body": "هذه النسخة لم تعد مدعومة. ثبّت النسخة {latest} للمتابعة.",
+  "@update_required_body": {
+    "description": "Body of the hard update gate, naming the newest version.",
+    "placeholders": {
+      "latest": {
+        "type": "String",
+        "example": "1.4.0"
+      }
+    }
+  },
+  "update_current_version": "نسختك الحالية: {current}",
+  "@update_current_version": {
+    "description": "Shows the running build on the update gate.",
+    "placeholders": {
+      "current": {
+        "type": "String",
+        "example": "1.4.0"
+      }
+    }
+  },
+  "auth_login_title": "تسجيل الدخول",
+  "@auth_login_title": {
+    "description": "Title of the login screen."
+  },
+  "auth_register_title": "إنشاء حساب",
+  "@auth_register_title": {
+    "description": "Title of the registration screen."
+  },
+  "auth_coming_soon": "ستتوفر هذه الشاشة قريباً.",
+  "@auth_coming_soon": {
+    "description": "Placeholder on the auth screens until C1 builds them."
+  },
+  "gate_preparing_title": "نجهّز حسابك",
+  "@gate_preparing_title": {
+    "description": "Headline while the customer account is being provisioned."
+  },
+  "gate_preparing_body": "يستغرق هذا عادةً أقل من دقيقة. سننقلك تلقائياً عند الانتهاء.",
+  "@gate_preparing_body": {
+    "description": "Explanation while the account is provisioning."
+  },
+  "gate_pending_title": "حسابك قيد الموافقة",
+  "@gate_pending_title": {
+    "description": "Headline when the account awaits staff approval."
+  },
+  "gate_pending_body": "راجع فريق المبيعات طلبك. سنفتح الطلبات بعد الموافقة.",
+  "@gate_pending_body": {
+    "description": "Explanation for a pending account."
+  },
+  "gate_blocked_title": "الحساب موقوف",
+  "@gate_blocked_title": {
+    "description": "Headline for a blocked account."
+  },
+  "gate_blocked_body": "تواصل مع فريق المبيعات لمعرفة سبب الإيقاف.",
+  "@gate_blocked_body": {
+    "description": "Explanation for a blocked account."
+  },
+  "catalogue_placeholder": "ستظهر المنتجات وأسعارك هنا.",
+  "@catalogue_placeholder": {
+    "description": "Placeholder body on the catalogue tab until C1."
+  },
+  "orders_placeholder": "ستظهر طلباتك هنا.",
+  "@orders_placeholder": {
+    "description": "Placeholder body on the orders tab until C2."
+  },
+  "statement_placeholder": "سيظهر كشف حسابك هنا.",
+  "@statement_placeholder": {
+    "description": "Placeholder body on the statement tab until C4."
+  },
+  "account_user_id": "معرّف الحساب",
+  "@account_user_id": {
+    "description": "Label of the signed-in account id."
+  },
+  "account_role": "الدور",
+  "@account_role": {
+    "description": "Label of the signed-in account role."
+  },
+  "account_diagnostics": "تشخيص التطبيق",
+  "@account_diagnostics": {
+    "description": "Account action that opens the diagnostics screen."
+  },
+  "account_sign_out": "تسجيل الخروج",
+  "@account_sign_out": {
+    "description": "Account action that ends the session."
+  },
+  "route_not_found_title": "الصفحة غير موجودة",
+  "@route_not_found_title": {
+    "description": "Headline when a deep link does not match a route."
+  },
+  "route_not_found_body": "الرابط الذي فتحته لا ينتمي إلى هذا التطبيق.",
+  "@route_not_found_body": {
+    "description": "Explanation for an unknown route."
   }
 }

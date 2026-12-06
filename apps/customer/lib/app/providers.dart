@@ -1,0 +1,41 @@
+import 'package:bkdash_api_client/bkdash_api_client.dart';
+import 'package:bkdash_auth/bkdash_auth.dart';
+import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_observability/bkdash_observability.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// The build-time configuration, injected once at the root.
+///
+/// A default is deliberately absent: a scope that forgot the override fails
+/// here, at startup, instead of inventing an origin.
+final appConfigProvider = Provider<AppConfig>((ref) {
+  throw UnimplementedError('appConfigProvider must be overridden with the build configuration');
+});
+
+/// The only way the app reads the current time (P1.4).
+final clockProvider = Provider<Clock>((ref) => const SystemClock());
+
+/// The app's log sink. The console sink is silent outside a debug build; the
+/// crash-reporter sink joins it when the app composes P2.7's fan-out.
+final loggerProvider = Provider<BkdashLogger>((ref) => ConsoleLogSink());
+
+/// The wired auth stack: one HTTP client, its repository and the session state
+/// machine, built from the compiled configuration.
+///
+/// The session record is keyed by environment, so a staging build never reads
+/// a production session on the same device.
+final authStackProvider = Provider<AuthModule>((ref) {
+  final config = ref.watch(appConfigProvider);
+  return AuthModule(
+    baseUrl: config.apiBaseUrl,
+    logger: ref.watch(loggerProvider),
+    store: SecureSessionStore(storage: PlatformSecureStorage(), environment: config.environment),
+    clock: ref.watch(clockProvider),
+  );
+});
+
+/// Reads `GET /v1/config` through the same transport every other call uses, so
+/// the correlation id, auth header and error mapping apply to bootstrap too.
+final systemConfigClientProvider = Provider<SystemConfigClient>((ref) {
+  return SystemConfigClient(dio: ref.watch(authStackProvider).http.dio);
+});

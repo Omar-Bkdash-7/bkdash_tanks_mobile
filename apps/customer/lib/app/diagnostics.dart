@@ -8,9 +8,9 @@ const String buildNumber = String.fromEnvironment('BUILD_NUMBER', defaultValue: 
 /// The facts the in-app diagnostics screen shows (P2.7).
 ///
 /// It reads only the compiled configuration: no session, no storage and no
-/// network. Correlation ids arrive with the first provider graph (C0.1); until
-/// then the user sees the build and the origin, which is what a "which version
-/// am I on?" report needs.
+/// network. The traffic history is wired with the provider that records it
+/// (P2.7's follow-up to C0.1); until then the user sees the build and the
+/// origin, which is what a "which version am I on?" report needs.
 DiagnosticsReport diagnosticsReport(AppConfig config, {List<String> correlationIds = const []}) {
   return DiagnosticsReport(
     appName: 'Bkdash customer',

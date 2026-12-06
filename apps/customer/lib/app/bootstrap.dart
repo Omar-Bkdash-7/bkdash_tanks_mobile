@@ -1,0 +1,53 @@
+import 'package:bkdash_api_client/bkdash_api_client.dart';
+import 'package:bkdash_auth/bkdash_auth.dart';
+import 'package:bkdash_core/bkdash_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'diagnostics.dart';
+import 'providers.dart';
+
+/// What a started app knows before it chooses a screen.
+final class Bootstrap {
+  const Bootstrap({required this.systemConfig, required this.update});
+
+  /// The deployment's configuration: currencies, decimals, OTP cooldown and the
+  /// optional update fields.
+  final SystemConfig systemConfig;
+
+  /// What this build must do about its own version.
+  final UpdateRequirement update;
+}
+
+/// The deployment configuration for this session (cached by the client).
+final systemConfigProvider = FutureProvider<SystemConfig>((ref) {
+  return ref.watch(systemConfigClientProvider).load();
+});
+
+/// The bootstrap sequence of design/02: load config → min-version gate →
+/// restore session.
+///
+/// The session is not restored below a hard floor: there is no screen the user
+/// could reach, so rotating a token would only spend a refresh for nothing.
+final bootstrapProvider = FutureProvider<Bootstrap>((ref) async {
+  final config = await ref.watch(systemConfigProvider.future);
+
+  final current = AppVersion.tryParse(appVersion);
+  final requirement = current == null
+      ? UpdateRequirement.none
+      : UpdatePolicy.fromConfig(
+          minAppVersion: config.minAppVersion,
+          latestAppVersion: config.latestAppVersion,
+        ).evaluate(current);
+
+  if (requirement != UpdateRequirement.hard) {
+    await ref.read(sessionControllerProvider).restore();
+  }
+
+  return Bootstrap(systemConfig: config, update: requirement);
+});
+
+/// Re-runs the bootstrap after a failure or a retry from the update gate.
+void retryBootstrap(WidgetRef ref) {
+  ref.invalidate(systemConfigProvider);
+  ref.invalidate(bootstrapProvider);
+}

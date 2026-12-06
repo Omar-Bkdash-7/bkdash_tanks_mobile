@@ -19,10 +19,20 @@ dependencies:
     path: ../../packages/l10n
   # The root ProviderScope of ADR-002; C0 fills it with the auth module.
   flutter_riverpod: 3.5.0
+  # ADR-002's router: the navigation map of design/02, one shell per audience.
+  go_router: 18.1.4
+  bkdash_auth:
+    path: ../../packages/auth
+  bkdash_api_client:
+    path: ../../packages/api_client
+  bkdash_observability:
+    path: ../../packages/observability
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  bkdash_testing:
+    path: ../../packages/testing
 
 flutter:
   uses-material-design: true

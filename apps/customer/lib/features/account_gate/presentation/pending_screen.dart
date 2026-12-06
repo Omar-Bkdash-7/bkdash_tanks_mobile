@@ -1,0 +1,19 @@
+import 'package:bkdash_l10n/bkdash_l10n.dart';
+import 'package:flutter/material.dart';
+
+import 'gate_screen.dart';
+
+/// The account exists and waits for staff approval.
+class PendingScreen extends StatelessWidget {
+  const PendingScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AccountGateScreen(
+      icon: Icons.pending_actions,
+      title: l10n.gate_pending_title,
+      message: l10n.gate_pending_body,
+    );
+  }
+}
