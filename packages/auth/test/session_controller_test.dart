@@ -228,6 +228,19 @@ void main() {
       expect(failing.session, isNull);
     });
 
+    test('a refresh answer this build cannot read ends the session as refused', () async {
+      final controller = await expired();
+      onRefresh = (refreshToken) async => throw const FormatException('not a pair');
+
+      await expectLater(controller.refresh(), throwsA(isA<UnauthorizedFailure>()));
+
+      final state = controller.state;
+      expect(state, isA<SessionSignedOut>());
+      expect((state as SessionSignedOut).notice!.reason, SessionLostReason.refused);
+      expect(store.clears, 1);
+      expect(store.session, isNull);
+    });
+
     test('a timeout is offline too: the session stays', () async {
       final controller = await expired();
       onRefresh = (refreshToken) async => throw const TimeoutFailure();

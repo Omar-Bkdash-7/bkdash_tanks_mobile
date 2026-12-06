@@ -13,6 +13,9 @@ dependencies:
     path: ..
   bkdash_l10n:
     path: ../../l10n
+  # The gallery is an app too, and ADR-002 puts a ProviderScope at every app's
+  # root; the lint enforces it even though the gallery has no provider yet.
+  flutter_riverpod: 3.5.0
 
 dev_dependencies:
   flutter_test:

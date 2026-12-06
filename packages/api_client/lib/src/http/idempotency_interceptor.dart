@@ -15,6 +15,14 @@ abstract final class Idempotency {
   /// Where the caller puts the key on `Options.extra`.
   static const String extraKey = 'idempotencyKey';
 
+  /// Where a caller marks a request the contract exempts from the header.
+  ///
+  /// Auth/session routes and the read-only stock-availability `POST` are the
+  /// exemptions of `idempotency-policy.ts`: their answers carry single-use
+  /// credentials or write nothing, so a replayed key would be wrong rather than
+  /// helpful. The interceptor still validates a key when one is present.
+  static const String skipKey = 'skipIdempotencyKey';
+
   /// The contract's minimum length.
   static const int minLength = 8;
 
@@ -42,6 +50,12 @@ final class IdempotencyInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    if (options.extra[Idempotency.skipKey] == true) {
+      options.headers.remove(Idempotency.header);
+      handler.next(options);
+      return;
+    }
+
     final Object? raw = options.extra[Idempotency.extraKey];
     if (raw == null) {
       if (requireForUnsafeMethods && _isUnsafe(options.method)) {

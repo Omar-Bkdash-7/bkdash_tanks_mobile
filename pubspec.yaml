@@ -31,3 +31,5 @@ dev_dependencies:
   crypto: ^3.0.6
   # Pinned by ADR-003: tool/gen_api.dart owns the committed API client.
   swagger_parser: 2.4.0
+  # ADR-002: the Riverpod lints, installed through the analyzer's plugin system.
+  riverpod_lint: 3.2.0

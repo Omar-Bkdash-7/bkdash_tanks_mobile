@@ -129,6 +129,9 @@ jobs:
             echo "::endgroup::"
           }
           run packages/api_client 85 generated
+          # The session state machine and the auth module: the 401 refresh path
+          # is the reason this package is in the list, not a formality.
+          run packages/auth 85
           run packages/design_system 85
           run packages/observability 85
           # drift's generated table plumbing is not code anyone wrote; counting

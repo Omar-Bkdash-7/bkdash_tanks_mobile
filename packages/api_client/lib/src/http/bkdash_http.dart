@@ -11,6 +11,7 @@ import 'error_mapper_interceptor.dart';
 import 'idempotency_interceptor.dart';
 import 'logging_interceptor.dart';
 import 'rate_deviation.dart';
+import 'refresh_on_unauthorized_interceptor.dart';
 import 'retry_interceptor.dart';
 
 /// The `/v1` transport of design/02: one Dio, one ordered interceptor stack and
@@ -26,10 +27,11 @@ import 'retry_interceptor.dart';
 /// ```
 ///
 /// The order is the contract of this class and of task P2.2:
-/// correlation id → auth header → idempotency → retry → error mapper → logging,
-/// with the rate-deviation observer appended (it only reads responses). A later
-/// interceptor sees what the earlier ones decided: the retry reuses the id and
-/// key, the error mapper names the failure, and the logger only ever sees the
+/// correlation id → auth header → idempotency → retry → 401 refresh → error
+/// mapper → logging, with the rate-deviation observer appended (it only reads
+/// responses). A later interceptor sees what the earlier ones decided: the
+/// retry reuses the id and key, the 401 refresh replays once with the rotated
+/// token, the error mapper names the failure, and the logger only ever sees the
 /// mapped outcome.
 final class BkdashHttp {
   BkdashHttp._(this.dio, this._rateDeviation);
@@ -40,12 +42,18 @@ final class BkdashHttp {
   /// generated paths already carry it, and Dio would drop a base path anyway
   /// for an absolute path.
   ///
+  /// [accessToken] supplies the session's token; [onUnauthorized] is the
+  /// session's single-flight refresh. When both are given, a 401 on a request
+  /// that carried the session token refreshes once and replays the request
+  /// (design/04); without [onUnauthorized] the 401 is mapped like any other.
+  ///
   /// [adapter] is for tests; production leaves it null so the platform adapter
   /// is used.
   factory BkdashHttp({
     required Uri baseUrl,
     required BkdashLogger logger,
     AccessTokenProvider? accessToken,
+    Future<bool> Function()? onUnauthorized,
     Duration connectTimeout = const Duration(seconds: 10),
     Duration receiveTimeout = const Duration(seconds: 30),
     Duration sendTimeout = const Duration(seconds: 30),
@@ -97,6 +105,8 @@ final class BkdashHttp {
         sleep: sleep,
         clock: clock,
       ),
+      if (onUnauthorized != null)
+        RefreshOnUnauthorizedInterceptor(dio: dio, refresh: onUnauthorized),
       ErrorMapperInterceptor(),
       // Redaction is part of the logging path, so no sink can leak a token even
       // if a future interceptor passes one in a message.

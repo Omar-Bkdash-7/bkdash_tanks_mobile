@@ -5,9 +5,12 @@
 /// [SessionController] and the state it publishes, and the app wraps it.
 library;
 
+export 'src/auth_module.dart';
 export 'src/cache/secure_cache_cipher.dart';
 export 'src/otp/resend_cooldown.dart';
 export 'src/permissions/permissions.dart';
+export 'src/providers/auth_providers.dart';
+export 'src/repository/auth_repository.dart';
 export 'src/session/session.dart';
 export 'src/session/session_controller.dart';
 export 'src/session/session_state.dart';

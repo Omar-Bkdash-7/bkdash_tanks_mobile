@@ -12,5 +12,6 @@ export 'src/http/error_mapper_interceptor.dart';
 export 'src/http/idempotency_interceptor.dart';
 export 'src/http/logging_interceptor.dart';
 export 'src/http/rate_deviation.dart';
+export 'src/http/refresh_on_unauthorized_interceptor.dart';
 export 'src/http/retry_after.dart';
 export 'src/http/retry_interceptor.dart';
