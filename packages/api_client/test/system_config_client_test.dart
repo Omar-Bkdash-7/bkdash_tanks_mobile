@@ -2,8 +2,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:bkdash_api_client/bkdash_api_client.dart';
+import 'package:bkdash_core/bkdash_core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/http_support.dart';
 
 /// The real contract body, as the gateway serves it (M7.9).
 Map<String, Object?> configBody() => <String, Object?>{
@@ -163,6 +166,22 @@ void main() {
   });
 
   group('SystemConfigClient', () {
+    test('a signed-out app can read the public configuration', () async {
+      // Bootstrap runs before there is a session. The auth interceptor must not
+      // reject the public read just because the session has no token yet.
+      final (:http, :adapter, logger: _, sleeps: _) = buildHttp(
+        responder: (_) => jsonResponse(configBody()),
+        accessToken: () async => throw const UnauthorizedFailure(message: 'there is no session'),
+      );
+      final client = SystemConfigClient(dio: http.dio);
+
+      final config = await client.load();
+
+      expect(config.currencies, ['USD', 'SYP']);
+      expect(adapter.requests, hasLength(1));
+      expect(adapter.requests.single.headers.containsKey('Authorization'), isFalse);
+    });
+
     test('fetches once, then serves the cache without another request', () async {
       final (:client, :adapter) = build((_) async => _json(configBody()));
 
