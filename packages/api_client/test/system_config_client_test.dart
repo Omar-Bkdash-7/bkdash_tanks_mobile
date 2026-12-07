@@ -97,6 +97,29 @@ void main() {
       expect(() => SystemConfig.fromJson(bad), throwsFormatException);
     });
 
+    test('reads an optional legal block; absent or empty hides the links', () {
+      final withLegal = configBody()
+        ..['legal'] = <String, Object?>{
+          'termsUrl': 'https://bkdash.example/terms',
+          'privacyUrl': 'https://bkdash.example/privacy',
+        };
+      final config = SystemConfig.fromJson(withLegal);
+
+      expect(config.legal?.terms, Uri.parse('https://bkdash.example/terms'));
+      expect(config.legal?.privacy, Uri.parse('https://bkdash.example/privacy'));
+      expect(SystemConfig.fromJson(configBody()).legal, isNull);
+
+      final empty = configBody()..['legal'] = <String, Object?>{'termsUrl': '  '};
+      expect(SystemConfig.fromJson(empty).legal, isNull);
+    });
+
+    test('a legal URL must be absolute http(s)', () {
+      for (final url in <Object?>['not a url', '/terms', 'javascript:alert(1)', 'ftp://x.test/t']) {
+        final bad = configBody()..['legal'] = <String, Object?>{'termsUrl': url};
+        expect(() => SystemConfig.fromJson(bad), throwsFormatException, reason: '$url');
+      }
+    });
+
     test('names the offending path when a required field is missing', () {
       final body = configBody()..remove('pagination');
       expect(() => SystemConfig.fromJson(body), throwsFormatException);
@@ -140,6 +163,11 @@ void main() {
       expect(config.money.toString(), contains('price: 6'));
       expect(config.pagination.toString(), contains('max: 200'));
       expect(config.orderStates['draft'].toString(), contains('customer'));
+      expect(
+        const LegalLinks(terms: null).toString(),
+        contains('terms: null'),
+        reason: 'a log names which half a deployment publishes',
+      );
       expect(const SystemConfigException('boom').toString(), 'SystemConfigException: boom');
     });
 

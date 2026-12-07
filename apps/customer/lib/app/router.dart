@@ -18,6 +18,8 @@ import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
 import '../features/catalogue/presentation/catalogue_screen.dart';
 import '../features/orders/presentation/orders_screen.dart';
+import '../features/preferences/application/preferences_controller.dart';
+import '../features/preferences/presentation/language_screen.dart';
 import '../features/startup/presentation/splash_screen.dart';
 import '../features/startup/presentation/startup_error_screen.dart';
 import '../features/startup/presentation/update_required_screen.dart';
@@ -41,6 +43,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(bootstrapProvider, (_, _) => refresh.ping());
   ref.listen(sessionStateProvider, (_, _) => refresh.ping());
   ref.listen(accountProfileProvider, (_, _) => refresh.ping());
+  ref.listen(preferencesProvider, (_, _) => refresh.ping());
   ref.onDispose(refresh.dispose);
 
   final router = GoRouter(
@@ -62,6 +65,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: AppRoutes.update, builder: (context, state) => const UpdateRequiredScreen()),
       GoRoute(path: AppRoutes.welcome, builder: (context, state) => const WelcomeScreen()),
+      GoRoute(path: AppRoutes.language, builder: (context, state) => const LanguageScreen()),
       GoRoute(path: AppRoutes.login, builder: (context, state) => const LoginScreen()),
       GoRoute(path: AppRoutes.register, builder: (context, state) => const RegisterScreen()),
       GoRoute(path: AppRoutes.preparing, builder: (context, state) => const PreparingScreen()),
@@ -126,7 +130,14 @@ RouteStage _stage(Ref ref) {
 
   final session = ref.read(sessionStateProvider);
   if (session is SessionUnknown) return RouteStage.booting;
-  if (session is SessionSignedOut) return RouteStage.signedOut;
+  if (session is SessionSignedOut) {
+    // A first launch asks for the language before Welcome. A restored session
+    // never does: it already has one, and blocking it on a chooser would strand
+    // a user who cleared the app's preferences but not the keystore.
+    return ref.read(preferencesProvider).languageChosen
+        ? RouteStage.signedOut
+        : RouteStage.chooseLanguage;
+  }
 
   final AsyncValue<AccountState> account = ref.read(accountProfileProvider);
   if (account.isLoading && !account.hasValue) return RouteStage.accountLoading;

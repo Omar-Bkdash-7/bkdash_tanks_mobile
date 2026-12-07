@@ -173,6 +173,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get welcome_create_account => 'إنشاء حساب';
 
   @override
+  String get language_title => 'اختر لغتك';
+
+  @override
+  String get language_body => 'العربية هي اللغة الافتراضية. يمكنك تغييرها لاحقاً من حسابي.';
+
+  @override
+  String get language_name_ar => 'العربية';
+
+  @override
+  String get language_name_en => 'English';
+
+  @override
+  String get language_numerals => 'شكل الأرقام';
+
+  @override
+  String get language_numerals_western => '123';
+
+  @override
+  String get language_numerals_eastern => '١٢٣';
+
+  @override
+  String get language_continue => 'متابعة';
+
+  @override
+  String get legal_terms_link => 'شروط الاستخدام';
+
+  @override
+  String get legal_privacy_link => 'سياسة الخصوصية';
+
+  @override
+  String get legal_open_failed => 'تعذّر فتح الرابط';
+
+  @override
   String get startup_loading => 'جارٍ التهيئة…';
 
   @override

@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/bootstrap.dart';
 import '../../../app/diagnostics.dart';
 import '../../../app/providers.dart';
 import '../../../app/routes.dart';
+import '../../legal/presentation/legal_links_row.dart';
 
 /// The signed-out landing screen: what the app does, and the two ways in.
 class WelcomeScreen extends ConsumerWidget {
@@ -17,6 +19,10 @@ class WelcomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final config = ref.watch(appConfigProvider);
+    // Only the bootstrap-gated screens read the system config; Welcome is one,
+    // so the legal row appears as soon as the config does and stays hidden when
+    // the deployment publishes no pages.
+    final legal = ref.watch(systemConfigProvider).value?.legal;
 
     return Scaffold(
       body: SafeArea(
@@ -76,6 +82,7 @@ class WelcomeScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  LegalLinksRow(links: legal),
                 ],
               ),
             ),

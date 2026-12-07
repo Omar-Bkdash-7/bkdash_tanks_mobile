@@ -12,6 +12,9 @@ abstract final class AppRoutes {
   static const login = '/login';
   static const register = '/register';
 
+  /// The first-run language and numeral chooser, before Welcome.
+  static const language = '/language';
+
   static const preparing = '/preparing';
   static const pending = '/pending';
   static const blocked = '/blocked';
@@ -38,7 +41,7 @@ abstract final class AppRoutes {
 
   /// Every route this app defines, used to tell an unknown deep link from a
   /// destination a redirect may compute.
-  static const Set<String> known = {...startup, ...public, ...gate, ...signedInOnly};
+  static const Set<String> known = {...startup, ...public, language, ...gate, ...signedInOnly};
 
   /// A target a redirect may carry through Welcome or a gate, or null.
   ///

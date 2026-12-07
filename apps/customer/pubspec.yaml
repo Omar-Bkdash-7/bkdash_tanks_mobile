@@ -27,6 +27,12 @@ dependencies:
     path: ../../packages/api_client
   bkdash_observability:
     path: ../../packages/observability
+  # C1.1: the language and numeral choice survive a restart; design/03 puts
+  # both in the device's plain preferences, not the keystore.
+  shared_preferences: ^2.5.3
+  # C1.1: a legal page opens in the browser, never inside an in-app view the
+  # app would then have to secure and keep current.
+  url_launcher: ^6.3.2
   # P2.7: the app initialises Firebase before Crashlytics can collect. The
   # push channel arrives with C4, so messaging stays out of this app's graph.
   firebase_core: ^5.2.0
