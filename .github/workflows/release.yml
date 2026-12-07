@@ -46,9 +46,9 @@ jobs:
       FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
       DISTRIBUTION_URL: ${{ secrets.DISTRIBUTION_URL }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
@@ -169,7 +169,7 @@ jobs:
           echo "Published $target"
 
       - name: Upload the artefacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-${{ steps.meta.outputs.app }}-${{ steps.meta.outputs.version }}
           path: |
