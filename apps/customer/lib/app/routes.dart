@@ -16,6 +16,8 @@ abstract final class AppRoutes {
   static const pending = '/pending';
   static const blocked = '/blocked';
 
+  static const accountError = '/account-error';
+
   static const catalogue = '/catalogue';
   static const orders = '/orders';
   static const statement = '/statement';
@@ -26,4 +28,35 @@ abstract final class AppRoutes {
 
   /// Bootstrap locations that are shown before the session decides anything.
   static const Set<String> startup = {splash, startupError, update};
+
+  /// The account-gate explanations.
+  static const Set<String> gate = {preparing, pending, blocked, accountError};
+
+  /// The signed-in shell and its branches; the only deep links that survive a
+  /// login or a gate transition.
+  static const Set<String> signedInOnly = {catalogue, orders, statement, account};
+
+  /// Every route this app defines, used to tell an unknown deep link from a
+  /// destination a redirect may compute.
+  static const Set<String> known = {...startup, ...public, ...gate, ...signedInOnly};
+
+  /// A target a redirect may carry through Welcome or a gate, or null.
+  ///
+  /// Only a signed-in shell location is accepted: a crafted `from` must not be
+  /// able to send the user to an auth screen, another gate, or another origin.
+  static String? intendedTarget(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    if (!raw.startsWith('/') || raw.startsWith('//')) return null;
+
+    final Uri? uri = Uri.tryParse(raw);
+    if (uri == null || uri.hasScheme || uri.hasAuthority) return null;
+    if (!signedInOnly.contains(uri.path)) return null;
+    return uri.toString();
+  }
+
+  /// [route] carrying [from] as its `from` query, encoded once.
+  static String withFrom(String route, String? from) {
+    if (from == null) return route;
+    return Uri(path: route, queryParameters: <String, String>{'from': from}).toString();
+  }
 }

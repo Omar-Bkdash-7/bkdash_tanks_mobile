@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
@@ -6,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
+import '../features/account/application/account_controller.dart';
 import 'providers.dart';
 import 'router.dart';
 
@@ -29,11 +32,42 @@ List<Override> customerAppOverrides(AppConfig config) => <Override>[
 /// It owns the shared theme, localisations and router. It must be mounted
 /// under the root [ProviderScope] (`main` does it; a test wraps it with
 /// [customerAppOverrides] and its own fakes).
-class BkdashCustomerApp extends ConsumerWidget {
+///
+/// It also owns the one lifecycle subscription: a resume refreshes the token
+/// inside its window and re-reads `/me`, so an account approved while the app
+/// was in the background enters the shell without a restart.
+class BkdashCustomerApp extends ConsumerStatefulWidget {
   const BkdashCustomerApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BkdashCustomerApp> createState() => _BkdashCustomerAppState();
+}
+
+class _BkdashCustomerAppState extends ConsumerState<BkdashCustomerApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    final SessionState session = ref.read(sessionStateProvider);
+    if (session is! SessionSignedIn && session is! SessionExpired) return;
+
+    unawaited(ref.read(sessionControllerProvider).resumed());
+    unawaited(ref.read(accountProfileProvider.notifier).refresh());
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final config = ref.watch(appConfigProvider);
     final router = ref.watch(routerProvider);
 

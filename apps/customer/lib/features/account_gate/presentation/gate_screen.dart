@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 
 /// One explanation screen of the account gate.
 ///
-/// Preparing, Pending and Blocked differ in copy and in whether work is still
-/// happening, not in layout; C0.3 chooses among them from `/me`.
+/// Preparing, Pending, Blocked and the load failure differ in copy and in
+/// whether work is still happening, not in layout; the redirect chooses among
+/// them from `/me`.
 class AccountGateScreen extends StatelessWidget {
   const AccountGateScreen({
     super.key,
@@ -14,6 +15,8 @@ class AccountGateScreen extends StatelessWidget {
     this.showProgress = false,
     this.actionLabel,
     this.onAction,
+    this.secondaryActionLabel,
+    this.onSecondaryAction,
   });
 
   final IconData icon;
@@ -25,6 +28,10 @@ class AccountGateScreen extends StatelessWidget {
 
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// The quieter exit, such as Sign out under a retry.
+  final String? secondaryActionLabel;
+  final VoidCallback? onSecondaryAction;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +72,10 @@ class AccountGateScreen extends StatelessWidget {
                       variant: BkdButtonVariant.secondary,
                       onPressed: onAction,
                     ),
+                  ],
+                  if (secondaryActionLabel != null && onSecondaryAction != null) ...<Widget>[
+                    const SizedBox(height: BkdSpacing.sm),
+                    TextButton(onPressed: onSecondaryAction, child: Text(secondaryActionLabel!)),
                   ],
                 ],
               ),

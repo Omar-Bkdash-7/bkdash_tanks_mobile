@@ -248,4 +248,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get route_not_found_body => 'الرابط الذي فتحته لا ينتمي إلى هذا التطبيق.';
+
+  @override
+  String get gate_check_again => 'إعادة الفحص';
+
+  @override
+  String get account_load_failed_title => 'تعذّر تحميل حسابك';
+
+  @override
+  String get account_load_failed_body =>
+      'تحقق من اتصالك ثم أعد المحاولة. إذا استمرت المشكلة تواصل مع الدعم.';
 }
