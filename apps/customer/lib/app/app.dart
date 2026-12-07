@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
 import '../features/account/application/account_controller.dart';
+import '../features/preferences/application/preferences_controller.dart';
 import 'providers.dart';
 import 'router.dart';
 
@@ -70,12 +71,19 @@ class _BkdashCustomerAppState extends ConsumerState<BkdashCustomerApp> with Widg
   Widget build(BuildContext context) {
     final config = ref.watch(appConfigProvider);
     final router = ref.watch(routerProvider);
+    final preferences = ref.watch(preferencesProvider);
 
     return MaterialApp.router(
+      // The environment badge already marks every non-production build; the
+      // framework's debug banner would only cover it (and the goldens).
+      debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context).app_title,
       theme: BkdTheme.light(brand: BkdBrand.customer),
       darkTheme: BkdTheme.dark(brand: BkdBrand.customer),
       themeMode: ThemeMode.system,
+      // Arabic is the default (ADR 007); the chooser and the Account screen
+      // change it, and the row's numerals setting changes only the formatters.
+      locale: Locale(preferences.language.name),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: router,

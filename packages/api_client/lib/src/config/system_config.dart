@@ -86,6 +86,31 @@ final class OrderTransitions {
   String toString() => 'OrderTransitions(customer: $customer, staff: $staff)';
 }
 
+/// The deployment's public legal pages, when the gateway publishes them.
+///
+/// Both are optional: a gateway that predates the `legal` block omits it, and
+/// a deployment that has no public page omits that half. The Welcome screen
+/// hides a link that is absent rather than inventing an origin.
+final class LegalLinks {
+  const LegalLinks({this.terms, this.privacy});
+
+  factory LegalLinks.fromJson(Object? json) {
+    final map = _object(json, 'legal');
+    return LegalLinks(
+      terms: _url(map, 'termsUrl', 'legal'),
+      privacy: _url(map, 'privacyUrl', 'legal'),
+    );
+  }
+
+  final Uri? terms;
+  final Uri? privacy;
+
+  bool get isEmpty => terms == null && privacy == null;
+
+  @override
+  String toString() => 'LegalLinks(terms: $terms, privacy: $privacy)';
+}
+
 /// One deployment's bootstrap configuration, cached for the whole session.
 final class SystemConfig {
   const SystemConfig({
@@ -100,6 +125,7 @@ final class SystemConfig {
     required this.accessTokenTtlSeconds,
     required this.otpResendIntervalSeconds,
     required this.orderStates,
+    this.legal,
     this.minAppVersion,
     this.latestAppVersion,
   });
@@ -113,6 +139,8 @@ final class SystemConfig {
     }
     final rawOrderStates = _object(json['orderStates'], 'orderStates');
     final auth = _object(json['auth'], 'auth');
+    final LegalLinks? rawLegal = json['legal'] == null ? null : LegalLinks.fromJson(json['legal']);
+    final LegalLinks? legal = rawLegal == null || rawLegal.isEmpty ? null : rawLegal;
 
     return SystemConfig(
       apiVersion: _string(map: json, key: 'apiVersion', path: ''),
@@ -131,6 +159,7 @@ final class SystemConfig {
         for (final entry in rawOrderStates.entries)
           entry.key: OrderTransitions.fromJson(entry.value, entry.key),
       },
+      legal: legal,
       minAppVersion: _optionalString(json, 'minAppVersion'),
       latestAppVersion: _optionalString(json, 'latestAppVersion'),
     );
@@ -165,6 +194,14 @@ final class SystemConfig {
 
   final Map<String, OrderTransitions> orderStates;
 
+  /// The deployment's public legal pages; null when the gateway omits them.
+  ///
+  /// The pinned contract does not carry the block yet — backend P0.4 defers
+  /// support content until a consumer exists — so an absent value is normal
+  /// and must not fail the bootstrap. A present but malformed one does fail,
+  /// because a broken legal URL is worse than a hidden link.
+  final LegalLinks? legal;
+
   /// The oldest build this deployment still serves; the update gate blocks
   /// below it (design/08). Null until backend P0.4 adds the field — the pinned
   /// contract does not carry it yet, so an absent value must mean "no gate".
@@ -198,6 +235,24 @@ String? _optionalString(Map<String, Object?> map, String key) {
   }
   final trimmed = value.trim();
   return trimmed.isEmpty ? null : trimmed;
+}
+
+/// An optional absolute `http(s)` URL; a blank value is absent.
+///
+/// The scheme is checked, not just the shape: a legal link rendered from a
+/// `javascript:` or `intent:` value is a way into the platform, and a link to
+/// nowhere is worse than no link.
+Uri? _url(Map<String, Object?> map, String key, String path) {
+  final value = _optionalString(map, key);
+  if (value == null) return null;
+  final uri = Uri.tryParse(value);
+  if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
+    throw FormatException('$path.$key must be an absolute URL, got $value');
+  }
+  if (uri.scheme != 'https' && uri.scheme != 'http') {
+    throw FormatException('$path.$key must be http(s), got ${uri.scheme}');
+  }
+  return uri;
 }
 
 int _int(Map<String, Object?> map, String key, String path) {

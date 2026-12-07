@@ -167,6 +167,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcome_create_account => 'Create an account';
 
   @override
+  String get language_title => 'Choose your language';
+
+  @override
+  String get language_body => 'Arabic is the default. You can change it later from Account.';
+
+  @override
+  String get language_name_ar => 'العربية';
+
+  @override
+  String get language_name_en => 'English';
+
+  @override
+  String get language_numerals => 'Numerals';
+
+  @override
+  String get language_numerals_western => '123';
+
+  @override
+  String get language_numerals_eastern => '١٢٣';
+
+  @override
+  String get language_continue => 'Continue';
+
+  @override
+  String get legal_terms_link => 'Terms of use';
+
+  @override
+  String get legal_privacy_link => 'Privacy policy';
+
+  @override
+  String get legal_open_failed => 'Could not open the link';
+
+  @override
   String get startup_loading => 'Starting up…';
 
   @override

@@ -6,17 +6,25 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_customer/app/app.dart';
 import 'package:bkdash_customer/app/bootstrap.dart';
 import 'package:bkdash_customer/app/providers.dart';
+import 'package:bkdash_customer/features/preferences/application/preferences_controller.dart';
+import 'package:bkdash_customer/features/preferences/data/preferences_store.dart';
+import 'package:bkdash_customer/features/preferences/domain/app_preferences.dart';
 import 'package:bkdash_testing/bkdash_testing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_me_backend.dart';
+import 'memory_preferences_store.dart';
 
 AppConfig configFor(String environment) =>
     AppConfig.fromDefines(rawEnvironment: environment, rawApiBaseUrl: 'https://api.test');
 
-SystemConfig testConfig({String? minAppVersion, String? latestAppVersion}) {
+SystemConfig testConfig({
+  String? minAppVersion,
+  String? latestAppVersion,
+  Map<String, Object?>? legal,
+}) {
   return SystemConfig.fromJson(<String, Object?>{
     'apiVersion': 'v1',
     'contractVersion': '9.9.9',
@@ -35,6 +43,7 @@ SystemConfig testConfig({String? minAppVersion, String? latestAppVersion}) {
     },
     'minAppVersion': ?minAppVersion,
     'latestAppVersion': ?latestAppVersion,
+    'legal': ?legal,
   });
 }
 
@@ -85,42 +94,52 @@ AuthModule authModuleFor({Session? session, FakeMeBackend? backend}) {
 
 /// The app and the fakes a test drives it with.
 final class TestApp {
-  TestApp({required this.module, required this.backend});
+  TestApp({required this.module, required this.backend, required this.preferences});
 
   final AuthModule module;
   final FakeMeBackend backend;
+  final PreferencesStore preferences;
 }
 
 /// Mounts the real app with real wiring and a fake `/me`.
 ///
 /// A signed-in session defaults to an ACTIVE account so the existing shell
-/// tests keep testing the shell; a gate test passes its own [backend].
+/// tests keep testing the shell; a gate test passes its own [backend]. A test
+/// about the first-run chooser passes `storedPreferences: null`; every other
+/// test starts in English, so its assertions spell out the copy they mean
+/// rather than depending on the phone's locale.
 Future<TestApp> pumpCustomer(
   WidgetTester tester, {
   Session? session,
   SystemConfig? config,
+  AppConfig? appConfig,
   bool failConfig = false,
   FakeMeBackend? backend,
+  AppPreferences? storedPreferences = const AppPreferences.chosen(language: AppLanguage.en),
+  PreferencesStore? preferencesStore,
   List<Override> overrides = const <Override>[],
   bool settle = true,
 }) async {
   final FakeMeBackend fake = backend ?? FakeMeBackend(status: session == null ? null : 'ACTIVE');
   final AuthModule module = authModuleFor(session: session, backend: fake);
+  final PreferencesStore preferences =
+      preferencesStore ?? MemoryPreferencesStore(storedPreferences);
   addTearDown(module.dispose);
   await tester.pumpWidget(
     ProviderScope(
       overrides: <Override>[
-        ...customerAppOverrides(configFor('dev')),
+        ...customerAppOverrides(appConfig ?? configFor('dev')),
         authStackProvider.overrideWithValue(module),
         systemConfigProvider.overrideWith((ref) async {
           if (failConfig) throw const NetworkFailure(message: 'offline');
           return config ?? testConfig();
         }),
+        preferencesStoreProvider.overrideWithValue(preferences),
         ...overrides,
       ],
       child: const BkdashCustomerApp(),
     ),
   );
   if (settle) await tester.pumpAndSettle();
-  return TestApp(module: module, backend: fake);
+  return TestApp(module: module, backend: fake, preferences: preferences);
 }
