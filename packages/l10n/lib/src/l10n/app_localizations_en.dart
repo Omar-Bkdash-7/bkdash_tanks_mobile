@@ -232,6 +232,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_coming_soon => 'This screen arrives soon.';
 
   @override
+  String get auth_register_intro =>
+      'Create your wholesale account. We will send a confirmation code to your email.';
+
+  @override
+  String get auth_register_email => 'Email';
+
+  @override
+  String get auth_register_email_hint => 'you@example.com';
+
+  @override
+  String get auth_register_email_required => 'Enter your email';
+
+  @override
+  String get auth_register_email_invalid => 'Enter a valid email address';
+
+  @override
+  String auth_register_email_tooLong(int max) {
+    return 'Use an email no longer than $max characters';
+  }
+
+  @override
+  String get auth_register_full_name => 'Full name';
+
+  @override
+  String get auth_register_full_name_hint => 'As it appears on your orders';
+
+  @override
+  String get auth_register_full_name_required => 'Enter your full name';
+
+  @override
+  String get auth_register_full_name_invalid => 'Check the name and try again';
+
+  @override
+  String auth_register_full_name_tooLong(int max) {
+    return 'Use a name no longer than $max characters';
+  }
+
+  @override
+  String get auth_register_phone => 'Phone number';
+
+  @override
+  String get auth_register_phone_hint => '999 123 456';
+
+  @override
+  String get auth_register_phone_required => 'Enter your phone number';
+
+  @override
+  String get auth_register_phone_invalid => 'Enter a valid international phone number';
+
+  @override
+  String get auth_register_country => 'Country code';
+
+  @override
+  String get auth_register_country_search => 'Search by name or code';
+
+  @override
+  String get auth_register_locale => 'Message language';
+
+  @override
+  String get auth_register_locale_helper => 'We will send your account messages in this language.';
+
+  @override
+  String get auth_register_submit => 'Create account';
+
+  @override
+  String get auth_register_existing => 'This account already exists.';
+
+  @override
+  String get auth_register_have_account => 'Already have an account?';
+
+  @override
+  String get auth_register_sign_in => 'Sign in';
+
+  @override
+  String get auth_otp_title => 'Enter the code';
+
+  @override
+  String auth_otp_for_email(String email) {
+    return 'Sign-in code for $email';
+  }
+
+  @override
+  String get auth_otp_soon => 'The code entry step arrives in the next update.';
+
+  @override
   String get gate_preparing_title => 'Preparing your account';
 
   @override

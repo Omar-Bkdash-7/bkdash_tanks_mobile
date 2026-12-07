@@ -12,6 +12,9 @@ abstract final class AppRoutes {
   static const login = '/login';
   static const register = '/register';
 
+  /// The code entry shared by a new registration and a returning login.
+  static const otp = '/otp';
+
   /// The first-run language and numeral chooser, before Welcome.
   static const language = '/language';
 
@@ -27,7 +30,7 @@ abstract final class AppRoutes {
   static const account = '/account';
 
   /// Locations a signed-out visitor may stay on.
-  static const Set<String> public = {welcome, login, register};
+  static const Set<String> public = {welcome, login, register, otp};
 
   /// Bootstrap locations that are shown before the session decides anything.
   static const Set<String> startup = {splash, startupError, update};
@@ -61,5 +64,27 @@ abstract final class AppRoutes {
   static String withFrom(String route, String? from) {
     if (from == null) return route;
     return Uri(path: route, queryParameters: <String, String>{'from': from}).toString();
+  }
+
+  /// The OTP step for [email], carrying the deep link's target.
+  ///
+  /// The email is the contract's address, the one the code is sent to; the
+  /// OTP screen (C1.3) shows it and asks for the code.
+  static String otpFor({required String email, String? from}) {
+    return Uri(
+      path: otp,
+      queryParameters: <String, String>{'email': email, 'from': ?from},
+    ).toString();
+  }
+
+  /// Login with the address already filled in.
+  ///
+  /// A duplicate registration and, from C1.4, an expired session both hand the
+  /// person a login form that knows who they are.
+  static String loginFor(String email, {String? from}) {
+    return Uri(
+      path: login,
+      queryParameters: <String, String>{if (email.isNotEmpty) 'email': email, 'from': ?from},
+    ).toString();
   }
 }

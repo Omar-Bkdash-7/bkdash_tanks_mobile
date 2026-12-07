@@ -483,6 +483,162 @@ abstract class AppLocalizations {
   /// **'ستتوفر هذه الشاشة قريباً.'**
   String get auth_coming_soon;
 
+  /// One-sentence explanation at the top of the registration form.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ حسابك لدى المصنع. سنرسل رمز تأكيد إلى بريدك الإلكتروني.'**
+  String get auth_register_intro;
+
+  /// Label of the registration email field.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get auth_register_email;
+
+  /// Example address under the registration email field.
+  ///
+  /// In ar, this message translates to:
+  /// **'you@example.com'**
+  String get auth_register_email_hint;
+
+  /// Validation message when the registration email is empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل بريدك الإلكتروني'**
+  String get auth_register_email_required;
+
+  /// Validation message for a malformed registration email.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل بريداً إلكترونياً صالحاً'**
+  String get auth_register_email_invalid;
+
+  /// Validation message for a registration email past the contract limit.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم بريداً إلكترونياً لا يتجاوز {max} حرفاً'**
+  String auth_register_email_tooLong(int max);
+
+  /// Label of the registration full-name field.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الكامل'**
+  String get auth_register_full_name;
+
+  /// Hint under the registration full-name field.
+  ///
+  /// In ar, this message translates to:
+  /// **'كما يظهر في طلباتك'**
+  String get auth_register_full_name_hint;
+
+  /// Validation message when the registration full name is empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل اسمك الكامل'**
+  String get auth_register_full_name_required;
+
+  /// Message under the name field when the server refuses the name.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من الاسم ثم أعد المحاولة'**
+  String get auth_register_full_name_invalid;
+
+  /// Validation message for a registration name past the contract limit.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم اسماً لا يتجاوز {max} حرفاً'**
+  String auth_register_full_name_tooLong(int max);
+
+  /// Label of the registration phone field.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف'**
+  String get auth_register_phone;
+
+  /// Example national number under the registration phone field.
+  ///
+  /// In ar, this message translates to:
+  /// **'999 123 456'**
+  String get auth_register_phone_hint;
+
+  /// Validation message when the registration phone is empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم هاتفك'**
+  String get auth_register_phone_required;
+
+  /// Validation message for a phone that cannot be read as E.164.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم هاتف دولياً صالحاً'**
+  String get auth_register_phone_invalid;
+
+  /// Tooltip and label of the phone country picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الدولة'**
+  String get auth_register_country;
+
+  /// Hint of the country list's search field.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو الرمز'**
+  String get auth_register_country_search;
+
+  /// Label of the account message-language choice.
+  ///
+  /// In ar, this message translates to:
+  /// **'لغة الرسائل'**
+  String get auth_register_locale;
+
+  /// Explanation under the message-language choice.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنرسل رسائل حسابك بهذه اللغة.'**
+  String get auth_register_locale_helper;
+
+  /// Submits the registration form.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الحساب'**
+  String get auth_register_submit;
+
+  /// Notice when the email or phone is already registered.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحساب موجود بالفعل.'**
+  String get auth_register_existing;
+
+  /// Footer prompt above the registration form's sign-in link.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك حساب بالفعل؟'**
+  String get auth_register_have_account;
+
+  /// Sign-in link on the registration form.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get auth_register_sign_in;
+
+  /// Title of the shared OTP screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الرمز'**
+  String get auth_otp_title;
+
+  /// Names the address the sign-in code belongs to.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الدخول إلى {email}'**
+  String auth_otp_for_email(String email);
+
+  /// Placeholder on the OTP screen until C1.3 builds the code entry.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستصل خطوة إدخال الرمز في التحديث القادم.'**
+  String get auth_otp_soon;
+
   /// Headline while the customer account is being provisioned.
   ///
   /// In ar, this message translates to:

@@ -294,6 +294,128 @@
   "@auth_coming_soon": {
     "description": "Placeholder on the auth screens until C1 builds them."
   },
+  "auth_register_intro": "أنشئ حسابك لدى المصنع. سنرسل رمز تأكيد إلى بريدك الإلكتروني.",
+  "@auth_register_intro": {
+    "description": "One-sentence explanation at the top of the registration form."
+  },
+  "auth_register_email": "البريد الإلكتروني",
+  "@auth_register_email": {
+    "description": "Label of the registration email field."
+  },
+  "auth_register_email_hint": "you@example.com",
+  "@auth_register_email_hint": {
+    "description": "Example address under the registration email field."
+  },
+  "auth_register_email_required": "أدخل بريدك الإلكتروني",
+  "@auth_register_email_required": {
+    "description": "Validation message when the registration email is empty."
+  },
+  "auth_register_email_invalid": "أدخل بريداً إلكترونياً صالحاً",
+  "@auth_register_email_invalid": {
+    "description": "Validation message for a malformed registration email."
+  },
+  "auth_register_email_tooLong": "استخدم بريداً إلكترونياً لا يتجاوز {max} حرفاً",
+  "@auth_register_email_tooLong": {
+    "description": "Validation message for a registration email past the contract limit.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "254"
+      }
+    }
+  },
+  "auth_register_full_name": "الاسم الكامل",
+  "@auth_register_full_name": {
+    "description": "Label of the registration full-name field."
+  },
+  "auth_register_full_name_hint": "كما يظهر في طلباتك",
+  "@auth_register_full_name_hint": {
+    "description": "Hint under the registration full-name field."
+  },
+  "auth_register_full_name_required": "أدخل اسمك الكامل",
+  "@auth_register_full_name_required": {
+    "description": "Validation message when the registration full name is empty."
+  },
+  "auth_register_full_name_invalid": "تحقق من الاسم ثم أعد المحاولة",
+  "@auth_register_full_name_invalid": {
+    "description": "Message under the name field when the server refuses the name."
+  },
+  "auth_register_full_name_tooLong": "استخدم اسماً لا يتجاوز {max} حرفاً",
+  "@auth_register_full_name_tooLong": {
+    "description": "Validation message for a registration name past the contract limit.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
+  "auth_register_phone": "رقم الهاتف",
+  "@auth_register_phone": {
+    "description": "Label of the registration phone field."
+  },
+  "auth_register_phone_hint": "999 123 456",
+  "@auth_register_phone_hint": {
+    "description": "Example national number under the registration phone field."
+  },
+  "auth_register_phone_required": "أدخل رقم هاتفك",
+  "@auth_register_phone_required": {
+    "description": "Validation message when the registration phone is empty."
+  },
+  "auth_register_phone_invalid": "أدخل رقم هاتف دولياً صالحاً",
+  "@auth_register_phone_invalid": {
+    "description": "Validation message for a phone that cannot be read as E.164."
+  },
+  "auth_register_country": "رمز الدولة",
+  "@auth_register_country": {
+    "description": "Tooltip and label of the phone country picker."
+  },
+  "auth_register_country_search": "ابحث بالاسم أو الرمز",
+  "@auth_register_country_search": {
+    "description": "Hint of the country list's search field."
+  },
+  "auth_register_locale": "لغة الرسائل",
+  "@auth_register_locale": {
+    "description": "Label of the account message-language choice."
+  },
+  "auth_register_locale_helper": "سنرسل رسائل حسابك بهذه اللغة.",
+  "@auth_register_locale_helper": {
+    "description": "Explanation under the message-language choice."
+  },
+  "auth_register_submit": "إنشاء الحساب",
+  "@auth_register_submit": {
+    "description": "Submits the registration form."
+  },
+  "auth_register_existing": "هذا الحساب موجود بالفعل.",
+  "@auth_register_existing": {
+    "description": "Notice when the email or phone is already registered."
+  },
+  "auth_register_have_account": "لديك حساب بالفعل؟",
+  "@auth_register_have_account": {
+    "description": "Footer prompt above the registration form's sign-in link."
+  },
+  "auth_register_sign_in": "تسجيل الدخول",
+  "@auth_register_sign_in": {
+    "description": "Sign-in link on the registration form."
+  },
+  "auth_otp_title": "أدخل الرمز",
+  "@auth_otp_title": {
+    "description": "Title of the shared OTP screen."
+  },
+  "auth_otp_for_email": "رمز الدخول إلى {email}",
+  "@auth_otp_for_email": {
+    "description": "Names the address the sign-in code belongs to.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "you@example.com"
+      }
+    }
+  },
+  "auth_otp_soon": "ستصل خطوة إدخال الرمز في التحديث القادم.",
+  "@auth_otp_soon": {
+    "description": "Placeholder on the OTP screen until C1.3 builds the code entry."
+  },
   "gate_preparing_title": "نجهّز حسابك",
   "@gate_preparing_title": {
     "description": "Headline while the customer account is being provisioned."

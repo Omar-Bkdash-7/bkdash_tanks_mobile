@@ -101,7 +101,8 @@ void main() {
     await tester.tap(find.text('Create an account'));
     await tester.pumpAndSettle();
 
-    expect(find.text('This screen arrives soon.'), findsOneWidget);
+    expect(find.byKey(const Key('register_submit')), findsOneWidget);
+    expect(find.text('This screen arrives soon.'), findsNothing);
   });
 
   testWidgets('a login does not flash the account error while /me loads', (tester) async {
