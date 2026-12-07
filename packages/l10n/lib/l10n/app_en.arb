@@ -233,5 +233,17 @@
   "route_not_found_body": "The link you opened does not belong to this app.",
   "@route_not_found_body": {
     "description": "Explanation for an unknown route."
+  },
+  "gate_check_again": "Check again",
+  "@gate_check_again": {
+    "description": "Gate action that re-reads the account state now."
+  },
+  "account_load_failed_title": "Could not load your account",
+  "@account_load_failed_title": {
+    "description": "Headline when GET /me fails before the gate is known."
+  },
+  "account_load_failed_body": "Check your connection and try again. If it keeps happening, contact support.",
+  "@account_load_failed_body": {
+    "description": "Explanation and next step when GET /me fails."
   }
 }

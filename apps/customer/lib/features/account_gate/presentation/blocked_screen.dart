@@ -1,12 +1,15 @@
+import 'dart:async';
+
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/providers.dart';
+import '../../account/application/account_controller.dart';
+import '../../account/application/session_cleanup.dart';
 import 'gate_screen.dart';
 
-/// The account is blocked. Signing out is the only action the app can offer;
-/// the reason is the factory's conversation, not the app's.
+/// The account is blocked. The reason is the factory's conversation, not the
+/// app's; signing out and asking again are the two actions the app can offer.
 class BlockedScreen extends ConsumerWidget {
   const BlockedScreen({super.key});
 
@@ -18,7 +21,9 @@ class BlockedScreen extends ConsumerWidget {
       title: l10n.gate_blocked_title,
       message: l10n.gate_blocked_body,
       actionLabel: l10n.account_sign_out,
-      onAction: () => ref.read(authStackProvider).signOut(),
+      onAction: () => unawaited(ref.read(sessionSignOutProvider).run()),
+      secondaryActionLabel: l10n.gate_check_again,
+      onSecondaryAction: () => unawaited(ref.read(accountProfileProvider.notifier).refresh()),
     );
   }
 }

@@ -1,103 +1,14 @@
-import 'dart:convert';
-
-import 'package:bkdash_api_client/bkdash_api_client.dart';
-import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
-import 'package:bkdash_customer/app/app.dart';
-import 'package:bkdash_customer/app/bootstrap.dart';
 import 'package:bkdash_customer/app/providers.dart';
-import 'package:bkdash_customer/app/routes.dart';
-import 'package:bkdash_testing/bkdash_testing.dart';
+import 'package:bkdash_customer/features/account/application/session_cleanup.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-AppConfig configFor(String environment) =>
-    AppConfig.fromDefines(rawEnvironment: environment, rawApiBaseUrl: 'https://api.test');
-
-SystemConfig testConfig({String? minAppVersion, String? latestAppVersion}) {
-  return SystemConfig.fromJson(<String, Object?>{
-    'apiVersion': 'v1',
-    'contractVersion': '9.9.9',
-    'baseCurrency': 'SYP',
-    'secondaryCurrency': 'USD',
-    'currencies': <String>['SYP', 'USD'],
-    'factoryTimezone': 'Asia/Damascus',
-    'money': <String, Object?>{'amountDecimals': 2, 'priceDecimals': 2, 'quantityDecimals': 3},
-    'pagination': <String, Object?>{'defaultLimit': 20, 'maxLimit': 100},
-    'auth': <String, Object?>{'accessTokenTtlSeconds': 900, 'otpResendIntervalSeconds': 60},
-    'orderStates': <String, Object?>{
-      'REQUESTED': <String, Object?>{
-        'customer': <String>['cancel'],
-        'staff': <String>['confirm', 'reject'],
-      },
-    },
-    'minAppVersion': ?minAppVersion,
-    'latestAppVersion': ?latestAppVersion,
-  });
-}
-
-Session signedInSession() {
-  return Session(
-    claims: const TokenClaims(
-      userId: '11111111-1111-1111-1111-111111111111',
-      role: Role.customer,
-      permissions: <Permission>{},
-      sid: 'sid-1',
-    ),
-    tokens: TokenPair(
-      accessToken: 'header.payload.signature',
-      refreshToken: 'refresh-1',
-      accessExpiresAt: DateTime.utc(2030),
-    ),
-  );
-}
-
-/// The real auth stack over an in-memory store: the tests exercise the real
-/// restore and sign-out paths, not a stub of them.
-AuthModule fakeAuthModule({Session? session}) {
-  final Map<String, String>? values = session == null
-      ? null
-      : <String, String>{
-          SecureSessionStore.keyFor(AppEnvironment.dev): jsonEncode(session.toJson()),
-        };
-  return AuthModule(
-    baseUrl: Uri.parse('https://api.test'),
-    logger: const NoopLogger(),
-    store: SecureSessionStore(
-      storage: InMemorySecureStorage(values),
-      environment: AppEnvironment.dev,
-    ),
-    clock: FixedClock(DateTime.utc(2026, 1, 1)),
-    adapter: MockDioAdapter((options) async => throw StateError('no network in this test')),
-  );
-}
-
-Future<AuthModule> pumpCustomer(
-  WidgetTester tester, {
-  Session? session,
-  SystemConfig? config,
-  bool failConfig = false,
-}) async {
-  final module = fakeAuthModule(session: session);
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: <Override>[
-        ...customerAppOverrides(configFor('dev')),
-        authStackProvider.overrideWithValue(module),
-        systemConfigProvider.overrideWith((ref) async {
-          if (failConfig) throw const NetworkFailure(message: 'offline');
-          return config ?? testConfig();
-        }),
-      ],
-      child: const BkdashCustomerApp(),
-    ),
-  );
-  await tester.pumpAndSettle();
-  return module;
-}
+import 'support/app_harness.dart';
+import 'support/fake_me_backend.dart';
 
 void main() {
   testWidgets('an anonymous launch lands on Welcome', (tester) async {
@@ -108,8 +19,8 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
   });
 
-  testWidgets('a restored session opens the four-tab shell', (tester) async {
-    await pumpCustomer(tester, session: signedInSession());
+  testWidgets('a restored active session opens the four-tab shell', (tester) async {
+    final app = await pumpCustomer(tester, session: signedInSession());
 
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.text('Catalogue'), findsWidgets);
@@ -117,6 +28,7 @@ void main() {
     expect(find.text('Statement'), findsOneWidget);
     expect(find.text('Account'), findsOneWidget);
     expect(find.text('Sign in'), findsNothing);
+    expect(app.backend.calls, 1, reason: 'the gate reads /me once');
   });
 
   testWidgets('the bottom bar moves between branches', (tester) async {
@@ -159,7 +71,7 @@ void main() {
     await tester.tap(find.text('Account'));
     await tester.pumpAndSettle();
 
-    expect(find.text('11111111-1111-1111-1111-111111111111'), findsOneWidget);
+    expect(find.text(meTestUserId), findsOneWidget);
 
     await tester.tap(find.text('App diagnostics'));
     await tester.pumpAndSettle();
@@ -192,27 +104,132 @@ void main() {
     expect(find.text('This screen arrives soon.'), findsOneWidget);
   });
 
-  testWidgets('the account-gate routes explain each state', (tester) async {
-    await pumpCustomer(tester, session: signedInSession());
-
-    final context = tester.element(find.byType(NavigationBar));
-
-    GoRouter.of(context).go(AppRoutes.preparing);
-    // The preparing screen spins forever, so settle would never finish.
+  testWidgets('a not-provisioned account waits on Preparing and can check again', (tester) async {
+    final app = await pumpCustomer(
+      tester,
+      session: signedInSession(),
+      backend: FakeMeBackend(status: null),
+      settle: false,
+    );
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 400));
+
     expect(find.text('Preparing your account'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
 
-    GoRouter.of(tester.element(find.text('Preparing your account'))).go(AppRoutes.pending);
-    await tester.pumpAndSettle();
+    app.backend.status = 'ACTIVE';
+    await tester.tap(find.text('Check again'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
+  testWidgets('a pending account is held on its explanation screen', (tester) async {
+    final app = await pumpCustomer(
+      tester,
+      session: signedInSession(),
+      backend: FakeMeBackend(status: 'PENDING_APPROVAL'),
+    );
+
     expect(find.text('Your account is under review'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
 
-    GoRouter.of(tester.element(find.text('Your account is under review'))).go(AppRoutes.blocked);
+    app.backend.status = 'ACTIVE';
+    await tester.tap(find.text('Check again'));
     await tester.pumpAndSettle();
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
+  testWidgets('a blocked account explains and signs out', (tester) async {
+    await pumpCustomer(
+      tester,
+      session: signedInSession(),
+      backend: FakeMeBackend(status: 'BLOCKED'),
+    );
+
     expect(find.text('Account suspended'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
 
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
+
+    expect(find.text('Order from the factory'), findsOneWidget);
+  });
+
+  testWidgets('a failed /me shows a retryable screen and recovers', (tester) async {
+    final app = await pumpCustomer(
+      tester,
+      session: signedInSession(),
+      backend: FakeMeBackend(status: 'ACTIVE')..meStatus = 400,
+    );
+
+    expect(find.text('Could not load your account'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+
+    app.backend.meStatus = 200;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
+  testWidgets('a deep link survives the login it triggers', (tester) async {
+    final app = await pumpCustomer(tester, backend: FakeMeBackend(status: 'ACTIVE'));
+
+    final router = GoRouter.of(tester.element(find.text('Order from the factory')));
+    router.go('/orders');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Order from the factory'), findsOneWidget);
+
+    await app.module.controller.signIn(testTokenPair());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Your orders will appear here.'), findsOneWidget);
+  });
+
+  testWidgets('a deep link opens its branch for a signed-in account', (tester) async {
+    await pumpCustomer(tester, session: signedInSession());
+
+    final router = GoRouter.of(tester.element(find.byType(NavigationBar)));
+    router.go('/statement');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your statement will appear here.'), findsOneWidget);
+  });
+
+  testWidgets('an unknown deep link keeps the not-found screen', (tester) async {
+    await pumpCustomer(tester, session: signedInSession());
+
+    final router = GoRouter.of(tester.element(find.byType(NavigationBar)));
+    router.go('/no-such-screen');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Page not found'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testWidgets('signing out purges the signed-in data before ending the session', (tester) async {
+    final List<String> purged = <String>[];
+    await pumpCustomer(
+      tester,
+      session: signedInSession(),
+      overrides: <Override>[
+        sessionDataPurgersProvider.overrideWithValue(<SessionDataPurger>[
+          (String userId) async => purged.add(userId),
+        ]),
+      ],
+    );
+
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+
+    expect(purged, <String>[meTestUserId]);
     expect(find.text('Order from the factory'), findsOneWidget);
   });
 

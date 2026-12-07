@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/diagnostics.dart';
 import '../../../app/providers.dart';
+import '../application/session_cleanup.dart';
 
 /// The account branch: who is signed in, diagnostics and the way out.
 ///
@@ -27,7 +28,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     // no "done" state to show; the finally clause only protects a widget that
     // failed before the session changed.
     try {
-      await ref.read(authStackProvider).signOut();
+      await ref.read(sessionSignOutProvider).run();
     } finally {
       if (mounted) setState(() => _signingOut = false);
     }
