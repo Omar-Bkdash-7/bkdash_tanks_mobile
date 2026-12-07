@@ -36,6 +36,9 @@ dev_dependencies:
     sdk: flutter
   bkdash_testing:
     path: ../../packages/testing
+  # The repository test builds the app's real MeClient over a mock adapter; the
+  # generated client takes a Dio, and the app itself still never imports it.
+  dio: ^5.11.1
 
 flutter:
   uses-material-design: true
