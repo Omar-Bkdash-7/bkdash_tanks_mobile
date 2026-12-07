@@ -68,7 +68,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.auth_register_title)),
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: Form(
@@ -400,7 +401,11 @@ class _CountryButton extends StatelessWidget {
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          children: <Widget>[Text(country.dialCode), const Icon(Icons.arrow_drop_down)],
+          children: <Widget>[
+            // A dial code is read left-to-right even on an Arabic screen.
+            Directionality(textDirection: TextDirection.ltr, child: Text(country.dialCode)),
+            const Icon(Icons.arrow_drop_down),
+          ],
         ),
       ),
     );
