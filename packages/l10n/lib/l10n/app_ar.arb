@@ -309,5 +309,17 @@
   "route_not_found_body": "الرابط الذي فتحته لا ينتمي إلى هذا التطبيق.",
   "@route_not_found_body": {
     "description": "Explanation for an unknown route."
+  },
+  "gate_check_again": "إعادة الفحص",
+  "@gate_check_again": {
+    "description": "Gate action that re-reads the account state now."
+  },
+  "account_load_failed_title": "تعذّر تحميل حسابك",
+  "@account_load_failed_title": {
+    "description": "Headline when GET /me fails before the gate is known."
+  },
+  "account_load_failed_body": "تحقق من اتصالك ثم أعد المحاولة. إذا استمرت المشكلة تواصل مع الدعم.",
+  "@account_load_failed_body": {
+    "description": "Explanation and next step when GET /me fails."
   }
 }

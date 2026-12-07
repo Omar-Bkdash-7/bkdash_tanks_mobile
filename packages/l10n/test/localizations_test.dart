@@ -92,6 +92,9 @@ void main() {
         strings.account_sign_out,
         strings.route_not_found_title,
         strings.route_not_found_body,
+        strings.gate_check_again,
+        strings.account_load_failed_title,
+        strings.account_load_failed_body,
       ]) {
         expect(value.trim(), isNotEmpty, reason: '${strings.localeName}: $value');
       }

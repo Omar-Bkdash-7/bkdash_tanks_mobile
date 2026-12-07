@@ -1,0 +1,156 @@
+import 'package:bkdash_customer/app/navigation/route_redirect.dart';
+import 'package:bkdash_customer/app/routes.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// One row of the navigation table: a stage, where the user is, what is
+/// carried, and where the app must land (null = stay).
+final class _Case {
+  const _Case(this.stage, this.location, {this.intended, this.carried, this.expected});
+
+  final RouteStage stage;
+  final String location;
+  final String? intended;
+  final String? carried;
+  final String? expected;
+}
+
+const List<_Case> _cases = <_Case>[
+  _Case(RouteStage.booting, '/welcome', expected: '/splash'),
+  _Case(RouteStage.booting, '/orders', intended: '/orders', expected: '/splash?from=%2Forders'),
+  _Case(RouteStage.startupFailed, '/splash', expected: '/startup-error'),
+  _Case(
+    RouteStage.updateRequired,
+    '/orders',
+    intended: '/orders',
+    expected: '/update?from=%2Forders',
+  ),
+  _Case(RouteStage.signedOut, '/orders', intended: '/orders', expected: '/welcome?from=%2Forders'),
+  _Case(RouteStage.signedOut, '/welcome'),
+  _Case(
+    RouteStage.signedOut,
+    '/pending',
+    intended: '/orders',
+    carried: '/orders',
+    expected: '/welcome?from=%2Forders',
+  ),
+  _Case(RouteStage.signedOut, '/no-such-screen', expected: '/welcome'),
+  _Case(
+    RouteStage.accountLoading,
+    '/orders',
+    intended: '/orders',
+    expected: '/splash?from=%2Forders',
+  ),
+  _Case(RouteStage.accountLoading, '/splash', intended: '/orders', carried: '/orders'),
+  _Case(
+    RouteStage.notProvisioned,
+    '/orders',
+    intended: '/orders',
+    expected: '/preparing?from=%2Forders',
+  ),
+  _Case(
+    RouteStage.notProvisioned,
+    '/pending',
+    intended: '/orders',
+    carried: '/orders',
+    expected: '/preparing?from=%2Forders',
+  ),
+  _Case(
+    RouteStage.pendingApproval,
+    '/orders',
+    intended: '/orders',
+    expected: '/pending?from=%2Forders',
+  ),
+  _Case(RouteStage.blocked, '/blocked'),
+  _Case(
+    RouteStage.accountFailed,
+    '/orders',
+    intended: '/orders',
+    expected: '/account-error?from=%2Forders',
+  ),
+  _Case(RouteStage.active, '/catalogue'),
+  _Case(
+    RouteStage.active,
+    '/welcome',
+    intended: '/orders',
+    carried: '/orders',
+    expected: '/orders',
+  ),
+  _Case(RouteStage.active, '/splash', intended: '/orders', carried: '/orders', expected: '/orders'),
+  _Case(RouteStage.active, '/welcome', expected: '/catalogue'),
+  _Case(RouteStage.active, '/no-such-screen'),
+];
+
+void main() {
+  group('redirectFor', () {
+    for (final _Case c in _cases) {
+      test('${c.stage.name} at ${c.location} → ${c.expected ?? 'stay'}', () {
+        expect(
+          redirectFor(
+            stage: c.stage,
+            location: c.location,
+            intended: c.intended,
+            carried: c.carried,
+          ),
+          c.expected,
+        );
+      });
+    }
+
+    test('every destination is stable when evaluated again', () {
+      for (final _Case c in _cases) {
+        final String? first = redirectFor(
+          stage: c.stage,
+          location: c.location,
+          intended: c.intended,
+          carried: c.carried,
+        );
+        if (first == null) continue;
+        final Uri destination = Uri.parse(first);
+        expect(
+          redirectFor(
+            stage: c.stage,
+            location: destination.path,
+            intended: AppRoutes.intendedTarget(destination.queryParameters['from']) ?? c.intended,
+            carried: AppRoutes.intendedTarget(destination.queryParameters['from']),
+          ),
+          isNull,
+          reason: '${c.stage.name} would loop at $destination',
+        );
+      }
+    });
+  });
+
+  group('intendedTarget', () {
+    test('accepts only signed-in shell locations', () {
+      expect(AppRoutes.intendedTarget('/orders'), '/orders');
+      expect(AppRoutes.intendedTarget('/account'), '/account');
+      expect(AppRoutes.intendedTarget('/orders?status=REQUESTED'), '/orders?status=REQUESTED');
+    });
+
+    test('rejects gates, auth screens, other origins and malformed values', () {
+      expect(AppRoutes.intendedTarget(null), isNull);
+      expect(AppRoutes.intendedTarget(''), isNull);
+      expect(AppRoutes.intendedTarget('/pending'), isNull);
+      expect(AppRoutes.intendedTarget('/welcome'), isNull);
+      expect(AppRoutes.intendedTarget('//evil.example'), isNull);
+      expect(AppRoutes.intendedTarget('https://evil.example/orders'), isNull);
+      expect(AppRoutes.intendedTarget('javascript:alert(1)'), isNull);
+      expect(AppRoutes.intendedTarget('orders'), isNull);
+    });
+  });
+
+  group('withFrom', () {
+    test('encodes the target once and round-trips it', () {
+      final String route = AppRoutes.withFrom('/preparing', '/orders?status=REQUESTED');
+      final Uri uri = Uri.parse(route);
+
+      expect(uri.path, '/preparing');
+      expect(uri.queryParameters['from'], '/orders?status=REQUESTED');
+      expect(AppRoutes.intendedTarget(uri.queryParameters['from']), '/orders?status=REQUESTED');
+    });
+
+    test('leaves the route alone without a target', () {
+      expect(AppRoutes.withFrom('/welcome', null), '/welcome');
+    });
+  });
+}

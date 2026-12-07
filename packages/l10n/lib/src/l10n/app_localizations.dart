@@ -506,6 +506,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الرابط الذي فتحته لا ينتمي إلى هذا التطبيق.'**
   String get route_not_found_body;
+
+  /// Gate action that re-reads the account state now.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الفحص'**
+  String get gate_check_again;
+
+  /// Headline when GET /me fails before the gate is known.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل حسابك'**
+  String get account_load_failed_title;
+
+  /// Explanation and next step when GET /me fails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من اتصالك ثم أعد المحاولة. إذا استمرت المشكلة تواصل مع الدعم.'**
+  String get account_load_failed_body;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -6,7 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/account/application/account_controller.dart';
+import '../features/account/domain/account_profile.dart';
+import '../features/account/domain/account_state.dart';
 import '../features/account/presentation/account_screen.dart';
+import '../features/account_gate/presentation/account_error_screen.dart';
 import '../features/account_gate/presentation/blocked_screen.dart';
 import '../features/account_gate/presentation/pending_screen.dart';
 import '../features/account_gate/presentation/preparing_screen.dart';
@@ -20,28 +24,35 @@ import '../features/startup/presentation/update_required_screen.dart';
 import '../features/statement/presentation/statement_screen.dart';
 import '../features/welcome/presentation/welcome_screen.dart';
 import 'bootstrap.dart';
+import 'navigation/route_redirect.dart';
 import 'routes.dart';
 import 'shell.dart';
 
 /// The one router of the app.
 ///
 /// The redirect is the navigation map as code: bootstrap first (splash, startup
-/// failure, hard update), then the session (Welcome when signed out, the shell
-/// when signed in). The account gates are routes C0.3 activates once the state
-/// matrix exists; today nothing selects them.
-///
-/// [GoRouter] re-runs the redirect on every session or bootstrap change because
-/// both providers are mirrored into [refresh].
+/// failure, hard update), then the session (Welcome when signed out), then the
+/// account gate (Preparing/Pending/Blocked) and finally the shell. The decision
+/// itself lives in [redirectFor], a pure function, so the table can be tested
+/// without a router; this provider only computes the current [RouteStage] and
+/// keeps the router refreshing when one of its three inputs changes.
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefresh();
   ref.listen(bootstrapProvider, (_, _) => refresh.ping());
   ref.listen(sessionStateProvider, (_, _) => refresh.ping());
+  ref.listen(accountProfileProvider, (_, _) => refresh.ping());
   ref.onDispose(refresh.dispose);
 
   final router = GoRouter(
     initialLocation: AppRoutes.splash,
     refreshListenable: refresh,
-    redirect: (context, state) => _redirect(ref, state.matchedLocation),
+    redirect: (context, state) {
+      final stage = _stage(ref);
+      final location = state.matchedLocation;
+      final carried = AppRoutes.intendedTarget(state.uri.queryParameters['from']);
+      final intended = carried ?? _requestedTarget(state, location);
+      return redirectFor(stage: stage, location: location, intended: intended, carried: carried);
+    },
     errorBuilder: (context, state) => const _UnknownRouteScreen(),
     routes: <RouteBase>[
       GoRoute(path: AppRoutes.splash, builder: (context, state) => const SplashScreen()),
@@ -56,6 +67,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.preparing, builder: (context, state) => const PreparingScreen()),
       GoRoute(path: AppRoutes.pending, builder: (context, state) => const PendingScreen()),
       GoRoute(path: AppRoutes.blocked, builder: (context, state) => const BlockedScreen()),
+      GoRoute(
+        path: AppRoutes.accountError,
+        builder: (context, state) => const AccountErrorScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),
         branches: <StatefulShellBranch>[
@@ -93,34 +108,47 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-String? _redirect(Ref ref, String location) {
+/// A deep link's own location, when it is a signed-in destination worth
+/// carrying through Welcome and the gates.
+String? _requestedTarget(GoRouterState state, String location) {
+  if (!AppRoutes.signedInOnly.contains(location)) return null;
+  return AppRoutes.intendedTarget(state.uri.toString());
+}
+
+/// The current stage of the redirect chain.
+RouteStage _stage(Ref ref) {
   final bootstrap = ref.read(bootstrapProvider);
-  if (bootstrap.isLoading) {
-    return location == AppRoutes.splash ? null : AppRoutes.splash;
-  }
-  if (bootstrap.hasError) {
-    return location == AppRoutes.startupError ? null : AppRoutes.startupError;
-  }
+  if (bootstrap.isLoading) return RouteStage.booting;
+  if (bootstrap.hasError) return RouteStage.startupFailed;
   if (bootstrap.requireValue.update == UpdateRequirement.hard) {
-    return location == AppRoutes.update ? null : AppRoutes.update;
+    return RouteStage.updateRequired;
   }
 
   final session = ref.read(sessionStateProvider);
-  if (session is SessionUnknown) {
-    return location == AppRoutes.splash ? null : AppRoutes.splash;
-  }
-  if (session is SessionSignedOut) {
-    return AppRoutes.public.contains(location) ? null : AppRoutes.welcome;
-  }
+  if (session is SessionUnknown) return RouteStage.booting;
+  if (session is SessionSignedOut) return RouteStage.signedOut;
 
-  // Signed in or expired (offline keeps the session, design/04): the shell is
-  // the only place to be. A deep link whose target is a shell branch is kept.
-  return AppRoutes.public.contains(location) || AppRoutes.startup.contains(location)
-      ? AppRoutes.catalogue
-      : null;
+  final AsyncValue<AccountState> account = ref.read(accountProfileProvider);
+  if (account.isLoading && !account.hasValue) return RouteStage.accountLoading;
+
+  final AccountState? accountState = account.value;
+  if (accountState == null) return RouteStage.accountLoading;
+
+  return switch (accountState) {
+    // A signed-in session should never hold the signed-out value; if it does,
+    // the retryable screen is the safe answer rather than a blank shell.
+    AccountSignedOut() || AccountUnavailable() => RouteStage.accountFailed,
+    AccountLoaded(:final profile) => switch (profile.gate) {
+      CustomerGate.notProvisioned => RouteStage.notProvisioned,
+      CustomerGate.pendingApproval => RouteStage.pendingApproval,
+      CustomerGate.active => RouteStage.active,
+      CustomerGate.blocked => RouteStage.blocked,
+    },
+  };
 }
 
-/// A [Listenable] the router can refresh on, fed by the two bootstrap inputs.
+/// A [Listenable] the router can refresh on, fed by the bootstrap, session and
+/// account providers.
 final class _RouterRefresh extends ChangeNotifier {
   void ping() => notifyListeners();
 }

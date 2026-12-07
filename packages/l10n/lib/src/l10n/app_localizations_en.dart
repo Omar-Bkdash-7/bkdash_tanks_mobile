@@ -244,4 +244,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get route_not_found_body => 'The link you opened does not belong to this app.';
+
+  @override
+  String get gate_check_again => 'Check again';
+
+  @override
+  String get account_load_failed_title => 'Could not load your account';
+
+  @override
+  String get account_load_failed_body =>
+      'Check your connection and try again. If it keeps happening, contact support.';
 }

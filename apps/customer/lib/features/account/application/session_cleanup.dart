@@ -1,0 +1,46 @@
+import 'package:bkdash_auth/bkdash_auth.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/providers.dart';
+
+/// Wipes one customer's local data as the session ends.
+///
+/// The cache and the cart are not in this build yet (C2/C3 own them); they
+/// register here when they exist instead of each screen remembering to purge
+/// them. Keeping the seam now means the sign-out path already runs on one
+/// ordered list, and its test proves the list is executed.
+typedef SessionDataPurger = Future<void> Function(String userId);
+
+/// The stores holding signed-in customer data. Empty until C2/C3 register.
+final sessionDataPurgersProvider = Provider<List<SessionDataPurger>>((ref) {
+  return const <SessionDataPurger>[];
+});
+
+/// Signs out through the local wipe first, then the server revoke.
+///
+/// Design/04: a device that kept the previous user's data after a failed logout
+/// would hand it to the next person who signs in. A purger that fails is logged
+/// by omission here — it must not stop the secure-store wipe that follows.
+final sessionSignOutProvider = Provider<SessionSignOut>(SessionSignOut.new);
+
+final class SessionSignOut {
+  SessionSignOut(this._ref);
+
+  final Ref _ref;
+
+  Future<void> run() async {
+    final String? userId = _ref.read(sessionControllerProvider).session?.userId;
+    if (userId != null) {
+      for (final SessionDataPurger purge in _ref.read(sessionDataPurgersProvider)) {
+        try {
+          await purge(userId);
+        } on Object {
+          // The local wipe is best effort; the session wipe below is the
+          // promise, and the next owner must not inherit the session either.
+          continue;
+        }
+      }
+    }
+    await _ref.read(authStackProvider).signOut();
+  }
+}
