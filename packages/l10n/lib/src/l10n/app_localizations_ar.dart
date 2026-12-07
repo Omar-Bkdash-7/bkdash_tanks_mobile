@@ -147,4 +147,105 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diagnostics_copied => 'تم نسخ التقرير';
+
+  @override
+  String get nav_catalogue => 'الكتالوج';
+
+  @override
+  String get nav_orders => 'الطلبات';
+
+  @override
+  String get nav_statement => 'كشف الحساب';
+
+  @override
+  String get nav_account => 'حسابي';
+
+  @override
+  String get welcome_headline => 'اطلب من المصنع مباشرة';
+
+  @override
+  String get welcome_body => 'أسعارك، طلباتك، وكشف حسابك في مكان واحد.';
+
+  @override
+  String get welcome_sign_in => 'تسجيل الدخول';
+
+  @override
+  String get welcome_create_account => 'إنشاء حساب';
+
+  @override
+  String get startup_loading => 'جارٍ التهيئة…';
+
+  @override
+  String get startup_failed_title => 'تعذر تشغيل التطبيق';
+
+  @override
+  String get startup_failed_body =>
+      'لم نتمكن من قراءة إعدادات الخدمة. تحقق من اتصالك ثم أعد المحاولة.';
+
+  @override
+  String get update_required_title => 'التحديث مطلوب';
+
+  @override
+  String update_required_body(String latest) {
+    return 'هذه النسخة لم تعد مدعومة. ثبّت النسخة $latest للمتابعة.';
+  }
+
+  @override
+  String update_current_version(String current) {
+    return 'نسختك الحالية: $current';
+  }
+
+  @override
+  String get auth_login_title => 'تسجيل الدخول';
+
+  @override
+  String get auth_register_title => 'إنشاء حساب';
+
+  @override
+  String get auth_coming_soon => 'ستتوفر هذه الشاشة قريباً.';
+
+  @override
+  String get gate_preparing_title => 'نجهّز حسابك';
+
+  @override
+  String get gate_preparing_body => 'يستغرق هذا عادةً أقل من دقيقة. سننقلك تلقائياً عند الانتهاء.';
+
+  @override
+  String get gate_pending_title => 'حسابك قيد الموافقة';
+
+  @override
+  String get gate_pending_body => 'راجع فريق المبيعات طلبك. سنفتح الطلبات بعد الموافقة.';
+
+  @override
+  String get gate_blocked_title => 'الحساب موقوف';
+
+  @override
+  String get gate_blocked_body => 'تواصل مع فريق المبيعات لمعرفة سبب الإيقاف.';
+
+  @override
+  String get catalogue_placeholder => 'ستظهر المنتجات وأسعارك هنا.';
+
+  @override
+  String get orders_placeholder => 'ستظهر طلباتك هنا.';
+
+  @override
+  String get statement_placeholder => 'سيظهر كشف حسابك هنا.';
+
+  @override
+  String get account_user_id => 'معرّف الحساب';
+
+  @override
+  String get account_role => 'الدور';
+
+  @override
+  String get account_diagnostics => 'تشخيص التطبيق';
+
+  @override
+  String get account_sign_out => 'تسجيل الخروج';
+
+  @override
+  String get route_not_found_title => 'الصفحة غير موجودة';
+
+  @override
+  String get route_not_found_body => 'الرابط الذي فتحته لا ينتمي إلى هذا التطبيق.';
 }

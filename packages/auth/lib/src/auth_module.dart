@@ -56,6 +56,9 @@ final class AuthModule {
   /// The `/v1` transport, shared with every other repository of the app.
   final BkdashHttp http;
 
+  /// Whether [dispose] already ran; the call is intentionally idempotent.
+  bool _disposed = false;
+
   /// The auth endpoints in the app's types.
   final AuthRepository repository;
 
@@ -81,7 +84,12 @@ final class AuthModule {
   }
 
   /// Closes the session stream and the socket pool.
+  ///
+  /// Idempotent: the owning provider and a test tear-down may both call it,
+  /// and closing an already-closed transport is not an error.
   Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
     await controller.dispose();
     await http.dispose();
   }

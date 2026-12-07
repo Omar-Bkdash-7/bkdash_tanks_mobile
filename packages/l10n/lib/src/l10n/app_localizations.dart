@@ -314,6 +314,198 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم نسخ التقرير'**
   String get diagnostics_copied;
+
+  /// Bottom navigation label: the catalogue tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكتالوج'**
+  String get nav_catalogue;
+
+  /// Bottom navigation label: the orders tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get nav_orders;
+
+  /// Bottom navigation label: the statement tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الحساب'**
+  String get nav_statement;
+
+  /// Bottom navigation label: the account tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي'**
+  String get nav_account;
+
+  /// Headline on the welcome screen before sign-in.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب من المصنع مباشرة'**
+  String get welcome_headline;
+
+  /// One-sentence explanation under the welcome headline.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسعارك، طلباتك، وكشف حسابك في مكان واحد.'**
+  String get welcome_body;
+
+  /// Primary action on the welcome screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get welcome_sign_in;
+
+  /// Secondary action on the welcome screen for new customers.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get welcome_create_account;
+
+  /// Shown while the bootstrap configuration and the session load.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التهيئة…'**
+  String get startup_loading;
+
+  /// Headline when the bootstrap configuration cannot be read.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تشغيل التطبيق'**
+  String get startup_failed_title;
+
+  /// Explanation under the startup failure headline.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتمكن من قراءة إعدادات الخدمة. تحقق من اتصالك ثم أعد المحاولة.'**
+  String get startup_failed_body;
+
+  /// Headline of the hard update gate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحديث مطلوب'**
+  String get update_required_title;
+
+  /// Body of the hard update gate, naming the newest version.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه النسخة لم تعد مدعومة. ثبّت النسخة {latest} للمتابعة.'**
+  String update_required_body(String latest);
+
+  /// Shows the running build on the update gate.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسختك الحالية: {current}'**
+  String update_current_version(String current);
+
+  /// Title of the login screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get auth_login_title;
+
+  /// Title of the registration screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get auth_register_title;
+
+  /// Placeholder on the auth screens until C1 builds them.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستتوفر هذه الشاشة قريباً.'**
+  String get auth_coming_soon;
+
+  /// Headline while the customer account is being provisioned.
+  ///
+  /// In ar, this message translates to:
+  /// **'نجهّز حسابك'**
+  String get gate_preparing_title;
+
+  /// Explanation while the account is provisioning.
+  ///
+  /// In ar, this message translates to:
+  /// **'يستغرق هذا عادةً أقل من دقيقة. سننقلك تلقائياً عند الانتهاء.'**
+  String get gate_preparing_body;
+
+  /// Headline when the account awaits staff approval.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك قيد الموافقة'**
+  String get gate_pending_title;
+
+  /// Explanation for a pending account.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع فريق المبيعات طلبك. سنفتح الطلبات بعد الموافقة.'**
+  String get gate_pending_body;
+
+  /// Headline for a blocked account.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب موقوف'**
+  String get gate_blocked_title;
+
+  /// Explanation for a blocked account.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل مع فريق المبيعات لمعرفة سبب الإيقاف.'**
+  String get gate_blocked_body;
+
+  /// Placeholder body on the catalogue tab until C1.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر المنتجات وأسعارك هنا.'**
+  String get catalogue_placeholder;
+
+  /// Placeholder body on the orders tab until C2.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر طلباتك هنا.'**
+  String get orders_placeholder;
+
+  /// Placeholder body on the statement tab until C4.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيظهر كشف حسابك هنا.'**
+  String get statement_placeholder;
+
+  /// Label of the signed-in account id.
+  ///
+  /// In ar, this message translates to:
+  /// **'معرّف الحساب'**
+  String get account_user_id;
+
+  /// Label of the signed-in account role.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور'**
+  String get account_role;
+
+  /// Account action that opens the diagnostics screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشخيص التطبيق'**
+  String get account_diagnostics;
+
+  /// Account action that ends the session.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get account_sign_out;
+
+  /// Headline when a deep link does not match a route.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة غير موجودة'**
+  String get route_not_found_title;
+
+  /// Explanation for an unknown route.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرابط الذي فتحته لا ينتمي إلى هذا التطبيق.'**
+  String get route_not_found_body;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
