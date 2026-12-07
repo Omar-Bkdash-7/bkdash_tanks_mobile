@@ -44,6 +44,8 @@ size-report.md
 .env
 .env.*
 config/local.json
+# Firebase configuration files contain project-specific IDs
+**/android/app/google-services.json
 
 # OS noise
 .DS_Store

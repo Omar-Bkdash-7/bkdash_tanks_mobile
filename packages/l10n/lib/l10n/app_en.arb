@@ -93,5 +93,145 @@
   "diagnostics_copied": "Report copied",
   "@diagnostics_copied": {
     "description": "Confirmation after the report is copied for support."
+  },
+  "nav_catalogue": "Catalogue",
+  "@nav_catalogue": {
+    "description": "Bottom navigation label: the catalogue tab."
+  },
+  "nav_orders": "Orders",
+  "@nav_orders": {
+    "description": "Bottom navigation label: the orders tab."
+  },
+  "nav_statement": "Statement",
+  "@nav_statement": {
+    "description": "Bottom navigation label: the statement tab."
+  },
+  "nav_account": "Account",
+  "@nav_account": {
+    "description": "Bottom navigation label: the account tab."
+  },
+  "welcome_headline": "Order from the factory",
+  "@welcome_headline": {
+    "description": "Headline on the welcome screen before sign-in."
+  },
+  "welcome_body": "Your prices, orders and statement in one place.",
+  "@welcome_body": {
+    "description": "One-sentence explanation under the welcome headline."
+  },
+  "welcome_sign_in": "Sign in",
+  "@welcome_sign_in": {
+    "description": "Primary action on the welcome screen."
+  },
+  "welcome_create_account": "Create an account",
+  "@welcome_create_account": {
+    "description": "Secondary action on the welcome screen for new customers."
+  },
+  "startup_loading": "Starting up…",
+  "@startup_loading": {
+    "description": "Shown while the bootstrap configuration and the session load."
+  },
+  "startup_failed_title": "The app could not start",
+  "@startup_failed_title": {
+    "description": "Headline when the bootstrap configuration cannot be read."
+  },
+  "startup_failed_body": "We could not read the service configuration. Check your connection and try again.",
+  "@startup_failed_body": {
+    "description": "Explanation under the startup failure headline."
+  },
+  "update_required_title": "Update required",
+  "@update_required_title": {
+    "description": "Headline of the hard update gate."
+  },
+  "update_required_body": "This version is no longer supported. Install version {latest} to continue.",
+  "@update_required_body": {
+    "description": "Body of the hard update gate, naming the newest version.",
+    "placeholders": {
+      "latest": {
+        "type": "String",
+        "example": "1.4.0"
+      }
+    }
+  },
+  "update_current_version": "Your version: {current}",
+  "@update_current_version": {
+    "description": "Shows the running build on the update gate.",
+    "placeholders": {
+      "current": {
+        "type": "String",
+        "example": "1.4.0"
+      }
+    }
+  },
+  "auth_login_title": "Sign in",
+  "@auth_login_title": {
+    "description": "Title of the login screen."
+  },
+  "auth_register_title": "Create an account",
+  "@auth_register_title": {
+    "description": "Title of the registration screen."
+  },
+  "auth_coming_soon": "This screen arrives soon.",
+  "@auth_coming_soon": {
+    "description": "Placeholder on the auth screens until C1 builds them."
+  },
+  "gate_preparing_title": "Preparing your account",
+  "@gate_preparing_title": {
+    "description": "Headline while the customer account is being provisioned."
+  },
+  "gate_preparing_body": "This usually takes under a minute. We will move you on automatically.",
+  "@gate_preparing_body": {
+    "description": "Explanation while the account is provisioning."
+  },
+  "gate_pending_title": "Your account is under review",
+  "@gate_pending_title": {
+    "description": "Headline when the account awaits staff approval."
+  },
+  "gate_pending_body": "The sales team is reviewing your request. Ordering opens after approval.",
+  "@gate_pending_body": {
+    "description": "Explanation for a pending account."
+  },
+  "gate_blocked_title": "Account suspended",
+  "@gate_blocked_title": {
+    "description": "Headline for a blocked account."
+  },
+  "gate_blocked_body": "Contact the sales team to find out why.",
+  "@gate_blocked_body": {
+    "description": "Explanation for a blocked account."
+  },
+  "catalogue_placeholder": "Products and your prices will appear here.",
+  "@catalogue_placeholder": {
+    "description": "Placeholder body on the catalogue tab until C1."
+  },
+  "orders_placeholder": "Your orders will appear here.",
+  "@orders_placeholder": {
+    "description": "Placeholder body on the orders tab until C2."
+  },
+  "statement_placeholder": "Your statement will appear here.",
+  "@statement_placeholder": {
+    "description": "Placeholder body on the statement tab until C4."
+  },
+  "account_user_id": "Account id",
+  "@account_user_id": {
+    "description": "Label of the signed-in account id."
+  },
+  "account_role": "Role",
+  "@account_role": {
+    "description": "Label of the signed-in account role."
+  },
+  "account_diagnostics": "App diagnostics",
+  "@account_diagnostics": {
+    "description": "Account action that opens the diagnostics screen."
+  },
+  "account_sign_out": "Sign out",
+  "@account_sign_out": {
+    "description": "Account action that ends the session."
+  },
+  "route_not_found_title": "Page not found",
+  "@route_not_found_title": {
+    "description": "Headline when a deep link does not match a route."
+  },
+  "route_not_found_body": "The link you opened does not belong to this app.",
+  "@route_not_found_body": {
+    "description": "Explanation for an unknown route."
   }
 }

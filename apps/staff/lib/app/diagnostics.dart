@@ -1,9 +1,12 @@
 import 'package:bkdash_core/bkdash_core.dart';
 
-/// The version CI passes with `--dart-define`; the pubspec value is the local
-/// default, so a debug build still shows something meaningful.
+/// Release CI passes `APP_VERSION`; the default matches the pubspec version so
+/// a local build still shows something meaningful.
 const String appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.1.0');
-const String buildNumber = String.fromEnvironment('BUILD_NUMBER', defaultValue: '1');
+
+/// Flutter injects `FLUTTER_BUILD_NUMBER` from `--build-number` (the release
+/// workflow passes the CI run number), not `BUILD_NUMBER`.
+const String buildNumber = String.fromEnvironment('FLUTTER_BUILD_NUMBER', defaultValue: '1');
 
 /// The facts the in-app diagnostics screen shows (P2.7).
 ///
