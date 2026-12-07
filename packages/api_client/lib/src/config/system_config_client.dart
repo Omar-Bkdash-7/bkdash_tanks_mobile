@@ -1,6 +1,7 @@
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:dio/dio.dart';
 
+import '../http/auth_header_interceptor.dart';
 import 'system_config.dart';
 
 /// Reads `GET /v1/config` once per session and keeps it.
@@ -65,6 +66,9 @@ final class SystemConfigClient {
         '/v1/config',
         options: Options(
           headers: {'If-None-Match': ?etag},
+          // The route is public: a fresh install has no session yet, and asking
+          // the session for a token would reject the request before it left.
+          extra: <String, Object?>{AuthHeaderInterceptor.skipKey: true},
           // `304 Not Modified` is the happy path of a revalidation, not a failure.
           validateStatus: (status) => status != null && (status < 300 || status == 304),
         ),
