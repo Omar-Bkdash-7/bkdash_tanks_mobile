@@ -36,6 +36,7 @@ dependencies:
   # P2.7: the app initialises Firebase before Crashlytics can collect. The
   # push channel arrives with C4, so messaging stays out of this app's graph.
   firebase_core: ^5.2.0
+  country_picker: ^2.0.28
 
 dev_dependencies:
   flutter_test:

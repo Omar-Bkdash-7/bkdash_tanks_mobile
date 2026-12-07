@@ -15,6 +15,7 @@ import '../features/account_gate/presentation/blocked_screen.dart';
 import '../features/account_gate/presentation/pending_screen.dart';
 import '../features/account_gate/presentation/preparing_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
+import '../features/auth/presentation/otp_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
 import '../features/catalogue/presentation/catalogue_screen.dart';
 import '../features/orders/presentation/orders_screen.dart';
@@ -68,6 +69,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.language, builder: (context, state) => const LanguageScreen()),
       GoRoute(path: AppRoutes.login, builder: (context, state) => const LoginScreen()),
       GoRoute(path: AppRoutes.register, builder: (context, state) => const RegisterScreen()),
+      GoRoute(path: AppRoutes.otp, builder: (context, state) => const OtpScreen()),
       GoRoute(path: AppRoutes.preparing, builder: (context, state) => const PreparingScreen()),
       GoRoute(path: AppRoutes.pending, builder: (context, state) => const PendingScreen()),
       GoRoute(path: AppRoutes.blocked, builder: (context, state) => const BlockedScreen()),

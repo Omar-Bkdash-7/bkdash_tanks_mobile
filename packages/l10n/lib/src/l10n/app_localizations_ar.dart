@@ -238,6 +238,90 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_coming_soon => 'ستتوفر هذه الشاشة قريباً.';
 
   @override
+  String get auth_register_intro => 'أنشئ حسابك لدى المصنع. سنرسل رمز تأكيد إلى بريدك الإلكتروني.';
+
+  @override
+  String get auth_register_email => 'البريد الإلكتروني';
+
+  @override
+  String get auth_register_email_hint => 'you@example.com';
+
+  @override
+  String get auth_register_email_required => 'أدخل بريدك الإلكتروني';
+
+  @override
+  String get auth_register_email_invalid => 'أدخل بريداً إلكترونياً صالحاً';
+
+  @override
+  String auth_register_email_tooLong(int max) {
+    return 'استخدم بريداً إلكترونياً لا يتجاوز $max حرفاً';
+  }
+
+  @override
+  String get auth_register_full_name => 'الاسم الكامل';
+
+  @override
+  String get auth_register_full_name_hint => 'كما يظهر في طلباتك';
+
+  @override
+  String get auth_register_full_name_required => 'أدخل اسمك الكامل';
+
+  @override
+  String get auth_register_full_name_invalid => 'تحقق من الاسم ثم أعد المحاولة';
+
+  @override
+  String auth_register_full_name_tooLong(int max) {
+    return 'استخدم اسماً لا يتجاوز $max حرفاً';
+  }
+
+  @override
+  String get auth_register_phone => 'رقم الهاتف';
+
+  @override
+  String get auth_register_phone_hint => '999 123 456';
+
+  @override
+  String get auth_register_phone_required => 'أدخل رقم هاتفك';
+
+  @override
+  String get auth_register_phone_invalid => 'أدخل رقم هاتف دولياً صالحاً';
+
+  @override
+  String get auth_register_country => 'رمز الدولة';
+
+  @override
+  String get auth_register_country_search => 'ابحث بالاسم أو الرمز';
+
+  @override
+  String get auth_register_locale => 'لغة الرسائل';
+
+  @override
+  String get auth_register_locale_helper => 'سنرسل رسائل حسابك بهذه اللغة.';
+
+  @override
+  String get auth_register_submit => 'إنشاء الحساب';
+
+  @override
+  String get auth_register_existing => 'هذا الحساب موجود بالفعل.';
+
+  @override
+  String get auth_register_have_account => 'لديك حساب بالفعل؟';
+
+  @override
+  String get auth_register_sign_in => 'تسجيل الدخول';
+
+  @override
+  String get auth_otp_title => 'أدخل الرمز';
+
+  @override
+  String auth_otp_for_email(String email) {
+    return 'رمز الدخول إلى $email';
+  }
+
+  @override
+  String get auth_otp_soon => 'ستصل خطوة إدخال الرمز في التحديث القادم.';
+
+  @override
   String get gate_preparing_title => 'نجهّز حسابك';
 
   @override

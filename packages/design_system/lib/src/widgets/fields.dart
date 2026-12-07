@@ -28,6 +28,9 @@ class BkdTextField extends StatelessWidget {
     this.textAlign = TextAlign.start,
     this.style,
     this.focusNode,
+    this.textCapitalization = TextCapitalization.none,
+    this.autofillHints,
+    this.autocorrect = true,
     this.onChanged,
     this.onSubmitted,
     this.validator,
@@ -55,6 +58,15 @@ class BkdTextField extends StatelessWidget {
   final TextAlign textAlign;
   final TextStyle? style;
   final FocusNode? focusNode;
+  final TextCapitalization textCapitalization;
+
+  /// The platform autofill categories; e.g. [AutofillHints.email].
+  final Iterable<String>? autofillHints;
+
+  /// Overrides the platform's spelling hints; a name or an email turns them
+  /// off, where a search field keeps them on.
+  final bool autocorrect;
+
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final FormFieldValidator<String>? validator;
@@ -80,6 +92,9 @@ class BkdTextField extends StatelessWidget {
       minLines: minLines,
       textAlign: textAlign,
       style: style ?? theme.textTheme.bodyLarge,
+      textCapitalization: textCapitalization,
+      autofillHints: autofillHints,
+      autocorrect: autocorrect,
       onChanged: onChanged,
       onFieldSubmitted: onSubmitted,
       validator: validator,
