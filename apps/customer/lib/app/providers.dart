@@ -5,6 +5,7 @@ import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_observability/bkdash_observability.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// The build-time configuration, injected once at the root.
 ///
@@ -44,4 +45,15 @@ final authStackProvider = Provider<AuthModule>((ref) {
 /// the correlation id, auth header and error mapping apply to bootstrap too.
 final systemConfigClientProvider = Provider<SystemConfigClient>((ref) {
   return SystemConfigClient(dio: ref.watch(authStackProvider).http.dio);
+});
+
+/// Opens a URL outside the app.
+///
+/// It is a seam, not a call at the use site: a widget test records the target
+/// instead of asking the platform to launch a browser, and a link can be
+/// asserted without one.
+typedef UrlOpener = Future<bool> Function(Uri url);
+
+final urlOpenerProvider = Provider<UrlOpener>((ref) {
+  return (Uri url) => launchUrl(url, mode: LaunchMode.externalApplication);
 });

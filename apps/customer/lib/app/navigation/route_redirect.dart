@@ -9,6 +9,7 @@ enum RouteStage {
   booting,
   startupFailed,
   updateRequired,
+  chooseLanguage,
   signedOut,
   accountLoading,
   accountFailed,
@@ -37,7 +38,15 @@ String? redirectFor({
       return _carry(AppRoutes.startupError, location, intended, carried);
     case RouteStage.updateRequired:
       return _carry(AppRoutes.update, location, intended, carried);
+    case RouteStage.chooseLanguage:
+      if (location == AppRoutes.language) return null;
+      return AppRoutes.withFrom(AppRoutes.language, intended);
     case RouteStage.signedOut:
+      // The choice is made: the chooser is behind the user even if it is still
+      // the location a back gesture restored.
+      if (location == AppRoutes.language) {
+        return AppRoutes.withFrom(AppRoutes.welcome, intended);
+      }
       if (AppRoutes.public.contains(location)) return null;
       final String? target =
           intended ?? (AppRoutes.signedInOnly.contains(location) ? location : null);

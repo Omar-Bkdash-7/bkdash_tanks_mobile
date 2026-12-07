@@ -363,6 +363,72 @@ abstract class AppLocalizations {
   /// **'إنشاء حساب'**
   String get welcome_create_account;
 
+  /// Headline of the first-run language chooser.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر لغتك'**
+  String get language_title;
+
+  /// Explanation under the language chooser's headline.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية هي اللغة الافتراضية. يمكنك تغييرها لاحقاً من حسابي.'**
+  String get language_body;
+
+  /// The Arabic language, named in its own script.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get language_name_ar;
+
+  /// The English language, named in its own script.
+  ///
+  /// In ar, this message translates to:
+  /// **'English'**
+  String get language_name_en;
+
+  /// Label of the numeral-style choice on the language screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل الأرقام'**
+  String get language_numerals;
+
+  /// Sample of Western digits; the setting is explained by the label above.
+  ///
+  /// In ar, this message translates to:
+  /// **'123'**
+  String get language_numerals_western;
+
+  /// Sample of Eastern Arabic-Indic digits.
+  ///
+  /// In ar, this message translates to:
+  /// **'١٢٣'**
+  String get language_numerals_eastern;
+
+  /// Saves the language and numeral choice and opens Welcome.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get language_continue;
+
+  /// Link to the deployment's terms of use.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الاستخدام'**
+  String get legal_terms_link;
+
+  /// Link to the deployment's privacy policy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get legal_privacy_link;
+
+  /// Shown when the device has no browser to open a legal link.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الرابط'**
+  String get legal_open_failed;
+
   /// Shown while the bootstrap configuration and the session load.
   ///
   /// In ar, this message translates to:

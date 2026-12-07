@@ -3,6 +3,7 @@ import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/preferences/application/preferences_controller.dart';
 import 'diagnostics.dart';
 import 'providers.dart';
 
@@ -23,12 +24,17 @@ final systemConfigProvider = FutureProvider<SystemConfig>((ref) {
   return ref.watch(systemConfigClientProvider).load();
 });
 
-/// The bootstrap sequence of design/02: load config → min-version gate →
-/// restore session.
+/// The bootstrap sequence of design/02: read the device preferences, load
+/// config → min-version gate → restore session.
 ///
-/// The session is not restored below a hard floor: there is no screen the user
-/// could reach, so rotating a token would only spend a refresh for nothing.
+/// The preferences load first and locally: the startup screens and the
+/// language chooser must already be in the right language even when the config
+/// read fails. The session is not restored below a hard floor: there is no
+/// screen the user could reach, so rotating a token would only spend a refresh
+/// for nothing.
 final bootstrapProvider = FutureProvider<Bootstrap>((ref) async {
+  await ref.read(preferencesProvider.notifier).load();
+
   final config = await ref.watch(systemConfigProvider.future);
 
   final current = AppVersion.tryParse(appVersion);

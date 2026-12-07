@@ -24,6 +24,21 @@ const List<_Case> _cases = <_Case>[
     intended: '/orders',
     expected: '/update?from=%2Forders',
   ),
+  _Case(RouteStage.chooseLanguage, '/welcome', expected: '/language'),
+  _Case(
+    RouteStage.chooseLanguage,
+    '/orders',
+    intended: '/orders',
+    expected: '/language?from=%2Forders',
+  ),
+  _Case(RouteStage.chooseLanguage, '/language'),
+  _Case(
+    RouteStage.signedOut,
+    '/language',
+    intended: '/orders',
+    expected: '/welcome?from=%2Forders',
+  ),
+  _Case(RouteStage.signedOut, '/language', expected: '/welcome'),
   _Case(RouteStage.signedOut, '/orders', intended: '/orders', expected: '/welcome?from=%2Forders'),
   _Case(RouteStage.signedOut, '/welcome'),
   _Case(

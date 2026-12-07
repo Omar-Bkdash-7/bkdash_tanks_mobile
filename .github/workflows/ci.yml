@@ -217,13 +217,17 @@ jobs:
         run: flutter pub get
 
       - name: Render the golden matrix
-        run: cd packages/design_system && flutter test --update-goldens test/golden_test.dart
+        run: |
+          (cd packages/design_system && flutter test --update-goldens test/golden_test.dart)
+          (cd apps/customer && flutter test --update-goldens test/golden_test.dart)
 
       - name: Upload the goldens
         uses: actions/upload-artifact@v4
         with:
           name: goldens
-          path: packages/design_system/test/goldens/*.png
+          path: |
+            packages/design_system/test/goldens/*.png
+            apps/customer/test/goldens/*.png
           if-no-files-found: error
 
   android:

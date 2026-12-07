@@ -202,6 +202,50 @@
   "@welcome_create_account": {
     "description": "Secondary action on the welcome screen for new customers."
   },
+  "language_title": "اختر لغتك",
+  "@language_title": {
+    "description": "Headline of the first-run language chooser."
+  },
+  "language_body": "العربية هي اللغة الافتراضية. يمكنك تغييرها لاحقاً من حسابي.",
+  "@language_body": {
+    "description": "Explanation under the language chooser's headline."
+  },
+  "language_name_ar": "العربية",
+  "@language_name_ar": {
+    "description": "The Arabic language, named in its own script."
+  },
+  "language_name_en": "English",
+  "@language_name_en": {
+    "description": "The English language, named in its own script."
+  },
+  "language_numerals": "شكل الأرقام",
+  "@language_numerals": {
+    "description": "Label of the numeral-style choice on the language screen."
+  },
+  "language_numerals_western": "123",
+  "@language_numerals_western": {
+    "description": "Sample of Western digits; the setting is explained by the label above."
+  },
+  "language_numerals_eastern": "١٢٣",
+  "@language_numerals_eastern": {
+    "description": "Sample of Eastern Arabic-Indic digits."
+  },
+  "language_continue": "متابعة",
+  "@language_continue": {
+    "description": "Saves the language and numeral choice and opens Welcome."
+  },
+  "legal_terms_link": "شروط الاستخدام",
+  "@legal_terms_link": {
+    "description": "Link to the deployment's terms of use."
+  },
+  "legal_privacy_link": "سياسة الخصوصية",
+  "@legal_privacy_link": {
+    "description": "Link to the deployment's privacy policy."
+  },
+  "legal_open_failed": "تعذّر فتح الرابط",
+  "@legal_open_failed": {
+    "description": "Shown when the device has no browser to open a legal link."
+  },
   "startup_loading": "جارٍ التهيئة…",
   "@startup_loading": {
     "description": "Shown while the bootstrap configuration and the session load."
