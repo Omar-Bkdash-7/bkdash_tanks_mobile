@@ -74,7 +74,10 @@ Session signedInSession({String userId = meTestUserId}) {
 
 /// The real auth stack over an in-memory store and the fake `/me` backend: the
 /// tests exercise the real restore, sign-out and HTTP paths, not stubs of them.
-AuthModule authModuleFor({Session? session, FakeMeBackend? backend}) {
+///
+/// [responder] replaces the fake backend's answers, so a test can drive the
+/// other routes on the same transport (the registration tests do).
+AuthModule authModuleFor({Session? session, FakeMeBackend? backend, DioResponder? responder}) {
   final Map<String, String>? values = session == null
       ? null
       : <String, String>{
@@ -88,7 +91,7 @@ AuthModule authModuleFor({Session? session, FakeMeBackend? backend}) {
       environment: AppEnvironment.dev,
     ),
     clock: FixedClock(DateTime.utc(2026, 1, 1)),
-    adapter: MockDioAdapter(backend?.responder ?? FakeMeBackend().responder),
+    adapter: MockDioAdapter(responder ?? backend?.responder ?? FakeMeBackend().responder),
   );
 }
 
@@ -117,11 +120,12 @@ Future<TestApp> pumpCustomer(
   FakeMeBackend? backend,
   AppPreferences? storedPreferences = const AppPreferences.chosen(language: AppLanguage.en),
   PreferencesStore? preferencesStore,
+  DioResponder? responder,
   List<Override> overrides = const <Override>[],
   bool settle = true,
 }) async {
   final FakeMeBackend fake = backend ?? FakeMeBackend(status: session == null ? null : 'ACTIVE');
-  final AuthModule module = authModuleFor(session: session, backend: fake);
+  final AuthModule module = authModuleFor(session: session, backend: fake, responder: responder);
   final PreferencesStore preferences =
       preferencesStore ?? MemoryPreferencesStore(storedPreferences);
   addTearDown(module.dispose);

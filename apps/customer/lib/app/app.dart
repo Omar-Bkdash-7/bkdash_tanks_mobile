@@ -4,6 +4,7 @@ import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
+import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -85,7 +86,12 @@ class _BkdashCustomerAppState extends ConsumerState<BkdashCustomerApp> with Widg
       // change it, and the row's numerals setting changes only the formatters.
       locale: Locale(preferences.language.name),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+        ...AppLocalizations.localizationsDelegates,
+        // The registration phone field opens the bundled country list; its
+        // names follow the same app locale as every other string.
+        CountryLocalizations.delegate,
+      ],
       routerConfig: router,
       builder: (context, child) => EnvironmentBadge(
         environment: config.environment,

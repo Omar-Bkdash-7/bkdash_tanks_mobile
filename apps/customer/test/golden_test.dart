@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:bkdash_customer/app/app.dart';
 import 'package:bkdash_customer/features/preferences/domain/app_preferences.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'support/app_harness.dart';
 
@@ -41,15 +43,30 @@ void main() {
     storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
   );
   _golden('language_ar_rtl', storedPreferences: null);
+  _golden(
+    'register_ar_rtl',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),
+    route: '/register',
+  );
+  _golden(
+    'register_en_ltr',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
+    route: '/register',
+  );
 }
 
-void _golden(String name, {required AppPreferences? storedPreferences}) {
+void _golden(String name, {required AppPreferences? storedPreferences, String? route}) {
   testWidgets('$name${_comparesGoldens ? '' : ' (layout only)'}', (tester) async {
     tester.view.physicalSize = _size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
     await pumpCustomer(tester, storedPreferences: storedPreferences, appConfig: configFor('prod'));
+
+    if (route != null) {
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go(route);
+      await tester.pumpAndSettle();
+    }
 
     if (_comparesGoldens) {
       await expectLater(find.byType(BkdashCustomerApp), matchesGoldenFile('goldens/$name.png'));
