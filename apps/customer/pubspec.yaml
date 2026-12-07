@@ -20,7 +20,7 @@ dependencies:
   # The root ProviderScope of ADR-002; C0 fills it with the auth module.
   flutter_riverpod: 3.5.0
   # ADR-002's router: the navigation map of design/02, one shell per audience.
-  go_router: 18.1.4
+  go_router: 18.1.5
   bkdash_auth:
     path: ../../packages/auth
   bkdash_api_client:
