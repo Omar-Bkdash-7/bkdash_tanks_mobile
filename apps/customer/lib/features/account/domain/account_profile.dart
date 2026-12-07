@@ -1,5 +1,3 @@
-import 'package:bkdash_api_client/bkdash_api_client.dart';
-
 /// The four states the customer account can be in, as the app branches on them.
 ///
 /// The names are the app's, not the wire's: the contract's `MERGED` tombstone
@@ -21,31 +19,6 @@ final class AccountProfile {
     this.customerId,
   });
 
-  /// Maps one `GET /me` answer to the gate.
-  ///
-  /// Both halves of the contract are read: `provisioning` says whether the
-  /// sales record exists and `customer.status` says whether it is usable. A
-  /// gateway older than the `provisioning` field still works, because a null
-  /// customer is the same fact as `PENDING`.
-  factory AccountProfile.fromResponse(MeControllerMeResponse response) {
-    final MeControllerMeResponseCustomer? customer = response.customer;
-    final String? provisioning = response.provisioning?.toJson();
-    if (customer == null || provisioning == 'PENDING') {
-      return AccountProfile(
-        userId: response.user.userId,
-        gate: CustomerGate.notProvisioned,
-        wireStatus: null,
-      );
-    }
-
-    return AccountProfile(
-      userId: response.user.userId,
-      customerId: customer.customerId,
-      gate: _gateOf(customer.status),
-      wireStatus: customer.status.toJson(),
-    );
-  }
-
   /// The user id from the verified token/profile, the owner of any local data.
   final String userId;
 
@@ -60,19 +33,6 @@ final class AccountProfile {
   bool get isProvisioned => gate != CustomerGate.notProvisioned;
 
   bool get canUseShell => gate == CustomerGate.active;
-
-  static CustomerGate _gateOf(MeControllerMeResponseCustomerStatus status) {
-    if (status is! MeControllerMeResponseCustomerStatusKnown) {
-      // A status this build does not know is not a reason to open the shell.
-      return CustomerGate.blocked;
-    }
-    return switch (status.value) {
-      MeControllerMeResponseCustomerStatusValue.active => CustomerGate.active,
-      MeControllerMeResponseCustomerStatusValue.pendingApproval => CustomerGate.pendingApproval,
-      MeControllerMeResponseCustomerStatusValue.blocked ||
-      MeControllerMeResponseCustomerStatusValue.merged => CustomerGate.blocked,
-    };
-  }
 
   @override
   String toString() => 'AccountProfile($gate, ${wireStatus ?? 'not provisioned'})';

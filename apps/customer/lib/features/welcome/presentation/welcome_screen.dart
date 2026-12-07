@@ -46,14 +46,20 @@ class WelcomeScreen extends ConsumerWidget {
                   BkdButton(
                     label: l10n.welcome_sign_in,
                     expand: true,
-                    onPressed: () => context.push(AppRoutes.login),
+                    // A deep link arrived here through a redirect; the auth
+                    // screen has to carry its target, or signing in would land
+                    // on the catalogue instead of the link's destination.
+                    onPressed: () =>
+                        context.push(AppRoutes.withFrom(AppRoutes.login, _intendedTarget(context))),
                   ),
                   const SizedBox(height: BkdSpacing.sm),
                   BkdButton(
                     label: l10n.welcome_create_account,
                     variant: BkdButtonVariant.secondary,
                     expand: true,
-                    onPressed: () => context.push(AppRoutes.register),
+                    onPressed: () => context.push(
+                      AppRoutes.withFrom(AppRoutes.register, _intendedTarget(context)),
+                    ),
                   ),
                   const SizedBox(height: BkdSpacing.lg),
                   TextButton.icon(
@@ -77,5 +83,10 @@ class WelcomeScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// The signed-in destination a deep link carried to Welcome, or null.
+  String? _intendedTarget(BuildContext context) {
+    return AppRoutes.intendedTarget(GoRouterState.of(context).uri.queryParameters['from']);
   }
 }
