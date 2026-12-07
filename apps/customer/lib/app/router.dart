@@ -135,9 +135,12 @@ RouteStage _stage(Ref ref) {
   if (accountState == null) return RouteStage.accountLoading;
 
   return switch (accountState) {
-    // A signed-in session should never hold the signed-out value; if it does,
-    // the retryable screen is the safe answer rather than a blank shell.
-    AccountSignedOut() || AccountUnavailable() => RouteStage.accountFailed,
+    // A session change is not a failure: the account notifier rebuilds after
+    // the new session and briefly still holds the signed-out value. Treat it
+    // as loading so a login does not flash the retryable error screen; only an
+    // actual failed read is a failure.
+    AccountSignedOut() => RouteStage.accountLoading,
+    AccountUnavailable() => RouteStage.accountFailed,
     AccountLoaded(:final profile) => switch (profile.gate) {
       CustomerGate.notProvisioned => RouteStage.notProvisioned,
       CustomerGate.pendingApproval => RouteStage.pendingApproval,

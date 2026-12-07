@@ -1,4 +1,5 @@
 import 'package:bkdash_auth/bkdash_auth.dart';
+import 'package:bkdash_core/bkdash_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
@@ -19,8 +20,8 @@ final sessionDataPurgersProvider = Provider<List<SessionDataPurger>>((ref) {
 /// Signs out through the local wipe first, then the server revoke.
 ///
 /// Design/04: a device that kept the previous user's data after a failed logout
-/// would hand it to the next person who signs in. A purger that fails is logged
-/// by omission here — it must not stop the secure-store wipe that follows.
+/// would hand it to the next person who signs in. A purger that fails is
+/// logged and skipped; it must not stop the secure-store wipe that follows.
 final sessionSignOutProvider = Provider<SessionSignOut>(SessionSignOut.new);
 
 final class SessionSignOut {
@@ -31,13 +32,23 @@ final class SessionSignOut {
   Future<void> run() async {
     final String? userId = _ref.read(sessionControllerProvider).session?.userId;
     if (userId != null) {
-      for (final SessionDataPurger purge in _ref.read(sessionDataPurgersProvider)) {
+      final List<SessionDataPurger> purgers = _ref.read(sessionDataPurgersProvider);
+      for (var index = 0; index < purgers.length; index++) {
         try {
-          await purge(userId);
-        } on Object {
+          await purgers[index](userId);
+        } on Object catch (error, stackTrace) {
           // The local wipe is best effort; the session wipe below is the
           // promise, and the next owner must not inherit the session either.
-          continue;
+          // Keep the failure visible without letting it block the wipe.
+          _ref
+              .read(loggerProvider)
+              .log(
+                LogLevel.warning,
+                'a signed-in data purger failed; the session wipe continues',
+                fields: <String, Object?>{'purgerIndex': index},
+                error: error,
+                stackTrace: stackTrace,
+              );
         }
       }
     }

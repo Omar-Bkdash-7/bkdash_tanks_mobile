@@ -104,6 +104,24 @@ void main() {
     expect(find.text('This screen arrives soon.'), findsOneWidget);
   });
 
+  testWidgets('a login does not flash the account error while /me loads', (tester) async {
+    final app = await pumpCustomer(tester, backend: FakeMeBackend(status: 'ACTIVE'));
+
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('This screen arrives soon.'), findsOneWidget);
+
+    await app.module.controller.signIn(testTokenPair());
+    // The session change reaches the router before the account notifier has
+    // rebuilt; the stale signed-out value must read as loading, not failure.
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Could not load your account'), findsNothing);
+
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
   testWidgets('a not-provisioned account waits on Preparing and can check again', (tester) async {
     final app = await pumpCustomer(
       tester,
@@ -184,6 +202,14 @@ void main() {
 
     expect(find.text('Order from the factory'), findsOneWidget);
 
+    // The real path: the user taps Sign in, so the `from` target must survive
+    // the Welcome → Login navigation too, not only the session change.
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('This screen arrives soon.'), findsOneWidget);
+    expect(router.state.uri.path, '/login');
+    expect(router.state.uri.queryParameters['from'], '/orders');
+
     await app.module.controller.signIn(testTokenPair());
     await tester.pumpAndSettle();
 
@@ -212,13 +238,14 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
   });
 
-  testWidgets('signing out purges the signed-in data before ending the session', (tester) async {
+  testWidgets('signing out purges the data and a failed purger does not block it', (tester) async {
     final List<String> purged = <String>[];
     await pumpCustomer(
       tester,
       session: signedInSession(),
       overrides: <Override>[
         sessionDataPurgersProvider.overrideWithValue(<SessionDataPurger>[
+          (String userId) async => throw StateError('the cache is locked'),
           (String userId) async => purged.add(userId),
         ]),
       ],
