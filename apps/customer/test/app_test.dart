@@ -362,6 +362,43 @@ void main() {
     expect(storage.values, isNotEmpty);
   });
 
+  testWidgets('an expired stored session refreshes before the first screen', (tester) async {
+    final storage = InMemorySecureStorage(<String, String>{
+      SecureSessionStore.keyFor(AppEnvironment.dev): jsonEncode(expiredSession().toJson()),
+    });
+    final store = SecureSessionStore(storage: storage, environment: AppEnvironment.dev);
+    final rotated = testTokenPair();
+    final backend = FakeMeBackend(status: 'ACTIVE');
+    var refreshes = 0;
+
+    await pumpCustomer(
+      tester,
+      sessionStore: store,
+      backend: backend,
+      responder: (request) async {
+        if (request.path == '/v1/auth/refresh') {
+          refreshes++;
+          return jsonResponse(<String, Object?>{
+            'accessToken': rotated.accessToken,
+            'refreshToken': rotated.refreshToken,
+            'tokenType': 'Bearer',
+            'expiresInSeconds': 900,
+          });
+        }
+        return backend.responder(request);
+      },
+    );
+
+    expect(refreshes, 1, reason: 'the launch refreshes instead of using the old pair');
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byKey(const Key('login_email')), findsNothing);
+    expect(
+      (await store.read())!.tokens.accessToken,
+      rotated.accessToken,
+      reason: 'the rotated pair is stored before the shell asks for data',
+    );
+  });
+
   testWidgets('signing out empties the keystore and the remembered address', (tester) async {
     final storage = InMemorySecureStorage(<String, String>{
       SecureSessionStore.keyFor(AppEnvironment.dev): jsonEncode(signedInSession().toJson()),
