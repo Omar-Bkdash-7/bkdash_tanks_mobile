@@ -27,9 +27,11 @@ pagination, the order-state matrix — is read at runtime, never compiled in.
 No secret can live in these files: a `--dart-define` value is readable in the
 binary, and they are committed.
 
-`dev` points at `http://10.0.2.2:3000` (the Android emulator's alias for the
-host); pass `--dart-define=API_BASE_URL=http://localhost:3000`, or the host's LAN
-address for a physical device. `staging` and `prod`
+`dev` points at `http://10.0.2.2:8081` (the Android emulator's alias for the
+host); pass `--dart-define=API_BASE_URL=http://localhost:8081`, or the host's LAN
+address for a physical device. `8081` is the local compose gateway
+(`GATEWAY_PORT` in `deploy/compose/.env`); the kind cluster keeps `8080`, so both
+can run at once. `staging` and `prod`
 use `https://api.{staging.,}bkdash.example` **placeholders** until the real
 hosts exist — they are greppable on purpose.
 

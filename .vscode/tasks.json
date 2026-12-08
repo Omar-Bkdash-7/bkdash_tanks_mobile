@@ -2,13 +2,13 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "adb reverse 3000",
+      "label": "adb reverse 8081",
       "type": "shell",
       "command": "powershell",
       "args": [
         "-NoProfile",
         "-Command",
-        "$adb = Join-Path $env:LOCALAPPDATA 'Android\\sdk\\platform-tools\\adb.exe'; if (-not (Test-Path $adb)) { $adb = 'adb' }; & $adb reverse tcp:3000 tcp:3000"
+        "$adb = Join-Path $env:LOCALAPPDATA 'Android\\sdk\\platform-tools\\adb.exe'; if (-not (Test-Path $adb)) { $adb = 'adb' }; & $adb reverse tcp:8081 tcp:8081"
       ],
       "problemMatcher": [],
       "presentation": {

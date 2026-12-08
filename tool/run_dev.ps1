@@ -18,7 +18,7 @@ param(
     [ValidateSet('usb', 'emulator')]
     [string]$Target = 'usb',
 
-    [int]$Port = 3000,
+    [int]$Port = 8081,
 
     [string]$Device = '',
 
@@ -27,6 +27,9 @@ param(
 
     # Print the exact command and exit, without touching adb or running Flutter.
     [switch]$DryRun,
+
+    # Launch even when /v1/config is not reachable.
+    [switch]$SkipBackendCheck,
 
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$ExtraArgs
@@ -68,10 +71,10 @@ $runArgs = @(
     "--dart-define-from-file=$configPath"
 )
 
-if ($Target -eq 'usb') {
-    # The config already uses 127.0.0.1:3000; keep a non-default port working.
-    $runArgs += "--dart-define=API_BASE_URL=http://127.0.0.1:$Port"
-}
+# Override the config's default port so -Port works for both targets: the
+# emulator reaches the host through 10.0.2.2, a USB phone through adb reverse.
+$hostAddress = if ($Target -eq 'usb') { '127.0.0.1' } else { '10.0.2.2' }
+$runArgs += "--dart-define=API_BASE_URL=http://${hostAddress}:$Port"
 
 if ($Device) {
     $runArgs += @('-d', $Device)
@@ -90,6 +93,20 @@ $flutter = Find-Flutter
 if ($DryRun) {
     Write-Host "Dry run: $flutter $($runArgs -join ' ')"
     exit 0
+}
+
+if (-not $SkipBackendCheck) {
+    # The app reads GET /v1/config before its first screen. Without it the app
+    # can only show "We could not read the service configuration", so check
+    # here and name the port instead of launching into that dead end.
+    $configUrl = "http://127.0.0.1:$Port/v1/config"
+    try {
+        $systemConfig = Invoke-RestMethod -Uri $configUrl -TimeoutSec 5
+        Write-Host "Backend $Port OK (contract $($systemConfig.contractVersion))" -ForegroundColor DarkGray
+    }
+    catch {
+        throw "No backend at $configUrl. Start the compose gateway (deploy/compose/.env sets GATEWAY_PORT=8081) or pass -Port <port>. Use -SkipBackendCheck to launch anyway."
+    }
 }
 
 if ($Target -eq 'usb') {

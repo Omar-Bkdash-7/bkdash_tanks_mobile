@@ -31,7 +31,7 @@
       "request": "launch",
       "program": "lib/main.dart",
       "cwd": "${workspaceFolder}/apps/customer",
-      "preLaunchTask": "adb reverse 3000",
+      "preLaunchTask": "adb reverse 8081",
       "args": [
         "--flavor",
         "dev",
@@ -44,7 +44,7 @@
       "request": "launch",
       "program": "lib/main.dart",
       "cwd": "${workspaceFolder}/apps/staff",
-      "preLaunchTask": "adb reverse 3000",
+      "preLaunchTask": "adb reverse 8081",
       "args": [
         "--flavor",
         "dev",
