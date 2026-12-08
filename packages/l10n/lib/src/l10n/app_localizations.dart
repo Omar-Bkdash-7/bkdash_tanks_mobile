@@ -429,6 +429,24 @@ abstract class AppLocalizations {
   /// **'تعذّر فتح الرابط'**
   String get legal_open_failed;
 
+  /// Action that dials the deployment's support phone number.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بالمصنع'**
+  String get support_call_factory;
+
+  /// Action that opens the mail app for the deployment's support address.
+  ///
+  /// In ar, this message translates to:
+  /// **'راسل المصنع بالبريد'**
+  String get support_email_factory;
+
+  /// Shown when the device cannot dial or mail the configured support contact.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح تطبيق التواصل'**
+  String get support_open_failed;
+
   /// Shown while the bootstrap configuration and the session load.
   ///
   /// In ar, this message translates to:
@@ -746,6 +764,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يستغرق هذا عادةً أقل من دقيقة. سننقلك تلقائياً عند الانتهاء.'**
   String get gate_preparing_body;
+
+  /// Explanation when the bounded provisioning poll has given up.
+  ///
+  /// In ar, this message translates to:
+  /// **'يستغرق هذا وقتاً أطول من المعتاد. أعد المحاولة بعد قليل.'**
+  String get gate_preparing_timeout_body;
 
   /// Headline when the account awaits staff approval.
   ///

@@ -30,6 +30,7 @@ SystemConfig testConfig({
   String? minAppVersion,
   String? latestAppVersion,
   Map<String, Object?>? legal,
+  Map<String, Object?>? support,
   int? otpCodeLength,
 }) {
   return SystemConfig.fromJson(<String, Object?>{
@@ -55,6 +56,7 @@ SystemConfig testConfig({
     'minAppVersion': ?minAppVersion,
     'latestAppVersion': ?latestAppVersion,
     'legal': ?legal,
+    'support': ?support,
   });
 }
 

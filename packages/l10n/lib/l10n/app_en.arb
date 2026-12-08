@@ -170,6 +170,18 @@
   "@legal_open_failed": {
     "description": "Shown when the device has no browser to open a legal link."
   },
+  "support_call_factory": "Call the factory",
+  "@support_call_factory": {
+    "description": "Action that dials the deployment's support phone number."
+  },
+  "support_email_factory": "Email the factory",
+  "@support_email_factory": {
+    "description": "Action that opens the mail app for the deployment's support address."
+  },
+  "support_open_failed": "Could not open the contact app",
+  "@support_open_failed": {
+    "description": "Shown when the device cannot dial or mail the configured support contact."
+  },
   "startup_loading": "Starting up…",
   "@startup_loading": {
     "description": "Shown while the bootstrap configuration and the session load."
@@ -435,6 +447,10 @@
   "gate_preparing_body": "This usually takes under a minute. We will move you on automatically.",
   "@gate_preparing_body": {
     "description": "Explanation while the account is provisioning."
+  },
+  "gate_preparing_timeout_body": "This is taking longer than usual. Try again in a moment.",
+  "@gate_preparing_timeout_body": {
+    "description": "Explanation when the bounded provisioning poll has given up."
   },
   "gate_pending_title": "Your account is under review",
   "@gate_pending_title": {

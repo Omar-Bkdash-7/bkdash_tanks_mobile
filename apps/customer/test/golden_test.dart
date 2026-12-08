@@ -1,16 +1,21 @@
 import 'dart:io';
 
+import 'package:bkdash_api_client/bkdash_api_client.dart';
+import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_customer/app/app.dart';
+import 'package:bkdash_customer/features/account/application/account_providers.dart';
 import 'package:bkdash_customer/features/auth/domain/otp_cooldown.dart';
 import 'package:bkdash_customer/features/preferences/domain/app_preferences.dart';
 import 'package:bkdash_testing/bkdash_testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'support/app_harness.dart';
+import 'support/fake_me_backend.dart';
 import 'support/memory_otp_cooldown_store.dart';
 
 /// One screen in one language, exactly as a phone renders it.
@@ -87,6 +92,69 @@ void main() {
     clock: FakeClock(now),
     cooldownStore: MemoryOtpCooldownStore(cooldown),
   );
+
+  // C1.5: the three account-gate explanations, with the contact actions a
+  // deployment that publishes `support` shows. Preparing is captured at a
+  // fixed frame because its spinner never settles.
+  final SystemConfig supportConfig = testConfig(
+    support: <String, Object?>{'phone': '+963 11 123 4567', 'email': 'sales@bkdash.example'},
+  );
+  _golden(
+    'gate_preparing_ar_rtl',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),
+    session: signedInSession(),
+    backend: FakeMeBackend(status: null),
+    settle: false,
+  );
+  _golden(
+    'gate_preparing_en_ltr',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
+    session: signedInSession(),
+    backend: FakeMeBackend(status: null),
+    settle: false,
+  );
+  _golden(
+    'gate_pending_ar_rtl',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),
+    session: signedInSession(),
+    backend: FakeMeBackend(status: 'PENDING_APPROVAL'),
+    config: supportConfig,
+  );
+  _golden(
+    'gate_pending_en_ltr',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
+    session: signedInSession(),
+    backend: FakeMeBackend(status: 'PENDING_APPROVAL'),
+    config: supportConfig,
+  );
+  _golden(
+    'gate_blocked_ar_rtl',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),
+    session: signedInSession(),
+    backend: FakeMeBackend(status: 'BLOCKED'),
+    config: supportConfig,
+  );
+  _golden(
+    'gate_blocked_en_ltr',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
+    session: signedInSession(),
+    backend: FakeMeBackend(status: 'BLOCKED'),
+    config: supportConfig,
+  );
+  _golden(
+    'gate_preparing_timeout_ar_rtl',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),
+    session: signedInSession(),
+    backend: FakeMeBackend(status: null),
+    overrides: <Override>[accountPollDelaysProvider.overrideWithValue(const <Duration>[])],
+  );
+  _golden(
+    'gate_preparing_timeout_en_ltr',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
+    session: signedInSession(),
+    backend: FakeMeBackend(status: null),
+    overrides: <Override>[accountPollDelaysProvider.overrideWithValue(const <Duration>[])],
+  );
 }
 
 void _golden(
@@ -95,6 +163,11 @@ void _golden(
   String? route,
   Clock? clock,
   MemoryOtpCooldownStore? cooldownStore,
+  Session? session,
+  FakeMeBackend? backend,
+  SystemConfig? config,
+  List<Override> overrides = const <Override>[],
+  bool settle = true,
 }) {
   testWidgets('$name${_comparesGoldens ? '' : ' (layout only)'}', (tester) async {
     tester.view.physicalSize = _size;
@@ -103,15 +176,25 @@ void _golden(
 
     await pumpCustomer(
       tester,
+      session: session,
+      backend: backend,
+      config: config,
       storedPreferences: storedPreferences,
       appConfig: configFor('prod'),
       clock: clock,
       otpCooldownStore: cooldownStore,
+      overrides: overrides,
+      settle: settle,
     );
 
     if (route != null) {
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go(route);
-      await tester.pumpAndSettle();
+      if (settle) await tester.pumpAndSettle();
+    }
+    if (!settle) {
+      // A spinner animates forever, so the frame is fixed rather than settled.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
     }
 
     if (_comparesGoldens) {

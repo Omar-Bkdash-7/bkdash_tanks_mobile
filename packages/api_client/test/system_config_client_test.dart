@@ -134,6 +134,33 @@ void main() {
       }
     });
 
+    test('reads an optional support block; absent or empty hides the contact', () {
+      final withSupport = configBody()
+        ..['support'] = <String, Object?>{
+          'phone': '+963 11 123 4567',
+          'email': 'sales@bkdash.example',
+        };
+      final config = SystemConfig.fromJson(withSupport);
+
+      expect(config.support?.phone, '+963111234567');
+      expect(config.support?.email, 'sales@bkdash.example');
+      expect(SystemConfig.fromJson(configBody()).support, isNull);
+
+      final empty = configBody()..['support'] = <String, Object?>{'phone': '  '};
+      expect(SystemConfig.fromJson(empty).support, isNull);
+    });
+
+    test('a support phone and email must be usable', () {
+      for (final phone in <Object?>['abc', '123', '+963 11 123 4567 ext 2', 5]) {
+        final bad = configBody()..['support'] = <String, Object?>{'phone': phone};
+        expect(() => SystemConfig.fromJson(bad), throwsFormatException, reason: '$phone');
+      }
+      for (final email in <Object?>['not-an-email', 'a@b', 'a b@c.test', 5]) {
+        final bad = configBody()..['support'] = <String, Object?>{'email': email};
+        expect(() => SystemConfig.fromJson(bad), throwsFormatException, reason: '$email');
+      }
+    });
+
     test('a legal URL must be absolute http(s)', () {
       for (final url in <Object?>['not a url', '/terms', 'javascript:alert(1)', 'ftp://x.test/t']) {
         final bad = configBody()..['legal'] = <String, Object?>{'termsUrl': url};
@@ -189,6 +216,7 @@ void main() {
         contains('terms: null'),
         reason: 'a log names which half a deployment publishes',
       );
+      expect(const SupportContact(phone: '+963111234567').toString(), contains('+963111234567'));
       expect(const SystemConfigException('boom').toString(), 'SystemConfigException: boom');
     });
 

@@ -48,9 +48,12 @@ final class AccountController extends AsyncNotifier<AccountState> {
       return const AccountSignedOut();
     }
 
-    final AccountState next = await _read();
+    AccountState next = await _read();
     if (_disposed || generation != _generation) return next;
-    if (next is AccountLoaded) _schedule(profile: next.profile, restart: true);
+    if (next is AccountLoaded) {
+      final bool scheduled = _schedule(profile: next.profile, restart: true);
+      next = _withPollOutcome(next, scheduled: scheduled);
+    }
     return next;
   }
 
@@ -62,14 +65,27 @@ final class AccountController extends AsyncNotifier<AccountState> {
   /// the duration of the call.
   Future<void> refresh() async {
     _stopPolling();
-    final int generation = _generation;
-    if (!state.hasValue) state = const AsyncLoading();
+    // A manual read owns the answer: a poll already in flight belongs to the
+    // previous attempt and must not overwrite it when it lands.
+    final int generation = ++_generation;
+    final AccountState? current = state.value;
+    if (current is AccountLoaded &&
+        current.profile.gate == CustomerGate.notProvisioned &&
+        current.provisioningTimedOut) {
+      // Clear the message as soon as the person asks again; the read below
+      // either moves the gate on or starts a fresh poll budget.
+      state = AsyncData(AccountLoaded(current.profile));
+    } else if (!state.hasValue) {
+      state = const AsyncLoading();
+    }
 
-    final AccountState next = await _read();
+    AccountState next = await _read();
     if (_disposed || generation != _generation) return;
+    if (next is AccountLoaded) {
+      final bool scheduled = _schedule(profile: next.profile, restart: true);
+      next = _withPollOutcome(next, scheduled: scheduled);
+    }
     state = AsyncData(next);
-
-    if (next is AccountLoaded) _schedule(profile: next.profile, restart: true);
   }
 
   /// One `/me` call, with its failure as a value.
@@ -81,19 +97,27 @@ final class AccountController extends AsyncNotifier<AccountState> {
     }
   }
 
-  void _schedule({required AccountProfile profile, required bool restart}) {
+  /// Starts the next poll, or reports that the bounded budget is spent.
+  bool _schedule({required AccountProfile profile, required bool restart}) {
     _stopPolling();
     if (profile.gate != CustomerGate.notProvisioned) {
       _nextPoll = 0;
-      return;
+      return false;
     }
     if (restart) _nextPoll = 0;
 
     final List<Duration> delays = ref.read(accountPollDelaysProvider);
-    if (_nextPoll >= delays.length) return;
+    if (_nextPoll >= delays.length) return false;
     final Duration delay = delays[_nextPoll++];
     final int generation = _generation;
     _timer = Timer(delay, () => unawaited(_poll(generation)));
+    return true;
+  }
+
+  /// Marks Preparing as timed out only when the budget cannot schedule a poll.
+  AccountLoaded _withPollOutcome(AccountLoaded loaded, {required bool scheduled}) {
+    if (loaded.profile.gate != CustomerGate.notProvisioned) return loaded;
+    return AccountLoaded(loaded.profile, provisioningTimedOut: !scheduled);
   }
 
   Future<void> _poll(int generation) async {
@@ -101,15 +125,18 @@ final class AccountController extends AsyncNotifier<AccountState> {
     if (_disposed || generation != _generation) return;
 
     if (next is AccountLoaded) {
-      state = AsyncData(next);
-      _schedule(profile: next.profile, restart: false);
+      final bool scheduled = _schedule(profile: next.profile, restart: false);
+      state = AsyncData(_withPollOutcome(next, scheduled: scheduled));
       return;
     }
 
     // A poll failure is not a gate failure: keep the gate on screen and try
     // again while the budget lasts.
     final AccountState? current = state.value;
-    if (current is AccountLoaded) _schedule(profile: current.profile, restart: false);
+    if (current is AccountLoaded) {
+      final bool scheduled = _schedule(profile: current.profile, restart: false);
+      state = AsyncData(_withPollOutcome(current, scheduled: scheduled));
+    }
   }
 
   void _stopPolling() {
