@@ -214,9 +214,17 @@
   "@auth_register_title": {
     "description": "Title of the registration screen."
   },
-  "auth_coming_soon": "This screen arrives soon.",
-  "@auth_coming_soon": {
-    "description": "Placeholder on the auth screens until C1 builds them."
+  "auth_login_intro": "Enter your email and we will send you a sign-in code.",
+  "@auth_login_intro": {
+    "description": "Intro on the email step of the login screen."
+  },
+  "auth_login_submit": "Send code",
+  "@auth_login_submit": {
+    "description": "Requests a sign-in code for the entered email."
+  },
+  "auth_login_no_account": "New here?",
+  "@auth_login_no_account": {
+    "description": "Prompt before the create-account link on the login screen."
   },
   "auth_register_intro": "Create your wholesale account. We will send a confirmation code to your email.",
   "@auth_register_intro": {
@@ -336,9 +344,81 @@
       }
     }
   },
-  "auth_otp_soon": "The code entry step arrives in the next update.",
-  "@auth_otp_soon": {
-    "description": "Placeholder on the OTP screen until C1.3 builds the code entry."
+  "auth_otp_intro": "Enter the code we sent to your email.",
+  "@auth_otp_intro": {
+    "description": "Explains which code the OTP screen expects."
+  },
+  "auth_otp_code_label": "Code",
+  "@auth_otp_code_label": {
+    "description": "Label of the one-time-code field."
+  },
+  "auth_otp_code_helper": "You can paste the code from the email.",
+  "@auth_otp_code_helper": {
+    "description": "Helper under the code field; paste is supported."
+  },
+  "auth_otp_code_required": "Enter the code from the email",
+  "@auth_otp_code_required": {
+    "description": "Validation when the code field is empty."
+  },
+  "auth_otp_code_invalid": "Enter the 4–10 digit code from the email",
+  "@auth_otp_code_invalid": {
+    "description": "Validation when the code is outside the contract's length."
+  },
+  "auth_otp_submit": "Verify",
+  "@auth_otp_submit": {
+    "description": "Submits the code for verification."
+  },
+  "auth_otp_resend": "Resend code",
+  "@auth_otp_resend": {
+    "description": "Requests another code once the cooldown ended."
+  },
+  "auth_otp_resend_in": "Resend in {seconds}s",
+  "@auth_otp_resend_in": {
+    "description": "Resend button while the persisted cooldown is running.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "auth_otp_attempts_left": "Incorrect code. Attempts left: {count}",
+  "@auth_otp_attempts_left": {
+    "description": "A 401 invalid_code refusal; the server counts the attempts left.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "auth_otp_locked": "Too many incorrect attempts. Try again in {seconds} seconds.",
+  "@auth_otp_locked": {
+    "description": "A 429 otp_locked lockout, counted down from Retry-After.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "60"
+      }
+    }
+  },
+  "auth_otp_rate_limited": "Too many requests. Try again in {seconds} seconds.",
+  "@auth_otp_rate_limited": {
+    "description": "A 429 route budget, counted down from Retry-After.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "auth_otp_change_email": "Use a different email",
+  "@auth_otp_change_email": {
+    "description": "Returns to the login form to request a code for another address."
+  },
+  "auth_otp_missing_email": "This link has no email address. Start again from sign in.",
+  "@auth_otp_missing_email": {
+    "description": "Shown when the OTP route is opened without an email query."
   },
   "gate_preparing_title": "Preparing your account",
   "@gate_preparing_title": {

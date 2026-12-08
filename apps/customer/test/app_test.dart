@@ -93,7 +93,7 @@ void main() {
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
 
-    expect(find.text('This screen arrives soon.'), findsOneWidget);
+    expect(find.byKey(const Key('login_email')), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -102,7 +102,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('register_submit')), findsOneWidget);
-    expect(find.text('This screen arrives soon.'), findsNothing);
+    expect(find.byKey(const Key('login_email')), findsNothing);
   });
 
   testWidgets('a login does not flash the account error while /me loads', (tester) async {
@@ -110,7 +110,7 @@ void main() {
 
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
-    expect(find.text('This screen arrives soon.'), findsOneWidget);
+    expect(find.byKey(const Key('login_email')), findsOneWidget);
 
     await app.module.controller.signIn(testTokenPair());
     // The session change reaches the router before the account notifier has
@@ -207,7 +207,7 @@ void main() {
     // the Welcome → Login navigation too, not only the session change.
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
-    expect(find.text('This screen arrives soon.'), findsOneWidget);
+    expect(find.byKey(const Key('login_email')), findsOneWidget);
     expect(router.state.uri.path, '/login');
     expect(router.state.uri.queryParameters['from'], '/orders');
 

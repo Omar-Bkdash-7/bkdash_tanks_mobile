@@ -229,7 +229,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_register_title => 'Create an account';
 
   @override
-  String get auth_coming_soon => 'This screen arrives soon.';
+  String get auth_login_intro => 'Enter your email and we will send you a sign-in code.';
+
+  @override
+  String get auth_login_submit => 'Send code';
+
+  @override
+  String get auth_login_no_account => 'New here?';
 
   @override
   String get auth_register_intro =>
@@ -314,7 +320,51 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get auth_otp_soon => 'The code entry step arrives in the next update.';
+  String get auth_otp_intro => 'Enter the code we sent to your email.';
+
+  @override
+  String get auth_otp_code_label => 'Code';
+
+  @override
+  String get auth_otp_code_helper => 'You can paste the code from the email.';
+
+  @override
+  String get auth_otp_code_required => 'Enter the code from the email';
+
+  @override
+  String get auth_otp_code_invalid => 'Enter the 4–10 digit code from the email';
+
+  @override
+  String get auth_otp_submit => 'Verify';
+
+  @override
+  String get auth_otp_resend => 'Resend code';
+
+  @override
+  String auth_otp_resend_in(int seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String auth_otp_attempts_left(int count) {
+    return 'Incorrect code. Attempts left: $count';
+  }
+
+  @override
+  String auth_otp_locked(int seconds) {
+    return 'Too many incorrect attempts. Try again in $seconds seconds.';
+  }
+
+  @override
+  String auth_otp_rate_limited(int seconds) {
+    return 'Too many requests. Try again in $seconds seconds.';
+  }
+
+  @override
+  String get auth_otp_change_email => 'Use a different email';
+
+  @override
+  String get auth_otp_missing_email => 'This link has no email address. Start again from sign in.';
 
   @override
   String get gate_preparing_title => 'Preparing your account';

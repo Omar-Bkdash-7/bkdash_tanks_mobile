@@ -6,6 +6,8 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_customer/app/app.dart';
 import 'package:bkdash_customer/app/bootstrap.dart';
 import 'package:bkdash_customer/app/providers.dart';
+import 'package:bkdash_customer/features/auth/application/otp_service.dart';
+import 'package:bkdash_customer/features/auth/data/otp_cooldown_store.dart';
 import 'package:bkdash_customer/features/preferences/application/preferences_controller.dart';
 import 'package:bkdash_customer/features/preferences/data/preferences_store.dart';
 import 'package:bkdash_customer/features/preferences/domain/app_preferences.dart';
@@ -15,6 +17,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_me_backend.dart';
+import 'memory_otp_cooldown_store.dart';
 import 'memory_preferences_store.dart';
 
 AppConfig configFor(String environment) =>
@@ -24,6 +27,7 @@ SystemConfig testConfig({
   String? minAppVersion,
   String? latestAppVersion,
   Map<String, Object?>? legal,
+  int? otpCodeLength,
 }) {
   return SystemConfig.fromJson(<String, Object?>{
     'apiVersion': 'v1',
@@ -34,7 +38,11 @@ SystemConfig testConfig({
     'factoryTimezone': 'Asia/Damascus',
     'money': <String, Object?>{'amountDecimals': 2, 'priceDecimals': 2, 'quantityDecimals': 3},
     'pagination': <String, Object?>{'defaultLimit': 20, 'maxLimit': 100},
-    'auth': <String, Object?>{'accessTokenTtlSeconds': 900, 'otpResendIntervalSeconds': 60},
+    'auth': <String, Object?>{
+      'accessTokenTtlSeconds': 900,
+      'otpResendIntervalSeconds': 60,
+      'otpCodeLength': ?otpCodeLength,
+    },
     'orderStates': <String, Object?>{
       'REQUESTED': <String, Object?>{
         'customer': <String>['cancel'],
@@ -77,20 +85,26 @@ Session signedInSession({String userId = meTestUserId}) {
 ///
 /// [responder] replaces the fake backend's answers, so a test can drive the
 /// other routes on the same transport (the registration tests do).
-AuthModule authModuleFor({Session? session, FakeMeBackend? backend, DioResponder? responder}) {
-  final Map<String, String>? values = session == null
+AuthModule authModuleFor({
+  Session? session,
+  FakeMeBackend? backend,
+  DioResponder? responder,
+  SessionStore? store,
+  BkdashLogger? logger,
+  Clock? clock,
+}) {
+  final Map<String, String>? values = session == null || store != null
       ? null
       : <String, String>{
           SecureSessionStore.keyFor(AppEnvironment.dev): jsonEncode(session.toJson()),
         };
   return AuthModule(
     baseUrl: Uri.parse('https://api.test'),
-    logger: const NoopLogger(),
-    store: SecureSessionStore(
-      storage: InMemorySecureStorage(values),
-      environment: AppEnvironment.dev,
-    ),
-    clock: FixedClock(DateTime.utc(2026, 1, 1)),
+    logger: logger ?? const NoopLogger(),
+    store:
+        store ??
+        SecureSessionStore(storage: InMemorySecureStorage(values), environment: AppEnvironment.dev),
+    clock: clock ?? FixedClock(DateTime.utc(2026, 1, 1)),
     adapter: MockDioAdapter(responder ?? backend?.responder ?? FakeMeBackend().responder),
   );
 }
@@ -120,14 +134,26 @@ Future<TestApp> pumpCustomer(
   FakeMeBackend? backend,
   AppPreferences? storedPreferences = const AppPreferences.chosen(language: AppLanguage.en),
   PreferencesStore? preferencesStore,
+  OtpCooldownStore? otpCooldownStore,
+  SessionStore? sessionStore,
   DioResponder? responder,
+  BkdashLogger? logger,
+  Clock? clock,
   List<Override> overrides = const <Override>[],
   bool settle = true,
 }) async {
   final FakeMeBackend fake = backend ?? FakeMeBackend(status: session == null ? null : 'ACTIVE');
-  final AuthModule module = authModuleFor(session: session, backend: fake, responder: responder);
+  final AuthModule module = authModuleFor(
+    session: session,
+    backend: fake,
+    responder: responder,
+    store: sessionStore,
+    logger: logger,
+    clock: clock,
+  );
   final PreferencesStore preferences =
       preferencesStore ?? MemoryPreferencesStore(storedPreferences);
+  final OtpCooldownStore cooldowns = otpCooldownStore ?? MemoryOtpCooldownStore();
   addTearDown(module.dispose);
   await tester.pumpWidget(
     ProviderScope(
@@ -139,6 +165,8 @@ Future<TestApp> pumpCustomer(
           return config ?? testConfig();
         }),
         preferencesStoreProvider.overrideWithValue(preferences),
+        otpCooldownStoreProvider.overrideWithValue(cooldowns),
+        if (clock != null) clockProvider.overrideWithValue(clock),
         ...overrides,
       ],
       child: const BkdashCustomerApp(),
