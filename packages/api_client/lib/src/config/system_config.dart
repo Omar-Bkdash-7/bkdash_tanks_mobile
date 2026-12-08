@@ -124,6 +124,7 @@ final class SystemConfig {
     required this.pagination,
     required this.accessTokenTtlSeconds,
     required this.otpResendIntervalSeconds,
+    this.otpCodeLength,
     required this.orderStates,
     this.legal,
     this.minAppVersion,
@@ -155,6 +156,7 @@ final class SystemConfig {
       otpResendIntervalSeconds: auth['otpResendIntervalSeconds'] == null
           ? _oldServerResendInterval
           : _int(auth, 'otpResendIntervalSeconds', 'auth'),
+      otpCodeLength: _optionalCodeLength(auth),
       orderStates: {
         for (final entry in rawOrderStates.entries)
           entry.key: OrderTransitions.fromJson(entry.value, entry.key),
@@ -191,6 +193,14 @@ final class SystemConfig {
 
   /// The resend interval of a gateway older than the config field.
   static const int _oldServerResendInterval = 60;
+
+  /// The number of digits the auth service puts in a code, when published.
+  ///
+  /// The contract fixes the message shape at 4–10 digits but does not publish
+  /// the configured length, so the UI cannot auto-submit at "full length"
+  /// without it. Absent (today's gateway) means the form submits on the button,
+  /// which is always correct; a present value drives auto-submit.
+  final int? otpCodeLength;
 
   final Map<String, OrderTransitions> orderStates;
 
@@ -259,6 +269,16 @@ int _int(Map<String, Object?> map, String key, String path) {
   final value = map[key];
   if (value is int) return value;
   throw FormatException('$path.$key must be an integer, got $value');
+}
+
+/// The optional OTP length, constrained to the contract's 4–10 digits.
+int? _optionalCodeLength(Map<String, Object?> auth) {
+  if (auth['otpCodeLength'] == null) return null;
+  final int value = _int(auth, 'otpCodeLength', 'auth');
+  if (value < 4 || value > 10) {
+    throw FormatException('auth.otpCodeLength must be 4-10, got $value');
+  }
+  return value;
 }
 
 List<String> _stringList({

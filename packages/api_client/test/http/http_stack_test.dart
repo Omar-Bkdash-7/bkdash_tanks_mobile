@@ -396,6 +396,58 @@ void main() {
       );
     });
 
+    test('a 401 keeps the attempts the OTP verify counted', () async {
+      final (:http, adapter: _, logger: _, sleeps: _) = buildHttp(
+        responder: (_) => jsonResponse(<String, Object?>{
+          'code': 'invalid_code',
+          'message': 'Invalid or expired code',
+          'attemptsLeft': 3,
+        }, statusCode: 401),
+      );
+
+      await expectLater(
+        http.dio.post<Map<String, Object?>>(
+          '/v1/auth/otp/verify',
+          options: Options(extra: <String, Object?>{Idempotency.skipKey: true}),
+        ),
+        throwsA(
+          isA<UnauthorizedFailure>().having(
+            (UnauthorizedFailure f) => f.attemptsLeft,
+            'attemptsLeft',
+            3,
+          ),
+        ),
+      );
+    });
+
+    test('a 429 keeps the business code that limited the route', () async {
+      final (:http, adapter: _, logger: _, sleeps: _) = buildHttp(
+        responder: (_) => jsonResponse(
+          envelope('otp_locked'),
+          statusCode: 429,
+          headers: <String, List<String>>{
+            'retry-after': <String>['60'],
+          },
+        ),
+      );
+
+      await expectLater(
+        http.dio.post<Map<String, Object?>>(
+          '/v1/auth/otp/verify',
+          options: Options(extra: <String, Object?>{Idempotency.skipKey: true}),
+        ),
+        throwsA(
+          isA<RateLimitedFailure>()
+              .having((RateLimitedFailure f) => f.businessCode, 'businessCode', 'otp_locked')
+              .having(
+                (RateLimitedFailure f) => f.retryAfter,
+                'retryAfter',
+                const Duration(seconds: 60),
+              ),
+        ),
+      );
+    });
+
     test('a 403 keeps the permission the server named', () async {
       final (:http, adapter: _, logger: _, sleeps: _) = buildHttp(
         responder: (_) => jsonResponse(

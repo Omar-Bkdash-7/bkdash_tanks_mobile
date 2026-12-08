@@ -50,7 +50,13 @@ final class TimeoutFailure extends AppFailure {
 /// The app reacts by returning to the login screen; it is not a permission
 /// problem.
 final class UnauthorizedFailure extends AppFailure {
-  const UnauthorizedFailure({super.correlationId, super.message});
+  const UnauthorizedFailure({this.attemptsLeft, super.correlationId, super.message});
+
+  /// The attempts the server says remain after it refused a credential.
+  ///
+  /// Only some 401s count attempts (the OTP verify does, and sends the number
+  /// at the top level of its body); null means the server did not count one.
+  final int? attemptsLeft;
 
   @override
   String get code => 'unauthorized';
@@ -129,9 +135,18 @@ final class BusinessFailure extends AppFailure {
 
 /// Too many requests; wait [retryAfter] before trying again.
 final class RateLimitedFailure extends AppFailure {
-  const RateLimitedFailure({required this.retryAfter, super.correlationId, super.message});
+  const RateLimitedFailure({
+    required this.retryAfter,
+    this.businessCode,
+    super.correlationId,
+    super.message,
+  });
 
   final Duration retryAfter;
+
+  /// The limiting rule when the server named one (`otp_locked` is a lockout,
+  /// not a route budget), so a screen can say which one it hit.
+  final String? businessCode;
 
   @override
   String get code => 'rate_limited';

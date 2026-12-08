@@ -113,6 +113,27 @@ void main() {
       expect(SystemConfig.fromJson(empty).legal, isNull);
     });
 
+    test('reads the optional OTP length; absent means no auto-submit', () {
+      final withLength = configBody()
+        ..['auth'] = <String, Object?>{
+          'accessTokenTtlSeconds': 900,
+          'otpResendIntervalSeconds': 60,
+          'otpCodeLength': 6,
+        };
+      expect(SystemConfig.fromJson(withLength).otpCodeLength, 6);
+      expect(SystemConfig.fromJson(configBody()).otpCodeLength, isNull);
+
+      for (final bad in <Object?>[3, 11, '6']) {
+        final body = configBody()
+          ..['auth'] = <String, Object?>{
+            'accessTokenTtlSeconds': 900,
+            'otpResendIntervalSeconds': 60,
+            'otpCodeLength': bad,
+          };
+        expect(() => SystemConfig.fromJson(body), throwsFormatException, reason: '$bad');
+      }
+    });
+
     test('a legal URL must be absolute http(s)', () {
       for (final url in <Object?>['not a url', '/terms', 'javascript:alert(1)', 'ftp://x.test/t']) {
         final bad = configBody()..['legal'] = <String, Object?>{'termsUrl': url};
