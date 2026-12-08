@@ -111,6 +111,36 @@ final class LegalLinks {
   String toString() => 'LegalLinks(terms: $terms, privacy: $privacy)';
 }
 
+/// The deployment's support contact, when the gateway publishes it.
+///
+/// The contract's planned `support` block is `{phone, email}`; both halves are
+/// optional, so a deployment can publish a phone, an address, or both. A
+/// gateway older than the block omits it, and the app hides the contact action
+/// rather than inventing a number. The phone is normalised once here so every
+/// caller builds the same `tel:` URI.
+final class SupportContact {
+  const SupportContact({this.phone, this.email});
+
+  factory SupportContact.fromJson(Object? json) {
+    final map = _object(json, 'support');
+    return SupportContact(
+      phone: _phone(map, 'phone', 'support'),
+      email: _email(map, 'email', 'support'),
+    );
+  }
+
+  /// The number in international form with separators removed, for `tel:`.
+  final String? phone;
+
+  /// The address for `mailto:`.
+  final String? email;
+
+  bool get isEmpty => phone == null && email == null;
+
+  @override
+  String toString() => 'SupportContact(phone: $phone, email: $email)';
+}
+
 /// One deployment's bootstrap configuration, cached for the whole session.
 final class SystemConfig {
   const SystemConfig({
@@ -127,6 +157,7 @@ final class SystemConfig {
     this.otpCodeLength,
     required this.orderStates,
     this.legal,
+    this.support,
     this.minAppVersion,
     this.latestAppVersion,
   });
@@ -142,6 +173,10 @@ final class SystemConfig {
     final auth = _object(json['auth'], 'auth');
     final LegalLinks? rawLegal = json['legal'] == null ? null : LegalLinks.fromJson(json['legal']);
     final LegalLinks? legal = rawLegal == null || rawLegal.isEmpty ? null : rawLegal;
+    final SupportContact? rawSupport = json['support'] == null
+        ? null
+        : SupportContact.fromJson(json['support']);
+    final SupportContact? support = rawSupport == null || rawSupport.isEmpty ? null : rawSupport;
 
     return SystemConfig(
       apiVersion: _string(map: json, key: 'apiVersion', path: ''),
@@ -162,6 +197,7 @@ final class SystemConfig {
           entry.key: OrderTransitions.fromJson(entry.value, entry.key),
       },
       legal: legal,
+      support: support,
       minAppVersion: _optionalString(json, 'minAppVersion'),
       latestAppVersion: _optionalString(json, 'latestAppVersion'),
     );
@@ -212,6 +248,14 @@ final class SystemConfig {
   /// because a broken legal URL is worse than a hidden link.
   final LegalLinks? legal;
 
+  /// The deployment's support contact; null when the gateway omits it.
+  ///
+  /// The pinned contract does not carry the block yet (backend P0.4 adds
+  /// support when its first consumer lands), so an absent value is normal and
+  /// hides the contact action. A present but malformed one fails the
+  /// bootstrap, because a number the app cannot dial is worse than none.
+  final SupportContact? support;
+
   /// The oldest build this deployment still serves; the update gate blocks
   /// below it (design/08). Null until backend P0.4 adds the field — the pinned
   /// contract does not carry it yet, so an absent value must mean "no gate".
@@ -245,6 +289,32 @@ String? _optionalString(Map<String, Object?> map, String key) {
   }
   final trimmed = value.trim();
   return trimmed.isEmpty ? null : trimmed;
+}
+
+/// An optional support phone number, normalised to the digits of a `tel:` URI.
+///
+/// Separators people type into a config file — spaces, dashes, dots, brackets —
+/// are removed; the remaining value must be a plausible international number.
+/// A short local number is refused because it cannot be dialled from every
+/// device the app ships to.
+String? _phone(Map<String, Object?> map, String key, String path) {
+  final value = _optionalString(map, key);
+  if (value == null) return null;
+  final String normalised = value.replaceAll(RegExp(r'[\s().-]'), '');
+  if (!RegExp(r'^\+?\d{6,20}$').hasMatch(normalised)) {
+    throw FormatException('$path.$key must be an international phone number, got $value');
+  }
+  return normalised;
+}
+
+/// An optional support address, in the shape `mailto:` and the gateway accept.
+String? _email(Map<String, Object?> map, String key, String path) {
+  final value = _optionalString(map, key);
+  if (value == null) return null;
+  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
+    throw FormatException('$path.$key must be an email address, got $value');
+  }
+  return value;
 }
 
 /// An optional absolute `http(s)` URL; a blank value is absent.

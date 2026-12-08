@@ -119,6 +119,7 @@ void main() {
         strings.auth_otp_missing_email,
         strings.gate_preparing_title,
         strings.gate_preparing_body,
+        strings.gate_preparing_timeout_body,
         strings.gate_pending_title,
         strings.gate_pending_body,
         strings.gate_blocked_title,
@@ -135,6 +136,9 @@ void main() {
         strings.gate_check_again,
         strings.account_load_failed_title,
         strings.account_load_failed_body,
+        strings.support_call_factory,
+        strings.support_email_factory,
+        strings.support_open_failed,
       ]) {
         expect(value.trim(), isNotEmpty, reason: '${strings.localeName}: $value');
       }

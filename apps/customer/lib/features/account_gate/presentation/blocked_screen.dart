@@ -7,10 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../account/application/account_controller.dart';
 import '../../account/application/session_cleanup.dart';
 import '../../account/presentation/sign_out_dialog.dart';
+import '../../support/presentation/support_contact_actions.dart';
 import 'gate_screen.dart';
 
 /// The account is blocked. The reason is the factory's conversation, not the
-/// app's; signing out and asking again are the two actions the app can offer.
+/// app's; signing out, asking again and the configured contact are the actions
+/// the app can offer.
 class BlockedScreen extends ConsumerWidget {
   const BlockedScreen({super.key});
 
@@ -30,6 +32,8 @@ class BlockedScreen extends ConsumerWidget {
       onAction: () => unawaited(_signOut(context, ref)),
       secondaryActionLabel: l10n.gate_check_again,
       onSecondaryAction: () => unawaited(ref.read(accountProfileProvider.notifier).refresh()),
+      onRefresh: () => ref.read(accountProfileProvider.notifier).refresh(),
+      footer: const SupportContactActions(),
     );
   }
 }
