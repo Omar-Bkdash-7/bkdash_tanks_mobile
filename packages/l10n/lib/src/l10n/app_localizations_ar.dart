@@ -373,6 +373,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يحتوي هذا الرابط على بريد إلكتروني. ابدأ من صفحة تسجيل الدخول.';
 
   @override
+  String get auth_session_revoked => 'انتهت جلستك أو أُلغيت. سجّل الدخول مجدداً للمتابعة.';
+
+  @override
+  String get auth_session_refused =>
+      'تعذّر الاحتفاظ بجلستك على هذا الجهاز. سجّل الدخول مجدداً للمتابعة.';
+
+  @override
   String get gate_preparing_title => 'نجهّز حسابك';
 
   @override
@@ -410,6 +417,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get account_sign_out => 'تسجيل الخروج';
+
+  @override
+  String get account_sign_out_confirm_title => 'تسجيل الخروج من هذا الحساب؟';
+
+  @override
+  String get account_sign_out_confirm_body =>
+      'ستنتهي الجلسة وتُحذف البيانات المحفوظة لهذا الحساب على هذا الجهاز.';
 
   @override
   String get route_not_found_title => 'الصفحة غير موجودة';

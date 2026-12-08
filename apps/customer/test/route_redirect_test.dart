@@ -49,6 +49,17 @@ const List<_Case> _cases = <_Case>[
     expected: '/welcome?from=%2Forders',
   ),
   _Case(RouteStage.signedOut, '/no-such-screen', expected: '/welcome'),
+  _Case(RouteStage.sessionLost, '/welcome'),
+  _Case(RouteStage.sessionLost, '/login', intended: '/orders'),
+  _Case(
+    RouteStage.sessionLost,
+    '/catalogue',
+    intended: '/orders',
+    expected: '/login?from=%2Forders',
+  ),
+  _Case(RouteStage.sessionLost, '/orders', expected: '/login?from=%2Forders'),
+  _Case(RouteStage.sessionLost, '/register'),
+  _Case(RouteStage.sessionLost, '/splash', expected: '/login'),
   _Case(
     RouteStage.accountLoading,
     '/orders',

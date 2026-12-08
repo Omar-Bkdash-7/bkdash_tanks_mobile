@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../support/app_harness.dart';
+import '../../support/memory_last_email_store.dart';
 import '../../support/memory_otp_cooldown_store.dart';
 
 void main() {
@@ -95,6 +96,34 @@ void main() {
       ),
     );
     expect(field.controller.text, 'prefilled@example.com');
+  });
+
+  testWidgets('the address of the last session pre-fills a fresh login', (tester) async {
+    usePhoneViewport(tester);
+    await pumpCustomer(tester, lastEmailStore: MemoryLastEmailStore('returning@example.com'));
+    await openLogin(tester);
+
+    final EditableText field = tester.widget<EditableText>(
+      find.descendant(
+        of: find.byKey(const Key('login_email')),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(field.controller.text, 'returning@example.com');
+  });
+
+  testWidgets('the address in the link wins over the remembered one', (tester) async {
+    usePhoneViewport(tester);
+    await pumpCustomer(tester, lastEmailStore: MemoryLastEmailStore('old@example.com'));
+    await openLogin(tester, query: '?email=new%40example.com');
+
+    final EditableText field = tester.widget<EditableText>(
+      find.descendant(
+        of: find.byKey(const Key('login_email')),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(field.controller.text, 'new@example.com');
   });
 
   testWidgets('a 429 counts down and re-enables the form', (tester) async {

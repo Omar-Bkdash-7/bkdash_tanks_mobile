@@ -11,6 +11,7 @@ enum RouteStage {
   updateRequired,
   chooseLanguage,
   signedOut,
+  sessionLost,
   accountLoading,
   accountFailed,
   notProvisioned,
@@ -51,6 +52,14 @@ String? redirectFor({
       final String? target =
           intended ?? (AppRoutes.signedInOnly.contains(location) ? location : null);
       return AppRoutes.withFrom(AppRoutes.welcome, target);
+    case RouteStage.sessionLost:
+      // The session ended under the user: the login form says why and already
+      // knows the address. The auth routes stay reachable (a new account, a
+      // different address), and Login itself is a no-op.
+      if (AppRoutes.public.contains(location)) return null;
+      final String? target =
+          intended ?? (AppRoutes.signedInOnly.contains(location) ? location : null);
+      return AppRoutes.withFrom(AppRoutes.login, target);
     case RouteStage.accountLoading:
       return _carry(AppRoutes.splash, location, intended, carried);
     case RouteStage.accountFailed:

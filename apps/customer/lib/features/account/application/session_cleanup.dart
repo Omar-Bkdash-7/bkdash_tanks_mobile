@@ -3,6 +3,8 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../auth/application/last_email.dart';
+import '../../auth/application/otp_service.dart';
 
 /// Wipes one customer's local data as the session ends.
 ///
@@ -12,9 +14,17 @@ import '../../../app/providers.dart';
 /// ordered list, and its test proves the list is executed.
 typedef SessionDataPurger = Future<void> Function(String userId);
 
-/// The stores holding signed-in customer data. Empty until C2/C3 register.
+/// The stores holding signed-in customer data.
+///
+/// The two auth records that carry the address belong here too: design/04 says
+/// PII is purged on logout, and after the session ends the remembered address
+/// and the resend wait are the only places it still appears. The cooldown is
+/// cleared with the address so the next person starts from nothing.
 final sessionDataPurgersProvider = Provider<List<SessionDataPurger>>((ref) {
-  return const <SessionDataPurger>[];
+  return <SessionDataPurger>[
+    (_) => ref.read(lastEmailStoreProvider).clear(),
+    (_) => ref.read(otpCooldownStoreProvider).write(null),
+  ];
 });
 
 /// Signs out through the local wipe first, then the server revoke.

@@ -1,6 +1,11 @@
+import 'dart:convert';
+
+import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_customer/app/providers.dart';
 import 'package:bkdash_customer/features/account/application/session_cleanup.dart';
+import 'package:bkdash_customer/features/auth/domain/otp_cooldown.dart';
+import 'package:bkdash_testing/bkdash_testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -9,6 +14,8 @@ import 'package:go_router/go_router.dart';
 
 import 'support/app_harness.dart';
 import 'support/fake_me_backend.dart';
+import 'support/memory_last_email_store.dart';
+import 'support/memory_otp_cooldown_store.dart';
 
 void main() {
   testWidgets('an anonymous launch lands on Welcome', (tester) async {
@@ -82,6 +89,17 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sign_out_dialog')), findsOneWidget);
+
+    // Cancel proves the confirmation is not a decoration: the session stays.
+    await tester.tap(find.byKey(const Key('sign_out_cancel')));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sign_out_confirm')));
     await tester.pumpAndSettle();
 
     expect(find.text('Order from the factory'), findsOneWidget);
@@ -173,6 +191,8 @@ void main() {
 
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sign_out_confirm')));
+    await tester.pumpAndSettle();
 
     expect(find.text('Order from the factory'), findsOneWidget);
   });
@@ -256,8 +276,158 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sign_out_confirm')));
+    await tester.pumpAndSettle();
 
     expect(purged, <String>[meTestUserId]);
+    expect(find.text('Order from the factory'), findsOneWidget);
+  });
+
+  testWidgets('a revoked session returns to Login with the message and the address', (
+    tester,
+  ) async {
+    final storage = InMemorySecureStorage(<String, String>{
+      SecureSessionStore.keyFor(AppEnvironment.dev): jsonEncode(signedInSession().toJson()),
+    });
+    final store = SecureSessionStore(storage: storage, environment: AppEnvironment.dev);
+    final lastEmails = MemoryLastEmailStore('returning@example.com');
+    final backend = FakeMeBackend(status: 'ACTIVE');
+
+    final app = await pumpCustomer(
+      tester,
+      sessionStore: store,
+      lastEmailStore: lastEmails,
+      backend: backend,
+      responder: (request) async {
+        if (request.path == '/v1/auth/refresh') {
+          return jsonResponse(<String, Object?>{
+            'code': 'invalid_refresh_token',
+            'message': 'Invalid or revoked refresh token',
+          }, statusCode: 401);
+        }
+        return backend.responder(request);
+      },
+    );
+    expect(find.byType(NavigationBar), findsOneWidget);
+
+    // The server revokes the family; the next refresh ends the session. The
+    // call is not awaited: inside a widget test the HTTP chain advances while
+    // frames are pumped, and awaiting it from the test body would never resume.
+    app.module.controller.refresh().ignore();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('login_email')), findsOneWidget);
+    expect(find.byKey(const Key('login_session_lost')), findsOneWidget);
+    expect(
+      find.text('Your session expired or was revoked. Sign in again to continue.'),
+      findsOneWidget,
+    );
+    final EditableText field = tester.widget<EditableText>(
+      find.descendant(
+        of: find.byKey(const Key('login_email')),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(field.controller.text, 'returning@example.com');
+    expect(storage.values, isEmpty);
+  });
+
+  testWidgets('a killed process restores its session on the next launch', (tester) async {
+    final storage = InMemorySecureStorage();
+    final store = SecureSessionStore(storage: storage, environment: AppEnvironment.dev);
+
+    final first = await pumpCustomer(
+      tester,
+      sessionStore: store,
+      backend: FakeMeBackend(status: 'ACTIVE'),
+    );
+    await first.module.controller.signIn(testTokenPair());
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(storage.values, isNotEmpty);
+
+    // The process dies: the widget tree and its scope go away, the keystore
+    // does not.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+
+    await pumpCustomer(
+      tester,
+      sessionStore: store,
+      backend: FakeMeBackend(status: 'ACTIVE'),
+    );
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byKey(const Key('login_email')), findsNothing);
+    expect(storage.values, isNotEmpty);
+  });
+
+  testWidgets('an expired stored session refreshes before the first screen', (tester) async {
+    final storage = InMemorySecureStorage(<String, String>{
+      SecureSessionStore.keyFor(AppEnvironment.dev): jsonEncode(expiredSession().toJson()),
+    });
+    final store = SecureSessionStore(storage: storage, environment: AppEnvironment.dev);
+    final rotated = testTokenPair();
+    final backend = FakeMeBackend(status: 'ACTIVE');
+    var refreshes = 0;
+
+    await pumpCustomer(
+      tester,
+      sessionStore: store,
+      backend: backend,
+      responder: (request) async {
+        if (request.path == '/v1/auth/refresh') {
+          refreshes++;
+          return jsonResponse(<String, Object?>{
+            'accessToken': rotated.accessToken,
+            'refreshToken': rotated.refreshToken,
+            'tokenType': 'Bearer',
+            'expiresInSeconds': 900,
+          });
+        }
+        return backend.responder(request);
+      },
+    );
+
+    expect(refreshes, 1, reason: 'the launch refreshes instead of using the old pair');
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byKey(const Key('login_email')), findsNothing);
+    expect(
+      (await store.read())!.tokens.accessToken,
+      rotated.accessToken,
+      reason: 'the rotated pair is stored before the shell asks for data',
+    );
+  });
+
+  testWidgets('signing out empties the keystore and the remembered address', (tester) async {
+    final storage = InMemorySecureStorage(<String, String>{
+      SecureSessionStore.keyFor(AppEnvironment.dev): jsonEncode(signedInSession().toJson()),
+    });
+    final store = SecureSessionStore(storage: storage, environment: AppEnvironment.dev);
+    final lastEmails = MemoryLastEmailStore('returning@example.com');
+    final cooldowns = MemoryOtpCooldownStore(
+      OtpCooldown(email: 'returning@example.com', notBefore: DateTime.utc(2030)),
+    );
+
+    await pumpCustomer(
+      tester,
+      sessionStore: store,
+      lastEmailStore: lastEmails,
+      otpCooldownStore: cooldowns,
+      backend: FakeMeBackend(status: 'ACTIVE'),
+    );
+
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sign_out_confirm')));
+    await tester.pumpAndSettle();
+
+    expect(storage.values, isEmpty);
+    expect(lastEmails.email, isNull);
+    expect(lastEmails.clears, 1);
+    expect(cooldowns.stored, isNull);
     expect(find.text('Order from the factory'), findsOneWidget);
   });
 

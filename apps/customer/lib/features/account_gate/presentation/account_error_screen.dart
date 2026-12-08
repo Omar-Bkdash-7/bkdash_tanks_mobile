@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../account/application/account_controller.dart';
 import '../../account/application/session_cleanup.dart';
+import '../../account/presentation/sign_out_dialog.dart';
 import 'gate_screen.dart';
 
 /// `/me` could not be read (network, server or an unreadable answer).
@@ -14,6 +15,11 @@ import 'gate_screen.dart';
 /// action; signing out is the way out of a session that cannot load.
 class AccountErrorScreen extends ConsumerWidget {
   const AccountErrorScreen({super.key});
+
+  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+    if (!await confirmSignOut(context) || !context.mounted) return;
+    await ref.read(sessionSignOutProvider).run();
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,7 +31,7 @@ class AccountErrorScreen extends ConsumerWidget {
       actionLabel: l10n.common_actionRetry,
       onAction: () => unawaited(ref.read(accountProfileProvider.notifier).refresh()),
       secondaryActionLabel: l10n.account_sign_out,
-      onSecondaryAction: () => unawaited(ref.read(sessionSignOutProvider).run()),
+      onSecondaryAction: () => unawaited(_signOut(context, ref)),
     );
   }
 }
