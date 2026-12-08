@@ -206,6 +206,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get legal_open_failed => 'تعذّر فتح الرابط';
 
   @override
+  String get support_call_factory => 'اتصل بالمصنع';
+
+  @override
+  String get support_email_factory => 'راسل المصنع بالبريد';
+
+  @override
+  String get support_open_failed => 'تعذّر فتح تطبيق التواصل';
+
+  @override
   String get startup_loading => 'جارٍ التهيئة…';
 
   @override
@@ -384,6 +393,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gate_preparing_body => 'يستغرق هذا عادةً أقل من دقيقة. سننقلك تلقائياً عند الانتهاء.';
+
+  @override
+  String get gate_preparing_timeout_body =>
+      'يستغرق هذا وقتاً أطول من المعتاد. أعد المحاولة بعد قليل.';
 
   @override
   String get gate_pending_title => 'حسابك قيد الموافقة';

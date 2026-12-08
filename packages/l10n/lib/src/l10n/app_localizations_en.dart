@@ -200,6 +200,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legal_open_failed => 'Could not open the link';
 
   @override
+  String get support_call_factory => 'Call the factory';
+
+  @override
+  String get support_email_factory => 'Email the factory';
+
+  @override
+  String get support_open_failed => 'Could not open the contact app';
+
+  @override
   String get startup_loading => 'Starting up…';
 
   @override
@@ -380,6 +389,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gate_preparing_body =>
       'This usually takes under a minute. We will move you on automatically.';
+
+  @override
+  String get gate_preparing_timeout_body =>
+      'This is taking longer than usual. Try again in a moment.';
 
   @override
   String get gate_pending_title => 'Your account is under review';

@@ -23,6 +23,7 @@ ProviderContainer containerWith(
   FakeMeBackend backend, {
   Session? session,
   List<Duration> delays = const <Duration>[Duration(seconds: 2)],
+  bool dispose = true,
 }) {
   final container = ProviderContainer(
     overrides: <Override>[
@@ -31,7 +32,7 @@ ProviderContainer containerWith(
       accountPollDelaysProvider.overrideWithValue(delays),
     ],
   );
-  addTearDown(container.dispose);
+  if (dispose) addTearDown(container.dispose);
   return container;
 }
 
@@ -103,6 +104,59 @@ void main() {
     await container.read(accountProfileProvider.notifier).refresh();
 
     expect(gateOf(container), CustomerGate.active);
+  });
+
+  test('the preparing budget ends with a timeout flag and a retry starts over', () async {
+    final backend = FakeMeBackend(status: null);
+    final container = await signedInContainer(backend, delays: const <Duration>[Duration.zero]);
+
+    final initial = await container.read(accountProfileProvider.future) as AccountLoaded;
+    expect(initial.provisioningTimedOut, isFalse);
+
+    await settle();
+    final timedOut = container.read(accountProfileProvider).value! as AccountLoaded;
+    expect(timedOut.profile.gate, CustomerGate.notProvisioned);
+    expect(timedOut.provisioningTimedOut, isTrue, reason: 'the single poll is spent');
+    expect(backend.calls, 2);
+
+    backend.status = 'ACTIVE';
+    await container.read(accountProfileProvider.notifier).refresh();
+
+    final active = container.read(accountProfileProvider).value! as AccountLoaded;
+    expect(active.profile.gate, CustomerGate.active);
+    expect(active.provisioningTimedOut, isFalse, reason: 'a manual read owns the answer');
+  });
+
+  test('a failed final poll keeps Preparing and marks the timeout', () async {
+    final backend = FakeMeBackend(status: null);
+    final container = await signedInContainer(backend, delays: const <Duration>[Duration.zero]);
+
+    await container.read(accountProfileProvider.future);
+    backend.meStatus = 400;
+    await settle();
+
+    final state = container.read(accountProfileProvider).value! as AccountLoaded;
+    expect(state.profile.gate, CustomerGate.notProvisioned);
+    expect(state.provisioningTimedOut, isTrue);
+    expect(container.read(accountProfileProvider).hasError, isFalse);
+  });
+
+  test('disposing the gate stops the provisioning poll', () async {
+    final backend = FakeMeBackend(status: null);
+    final container = containerWith(
+      backend,
+      session: signedInSession(),
+      delays: const <Duration>[Duration(milliseconds: 20)],
+      dispose: false,
+    );
+    await container.read(sessionControllerProvider).restore();
+    await container.read(accountProfileProvider.future);
+    expect(backend.calls, 1);
+
+    container.dispose();
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+
+    expect(backend.calls, 1, reason: 'the pending timer is cancelled with the controller');
   });
 
   test('a failed initial read does not auto-retry', () async {
