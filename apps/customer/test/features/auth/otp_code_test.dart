@@ -9,4 +9,10 @@ void main() {
     expect(OtpCodeRules.isSubmittable('12345678901'), isFalse);
     expect(OtpCodeRules.isSubmittable(''), isFalse);
   });
+
+  test('only ASCII digits pass, even if the formatter was bypassed', () {
+    expect(OtpCodeRules.isSubmittable('12 345'), isFalse);
+    expect(OtpCodeRules.isSubmittable('12345a'), isFalse);
+    expect(OtpCodeRules.isSubmittable('١٢٣٤٥٦'), isFalse);
+  });
 }
