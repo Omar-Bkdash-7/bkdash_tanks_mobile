@@ -136,9 +136,10 @@ RouteStage _stage(Ref ref) {
     // A first launch asks for the language before Welcome. A restored session
     // never does: it already has one, and blocking it on a chooser would strand
     // a user who cleared the app's preferences but not the keystore.
-    return ref.read(preferencesProvider).languageChosen
-        ? RouteStage.signedOut
-        : RouteStage.chooseLanguage;
+    if (!ref.read(preferencesProvider).languageChosen) return RouteStage.chooseLanguage;
+    // A session that ended on the server or could not be kept has a notice;
+    // that is the one signed-out case that opens Login instead of Welcome.
+    return session.notice == null ? RouteStage.signedOut : RouteStage.sessionLost;
   }
 
   final AsyncValue<AccountState> account = ref.read(accountProfileProvider);

@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../support/app_harness.dart';
 import '../../support/fake_me_backend.dart';
+import '../../support/memory_last_email_store.dart';
 import '../../support/memory_otp_cooldown_store.dart';
 
 void main() {
@@ -247,11 +248,13 @@ void main() {
       storage: InMemorySecureStorage(),
       environment: AppEnvironment.dev,
     );
+    final lastEmails = MemoryLastEmailStore();
 
     await pumpCustomer(
       tester,
       clock: clock,
       sessionStore: store,
+      lastEmailStore: lastEmails,
       responder: backend(onVerify: (request) => jsonResponse(tokens(accessToken()))),
     );
     final GoRouter router = await openOtp(tester);
@@ -265,6 +268,8 @@ void main() {
       isNotNull,
       reason: 'the session is written before the route moves on',
     );
+    expect(lastEmails.email, email, reason: 'the address pre-fills a later login');
+    expect(lastEmails.writes, 1);
     expect(find.text('Catalogue'), findsWidgets);
     expect(find.byKey(const Key('otp_code')), findsNothing);
     expect(router.routerDelegate.currentConfiguration.uri.path, '/catalogue');

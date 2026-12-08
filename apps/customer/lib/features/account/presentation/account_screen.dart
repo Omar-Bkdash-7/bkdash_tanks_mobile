@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/diagnostics.dart';
 import '../../../app/providers.dart';
 import '../application/session_cleanup.dart';
+import 'sign_out_dialog.dart';
 
 /// The account branch: who is signed in, diagnostics and the way out.
 ///
@@ -23,6 +24,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   bool _signingOut = false;
 
   Future<void> _signOut() async {
+    if (!await confirmSignOut(context)) return;
+    if (!mounted) return;
+
     setState(() => _signingOut = true);
     // The router leaves this screen when the session state changes, so there is
     // no "done" state to show; the finally clause only protects a widget that

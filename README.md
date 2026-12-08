@@ -19,6 +19,10 @@ tool\run_dev.cmd -App customer -Target usb
 tool\run_dev.cmd -App staff -Target emulator
 ```
 
+Before launching, the script checks `http://127.0.0.1:8081/v1/config` and stops
+with the expected URL if the gateway is not there; pass `-SkipBackendCheck` to
+launch anyway.
+
 From an app folder the wrapper defaults to the USB phone:
 
 ```powershell
@@ -38,17 +42,19 @@ A bare `flutter run` is now rejected by Gradle with the command to use, instead
 of the misleading "Gradle build failed to produce an .apk file".
 
 For a physical phone, `10.0.2.2` is not the host. Run
-`adb reverse tcp:3000 tcp:3000` and use `config/dev-device.json` (it points at
-`127.0.0.1:3000`); the script does both. `config/dev.json` expects the gateway
-on `3000`. The compose gateway publishes host `8080`, so pass `-Port 8080`; the
-kind cluster from `scripts/k8s-up.sh` also publishes `8080`, so run only one of
-them. The backend's `npm run start:dev -- gateway` is currently broken because
-`apps/gateway` is not a Nest CLI project; the compose image is the working local
-path until that backend follow-up lands.
+`adb reverse tcp:8081 tcp:8081` and use `config/dev-device.json` (it points at
+`127.0.0.1:8081`); the script does both. `config/dev.json` expects the gateway
+on `8081`, the `GATEWAY_PORT` in `../bkdash_backend/deploy/compose/.env` (the
+kind cluster owns `8080`, so the two can run together). If your compose gateway
+is on another port, pass `-Port <port>` to the script. The backend's
+`npm run start:dev -- gateway` is currently broken because `apps/gateway` is not
+a Nest CLI project; the compose image is the working local path until that
+backend follow-up lands.
 
 In Android Studio, open `apps/customer` or `apps/staff` and choose the
 **main.dart (dev)** run configuration. The **main.dart (dev, USB device)** one
-uses the reverse-tunnel config; run the `adb reverse` command once first. Both
+uses the reverse-tunnel config; run `adb reverse tcp:8081 tcp:8081` once first.
+Both
 configurations pass the flavor and the config file, so the APK is produced under
 `apps/<app>/build/app/outputs/flutter-apk/`.
 
@@ -74,6 +80,17 @@ The same command works in `apps/staff`. CI builds both flavors this way.
 > installed platform packages come from different releases. It is not fatal;
 > `flutter doctor` and the builds pass. Update Android Studio and the SDK
 > command-line tools together when a newer package is available.
+
+## When `pub get` fails
+
+`flutter pub cache repair` is not a routine fix: it deletes and re-downloads
+every hosted package. A burst of requests can make pub.dev answer `403`
+(`Authentication error (403)`), and if the repair stops there the cache is left
+with missing packages. In that state `dart pub token list` shows no token, so
+there are no credentials to add. Wait a few minutes, then run
+`flutter pub get` again; if it still fails, check the network/VPN and retry. A
+solver message such as `riverpod_lint 3.2.0 which doesn't match any versions` is
+a side effect of the same fetch failure — 3.2.0 is published.
 
 ## Contract workflow
 

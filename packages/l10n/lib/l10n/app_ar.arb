@@ -496,6 +496,14 @@
   "@auth_otp_missing_email": {
     "description": "Shown when the OTP route is opened without an email query."
   },
+  "auth_session_revoked": "انتهت جلستك أو أُلغيت. سجّل الدخول مجدداً للمتابعة.",
+  "@auth_session_revoked": {
+    "description": "Login notice when the server refused the refresh token (expiry and revocation share the 401 body)."
+  },
+  "auth_session_refused": "تعذّر الاحتفاظ بجلستك على هذا الجهاز. سجّل الدخول مجدداً للمتابعة.",
+  "@auth_session_refused": {
+    "description": "Login notice when a rotated pair could not be stored or read locally."
+  },
   "gate_preparing_title": "نجهّز حسابك",
   "@gate_preparing_title": {
     "description": "Headline while the customer account is being provisioned."
@@ -547,6 +555,14 @@
   "account_sign_out": "تسجيل الخروج",
   "@account_sign_out": {
     "description": "Account action that ends the session."
+  },
+  "account_sign_out_confirm_title": "تسجيل الخروج من هذا الحساب؟",
+  "@account_sign_out_confirm_title": {
+    "description": "Title of the confirmation before the local session wipe."
+  },
+  "account_sign_out_confirm_body": "ستنتهي الجلسة وتُحذف البيانات المحفوظة لهذا الحساب على هذا الجهاز.",
+  "@account_sign_out_confirm_body": {
+    "description": "Body of the sign-out confirmation: what the local wipe removes."
   },
   "route_not_found_title": "الصفحة غير موجودة",
   "@route_not_found_title": {

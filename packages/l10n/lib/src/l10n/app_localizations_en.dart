@@ -367,6 +367,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_otp_missing_email => 'This link has no email address. Start again from sign in.';
 
   @override
+  String get auth_session_revoked =>
+      'Your session expired or was revoked. Sign in again to continue.';
+
+  @override
+  String get auth_session_refused =>
+      'Your session could not be kept on this device. Sign in again to continue.';
+
+  @override
   String get gate_preparing_title => 'Preparing your account';
 
   @override
@@ -406,6 +414,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get account_sign_out => 'Sign out';
+
+  @override
+  String get account_sign_out_confirm_title => 'Sign out of this account?';
+
+  @override
+  String get account_sign_out_confirm_body =>
+      'The session ends and the data saved for this account on this device is removed.';
 
   @override
   String get route_not_found_title => 'Page not found';
