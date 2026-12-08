@@ -723,6 +723,18 @@ abstract class AppLocalizations {
   /// **'لا يحتوي هذا الرابط على بريد إلكتروني. ابدأ من صفحة تسجيل الدخول.'**
   String get auth_otp_missing_email;
 
+  /// Login notice when the server refused the refresh token (expiry and revocation share the 401 body).
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت جلستك أو أُلغيت. سجّل الدخول مجدداً للمتابعة.'**
+  String get auth_session_revoked;
+
+  /// Login notice when a rotated pair could not be stored or read locally.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الاحتفاظ بجلستك على هذا الجهاز. سجّل الدخول مجدداً للمتابعة.'**
+  String get auth_session_refused;
+
   /// Headline while the customer account is being provisioned.
   ///
   /// In ar, this message translates to:
@@ -800,6 +812,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تسجيل الخروج'**
   String get account_sign_out;
+
+  /// Title of the confirmation before the local session wipe.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج من هذا الحساب؟'**
+  String get account_sign_out_confirm_title;
+
+  /// Body of the sign-out confirmation: what the local wipe removes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستنتهي الجلسة وتُحذف البيانات المحفوظة لهذا الحساب على هذا الجهاز.'**
+  String get account_sign_out_confirm_body;
 
   /// Headline when a deep link does not match a route.
   ///

@@ -6,7 +6,9 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_customer/app/app.dart';
 import 'package:bkdash_customer/app/bootstrap.dart';
 import 'package:bkdash_customer/app/providers.dart';
+import 'package:bkdash_customer/features/auth/application/last_email.dart';
 import 'package:bkdash_customer/features/auth/application/otp_service.dart';
+import 'package:bkdash_customer/features/auth/data/last_email_store.dart';
 import 'package:bkdash_customer/features/auth/data/otp_cooldown_store.dart';
 import 'package:bkdash_customer/features/preferences/application/preferences_controller.dart';
 import 'package:bkdash_customer/features/preferences/data/preferences_store.dart';
@@ -17,6 +19,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_me_backend.dart';
+import 'memory_last_email_store.dart';
 import 'memory_otp_cooldown_store.dart';
 import 'memory_preferences_store.dart';
 
@@ -62,7 +65,7 @@ String testJwt(Map<String, Object?> claims) {
   return '${header.replaceAll('=', '')}.${payload.replaceAll('=', '')}.c2lnbmF0dXJl';
 }
 
-TokenPair testTokenPair({String userId = meTestUserId}) {
+TokenPair testTokenPair({String userId = meTestUserId, DateTime? accessExpiresAt}) {
   return TokenPair(
     accessToken: testJwt(<String, Object?>{
       'sub': userId,
@@ -71,12 +74,19 @@ TokenPair testTokenPair({String userId = meTestUserId}) {
       'sid': 'sid-1',
     }),
     refreshToken: 'refresh-1',
-    accessExpiresAt: DateTime.utc(2030),
+    accessExpiresAt: accessExpiresAt ?? DateTime.utc(2030),
   );
 }
 
 Session signedInSession({String userId = meTestUserId}) {
   final TokenPair tokens = testTokenPair(userId: userId);
+  return Session(claims: TokenClaims.fromAccessToken(tokens.accessToken), tokens: tokens);
+}
+
+/// A session whose access token is already past expiry at the default test
+/// clock (2026-01-01), so a launch restores through a refresh.
+Session expiredSession({String userId = meTestUserId}) {
+  final TokenPair tokens = testTokenPair(userId: userId, accessExpiresAt: DateTime.utc(2025));
   return Session(claims: TokenClaims.fromAccessToken(tokens.accessToken), tokens: tokens);
 }
 
@@ -135,6 +145,7 @@ Future<TestApp> pumpCustomer(
   AppPreferences? storedPreferences = const AppPreferences.chosen(language: AppLanguage.en),
   PreferencesStore? preferencesStore,
   OtpCooldownStore? otpCooldownStore,
+  LastEmailStore? lastEmailStore,
   SessionStore? sessionStore,
   DioResponder? responder,
   BkdashLogger? logger,
@@ -154,6 +165,7 @@ Future<TestApp> pumpCustomer(
   final PreferencesStore preferences =
       preferencesStore ?? MemoryPreferencesStore(storedPreferences);
   final OtpCooldownStore cooldowns = otpCooldownStore ?? MemoryOtpCooldownStore();
+  final LastEmailStore lastEmails = lastEmailStore ?? MemoryLastEmailStore();
   addTearDown(module.dispose);
   await tester.pumpWidget(
     ProviderScope(
@@ -166,6 +178,7 @@ Future<TestApp> pumpCustomer(
         }),
         preferencesStoreProvider.overrideWithValue(preferences),
         otpCooldownStoreProvider.overrideWithValue(cooldowns),
+        lastEmailStoreProvider.overrideWithValue(lastEmails),
         if (clock != null) clockProvider.overrideWithValue(clock),
         ...overrides,
       ],

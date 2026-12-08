@@ -12,7 +12,9 @@ import 'package:go_router/go_router.dart';
 import '../../../app/bootstrap.dart';
 import '../../../app/providers.dart';
 import '../../../app/routes.dart';
+import '../application/last_email.dart';
 import '../application/otp_service.dart';
+import '../data/last_email_store.dart';
 import '../domain/otp_code.dart';
 import '../domain/otp_cooldown.dart';
 import 'otp_code_input.dart';
@@ -277,9 +279,29 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   }
 
   /// Opens the session; the router moves to the account gate from here.
+  ///
+  /// The address is remembered before the session changes, so a revocation
+  /// later can pre-fill the login form: after [signIn] the router may already
+  /// have replaced this screen, and the screen's `ref` must not be read then.
   Future<void> _openSession(TokenPair tokens) async {
+    final LastEmailStore lastEmail = ref.read(lastEmailStoreProvider);
+    final BkdashLogger logger = ref.read(loggerProvider);
+    final SessionController controller = ref.read(authModuleProvider).controller;
+
     try {
-      await ref.read(authModuleProvider).controller.signIn(tokens);
+      await lastEmail.write(_email);
+    } on Object catch (error, stackTrace) {
+      // A convenience record must not block the sign-in the code just earned.
+      logger.log(
+        LogLevel.warning,
+        'the last email could not be stored',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    try {
+      await controller.signIn(tokens);
     } on Object {
       if (!mounted) return;
       // The tokens were valid but the local keystore refused the write; there

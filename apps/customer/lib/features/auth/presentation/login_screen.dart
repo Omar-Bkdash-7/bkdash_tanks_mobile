@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
@@ -9,7 +10,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/routes.dart';
+import '../application/last_email.dart';
 import '../application/otp_service.dart';
+import '../data/last_email_store.dart';
 import '../domain/email_rules.dart';
 
 /// The first step of the login map: an email, a neutral code request and the
@@ -42,7 +45,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (_prefilled) return;
     _prefilled = true;
     final String? email = GoRouterState.of(context).uri.queryParameters['email'];
-    if (email != null && email.isNotEmpty) _email.text = email;
+    if (email != null && email.isNotEmpty) {
+      _email.text = email;
+      return;
+    }
+    // A session that ended has no form left over, but the device remembers the
+    // address it belonged to; ask for it without blocking the first frame.
+    unawaited(_prefillLastEmail());
+  }
+
+  Future<void> _prefillLastEmail() async {
+    final LastEmailStore store = ref.read(lastEmailStoreProvider);
+    final BkdashLogger logger = ref.read(loggerProvider);
+    final String? email;
+    try {
+      email = await store.read();
+    } on Object catch (error, stackTrace) {
+      logger.log(
+        LogLevel.warning,
+        'the last email could not be read',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return;
+    }
+    if (!mounted || email == null || _email.text.isNotEmpty) return;
+    _email.text = email;
   }
 
   @override
@@ -57,6 +85,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final int? limitedSeconds = _limitedSeconds;
+    final SessionState session = ref.watch(sessionStateProvider);
+    final SessionLostNotice? lost = switch (session) {
+      SessionSignedOut(:final notice) => notice,
+      _ => null,
+    };
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.auth_login_title)),
@@ -85,6 +118,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
+                      if (lost != null) ...<Widget>[
+                        const SizedBox(height: BkdSpacing.md),
+                        _SessionLostNotice(reason: lost.reason),
+                      ],
                       const SizedBox(height: BkdSpacing.lg),
                       BkdTextField(
                         key: const Key('login_email'),
@@ -223,5 +260,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       GoRouterState.of(context).uri.queryParameters['from'],
     );
     context.go(AppRoutes.withFrom(AppRoutes.register, from));
+  }
+}
+
+/// Why the person is here instead of in the shell, in the app's own words.
+///
+/// The server's 401 body says only "invalid or revoked", so expiry and
+/// revocation share one explanation; a local refusal (the store could not keep
+/// the rotated pair) is the other. Neither shows a raw code.
+class _SessionLostNotice extends StatelessWidget {
+  const _SessionLostNotice({required this.reason});
+
+  final SessionLostReason reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+
+    return Container(
+      key: const Key('login_session_lost'),
+      padding: const EdgeInsets.all(BkdSpacing.sm),
+      decoration: BoxDecoration(color: scheme.errorContainer, borderRadius: BkdRadii.mdAll),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.lock_clock, color: scheme.onErrorContainer),
+          const SizedBox(width: BkdSpacing.xs),
+          Expanded(
+            child: Text(switch (reason) {
+              SessionLostReason.revoked => l10n.auth_session_revoked,
+              SessionLostReason.refused => l10n.auth_session_refused,
+            }, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onErrorContainer)),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -6,12 +6,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../account/application/account_controller.dart';
 import '../../account/application/session_cleanup.dart';
+import '../../account/presentation/sign_out_dialog.dart';
 import 'gate_screen.dart';
 
 /// The account is blocked. The reason is the factory's conversation, not the
 /// app's; signing out and asking again are the two actions the app can offer.
 class BlockedScreen extends ConsumerWidget {
   const BlockedScreen({super.key});
+
+  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+    if (!await confirmSignOut(context) || !context.mounted) return;
+    await ref.read(sessionSignOutProvider).run();
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,7 +27,7 @@ class BlockedScreen extends ConsumerWidget {
       title: l10n.gate_blocked_title,
       message: l10n.gate_blocked_body,
       actionLabel: l10n.account_sign_out,
-      onAction: () => unawaited(ref.read(sessionSignOutProvider).run()),
+      onAction: () => unawaited(_signOut(context, ref)),
       secondaryActionLabel: l10n.gate_check_again,
       onSecondaryAction: () => unawaited(ref.read(accountProfileProvider.notifier).refresh()),
     );
