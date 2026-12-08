@@ -477,11 +477,23 @@ abstract class AppLocalizations {
   /// **'إنشاء حساب'**
   String get auth_register_title;
 
-  /// Placeholder on the auth screens until C1 builds them.
+  /// Intro on the email step of the login screen.
   ///
   /// In ar, this message translates to:
-  /// **'ستتوفر هذه الشاشة قريباً.'**
-  String get auth_coming_soon;
+  /// **'أدخل بريدك الإلكتروني وسنرسل لك رمز الدخول.'**
+  String get auth_login_intro;
+
+  /// Requests a sign-in code for the entered email.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الرمز'**
+  String get auth_login_submit;
+
+  /// Prompt before the create-account link on the login screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس لديك حساب؟'**
+  String get auth_login_no_account;
 
   /// One-sentence explanation at the top of the registration form.
   ///
@@ -633,11 +645,83 @@ abstract class AppLocalizations {
   /// **'رمز الدخول إلى {email}'**
   String auth_otp_for_email(String email);
 
-  /// Placeholder on the OTP screen until C1.3 builds the code entry.
+  /// Explains which code the OTP screen expects.
   ///
   /// In ar, this message translates to:
-  /// **'ستصل خطوة إدخال الرمز في التحديث القادم.'**
-  String get auth_otp_soon;
+  /// **'أدخل الرمز الذي أرسلناه إلى بريدك الإلكتروني.'**
+  String get auth_otp_intro;
+
+  /// Label of the one-time-code field.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز'**
+  String get auth_otp_code_label;
+
+  /// Helper under the code field; paste is supported.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك لصق الرمز من رسالة البريد الإلكتروني.'**
+  String get auth_otp_code_helper;
+
+  /// Validation when the code field is empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الرمز من البريد الإلكتروني'**
+  String get auth_otp_code_required;
+
+  /// Validation when the code is outside the contract's length.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الرمز المكوّن من 4 إلى 10 أرقام من البريد الإلكتروني'**
+  String get auth_otp_code_invalid;
+
+  /// Submits the code for verification.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق'**
+  String get auth_otp_submit;
+
+  /// Requests another code once the cooldown ended.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة إرسال الرمز'**
+  String get auth_otp_resend;
+
+  /// Resend button while the persisted cooldown is running.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الإرسال بعد {seconds} ثانية'**
+  String auth_otp_resend_in(int seconds);
+
+  /// A 401 invalid_code refusal; the server counts the attempts left.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز غير صحيح. المحاولات المتبقية: {count}'**
+  String auth_otp_attempts_left(int count);
+
+  /// A 429 otp_locked lockout, counted down from Retry-After.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات غير صحيحة كثيرة. حاول مجدداً بعد {seconds} ثانية.'**
+  String auth_otp_locked(int seconds);
+
+  /// A 429 route budget, counted down from Retry-After.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات كثيرة جداً. حاول مجدداً بعد {seconds} ثانية.'**
+  String auth_otp_rate_limited(int seconds);
+
+  /// Returns to the login form to request a code for another address.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام بريد إلكتروني آخر'**
+  String get auth_otp_change_email;
+
+  /// Shown when the OTP route is opened without an email query.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يحتوي هذا الرابط على بريد إلكتروني. ابدأ من صفحة تسجيل الدخول.'**
+  String get auth_otp_missing_email;
 
   /// Headline while the customer account is being provisioned.
   ///

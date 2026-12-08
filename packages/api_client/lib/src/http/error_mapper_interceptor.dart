@@ -18,6 +18,7 @@ final class HttpErrorEnvelope {
     required this.message,
     this.correlationId,
     this.details,
+    this.attemptsLeft,
   });
 
   /// Reads the envelope from Dio's decoded body, or returns null.
@@ -30,11 +31,13 @@ final class HttpErrorEnvelope {
     final Object? message = decoded['message'];
     final Object? correlationId = decoded['correlationId'];
     final Object? details = decoded['details'];
+    final Object? attemptsLeft = decoded['attemptsLeft'];
     return HttpErrorEnvelope(
       code: code,
       message: message is String ? message : code,
       correlationId: correlationId is String && correlationId.isNotEmpty ? correlationId : null,
       details: details is Map ? details.cast<String, Object?>() : null,
+      attemptsLeft: attemptsLeft is int && attemptsLeft >= 0 ? attemptsLeft : null,
     );
   }
 
@@ -57,6 +60,9 @@ final class HttpErrorEnvelope {
 
   /// Code-specific payload; a validation failure carries `issues`.
   final Map<String, Object?>? details;
+
+  /// The attempts left on a counted credential refusal (OTP verify).
+  final int? attemptsLeft;
 }
 
 /// Turns every transport outcome into the app's failure vocabulary.
@@ -140,7 +146,11 @@ final class ErrorMapperInterceptor extends Interceptor {
     final String? message = envelope?.message ?? error.message;
 
     if (status == 401) {
-      return UnauthorizedFailure(correlationId: correlationId, message: message);
+      return UnauthorizedFailure(
+        attemptsLeft: envelope?.attemptsLeft,
+        correlationId: correlationId,
+        message: message,
+      );
     }
     if (status == 403) {
       return ForbiddenFailure(
@@ -177,6 +187,7 @@ final class ErrorMapperInterceptor extends Interceptor {
         retryAfter:
             parseRetryAfter(error.response?.headers.value('retry-after')) ??
             const Duration(seconds: 1),
+        businessCode: code,
         correlationId: correlationId,
         message: message,
       );

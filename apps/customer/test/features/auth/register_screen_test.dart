@@ -133,6 +133,9 @@ void main() {
     await pumpCustomer(
       tester,
       responder: (request) {
+        if (request.path == '/v1/auth/otp/request') {
+          return jsonResponse(<String, Object?>{'ok': true}, statusCode: 202);
+        }
         return jsonResponse(<String, Object?>{'userId': 'user-1'}, statusCode: 201);
       },
     );
@@ -155,6 +158,9 @@ void main() {
     await pumpCustomer(
       tester,
       responder: (request) {
+        if (request.path == '/v1/auth/otp/request') {
+          return jsonResponse(<String, Object?>{'ok': true}, statusCode: 202);
+        }
         sent = jsonDecode(request.data! as String) as Map<String, Object?>;
         return jsonResponse(<String, Object?>{'userId': 'user-1'}, statusCode: 201);
       },

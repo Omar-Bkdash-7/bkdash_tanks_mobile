@@ -235,7 +235,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_register_title => 'إنشاء حساب';
 
   @override
-  String get auth_coming_soon => 'ستتوفر هذه الشاشة قريباً.';
+  String get auth_login_intro => 'أدخل بريدك الإلكتروني وسنرسل لك رمز الدخول.';
+
+  @override
+  String get auth_login_submit => 'إرسال الرمز';
+
+  @override
+  String get auth_login_no_account => 'ليس لديك حساب؟';
 
   @override
   String get auth_register_intro => 'أنشئ حسابك لدى المصنع. سنرسل رمز تأكيد إلى بريدك الإلكتروني.';
@@ -319,7 +325,52 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get auth_otp_soon => 'ستصل خطوة إدخال الرمز في التحديث القادم.';
+  String get auth_otp_intro => 'أدخل الرمز الذي أرسلناه إلى بريدك الإلكتروني.';
+
+  @override
+  String get auth_otp_code_label => 'الرمز';
+
+  @override
+  String get auth_otp_code_helper => 'يمكنك لصق الرمز من رسالة البريد الإلكتروني.';
+
+  @override
+  String get auth_otp_code_required => 'أدخل الرمز من البريد الإلكتروني';
+
+  @override
+  String get auth_otp_code_invalid => 'أدخل الرمز المكوّن من 4 إلى 10 أرقام من البريد الإلكتروني';
+
+  @override
+  String get auth_otp_submit => 'تحقق';
+
+  @override
+  String get auth_otp_resend => 'إعادة إرسال الرمز';
+
+  @override
+  String auth_otp_resend_in(int seconds) {
+    return 'إعادة الإرسال بعد $seconds ثانية';
+  }
+
+  @override
+  String auth_otp_attempts_left(int count) {
+    return 'الرمز غير صحيح. المحاولات المتبقية: $count';
+  }
+
+  @override
+  String auth_otp_locked(int seconds) {
+    return 'محاولات غير صحيحة كثيرة. حاول مجدداً بعد $seconds ثانية.';
+  }
+
+  @override
+  String auth_otp_rate_limited(int seconds) {
+    return 'طلبات كثيرة جداً. حاول مجدداً بعد $seconds ثانية.';
+  }
+
+  @override
+  String get auth_otp_change_email => 'استخدام بريد إلكتروني آخر';
+
+  @override
+  String get auth_otp_missing_email =>
+      'لا يحتوي هذا الرابط على بريد إلكتروني. ابدأ من صفحة تسجيل الدخول.';
 
   @override
   String get gate_preparing_title => 'نجهّز حسابك';

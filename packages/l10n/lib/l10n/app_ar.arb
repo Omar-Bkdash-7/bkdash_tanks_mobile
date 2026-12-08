@@ -290,9 +290,17 @@
   "@auth_register_title": {
     "description": "Title of the registration screen."
   },
-  "auth_coming_soon": "ستتوفر هذه الشاشة قريباً.",
-  "@auth_coming_soon": {
-    "description": "Placeholder on the auth screens until C1 builds them."
+  "auth_login_intro": "أدخل بريدك الإلكتروني وسنرسل لك رمز الدخول.",
+  "@auth_login_intro": {
+    "description": "Intro on the email step of the login screen."
+  },
+  "auth_login_submit": "إرسال الرمز",
+  "@auth_login_submit": {
+    "description": "Requests a sign-in code for the entered email."
+  },
+  "auth_login_no_account": "ليس لديك حساب؟",
+  "@auth_login_no_account": {
+    "description": "Prompt before the create-account link on the login screen."
   },
   "auth_register_intro": "أنشئ حسابك لدى المصنع. سنرسل رمز تأكيد إلى بريدك الإلكتروني.",
   "@auth_register_intro": {
@@ -412,9 +420,81 @@
       }
     }
   },
-  "auth_otp_soon": "ستصل خطوة إدخال الرمز في التحديث القادم.",
-  "@auth_otp_soon": {
-    "description": "Placeholder on the OTP screen until C1.3 builds the code entry."
+  "auth_otp_intro": "أدخل الرمز الذي أرسلناه إلى بريدك الإلكتروني.",
+  "@auth_otp_intro": {
+    "description": "Explains which code the OTP screen expects."
+  },
+  "auth_otp_code_label": "الرمز",
+  "@auth_otp_code_label": {
+    "description": "Label of the one-time-code field."
+  },
+  "auth_otp_code_helper": "يمكنك لصق الرمز من رسالة البريد الإلكتروني.",
+  "@auth_otp_code_helper": {
+    "description": "Helper under the code field; paste is supported."
+  },
+  "auth_otp_code_required": "أدخل الرمز من البريد الإلكتروني",
+  "@auth_otp_code_required": {
+    "description": "Validation when the code field is empty."
+  },
+  "auth_otp_code_invalid": "أدخل الرمز المكوّن من 4 إلى 10 أرقام من البريد الإلكتروني",
+  "@auth_otp_code_invalid": {
+    "description": "Validation when the code is outside the contract's length."
+  },
+  "auth_otp_submit": "تحقق",
+  "@auth_otp_submit": {
+    "description": "Submits the code for verification."
+  },
+  "auth_otp_resend": "إعادة إرسال الرمز",
+  "@auth_otp_resend": {
+    "description": "Requests another code once the cooldown ended."
+  },
+  "auth_otp_resend_in": "إعادة الإرسال بعد {seconds} ثانية",
+  "@auth_otp_resend_in": {
+    "description": "Resend button while the persisted cooldown is running.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "auth_otp_attempts_left": "الرمز غير صحيح. المحاولات المتبقية: {count}",
+  "@auth_otp_attempts_left": {
+    "description": "A 401 invalid_code refusal; the server counts the attempts left.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "auth_otp_locked": "محاولات غير صحيحة كثيرة. حاول مجدداً بعد {seconds} ثانية.",
+  "@auth_otp_locked": {
+    "description": "A 429 otp_locked lockout, counted down from Retry-After.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "60"
+      }
+    }
+  },
+  "auth_otp_rate_limited": "طلبات كثيرة جداً. حاول مجدداً بعد {seconds} ثانية.",
+  "@auth_otp_rate_limited": {
+    "description": "A 429 route budget, counted down from Retry-After.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "auth_otp_change_email": "استخدام بريد إلكتروني آخر",
+  "@auth_otp_change_email": {
+    "description": "Returns to the login form to request a code for another address."
+  },
+  "auth_otp_missing_email": "لا يحتوي هذا الرابط على بريد إلكتروني. ابدأ من صفحة تسجيل الدخول.",
+  "@auth_otp_missing_email": {
+    "description": "Shown when the OTP route is opened without an email query."
   },
   "gate_preparing_title": "نجهّز حسابك",
   "@gate_preparing_title": {

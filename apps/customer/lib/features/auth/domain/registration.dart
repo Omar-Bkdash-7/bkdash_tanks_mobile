@@ -1,11 +1,12 @@
+import 'email_rules.dart';
+
+export 'email_rules.dart';
+
 /// The message language the account is created with — the contract's `locale`.
 ///
 /// It is deliberately not the app's UI language type: a person may read the
 /// interface in one language and prefer account messages in the other.
 enum RegistrationLocale { ar, en }
-
-/// Why an email cannot be sent to `POST /auth/register`.
-enum EmailProblem { required, invalid, tooLong }
 
 /// Why a full name cannot be sent.
 enum NameProblem { required, tooLong }
@@ -43,20 +44,10 @@ enum RegistrationField {
 /// contract accepts.
 abstract final class RegistrationRules {
   /// `z.email().max(254)`.
-  static const int maxEmailLength = 254;
+  static const int maxEmailLength = EmailRules.maxLength;
 
   /// `z.string().trim().min(1).max(120)`.
   static const int maxFullNameLength = 120;
-
-  /// Zod 4's practical email pattern, copied from `zod/v4/core/regexes.js`.
-  ///
-  /// Mirroring the exact expression matters: a looser client rule would send a
-  /// value the server answers with a 400 the user cannot act on, and a stricter
-  /// one would block an address the contract accepts.
-  static final RegExp _email = RegExp(
-    r"^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@"
-    r'(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$',
-  );
 
   /// ITU-T E.164 as the contract states it: `+`, 1–15 digits, first digit 1–9.
   static final RegExp _e164 = RegExp(r'^\+[1-9]\d{1,14}$');
@@ -65,12 +56,7 @@ abstract final class RegistrationRules {
   static const String syriaCallingCode = '963';
 
   /// The problem with [raw] as an email, or null when the contract accepts it.
-  static EmailProblem? emailProblem(String? raw) {
-    final String value = raw?.trim() ?? '';
-    if (value.isEmpty) return EmailProblem.required;
-    if (value.length > maxEmailLength) return EmailProblem.tooLong;
-    return _email.hasMatch(value) ? null : EmailProblem.invalid;
-  }
+  static EmailProblem? emailProblem(String? raw) => EmailRules.problem(raw);
 
   /// The problem with [raw] as a full name, or null when it is accepted.
   static NameProblem? nameProblem(String? raw) {
