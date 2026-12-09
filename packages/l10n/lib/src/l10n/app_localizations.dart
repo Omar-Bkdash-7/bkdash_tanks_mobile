@@ -968,6 +968,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تُعرض الأرقام دائمًا بالأرقام اللاتينية (0-9) في كل اللغات.'**
   String get settings_numbers_note;
+
+  /// Name of the staff app, shown in the title and the app bar.
+  ///
+  /// In ar, this message translates to:
+  /// **'بكداش للموظفين'**
+  String get staff_app_title;
+
+  /// One-line staff tagline under the brand mark on the splash screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدر المصنع من هاتفك.'**
+  String get staff_splash_tagline;
+
+  /// Headline of the staff placeholder home until the dashboard lands.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة عمل الموظفين'**
+  String get staff_home_heading;
+
+  /// Explanation under the staff home headline.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة المتابعة والمبيعات والمخزون في مكان واحد.'**
+  String get staff_home_subtitle;
+
+  /// Label of the build environment on the staff home.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيئة'**
+  String get staff_home_environment;
+
+  /// Label of the API origin on the staff home.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخادم'**
+  String get staff_home_origin;
+
+  /// First staff onboarding page title: the dashboard.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصنع كله في لمحة'**
+  String get staff_onboarding_dashboard_title;
+
+  /// First staff onboarding page explanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع مبيعات اليوم والطلبات وتقدّم الإنتاج فور تسجيل الدخول.'**
+  String get staff_onboarding_dashboard_body;
+
+  /// Second staff onboarding page title: sales and payments.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ الطلبات وسجّل الدفعات'**
+  String get staff_onboarding_sales_title;
+
+  /// Second staff onboarding page explanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ طلب العميل وأصدر الفاتورة وسجّل الدفعة في مسار واحد.'**
+  String get staff_onboarding_sales_body;
+
+  /// Third staff onboarding page title: inventory.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخزون يطابق الرفوف'**
+  String get staff_onboarding_inventory_title;
+
+  /// Third staff onboarding page explanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من المتاح وسجّل الحركات وحضّر أوامر الإنتاج من القائمة نفسها.'**
+  String get staff_onboarding_inventory_body;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

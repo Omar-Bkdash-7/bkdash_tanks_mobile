@@ -11,6 +11,9 @@ enum BkdIllustration {
   onboardingCatalogue('onboarding_catalogue'),
   onboardingOrders('onboarding_orders'),
   onboardingStatement('onboarding_statement'),
+  staffDashboard('staff_dashboard'),
+  staffSales('staff_sales'),
+  staffInventory('staff_inventory'),
   authLogin('auth_login'),
   authRegister('auth_register'),
   authOtp('auth_otp');

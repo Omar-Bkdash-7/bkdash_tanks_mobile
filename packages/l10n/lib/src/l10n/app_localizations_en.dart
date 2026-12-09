@@ -502,4 +502,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_numbers_note =>
       'Numbers are always shown with Latin digits (0-9), in every language.';
+
+  @override
+  String get staff_app_title => 'Bkdash Staff';
+
+  @override
+  String get staff_splash_tagline => 'Run the factory from your phone.';
+
+  @override
+  String get staff_home_heading => 'Staff workspace';
+
+  @override
+  String get staff_home_subtitle => 'Dashboard, sales and inventory in one place.';
+
+  @override
+  String get staff_home_environment => 'Environment';
+
+  @override
+  String get staff_home_origin => 'Server';
+
+  @override
+  String get staff_onboarding_dashboard_title => 'Your factory at a glance';
+
+  @override
+  String get staff_onboarding_dashboard_body =>
+      'See today\'s sales, orders and production progress as soon as you sign in.';
+
+  @override
+  String get staff_onboarding_sales_title => 'Take orders and record payments';
+
+  @override
+  String get staff_onboarding_sales_body =>
+      'Create a customer order, invoice it and record the payment in one flow.';
+
+  @override
+  String get staff_onboarding_inventory_title => 'Stock that matches the shelf';
+
+  @override
+  String get staff_onboarding_inventory_body =>
+      'Check availability, record movements and prepare production runs from the same list.';
 }

@@ -1,14 +1,17 @@
 # 09 — First run: language, theme, splash and illustrations
 
-**Status:** decided with customer C1.6 (2026-12-08); applies to both apps.
+**Status:** decided with customer C1.6 (2026-12-08); the preference, splash,
+onboarding and settings parts are adopted by the staff app (2026-12-09). The
+router, auth stack and permission shell still arrive with S0.1/S0.2.
 **Source of truth for the customer app:** `apps/customer/lib/features/preferences/`
 and `apps/customer/test/first_run_test.dart`. **Shared widgets/assets:**
 `packages/design_system` and `packages/l10n`.
 
-The staff app is still the S0.1 placeholder. This document is the reference for
-building the same behaviour when the staff bootstrap lands; the widgets, assets
-and strings it names already exist and are shipped by the shared packages, so
-there is no second implementation to write.
+The staff app now loads the same preference record behind `BkdSplashScreen`,
+shows staff-specific onboarding once, and opens the language/appearance screen
+from its placeholder home. The staff auth screens and the permission-driven
+shell are still to come; the shared auth illustrations and settings screen are
+ready for them.
 
 ## Decisions
 
@@ -156,21 +159,24 @@ One `shared_preferences` record under `bkdash.preferences`, JSON:
 | present, onboarding seen | signed out | `/welcome` |
 | present | restored | account gate/shell |
 
-## Adoption checklist (staff)
+## Adoption status (staff)
 
-1. Add `shared_preferences` and copy the `preferences` feature (domain, store,
-   controller, settings screen) or lift it into a shared package first —
-   duplicate only if S0.1 must ship before that package exists.
-2. Read the record in the bootstrap **before** the router chooses a screen.
-3. Pass `locale` and `themeMode` to `MaterialApp.router`; keep
-   `BkdSplashScreen` as the booting route.
-4. Add the settings branch (language + appearance + the fixed-digits note) to
-   the More section, S9.2.
-5. Reuse `auth_login.svg`, `auth_register.svg`, `auth_otp.svg` for the staff
-   sign-in flow; the staff app has no create-account screen, so it needs only
-   login and OTP.
-6. Add dark-palette goldens for the staff shell and auth screens; do not reuse
-   the customer images.
+1. **Done — preferences.** `shared_preferences` and the `preferences` feature
+   (domain, store, controller, settings screen) live in
+   `apps/staff/lib/features/preferences/` and use the same
+   `bkdash.preferences` key and JSON schema.
+2. **Done — first-run read.** `BkdashStaffApp` loads the record behind the
+   splash before it chooses the onboarding or the placeholder home.
+3. **Done — language and palette.** `locale` and `themeMode` are passed to
+   `MaterialApp`, and `BkdSplashScreen` is the booting screen.
+4. **Done for the placeholder — settings.** The home app bar opens the shared
+   settings screen (language, appearance, fixed-digits note); S9.2 adds it to
+   the More section when the permission shell lands.
+5. **Pending the sign-in flow.** Reuse `auth_login.svg` and `auth_otp.svg` when
+   the staff auth screens exist; the staff app has no create-account screen.
+6. **Pending the shell.** Add dark-palette goldens for the staff shell and auth
+   screens when they exist; the placeholder home and onboarding are covered by
+   widget tests today, not by shared golden bytes.
 
 ## Verification (customer, this repository)
 
@@ -186,3 +192,15 @@ One `shared_preferences` record under `bkdash.preferences`, JSON:
 - Goldens: `settings_ar_rtl`, `settings_en_ltr`, `welcome_dark`, plus the auth
   screens that now carry their illustrations. Golden bytes are rendered on the
   Linux CI runner (`goldens` workflow); a laptop cannot produce them.
+
+## Verification (staff, this branch)
+
+- `apps/staff/test/first_run_test.dart` — Arabic/English device language,
+  onboarding pages, Skip/Get started persistence, returning user.
+- `apps/staff/test/features/preferences/` — record round-trip, unknown and
+  legacy records, broken disk, settings screen (language, dark, light over a
+  dark device, restart).
+- `apps/staff/test/app_test.dart` — environment badge and origin, staff theme,
+  diagnostics, settings entry point.
+- The staff onboarding uses `staff_dashboard.svg`, `staff_sales.svg` and
+  `staff_inventory.svg`, so it does not reuse the customer scenes.
