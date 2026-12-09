@@ -766,6 +766,123 @@
   "@staff_home_origin": {
     "description": "Label of the API origin on the staff home."
   },
+  "customers_title": "العملاء",
+  "@customers_title": {
+    "description": "Title of the customers list in the sales module."
+  },
+  "customers_searchHint": "ابحث بالاسم أو الرمز أو الهاتف",
+  "@customers_searchHint": {
+    "description": "Placeholder of the customers list search field."
+  },
+  "customers_empty": "لا يوجد عملاء",
+  "@customers_empty": {
+    "description": "Empty state title of the customers list."
+  },
+  "customers_emptyBody": "غيّر البحث أو الفلاتر، أو أضف عميلاً جديداً.",
+  "@customers_emptyBody": {
+    "description": "Empty state explanation of the customers list."
+  },
+  "customers_detailTitle": "بطاقة العميل",
+  "@customers_detailTitle": {
+    "description": "Title of the customer detail while it is loading."
+  },
+  "customers_code": "الرمز",
+  "@customers_code": {
+    "description": "Customer label: the account code."
+  },
+  "customers_type": "النوع",
+  "@customers_type": {
+    "description": "Customer label: the account kind."
+  },
+  "customers_contact": "جهة الاتصال",
+  "@customers_contact": {
+    "description": "Customer label: the named contact person."
+  },
+  "customers_phone": "الهاتف",
+  "@customers_phone": {
+    "description": "Customer label: the phone number."
+  },
+  "customers_email": "البريد",
+  "@customers_email": {
+    "description": "Customer label: the email address."
+  },
+  "customers_city": "المدينة",
+  "@customers_city": {
+    "description": "Customer label: the city."
+  },
+  "customers_creditLimit": "سقف الدين",
+  "@customers_creditLimit": {
+    "description": "Customer label: the credit limit in the base currency."
+  },
+  "customers_paymentTerms": "مهلة السداد",
+  "@customers_paymentTerms": {
+    "description": "Customer label: the payment terms."
+  },
+  "customers_paymentTermsDays": "{days} يوم",
+  "@customers_paymentTermsDays": {
+    "description": "Payment terms in days.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "customers_taxNumber": "الرقم الضريبي",
+  "@customers_taxNumber": {
+    "description": "Customer label: the tax number."
+  },
+  "customers_notes": "ملاحظات",
+  "@customers_notes": {
+    "description": "Customer label: free-text notes."
+  },
+  "customers_quickLinks": "روابط سريعة",
+  "@customers_quickLinks": {
+    "description": "Heading of the customer detail's quick links."
+  },
+  "customers_openOrders": "الطلبات",
+  "@customers_openOrders": {
+    "description": "Quick link: the customer's orders."
+  },
+  "customers_openInvoices": "الفواتير",
+  "@customers_openInvoices": {
+    "description": "Quick link: the customer's invoices."
+  },
+  "customers_openStatement": "كشف الحساب",
+  "@customers_openStatement": {
+    "description": "Quick link: the customer's statement."
+  },
+  "customers_mergedNote": "هذا الحساب مدموج في حساب آخر.",
+  "@customers_mergedNote": {
+    "description": "Shown on a customer that was merged into another record."
+  },
+  "customers_typeWholesale": "جملة",
+  "@customers_typeWholesale": {
+    "description": "Customer type: wholesale."
+  },
+  "customers_typeRetail": "مفرق",
+  "@customers_typeRetail": {
+    "description": "Customer type: retail."
+  },
+  "customers_typeWalkIn": "زائر",
+  "@customers_typeWalkIn": {
+    "description": "Customer type: walk-in."
+  },
+  "customers_statusPending": "بانتظار الموافقة",
+  "@customers_statusPending": {
+    "description": "Customer status: pending approval."
+  },
+  "customers_statusActive": "نشط",
+  "@customers_statusActive": {
+    "description": "Customer status: active."
+  },
+  "customers_statusBlocked": "موقوف",
+  "@customers_statusBlocked": {
+    "description": "Customer status: blocked."
+  },
+  "customers_statusMerged": "مدموج",
+  "@customers_statusMerged": {
+    "description": "Customer status: merged into another record."
+  },
   "dashboard_title": "لوحة المتابعة",
   "@dashboard_title": {
     "description": "Heading of the live dashboard section on the staff home."

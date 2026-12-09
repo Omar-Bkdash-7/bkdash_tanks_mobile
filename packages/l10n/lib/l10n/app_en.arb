@@ -690,6 +690,41 @@
   "@staff_home_origin": {
     "description": "Label of the API origin on the staff home."
   },
+  "customers_title": "Customers",
+  "customers_searchHint": "Search by name, code or phone",
+  "customers_empty": "No customers",
+  "customers_emptyBody": "Change the search or the filters, or add a new customer.",
+  "customers_detailTitle": "Customer",
+  "customers_code": "Code",
+  "customers_type": "Type",
+  "customers_contact": "Contact",
+  "customers_phone": "Phone",
+  "customers_email": "Email",
+  "customers_city": "City",
+  "customers_creditLimit": "Credit limit",
+  "customers_paymentTerms": "Payment terms",
+  "customers_paymentTermsDays": "{days} days",
+  "@customers_paymentTermsDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "customers_taxNumber": "Tax number",
+  "customers_notes": "Notes",
+  "customers_quickLinks": "Quick links",
+  "customers_openOrders": "Orders",
+  "customers_openInvoices": "Invoices",
+  "customers_openStatement": "Statement",
+  "customers_mergedNote": "This account was merged into another one.",
+  "customers_typeWholesale": "Wholesale",
+  "customers_typeRetail": "Retail",
+  "customers_typeWalkIn": "Walk-in",
+  "customers_statusPending": "Pending approval",
+  "customers_statusActive": "Active",
+  "customers_statusBlocked": "Blocked",
+  "customers_statusMerged": "Merged",
   "dashboard_title": "Dashboard",
   "@dashboard_title": {
     "description": "Heading of the live dashboard section on the staff home."

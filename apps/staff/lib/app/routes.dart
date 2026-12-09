@@ -13,7 +13,14 @@ abstract final class AppRoutes {
   static const otp = '/otp';
 
   static const home = '/home';
+
+  /// The sales branch opens on the customers list (S2.1); orders and invoices
+  /// join it as their screens land.
   static const sales = '/sales';
+  static const customerDetail = '/sales/customers';
+
+  /// One customer's snapshot (S2.1).
+  static String customer(String customerId) => '$customerDetail/$customerId';
   static const inventory = '/inventory';
   static const production = '/production';
   static const more = '/more';
@@ -47,6 +54,7 @@ abstract final class AppRoutes {
   static const Set<String> signedInOnly = {
     home,
     sales,
+    customerDetail,
     inventory,
     production,
     more,

@@ -1107,6 +1107,174 @@ abstract class AppLocalizations {
   /// **'الخادم'**
   String get staff_home_origin;
 
+  /// Title of the customers list in the sales module.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملاء'**
+  String get customers_title;
+
+  /// Placeholder of the customers list search field.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو الرمز أو الهاتف'**
+  String get customers_searchHint;
+
+  /// Empty state title of the customers list.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد عملاء'**
+  String get customers_empty;
+
+  /// Empty state explanation of the customers list.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر البحث أو الفلاتر، أو أضف عميلاً جديداً.'**
+  String get customers_emptyBody;
+
+  /// Title of the customer detail while it is loading.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقة العميل'**
+  String get customers_detailTitle;
+
+  /// Customer label: the account code.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز'**
+  String get customers_code;
+
+  /// Customer label: the account kind.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get customers_type;
+
+  /// Customer label: the named contact person.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهة الاتصال'**
+  String get customers_contact;
+
+  /// Customer label: the phone number.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهاتف'**
+  String get customers_phone;
+
+  /// Customer label: the email address.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد'**
+  String get customers_email;
+
+  /// Customer label: the city.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدينة'**
+  String get customers_city;
+
+  /// Customer label: the credit limit in the base currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'سقف الدين'**
+  String get customers_creditLimit;
+
+  /// Customer label: the payment terms.
+  ///
+  /// In ar, this message translates to:
+  /// **'مهلة السداد'**
+  String get customers_paymentTerms;
+
+  /// Payment terms in days.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days} يوم'**
+  String customers_paymentTermsDays(int days);
+
+  /// Customer label: the tax number.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم الضريبي'**
+  String get customers_taxNumber;
+
+  /// Customer label: free-text notes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات'**
+  String get customers_notes;
+
+  /// Heading of the customer detail's quick links.
+  ///
+  /// In ar, this message translates to:
+  /// **'روابط سريعة'**
+  String get customers_quickLinks;
+
+  /// Quick link: the customer's orders.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get customers_openOrders;
+
+  /// Quick link: the customer's invoices.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير'**
+  String get customers_openInvoices;
+
+  /// Quick link: the customer's statement.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الحساب'**
+  String get customers_openStatement;
+
+  /// Shown on a customer that was merged into another record.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحساب مدموج في حساب آخر.'**
+  String get customers_mergedNote;
+
+  /// Customer type: wholesale.
+  ///
+  /// In ar, this message translates to:
+  /// **'جملة'**
+  String get customers_typeWholesale;
+
+  /// Customer type: retail.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفرق'**
+  String get customers_typeRetail;
+
+  /// Customer type: walk-in.
+  ///
+  /// In ar, this message translates to:
+  /// **'زائر'**
+  String get customers_typeWalkIn;
+
+  /// Customer status: pending approval.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار الموافقة'**
+  String get customers_statusPending;
+
+  /// Customer status: active.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get customers_statusActive;
+
+  /// Customer status: blocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوف'**
+  String get customers_statusBlocked;
+
+  /// Customer status: merged into another record.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدموج'**
+  String get customers_statusMerged;
+
   /// Heading of the live dashboard section on the staff home.
   ///
   /// In ar, this message translates to:
