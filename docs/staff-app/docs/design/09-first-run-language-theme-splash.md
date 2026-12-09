@@ -2,8 +2,7 @@
 
 **Status:** decided with customer C1.6 (2026-12-08); adopted by the staff app
 (2026-12-09): preferences, splash, onboarding, settings, email-OTP sign-in and
-the permission-driven shell. Staff screen goldens and the iOS privacy blur
-remain open.
+the permission-driven shell. Staff screen goldens remain open.
 **Source of truth for the customer app:** `apps/customer/lib/features/preferences/`
 and `apps/customer/test/first_run_test.dart`. **Shared widgets/assets:**
 `packages/design_system` and `packages/l10n`.
