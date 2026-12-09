@@ -202,14 +202,6 @@
   "@welcome_create_account": {
     "description": "Secondary action on the welcome screen for new customers."
   },
-  "language_title": "اختر لغتك",
-  "@language_title": {
-    "description": "Headline of the first-run language chooser."
-  },
-  "language_body": "العربية هي اللغة الافتراضية. يمكنك تغييرها لاحقاً من حسابي.",
-  "@language_body": {
-    "description": "Explanation under the language chooser's headline."
-  },
   "language_name_ar": "العربية",
   "@language_name_ar": {
     "description": "The Arabic language, named in its own script."
@@ -218,21 +210,57 @@
   "@language_name_en": {
     "description": "The English language, named in its own script."
   },
-  "language_numerals": "شكل الأرقام",
-  "@language_numerals": {
-    "description": "Label of the numeral-style choice on the language screen."
+  "onboarding_page_of": "الصفحة {current} من {total}",
+  "@onboarding_page_of": {
+    "description": "Position of the current onboarding page, read by a screen reader.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
-  "language_numerals_western": "123",
-  "@language_numerals_western": {
-    "description": "Sample of Western digits; the setting is explained by the label above."
+  "onboarding_skip": "تخطي",
+  "@onboarding_skip": {
+    "description": "Skips the first-run introduction and opens Welcome."
   },
-  "language_numerals_eastern": "١٢٣",
-  "@language_numerals_eastern": {
-    "description": "Sample of Eastern Arabic-Indic digits."
+  "onboarding_next": "التالي",
+  "@onboarding_next": {
+    "description": "Moves to the next onboarding page."
   },
-  "language_continue": "متابعة",
-  "@language_continue": {
-    "description": "Saves the language and numeral choice and opens Welcome."
+  "onboarding_start": "ابدأ الآن",
+  "@onboarding_start": {
+    "description": "Completes the first-run introduction and opens Welcome."
+  },
+  "onboarding_catalogue_title": "أسعار المصنع في متناول يدك",
+  "@onboarding_catalogue_title": {
+    "description": "First onboarding page title: the customer's own priced catalogue."
+  },
+  "onboarding_catalogue_body": "اطّلع على الأصناف والأسعار المخصّصة لحسابك، مع توافر يحدّثه المصنع.",
+  "@onboarding_catalogue_body": {
+    "description": "First onboarding page explanation."
+  },
+  "onboarding_orders_title": "اطلب بلمسات قليلة",
+  "@onboarding_orders_title": {
+    "description": "Second onboarding page title: placing an order."
+  },
+  "onboarding_orders_body": "جهّز طلبك، اختر الاستلام أو التوصيل، وتابع كل تغيير من الطلب حتى الفاتورة.",
+  "@onboarding_orders_body": {
+    "description": "Second onboarding page explanation."
+  },
+  "onboarding_statement_title": "كل طلب ودفعة بوضوح",
+  "@onboarding_statement_title": {
+    "description": "Third onboarding page title: the account statement."
+  },
+  "onboarding_statement_body": "رصيدك الجاري وفواتيرك ودفعاتك في كشف واحد يمكنك مشاركته عند الحاجة.",
+  "@onboarding_statement_body": {
+    "description": "Third onboarding page explanation."
+  },
+  "splash_tagline": "جملة من المصنع مباشرة، على هاتفك.",
+  "@splash_tagline": {
+    "description": "One-line tagline under the brand mark on the splash screen."
   },
   "legal_terms_link": "شروط الاستخدام",
   "@legal_terms_link": {
@@ -599,5 +627,45 @@
   "account_load_failed_body": "تحقق من اتصالك ثم أعد المحاولة. إذا استمرت المشكلة تواصل مع الدعم.",
   "@account_load_failed_body": {
     "description": "Explanation and next step when GET /me fails."
+  },
+  "account_settings": "اللغة والمظهر",
+  "@account_settings": {
+    "description": "Account action that opens the language and appearance settings."
+  },
+  "settings_title": "اللغة والمظهر",
+  "@settings_title": {
+    "description": "Title of the settings screen."
+  },
+  "settings_language": "اللغة",
+  "@settings_language": {
+    "description": "Section label of the language choice."
+  },
+  "settings_language_helper": "يبدأ التطبيق بلغة جهازك، ويمكنك اختيار لغة أخرى من هنا.",
+  "@settings_language_helper": {
+    "description": "Explains that the first launch follows the device language."
+  },
+  "settings_appearance": "المظهر",
+  "@settings_appearance": {
+    "description": "Section label of the light/dark choice."
+  },
+  "settings_appearance_helper": "خيار «النظام» يتبع إعداد الفاتح أو الداكن في جهازك.",
+  "@settings_appearance_helper": {
+    "description": "Explains what the System appearance option does."
+  },
+  "settings_theme_system": "النظام",
+  "@settings_theme_system": {
+    "description": "Appearance option that follows the device."
+  },
+  "settings_theme_light": "فاتح",
+  "@settings_theme_light": {
+    "description": "Appearance option that forces the light palette."
+  },
+  "settings_theme_dark": "داكن",
+  "@settings_theme_dark": {
+    "description": "Appearance option that forces the dark palette."
+  },
+  "settings_numbers_note": "تُعرض الأرقام دائمًا بالأرقام اللاتينية (0-9) في كل اللغات.",
+  "@settings_numbers_note": {
+    "description": "States the fixed digit rule; there is no digit setting."
   }
 }

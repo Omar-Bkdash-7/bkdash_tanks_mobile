@@ -3,9 +3,11 @@ import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/diagnostics.dart';
 import '../../../app/providers.dart';
+import '../../../app/routes.dart';
 import '../application/session_cleanup.dart';
 import 'sign_out_dialog.dart';
 
@@ -64,6 +66,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               ),
             ),
           const SizedBox(height: BkdSpacing.md),
+          BkdButton(
+            key: const Key('account_settings'),
+            label: l10n.account_settings,
+            icon: Icons.tune,
+            variant: BkdButtonVariant.secondary,
+            expand: true,
+            onPressed: () => context.push(AppRoutes.settings),
+          ),
+          const SizedBox(height: BkdSpacing.sm),
           BkdButton(
             label: l10n.account_diagnostics,
             icon: Icons.bug_report_outlined,

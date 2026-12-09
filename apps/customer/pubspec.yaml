@@ -27,8 +27,8 @@ dependencies:
     path: ../../packages/api_client
   bkdash_observability:
     path: ../../packages/observability
-  # C1.1: the language and numeral choice survive a restart; design/03 puts
-  # both in the device's plain preferences, not the keystore.
+  # C1.1/C1.6: language, theme and the onboarding flag survive a restart;
+  # design/03 puts them in the device's plain preferences, not the keystore.
   shared_preferences: ^2.5.3
   # C1.1: a legal page opens in the browser, never inside an in-app view the
   # app would then have to secure and keep current.

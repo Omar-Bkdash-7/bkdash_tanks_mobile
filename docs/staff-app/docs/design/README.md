@@ -9,4 +9,5 @@
 | `06-hr.md` | Workers, attendance, wage adjustments, payroll |
 | `07-finance-reports.md` | Accounts, expenses, transfers, FX, reports, dashboard |
 | `08-admin-ux-patterns.md` | User admin and the document UX patterns used everywhere |
+| `09-first-run-language-theme-splash.md` | Device-language default, fixed Latin digits, system/light/dark theme, shared splash, onboarding and auth illustrations |
 Platform references: `platform/docs/design/*`.

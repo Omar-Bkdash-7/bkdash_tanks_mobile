@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/misc.dart';
 
 import '../features/account/application/account_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
+import '../features/preferences/domain/app_preferences.dart';
 import 'providers.dart';
 import 'router.dart';
 
@@ -81,9 +82,15 @@ class _BkdashCustomerAppState extends ConsumerState<BkdashCustomerApp> with Widg
       onGenerateTitle: (context) => AppLocalizations.of(context).app_title,
       theme: BkdTheme.light(brand: BkdBrand.customer),
       darkTheme: BkdTheme.dark(brand: BkdBrand.customer),
-      themeMode: ThemeMode.system,
-      // Arabic is the default (ADR 007); the chooser and the Account screen
-      // change it, and the row's numerals setting changes only the formatters.
+      // The first launch follows the device; the settings screen can pin
+      // light or dark. System mode keeps following the device at runtime.
+      themeMode: switch (preferences.theme) {
+        AppTheme.system => ThemeMode.system,
+        AppTheme.light => ThemeMode.light,
+        AppTheme.dark => ThemeMode.dark,
+      },
+      // The first launch follows the device language (ADR 007); the settings
+      // screen changes it. Numerals are always Latin, whatever the language.
       locale: Locale(preferences.language.name),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: <LocalizationsDelegate<dynamic>>[

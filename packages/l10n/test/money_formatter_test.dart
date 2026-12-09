@@ -41,24 +41,19 @@ void main() {
     });
 
     test('wraps the number in an LTR isolate by default, so -1,500 cannot flip', () {
-      final rtl = MoneyFormatter(numerals: NumeralSystem.easternArabic).format(usd('-1500'));
+      final rtl = isolated.format(usd('-1500'));
 
       expect(rtl.startsWith(lri), isTrue, reason: 'the isolate must open the run');
       expect(rtl.endsWith(pdi), isTrue);
-      expect(stripBidiMarks(rtl), '-١,٥٠٠.٠٠');
+      expect(stripBidiMarks(rtl), '-1,500.00');
       // Without the isolate the same string is what a naive formatter produces.
       expect(isolated.format(usd('1500')), '\u20661,500.00\u2069');
     });
 
-    test('eastern digits are an explicit setting, applied after grouping', () {
-      const formatter = MoneyFormatter(
-        numerals: NumeralSystem.easternArabic,
-        groupingSeparator: '٬',
-        isolateNumbers: false,
-      );
-
-      expect(formatter.format(usd('1250.5')), '١٬٢٥٠.٥٠');
-      expect(formatter.format(syp('1500000')), '١٬٥٠٠٬٠٠٠');
+    test('digits are Latin in every language; there is no digit setting', () {
+      // Arabic strings do not change the number: an Arabic screen shows
+      // 1,250.50, never the Eastern Arabic row.
+      expect(plain.format(usd('1250.5')), '1,250.50');
     });
 
     test('the separators are the formatter settings, not the platform locale', () {
@@ -95,13 +90,6 @@ void main() {
       const arabic = MoneyFormatter(isolateNumbers: false);
       expect(arabic.formatPercent(Decimal.parse('0.15'), symbol: '٪'), '15.00 ٪');
     });
-  });
-
-  test('a field typed in Eastern digits can be turned back into ASCII', () {
-    // The keypad may produce ٠١٢; the parser and the API only accept 012.
-    expect(NumeralSystem.easternArabic.toWestern('١٢٣٤'), '1234');
-    expect(NumeralSystem.western.toWestern('1234'), '1234');
-    expect(NumeralSystem.easternArabic.apply(''), '');
   });
 
   test('the API string and the display string are different by design', () {

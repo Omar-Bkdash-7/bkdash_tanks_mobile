@@ -22,4 +22,4 @@ Currency picker (base/secondary) · `fxRate` (prefilled, editable only if allowe
 Search bar (debounced 350 ms), filter chips, offset paging, empty/error/forbidden states, pull-to-refresh, skeleton rows; fixed row heights where possible.
 
 ## Settings
-Language, numerals, app lock timeout, sessions/logout, diagnostics (support code), about/version, update prompt.
+Language, appearance (System/Light/Dark), app lock timeout, sessions/logout, diagnostics (support code), about/version, update prompt. Numbers have no setting: every formatter uses Latin digits — see [`09`](09-first-run-language-theme-splash.md).

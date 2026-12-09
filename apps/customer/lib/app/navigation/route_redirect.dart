@@ -9,7 +9,7 @@ enum RouteStage {
   booting,
   startupFailed,
   updateRequired,
-  chooseLanguage,
+  onboarding,
   signedOut,
   sessionLost,
   accountLoading,
@@ -39,13 +39,13 @@ String? redirectFor({
       return _carry(AppRoutes.startupError, location, intended, carried);
     case RouteStage.updateRequired:
       return _carry(AppRoutes.update, location, intended, carried);
-    case RouteStage.chooseLanguage:
-      if (location == AppRoutes.language) return null;
-      return AppRoutes.withFrom(AppRoutes.language, intended);
+    case RouteStage.onboarding:
+      if (location == AppRoutes.onboarding) return null;
+      return AppRoutes.withFrom(AppRoutes.onboarding, intended);
     case RouteStage.signedOut:
-      // The choice is made: the chooser is behind the user even if it is still
-      // the location a back gesture restored.
-      if (location == AppRoutes.language) {
+      // The first run is done: onboarding is behind the user even if it is
+      // still the location a back gesture restored.
+      if (location == AppRoutes.onboarding) {
         return AppRoutes.withFrom(AppRoutes.welcome, intended);
       }
       if (AppRoutes.public.contains(location)) return null;

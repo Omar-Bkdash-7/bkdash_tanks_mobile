@@ -97,7 +97,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Icon(Icons.mark_email_read_outlined, size: 44, color: theme.colorScheme.primary),
+                  BkdIllustrationView(illustration: BkdIllustration.authOtp, height: 140),
                   const SizedBox(height: BkdSpacing.md),
                   Text(
                     l10n.auth_otp_for_email(_email),

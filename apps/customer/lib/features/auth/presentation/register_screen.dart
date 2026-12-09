@@ -86,6 +86,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
+                      BkdIllustrationView(illustration: BkdIllustration.authRegister, height: 140),
+                      const SizedBox(height: BkdSpacing.md),
                       Text(
                         l10n.auth_register_intro,
                         style: theme.textTheme.bodyMedium?.copyWith(

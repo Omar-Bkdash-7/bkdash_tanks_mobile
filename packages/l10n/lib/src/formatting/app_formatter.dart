@@ -5,7 +5,6 @@ import '../l10n/app_localizations.dart';
 import 'date_formatter.dart';
 import 'factory_zone.dart';
 import 'money_formatter.dart';
-import 'numeral_system.dart';
 
 /// The one object a screen formats everything with.
 ///
@@ -21,20 +20,17 @@ final class AppFormatter {
   AppFormatter({
     required this.scale,
     required this.zone,
-    this.numerals = NumeralSystem.western,
     this.isolateNumbers = true,
     this.groupingSeparator = ',',
     this.decimalSeparator = '.',
     this.dateSeparator = '/',
     this.timeSeparator = ':',
   }) : _money = MoneyFormatter(
-         numerals: numerals,
          groupingSeparator: groupingSeparator,
          decimalSeparator: decimalSeparator,
          isolateNumbers: isolateNumbers,
        ),
        _dates = DateFormatter(
-         numerals: numerals,
          dateSeparator: dateSeparator,
          timeSeparator: timeSeparator,
          isolateNumbers: isolateNumbers,
@@ -46,7 +42,6 @@ final class AppFormatter {
   /// The factory's offset, so a timestamp is shown on the business clock.
   final FactoryZone zone;
 
-  final NumeralSystem numerals;
   final bool isolateNumbers;
   final String groupingSeparator;
   final String decimalSeparator;
@@ -55,19 +50,6 @@ final class AppFormatter {
 
   final MoneyFormatter _money;
   final DateFormatter _dates;
-
-  /// The same formatter with another digit setting — what the user's setting
-  /// changes, without rebuilding separators or the zone.
-  AppFormatter withNumerals(NumeralSystem numerals) => AppFormatter(
-    scale: scale,
-    zone: zone,
-    numerals: numerals,
-    isolateNumbers: isolateNumbers,
-    groupingSeparator: groupingSeparator,
-    decimalSeparator: decimalSeparator,
-    dateSeparator: dateSeparator,
-    timeSeparator: timeSeparator,
-  );
 
   /// `1,250.50` at the currency's scale.
   String money(Money amount) => _money.format(amount);
