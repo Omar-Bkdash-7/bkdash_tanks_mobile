@@ -21,6 +21,8 @@ dependencies:
   flutter_riverpod: 3.5.0
   bkdash_observability:
     path: ../../packages/observability
+  # C1.6 / S0.1: language, theme and the onboarding flag survive a restart.
+  shared_preferences: ^2.5.3
   # P0.7: the app owns Firebase initialisation (Crashlytics) and the staff
   # notification channel. `firebase_messaging` 17 tracks `firebase_core` 5.
   firebase_core: ^5.2.0
