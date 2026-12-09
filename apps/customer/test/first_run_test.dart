@@ -1,6 +1,6 @@
 import 'package:bkdash_customer/app/providers.dart';
+import 'package:bkdash_customer/features/preferences/application/preferences_controller.dart';
 import 'package:bkdash_customer/features/preferences/domain/app_preferences.dart';
-import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,70 +9,84 @@ import 'package:go_router/go_router.dart';
 import 'support/app_harness.dart';
 import 'support/memory_preferences_store.dart';
 
+/// The first run as C1.6 defines it: the device language applies at once, the
+/// onboarding explains the app, and the completion is the only thing asked of
+/// the user. There is no language question and no digit question.
 void main() {
-  testWidgets('a first launch chooses language and numerals before Welcome', (tester) async {
-    final app = await pumpCustomer(tester, storedPreferences: null);
-
-    expect(find.text('اختر لغتك'), findsOneWidget);
-    expect(find.text('Order from the factory'), findsNothing);
-
-    await tester.tap(find.text('English'));
-    await tester.tap(find.text('١٢٣'));
-    await tester.tap(find.text('متابعة'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Order from the factory'), findsOneWidget);
-    expect(
-      Directionality.of(tester.element(find.text('Order from the factory'))),
-      TextDirection.ltr,
+  testWidgets('a first launch follows the device language into onboarding', (tester) async {
+    await pumpCustomer(
+      tester,
+      storedPreferences: null,
+      overrides: <Override>[deviceLanguageProvider.overrideWithValue(AppLanguage.ar)],
     );
+
+    expect(find.text('أسعار المصنع في متناول يدك'), findsOneWidget);
     expect(
-      app.preferences,
-      isA<MemoryPreferencesStore>().having(
-        (store) => store.stored,
-        'stored',
-        const AppPreferences.chosen(
-          language: AppLanguage.en,
-          numerals: NumeralSystem.easternArabic,
-        ),
-      ),
+      Directionality.of(tester.element(find.text('أسعار المصنع في متناول يدك'))),
+      TextDirection.rtl,
+    );
+    expect(find.text('Order from the factory'), findsNothing);
+  });
+
+  testWidgets('an English device gets the English onboarding', (tester) async {
+    await pumpCustomer(
+      tester,
+      storedPreferences: null,
+      overrides: <Override>[deviceLanguageProvider.overrideWithValue(AppLanguage.en)],
+    );
+
+    expect(find.text('Factory prices, your catalogue'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.text('Factory prices, your catalogue'))),
+      TextDirection.ltr,
     );
   });
 
-  testWidgets('a returning user never sees the chooser', (tester) async {
+  testWidgets('skipping persists the flag and lands on Welcome', (tester) async {
+    final app = await pumpCustomer(tester, storedPreferences: null);
+
+    await tester.tap(find.byKey(const Key('onboarding_skip')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Order from the factory'), findsOneWidget);
+    expect((app.preferences as MemoryPreferencesStore).stored?.onboardingSeen, isTrue);
+  });
+
+  testWidgets('the last page starts the app', (tester) async {
+    await pumpCustomer(tester, storedPreferences: null);
+
+    for (var page = 0; page < 3; page++) {
+      await tester.tap(find.byKey(const Key('onboarding_next')));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('Order from the factory'), findsOneWidget);
+  });
+
+  testWidgets('a returning user never sees onboarding', (tester) async {
     await pumpCustomer(
       tester,
       storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
     );
 
     expect(find.text('Order from the factory'), findsOneWidget);
-    expect(find.text('Choose your language'), findsNothing);
-    expect(
-      Directionality.of(tester.element(find.text('Order from the factory'))),
-      TextDirection.ltr,
-    );
+    expect(find.byKey(const Key('onboarding_skip')), findsNothing);
   });
 
-  testWidgets('a deep link survives the first-run chooser', (tester) async {
+  testWidgets('a deep link survives onboarding', (tester) async {
     await pumpCustomer(tester, storedPreferences: null);
 
-    final router = GoRouter.of(tester.element(find.text('اختر لغتك')));
+    final router = GoRouter.of(tester.element(find.byKey(const Key('onboarding_skip'))));
     router.go('/orders');
     await tester.pumpAndSettle();
 
-    expect(router.state.uri.path, '/language');
+    expect(router.state.uri.path, '/onboarding');
     expect(router.state.uri.queryParameters['from'], '/orders');
 
-    await tester.tap(find.text('متابعة'));
+    await tester.tap(find.byKey(const Key('onboarding_skip')));
     await tester.pumpAndSettle();
 
     expect(router.state.uri.path, '/welcome');
-    expect(router.state.uri.queryParameters['from'], '/orders');
-
-    await tester.tap(find.text('تسجيل الدخول'));
-    await tester.pumpAndSettle();
-
-    expect(router.state.uri.path, '/login');
     expect(router.state.uri.queryParameters['from'], '/orders');
   });
 

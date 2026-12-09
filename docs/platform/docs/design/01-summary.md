@@ -21,7 +21,7 @@ Out (v1): web/desktop, offline financial writes, online payments, hardware print
 | D7 | **Dio** + OpenAPI-**generated** DTO/client + hand-written interceptors | Contract-first, no drift | Hand-written models |
 | D8 | Money = `Decimal` value objects, JSON strings, never `double` | Backend uses decimal strings | double/int minor units |
 | D9 | Secrets in `flutter_secure_storage`; reference data in Drift (SQLite) | Platform keystores | SharedPreferences for tokens |
-| D10 | ARB l10n, Arabic default, RTL-safe widgets, explicit numeral setting | Business language | Hard-coded strings |
+| D10 | ARB l10n, first launch follows the device language, RTL-safe widgets, Latin digits always | Business language | Hard-coded strings |
 | D11 | Pluggable crash reporting + logging with redaction; correlation id shown as “support code” | Support without PII | Vendor-locked SDK calls in features |
 | D12 | Config by `--dart-define-from-file` (dev/staging/prod), runtime values from `GET /v1/config` | No secrets in repo | Hard-coded URLs |
 | D13 | Backend gate (P0) before client generation | Client quality = contract quality | Generating from a partial contract |

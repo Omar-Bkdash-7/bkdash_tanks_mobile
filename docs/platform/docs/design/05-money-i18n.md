@@ -19,7 +19,7 @@ All wrap `Decimal` from the `decimal` package. No `double` anywhere in money pat
 Decimal keypad; accept both `.` and `،`/`,` as separator on input but normalise immediately; strip grouping separators; reject more decimals than the field allows *while typing*; never show scientific notation; selecting a field selects all. Amount fields display with grouping, store the canonical string.
 
 ## Display
-One `MoneyFormatter` (in `l10n`) formats `Money`, `Quantity`, `Rate`, percent, dates and times. **Numerals** are an explicit user setting (Western `0-9` default, Eastern Arabic-Indic optional) applied only by the formatter — do not rely on locale defaults, which differ by platform/ICU version. Negative amounts: minus sign + direction-safe wrapping (`LRM`/`RLM` handling) so `-1,500` does not flip in RTL.
+One `MoneyFormatter` (in `l10n`) formats `Money`, `Quantity`, `Rate`, percent, dates and times. **Digits are always Latin `0-9`, in Arabic and English alike** — there is no numeral setting and no Eastern Arabic digit row — and only the formatters render numbers: do not rely on locale defaults, which differ by platform/ICU version. Negative amounts: minus sign + direction-safe wrapping (`LRM`/`RLM` handling) so `-1,500` does not flip in RTL.
 
 ## Dates and time
 Business dates come from/are shown in the factory timezone (`config.timezone`); `BusinessDate` is a date-only value type; “today” = server `serverTime` in factory tz (offset-corrected), never device date. Timestamps display in factory tz with 24 h clock, relative time only for < 24 h.

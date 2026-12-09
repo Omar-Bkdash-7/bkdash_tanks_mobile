@@ -13,6 +13,5 @@ export 'src/formatting/bidi.dart';
 export 'src/formatting/date_formatter.dart';
 export 'src/formatting/factory_zone.dart';
 export 'src/formatting/money_formatter.dart';
-export 'src/formatting/numeral_system.dart';
 export 'src/l10n/app_localizations.dart';
 export 'src/pseudo_locale.dart';

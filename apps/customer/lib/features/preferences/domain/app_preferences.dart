@@ -1,6 +1,4 @@
-import 'package:bkdash_l10n/bkdash_l10n.dart';
-
-/// The two UI languages the customer app ships (ADR 007).
+/// The two UI languages the customer app ships (ADR 007 revision).
 enum AppLanguage {
   ar,
   en;
@@ -12,81 +10,107 @@ enum AppLanguage {
     'en' => AppLanguage.en,
     _ => null,
   };
+
+  /// The language a device asks for, narrowed to the two this build ships.
+  ///
+  /// The device language is the first-launch default: an Arabic phone starts
+  /// in Arabic, every other phone starts in English. The value is persisted
+  /// once the first run completes, so a later device change cannot switch the
+  /// UI under the user; the settings screen changes it explicitly.
+  static AppLanguage fromDevice(String languageCode) =>
+      languageCode.toLowerCase() == 'ar' ? AppLanguage.ar : AppLanguage.en;
 }
 
-/// The device's language and numeral choice, as design/03's prefs row holds it.
+/// How the app picks light or dark colours.
 ///
-/// The two are independent on purpose: ADR 007 keeps the digits an explicit
-/// setting, so an English reader may still prefer Eastern Arabic numerals and
-/// an Arabic reader may prefer Western ones.
+/// [system] is the first-launch default and follows the device; [light] and
+/// [dark] are the explicit overrides offered by the settings screen. The value
+/// is a preference, not a style: [BkdTheme] already ships both palettes.
+enum AppTheme {
+  system,
+  light,
+  dark;
+
+  /// The stored code, or null when the record names a mode this build does
+  /// not know.
+  static AppTheme? fromCode(String? code) => switch (code) {
+    'system' => AppTheme.system,
+    'light' => AppTheme.light,
+    'dark' => AppTheme.dark,
+    _ => null,
+  };
+}
+
+/// The device preferences design/03 keeps in plain storage.
+///
+/// [language] is the UI language, [theme] the light/dark choice and
+/// [onboardingSeen] the first-run flag the router reads. Numerals are not a
+/// preference: every formatter uses Latin digits (`0-9`) in every language.
 final class AppPreferences {
-  const AppPreferences({
-    required this.language,
-    required this.numerals,
-    required this.languageChosen,
-  });
+  const AppPreferences({required this.language, required this.theme, required this.onboardingSeen});
 
-  /// The first launch: Arabic, Western digits, and the chooser still due.
-  const AppPreferences.firstRun()
-    : language = AppLanguage.ar,
-      numerals = NumeralSystem.western,
-      languageChosen = false;
+  /// A first launch: the device language, the device theme and onboarding
+  /// still due.
+  const AppPreferences.firstRun({required this.language})
+    : theme = AppTheme.system,
+      onboardingSeen = false;
 
-  /// A stored or test-built pair; the chooser is behind the user.
+  /// A stored or test-built record; the first run is behind the user.
   const AppPreferences.chosen({
     this.language = AppLanguage.ar,
-    this.numerals = NumeralSystem.western,
-  }) : languageChosen = true;
+    this.theme = AppTheme.system,
+    this.onboardingSeen = true,
+  });
 
-  /// Reads one stored record. An unknown language falls back to Arabic rather
-  /// than re-showing the chooser: the record proves the user already chose.
+  /// Reads one stored record.
+  ///
+  /// A record without [onboardingSeen] predates C1.6; it was written by the
+  /// old language chooser, so the user has already completed a first run and
+  /// must not be shown onboarding again. An unknown language or theme falls
+  /// back to the documented default without re-showing onboarding: the record
+  /// proves the first run is done.
   factory AppPreferences.fromJson(Map<String, Object?> json) {
     return AppPreferences(
-      language: AppLanguage.fromCode(json['language'] as String?) ?? AppLanguage.ar,
-      numerals: _numerals(json['numerals'] as String?),
-      languageChosen: true,
+      language: AppLanguage.fromCode(json['language'] as String?) ?? AppLanguage.en,
+      theme: AppTheme.fromCode(json['theme'] as String?) ?? AppTheme.system,
+      onboardingSeen: json['onboardingSeen'] as bool? ?? true,
     );
   }
 
   final AppLanguage language;
-  final NumeralSystem numerals;
 
-  /// Whether the first-run chooser was completed. Until it is, the router
-  /// sends a signed-out launch to `/language`.
-  final bool languageChosen;
+  /// The light/dark choice; [AppTheme.system] follows the device.
+  final AppTheme theme;
 
-  /// The same preferences with a new choice. A choice is what marks the chooser
-  /// done, so the result is always `languageChosen`.
-  AppPreferences copyWith({AppLanguage? language, NumeralSystem? numerals}) {
+  /// Whether the first-run onboarding was completed or skipped.
+  final bool onboardingSeen;
+
+  /// The same preferences with a new language, theme or onboarding state.
+  AppPreferences copyWith({AppLanguage? language, AppTheme? theme, bool? onboardingSeen}) {
     return AppPreferences(
       language: language ?? this.language,
-      numerals: numerals ?? this.numerals,
-      languageChosen: true,
+      theme: theme ?? this.theme,
+      onboardingSeen: onboardingSeen ?? this.onboardingSeen,
     );
   }
 
   Map<String, Object?> toJson() => <String, Object?>{
     'language': language.name,
-    'numerals': numerals.name,
-  };
-
-  static NumeralSystem _numerals(String? raw) => switch (raw) {
-    'easternArabic' => NumeralSystem.easternArabic,
-    // A missing or newer value keeps the documented default.
-    _ => NumeralSystem.western,
+    'theme': theme.name,
+    'onboardingSeen': onboardingSeen,
   };
 
   @override
   bool operator ==(Object other) =>
       other is AppPreferences &&
       other.language == language &&
-      other.numerals == numerals &&
-      other.languageChosen == languageChosen;
+      other.theme == theme &&
+      other.onboardingSeen == onboardingSeen;
 
   @override
-  int get hashCode => Object.hash(language, numerals, languageChosen);
+  int get hashCode => Object.hash(language, theme, onboardingSeen);
 
   @override
   String toString() =>
-      'AppPreferences(${language.name}, ${numerals.name}, chosen: $languageChosen)';
+      'AppPreferences(${language.name}, ${theme.name}, onboarding: $onboardingSeen)';
 }

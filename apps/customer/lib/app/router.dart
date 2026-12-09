@@ -18,9 +18,10 @@ import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/otp_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
 import '../features/catalogue/presentation/catalogue_screen.dart';
+import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/orders/presentation/orders_screen.dart';
 import '../features/preferences/application/preferences_controller.dart';
-import '../features/preferences/presentation/language_screen.dart';
+import '../features/preferences/presentation/settings_screen.dart';
 import '../features/startup/presentation/splash_screen.dart';
 import '../features/startup/presentation/startup_error_screen.dart';
 import '../features/startup/presentation/update_required_screen.dart';
@@ -65,8 +66,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const StartupErrorScreen(),
       ),
       GoRoute(path: AppRoutes.update, builder: (context, state) => const UpdateRequiredScreen()),
+      GoRoute(path: AppRoutes.onboarding, builder: (context, state) => const OnboardingScreen()),
       GoRoute(path: AppRoutes.welcome, builder: (context, state) => const WelcomeScreen()),
-      GoRoute(path: AppRoutes.language, builder: (context, state) => const LanguageScreen()),
       GoRoute(path: AppRoutes.login, builder: (context, state) => const LoginScreen()),
       GoRoute(path: AppRoutes.register, builder: (context, state) => const RegisterScreen()),
       GoRoute(path: AppRoutes.otp, builder: (context, state) => const OtpScreen()),
@@ -77,6 +78,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.accountError,
         builder: (context, state) => const AccountErrorScreen(),
       ),
+      GoRoute(path: AppRoutes.settings, builder: (context, state) => const SettingsScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),
         branches: <StatefulShellBranch>[
@@ -133,10 +135,11 @@ RouteStage _stage(Ref ref) {
   final session = ref.read(sessionStateProvider);
   if (session is SessionUnknown) return RouteStage.booting;
   if (session is SessionSignedOut) {
-    // A first launch asks for the language before Welcome. A restored session
-    // never does: it already has one, and blocking it on a chooser would strand
-    // a user who cleared the app's preferences but not the keystore.
-    if (!ref.read(preferencesProvider).languageChosen) return RouteStage.chooseLanguage;
+    // A first launch introduces the app before Welcome. A restored session
+    // never does: it already has an account, and blocking it on onboarding
+    // would strand a user who cleared the app's preferences but not the
+    // keystore.
+    if (!ref.read(preferencesProvider).onboardingSeen) return RouteStage.onboarding;
     // A session that ended on the server or could not be kept has a notice;
     // that is the one signed-out case that opens Login instead of Welcome.
     return session.notice == null ? RouteStage.signedOut : RouteStage.sessionLost;

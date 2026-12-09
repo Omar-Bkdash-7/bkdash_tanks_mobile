@@ -16,7 +16,8 @@ Splash/bootstrap ─ config + min-version gate ─ session restore
 ## Screens
 | Screen | API | Key behaviours |
 |---|---|---|
-| Welcome / language | — | ar default; numerals choice; legal links from config |
+| Onboarding | — | three illustrated pages, skip/get started, shown once; device language applies |
+| Welcome | — | sign in / create account; legal links from config |
 | Register | `POST /auth/register` | email, full name, phone (E.164, +963 default), validation like backend; existing email → suggest login |
 | Login + OTP | `POST /auth/otp/request`, `/verify` | cooldown from config, attempts/lockout messages, 429 `Retry-After`, autofill |
 | Preparing | `GET /me` (P0.5) | polls with backoff (2 s → 10 s, up to ~60 s), then “taking longer than usual” + retry |
@@ -28,7 +29,7 @@ Splash/bootstrap ─ config + min-version gate ─ session restore
 | Orders | `GET /me/orders?status&search` | status chips, paging, auto-refresh while visible if any non-terminal order |
 | Order detail | `GET /me/orders/:id` | timeline, lines, totals, reject reason, human text for `reservationStatus`, Order again |
 | Statement | `GET /me/statement?currency&from&to&format` | presets (month, 30/90 days, custom), opening/closing balance, running balance, CSV share |
-| Account | `GET /auth/me` | profile, language, numerals, sessions/logout, diagnostics (support code), delete account |
+| Account | `GET /auth/me` | profile, language and appearance (light/dark), sessions/logout, diagnostics (support code), delete account |
 
 ## Order submission contract
 Send only `currency`, `deliveryMethod`, delivery fields, `requestedDeliveryDate`, `customerNote`, `lines[{itemId, quantity}]`. Never send prices, discounts, fees, tax, fx rate or internal notes. Double-tap guard + `Idempotency-Key` if the contract requires it (**confirm** in C0.2). Clear the cart only after a 201.

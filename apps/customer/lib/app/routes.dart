@@ -15,8 +15,8 @@ abstract final class AppRoutes {
   /// The code entry shared by a new registration and a returning login.
   static const otp = '/otp';
 
-  /// The first-run language and numeral chooser, before Welcome.
-  static const language = '/language';
+  /// The first-run introduction, before Welcome.
+  static const onboarding = '/onboarding';
 
   static const preparing = '/preparing';
   static const pending = '/pending';
@@ -29,6 +29,9 @@ abstract final class AppRoutes {
   static const statement = '/statement';
   static const account = '/account';
 
+  /// Language and appearance, opened from Account.
+  static const settings = '/settings';
+
   /// Locations a signed-out visitor may stay on.
   static const Set<String> public = {welcome, login, register, otp};
 
@@ -40,11 +43,11 @@ abstract final class AppRoutes {
 
   /// The signed-in shell and its branches; the only deep links that survive a
   /// login or a gate transition.
-  static const Set<String> signedInOnly = {catalogue, orders, statement, account};
+  static const Set<String> signedInOnly = {catalogue, orders, statement, account, settings};
 
   /// Every route this app defines, used to tell an unknown deep link from a
   /// destination a redirect may compute.
-  static const Set<String> known = {...startup, ...public, language, ...gate, ...signedInOnly};
+  static const Set<String> known = {...startup, ...public, onboarding, ...gate, ...signedInOnly};
 
   /// A target a redirect may carry through Welcome or a gate, or null.
   ///

@@ -3,19 +3,16 @@ import 'package:bkdash_core/bkdash_core.dart';
 import '../l10n/app_localizations.dart';
 import 'bidi.dart';
 import 'factory_zone.dart';
-import 'numeral_system.dart';
 
 /// Dates and times as the screens show them: factory zone, 24-hour clock,
-/// explicit numerals, relative only under 24 hours (`design/05`).
+/// Latin digits, relative only under 24 hours (`design/05`).
 final class DateFormatter {
   const DateFormatter({
-    this.numerals = NumeralSystem.western,
     this.dateSeparator = '/',
     this.timeSeparator = ':',
     this.isolateNumbers = true,
   });
 
-  final NumeralSystem numerals;
   final String dateSeparator;
   final String timeSeparator;
   final bool isolateNumbers;
@@ -24,7 +21,7 @@ final class DateFormatter {
   /// because that is what the paper documents look like.
   String businessDate(BusinessDate date) {
     final text = '${_two(date.day)}$dateSeparator${_two(date.month)}$dateSeparator${date.year}';
-    return _wrap(numerals.apply(text));
+    return _wrap(text);
   }
 
   /// `dd/MM/yyyy HH:mm` of an instant already converted with
@@ -36,7 +33,7 @@ final class DateFormatter {
         '${factoryWallClock.year} '
         '${_two(factoryWallClock.hour)}$timeSeparator'
         '${_two(factoryWallClock.minute)}';
-    return _wrap(numerals.apply(text));
+    return _wrap(text);
   }
 
   /// `hh:mm:ss` — for logs and audit rows, where the date is already known.
@@ -45,7 +42,7 @@ final class DateFormatter {
         '${_two(factoryWallClock.hour)}$timeSeparator'
         '${_two(factoryWallClock.minute)}$timeSeparator'
         '${_two(factoryWallClock.second)}';
-    return _wrap(numerals.apply(text));
+    return _wrap(text);
   }
 
   /// Relative time for anything under 24 hours, the business date after that.
