@@ -2,7 +2,17 @@ import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../tokens/bkd_tokens.dart';
+import 'search_bar.dart';
 import 'states.dart';
+
+/// One toggleable filter chip of a [BkdPagedList].
+@immutable
+final class BkdFilterOption {
+  const BkdFilterOption({required this.id, required this.label});
+
+  final String id;
+  final String label;
+}
 
 /// A paged list with a footer loader, an explicit load-more action and
 /// pull-to-refresh.
@@ -11,6 +21,11 @@ import 'states.dart';
 /// the next page when the user nears the end. The internal latch means one
 /// scroll gesture cannot fire the same request several times before the
 /// screen's `loadingMore` flag reaches the next build.
+///
+/// The list rules of design/08 live here: a search field that waits 350 ms,
+/// filter chips, skeleton rows for the first page, and the error/forbidden
+/// states. The caller still owns the query, the selected filters and the
+/// request; the widget only turns taps into callbacks.
 class BkdPagedList<T> extends StatefulWidget {
   const BkdPagedList({
     super.key,
@@ -26,6 +41,18 @@ class BkdPagedList<T> extends StatefulWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: BkdSpacing.md),
     this.separator,
     this.controller,
+    this.searchController,
+    this.searchHint,
+    this.onSearchChanged,
+    this.filters = const <BkdFilterOption>[],
+    this.selectedFilters = const <String>{},
+    this.onFiltersChanged,
+    this.loadingFirstPage = false,
+    this.skeletonRows = 6,
+    this.errorMessage,
+    this.onRetryError,
+    this.forbidden = false,
+    this.forbiddenMessage,
   });
 
   final List<T> items;
@@ -40,6 +67,28 @@ class BkdPagedList<T> extends StatefulWidget {
   final EdgeInsetsGeometry padding;
   final Widget? separator;
   final ScrollController? controller;
+
+  /// When present, a search field is rendered above the list.
+  final TextEditingController? searchController;
+  final String? searchHint;
+  final ValueChanged<String>? onSearchChanged;
+
+  /// The available filter chips and the selected ids.
+  final List<BkdFilterOption> filters;
+  final Set<String> selectedFilters;
+  final ValueChanged<Set<String>>? onFiltersChanged;
+
+  /// First page in flight: render [BkdSkeletonList] instead of the empty state.
+  final bool loadingFirstPage;
+  final int skeletonRows;
+
+  /// A failed first page, rendered with the shared error state.
+  final String? errorMessage;
+  final VoidCallback? onRetryError;
+
+  /// A 403 on the list, rendered with the shared forbidden state.
+  final bool forbidden;
+  final String? forbiddenMessage;
 
   @override
   State<BkdPagedList<T>> createState() => _BkdPagedListState<T>();
@@ -74,9 +123,26 @@ class _BkdPagedListState<T> extends State<BkdPagedList<T>> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final bool hasToolbar =
+        widget.onSearchChanged != null ||
+        (widget.filters.isNotEmpty && widget.onFiltersChanged != null);
 
-    if (widget.items.isEmpty) {
-      return widget.empty ??
+    final Widget body;
+    if (widget.loadingFirstPage) {
+      body = BkdSkeletonList(itemCount: widget.skeletonRows, padding: widget.padding);
+    } else if (widget.forbidden) {
+      body = SingleChildScrollView(
+        padding: widget.padding,
+        child: BkdForbiddenState(message: widget.forbiddenMessage),
+      );
+    } else if (widget.errorMessage != null) {
+      body = SingleChildScrollView(
+        padding: widget.padding,
+        child: BkdErrorState(message: widget.errorMessage, onRetry: widget.onRetryError),
+      );
+    } else if (widget.items.isEmpty) {
+      body =
+          widget.empty ??
           BkdEmptyState(
             actionLabel: widget.onRefresh == null ? null : l10n.common_actionRetry,
             onAction: widget.onRefresh == null
@@ -85,31 +151,95 @@ class _BkdPagedListState<T> extends State<BkdPagedList<T>> {
                     await widget.onRefresh!();
                   },
           );
+    } else {
+      final list = ListView.separated(
+        controller: widget.controller,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: widget.padding,
+        itemCount: widget.items.length + 1,
+        separatorBuilder: (context, index) => widget.separator ?? const SizedBox.shrink(),
+        itemBuilder: (context, index) {
+          if (index < widget.items.length) {
+            return widget.itemBuilder(context, widget.items[index]);
+          }
+          return _Footer(
+            hasMore: widget.hasMore,
+            loadingMore: widget.loadingMore,
+            onLoadMore: widget.onLoadMore,
+            footerError: widget.footerError,
+            onRetryLoadMore: widget.onRetryLoadMore,
+          );
+        },
+      );
+
+      body = NotificationListener<ScrollNotification>(
+        onNotification: _onScroll,
+        child: widget.onRefresh == null
+            ? list
+            : RefreshIndicator(onRefresh: widget.onRefresh!, child: list),
+      );
     }
 
-    final list = ListView.separated(
-      controller: widget.controller,
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: widget.padding,
-      itemCount: widget.items.length + 1,
-      separatorBuilder: (context, index) => widget.separator ?? const SizedBox.shrink(),
-      itemBuilder: (context, index) {
-        if (index < widget.items.length) return widget.itemBuilder(context, widget.items[index]);
-        return _Footer(
-          hasMore: widget.hasMore,
-          loadingMore: widget.loadingMore,
-          onLoadMore: widget.onLoadMore,
-          footerError: widget.footerError,
-          onRetryLoadMore: widget.onRetryLoadMore,
-        );
-      },
-    );
+    if (!hasToolbar) return body;
 
-    return NotificationListener<ScrollNotification>(
-      onNotification: _onScroll,
-      child: widget.onRefresh == null
-          ? list
-          : RefreshIndicator(onRefresh: widget.onRefresh!, child: list),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            BkdSpacing.md,
+            BkdSpacing.xs,
+            BkdSpacing.md,
+            BkdSpacing.xs,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.onSearchChanged != null)
+                BkdSearchBar(
+                  controller: widget.searchController,
+                  hintText: widget.searchHint,
+                  // design/08's list debounce, kept here so a list cannot pick
+                  // a different one.
+                  debounce: const Duration(milliseconds: 350),
+                  onChanged: widget.onSearchChanged,
+                ),
+              if (widget.filters.isNotEmpty && widget.onFiltersChanged != null) ...[
+                const SizedBox(height: BkdSpacing.xs),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final filter in widget.filters)
+                        Padding(
+                          padding: const EdgeInsets.only(right: BkdSpacing.xxs),
+                          child: FilterChip(
+                            label: Text(filter.label),
+                            selected: widget.selectedFilters.contains(filter.id),
+                            onSelected: (selected) {
+                              final next = <String>{...widget.selectedFilters};
+                              if (selected) {
+                                next.add(filter.id);
+                              } else {
+                                next.remove(filter.id);
+                              }
+                              widget.onFiltersChanged!(next);
+                            },
+                          ),
+                        ),
+                      if (widget.selectedFilters.isNotEmpty)
+                        TextButton(
+                          onPressed: () => widget.onFiltersChanged!(<String>{}),
+                          child: Text(l10n.document_clearFilters),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        Expanded(child: body),
+      ],
     );
   }
 }

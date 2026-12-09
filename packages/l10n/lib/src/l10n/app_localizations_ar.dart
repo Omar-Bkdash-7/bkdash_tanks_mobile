@@ -719,4 +719,219 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get document_processing => 'المستند قيد المعالجة…';
+
+  @override
+  String get document_processingCapped => 'لا يزال قيد المعالجة؛ يستمر فحص الحالة في الخلفية.';
+
+  @override
+  String get document_processingFailed => 'تعذّر فحص حالة المستند.';
+
+  @override
+  String get document_actionCheckNow => 'تحقّق الآن';
+
+  @override
+  String get document_lines => 'البنود';
+
+  @override
+  String get document_addLine => 'إضافة بند';
+
+  @override
+  String get document_noLines => 'لا توجد بنود بعد';
+
+  @override
+  String get document_totals => 'الإجماليات';
+
+  @override
+  String get document_conflictTitle => 'تغيّر المستند';
+
+  @override
+  String get document_conflictBody =>
+      'حفظ شخص آخر هذا المستند قبل حفظك. أعد تحميل نسخة الخادم ثم أعد تطبيق التعديلات التي ما زالت تنطبق.';
+
+  @override
+  String get document_conflictChangedBy => 'غيّره';
+
+  @override
+  String get document_conflictVersion => 'إصدار الخادم';
+
+  @override
+  String get document_conflictReapply => 'إعادة التحميل مع إبقاء تعديلاتي';
+
+  @override
+  String get document_conflictReload => 'إعادة التحميل';
+
+  @override
+  String get document_conflictKeepEditing => 'متابعة التحرير';
+
+  @override
+  String get document_conflictLocalEdits => 'تعديلات يمكن إعادة تطبيقها';
+
+  @override
+  String get document_conflictDroppedEdits => 'تعديلات لم تعد تنطبق';
+
+  @override
+  String get document_moneySection => 'العملة وسعر الصرف';
+
+  @override
+  String get document_rate => 'سعر الصرف';
+
+  @override
+  String get document_rateLocked => 'سعر الصرف محدّد من الخادم.';
+
+  @override
+  String get document_baseEquivalent => 'المكافئ بالعملة الأساسية';
+
+  @override
+  String get document_deviationWarning =>
+      'السعر يختلف عن السعر الرسمي. تحقّق من المبلغ قبل التأكيد.';
+
+  @override
+  String get document_pendingTitle => 'الإرسالات المعلّقة';
+
+  @override
+  String get document_pendingEmpty => 'لا توجد إرسالات معلّقة.';
+
+  @override
+  String get document_pendingCheck => 'فحص الحالة';
+
+  @override
+  String get document_pendingRetry => 'إعادة المحاولة بالمفتاح نفسه';
+
+  @override
+  String get document_pendingDiscard => 'تجاهل';
+
+  @override
+  String get document_pendingDiscardBlocked => 'افحص الحالة قبل التجاهل.';
+
+  @override
+  String get document_pendingCreated => 'حُفظ';
+
+  @override
+  String get document_pendingKey => 'المفتاح';
+
+  @override
+  String get document_lineItem => 'الصنف';
+
+  @override
+  String get document_lineChoose => 'اختر صنفاً';
+
+  @override
+  String get document_lineSearch => 'ابحث في الأصناف';
+
+  @override
+  String get document_lineNoResults => 'لا توجد أصناف مطابقة.';
+
+  @override
+  String get document_lineQuantity => 'الكمية';
+
+  @override
+  String get document_linePrice => 'سعر الوحدة';
+
+  @override
+  String get document_lineTotal => 'إجمالي البند';
+
+  @override
+  String get document_lineRemove => 'إزالة البند';
+
+  @override
+  String get document_lineQuantityInvalid => 'الكمية تسمح بثلاث خانات عشرية كحد أقصى.';
+
+  @override
+  String get document_linePriceInvalid => 'أدخل سعراً صالحاً.';
+
+  @override
+  String get document_lineRequired => 'اختر صنفاً وأدخل الكمية والسعر.';
+
+  @override
+  String get document_currency => 'العملة';
+
+  @override
+  String get document_clearFilters => 'مسح الفلاتر';
+
+  @override
+  String get document_pendingCheckFailed => 'تعذّر فحص الحالة. حاول مرة أخرى.';
+
+  @override
+  String get document_pendingRetryFailed => 'تعذّرت إعادة إرسال الطلب. مفتاحه ما زال محفوظاً.';
+
+  @override
+  String get document_pendingDiscarded => 'تم تجاهل الإرسال.';
+
+  @override
+  String get staff_more_pendingSubtitle => 'إرسالات مالية غير محسومة';
+
+  @override
+  String get staff_more_documentKit => 'مجموعة المستندات';
+
+  @override
+  String get document_kit_title => 'مجموعة المستندات';
+
+  @override
+  String get document_kit_tabDocument => 'مستند';
+
+  @override
+  String get document_kit_tabLists => 'القوائم';
+
+  @override
+  String get document_kit_intro => 'شاشة تجريبية تجمع مكوّنات المستند.';
+
+  @override
+  String get document_kit_statusDraft => 'مسودة';
+
+  @override
+  String get document_kit_statusConfirmed => 'مؤكد';
+
+  @override
+  String get document_kit_finish => 'إنهاء المعالجة';
+
+  @override
+  String get document_kit_customer => 'العميل';
+
+  @override
+  String get document_kit_customerName => 'النور للتجارة';
+
+  @override
+  String get document_kit_itemCement => 'إسمنت ٥٠ كغ';
+
+  @override
+  String get document_kit_itemSteel => 'حديد تسليح ١٠ مم';
+
+  @override
+  String get document_kit_confirm => 'تأكيد المستند';
+
+  @override
+  String get document_kit_confirmed => 'تم التأكيد';
+
+  @override
+  String get document_kit_timeout => 'لم يستجب الخادم. المفتاح محفوظ، لذا إعادة المحاولة آمنة.';
+
+  @override
+  String get document_kit_showConflict => 'عرض تعارض الإصدار';
+
+  @override
+  String get document_kit_void => 'إلغاء المسودة';
+
+  @override
+  String get document_kit_voidReason => 'لماذا تُلغى هذه المسودة؟';
+
+  @override
+  String get document_kit_voided => 'أُلغيت المسودة.';
+
+  @override
+  String get document_kit_recent => 'المستندات الأخيرة';
+
+  @override
+  String get document_kit_search => 'ابحث في المستندات';
+
+  @override
+  String get document_kit_pendingSample => 'تأكيد INV-2026-000123';
+
+  @override
+  String get document_kit_pendingSubtitle => 'تأكيد انتهت مهلته';
+
+  @override
+  String get document_kit_total => 'الإجمالي';
 }

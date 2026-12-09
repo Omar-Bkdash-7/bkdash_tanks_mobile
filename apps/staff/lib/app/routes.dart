@@ -23,6 +23,10 @@ abstract final class AppRoutes {
   static const finance = '/more/finance';
   static const admin = '/more/admin';
 
+  /// The persisted unresolved postings and the S0.4 component sample.
+  static const pendingSubmissions = '/more/pending';
+  static const documentKit = '/more/document-kit';
+
   static const settings = '/settings';
 
   /// The signed-in explanation when a route needs a permission the account
@@ -50,6 +54,8 @@ abstract final class AppRoutes {
     hr,
     finance,
     admin,
+    pendingSubmissions,
+    documentKit,
     settings,
     notAllowed,
     wrongApp,
@@ -68,6 +74,8 @@ abstract final class AppRoutes {
     hr,
     finance,
     admin,
+    pendingSubmissions,
+    documentKit,
     settings,
   };
 

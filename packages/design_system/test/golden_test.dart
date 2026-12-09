@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
+import 'package:bkdash_money/bkdash_money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,6 +49,7 @@ void main() {
                 controls: 600,
                 data: 1180,
                 states: 1240,
+                document: 1900,
               )
             : const _Heights(
                 overview: 950,
@@ -55,6 +57,7 @@ void main() {
                 controls: 660,
                 data: 1425,
                 states: 1620,
+                document: 2450,
               );
 
         _sheetTest(
@@ -101,6 +104,15 @@ void main() {
           brightness: brightness,
           textScale: scale,
           build: (height) => _StatesSheet(height: height, scale: scale),
+        );
+        _sheetTest(
+          name: 'document',
+          suffix: suffix,
+          height: heights.document,
+          locale: locale,
+          brightness: brightness,
+          textScale: scale,
+          build: (height) => _DocumentSheet(height: height),
         );
       }
     }
@@ -149,6 +161,7 @@ final class _Heights {
     required this.controls,
     required this.data,
     required this.states,
+    required this.document,
   });
 
   final double overview;
@@ -156,6 +169,7 @@ final class _Heights {
   final double controls;
   final double data;
   final double states;
+  final double document;
 }
 
 Future<void> _pumpSheet(
@@ -1087,6 +1101,133 @@ class _LineItem extends StatelessWidget {
           BkdAmount(value: amount),
         ],
       ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The document kit: the S0.4 components laid out as one document.
+// ---------------------------------------------------------------------------
+
+class _DocumentSheet extends StatelessWidget {
+  const _DocumentSheet({required this.height});
+
+  final double height;
+
+  static final MoneyScale _scale = MoneyScale(
+    baseCurrency: 'SYP',
+    baseDecimals: 0,
+    secondaryCurrency: 'USD',
+    secondaryDecimals: 2,
+  );
+  static final Rate _rate = Rate.parse('15000');
+  static final UnitPrice _cementPrice = UnitPrice.parse('1250', 'SYP');
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final formatter = const MoneyFormatter();
+    final line = BkdDocumentLine(
+      itemId: 'cement',
+      label: l10n.document_kit_itemCement,
+      quantity: Quantity.parse('2.5'),
+      unitPrice: _cementPrice,
+    );
+    final total = formatter.format(line.total(_scale));
+
+    return _Sheet(
+      height: height,
+      title: l10n.document_kit_title,
+      children: [
+        BkdDocumentHeader(
+          number: 'INV-2026-000123',
+          title: l10n.document_kit_customerName,
+          status: BkdDocumentStatus.draft,
+          statusLabel: l10n.document_kit_statusDraft,
+          version: 4,
+        ),
+        const _Gap(),
+        BkdCurrencyStrip(
+          rates: [
+            BkdCurrencyRate(code: 'USD', label: 'SYP / USD', value: formatter.formatRate(_rate)),
+          ],
+        ),
+        const _Gap(),
+        BkdTwoCurrencySection(
+          scale: _scale,
+          currency: 'SYP',
+          total: line.total(_scale),
+          rate: _rate,
+          onChanged: (_) {},
+        ),
+        const _Gap(),
+        BkdDocumentLineEditor(
+          items: [
+            BkdLineItem(id: 'cement', label: l10n.document_kit_itemCement, unitPrice: _cementPrice),
+            BkdLineItem(
+              id: 'steel',
+              label: l10n.document_kit_itemSteel,
+              unitPrice: UnitPrice.parse('900', 'SYP'),
+            ),
+          ],
+          scale: _scale,
+          currency: 'SYP',
+          initialLine: line,
+          onChanged: (_) {},
+        ),
+        const _Gap(),
+        BkdCard(
+          child: Column(
+            children: [
+              BkdKeyValueRow(label: l10n.document_lineTotal, value: total),
+              const Divider(height: BkdSpacing.lg),
+              BkdKeyValueRow(label: l10n.document_kit_total, value: total, emphasized: true),
+            ],
+          ),
+        ),
+        const _Gap(),
+        BkdPendingSubmissionsTray(
+          items: [
+            BkdPendingSubmission(
+              id: 'one',
+              idempotencyKey: '0123456789abcdef0123456789abcdef',
+              title: l10n.document_kit_pendingSample,
+              subtitle: l10n.document_kit_pendingSubtitle,
+              amountLabel: total,
+              createdAt: DateTime.utc(2026, 12, 9, 9, 30),
+            ),
+            BkdPendingSubmission(
+              id: 'two',
+              idempotencyKey: 'fedcba9876543210fedcba9876543210',
+              title: l10n.document_kit_pendingSample,
+              subtitle: l10n.document_kit_pendingSubtitle,
+              amountLabel: total,
+              createdAt: DateTime.utc(2026, 12, 9, 9, 10),
+              verified: true,
+            ),
+          ],
+        ),
+        const _Gap(),
+        SizedBox(
+          height: 470,
+          child: BkdPagedList<String>(
+            items: const ['INV-2026-000121', 'INV-2026-000120'],
+            itemBuilder: (context, number) => BkdListTile(
+              title: number,
+              subtitle: l10n.document_kit_statusDraft,
+              trailing: const Icon(Icons.chevron_right),
+            ),
+            searchHint: l10n.document_kit_search,
+            onSearchChanged: (_) {},
+            filters: [
+              BkdFilterOption(id: 'draft', label: l10n.document_kit_statusDraft),
+              BkdFilterOption(id: 'confirmed', label: l10n.document_kit_statusConfirmed),
+            ],
+            selectedFilters: const <String>{'draft'},
+            onFiltersChanged: (_) {},
+          ),
+        ),
+      ],
     );
   }
 }
