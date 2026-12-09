@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/otp_screen.dart';
 import '../features/auth/presentation/staff_only_screen.dart';
+import '../features/document_kit/presentation/document_kit_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/navigation/domain/staff_module.dart';
 import '../features/navigation/presentation/module_placeholder_screen.dart';
@@ -16,6 +17,7 @@ import '../features/navigation/presentation/more_screen.dart';
 import '../features/navigation/presentation/not_allowed_screen.dart';
 import '../features/navigation/presentation/staff_shell.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/pending/presentation/pending_submissions_screen.dart';
 import '../features/permissions/application/permissions_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
 import '../features/preferences/presentation/settings_screen.dart';
@@ -138,6 +140,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => const SensitiveScreen(
                       child: ModulePlaceholderScreen(module: StaffModuleId.admin),
                     ),
+                  ),
+                  GoRoute(
+                    path: 'pending',
+                    builder: (context, state) =>
+                        const SensitiveScreen(child: PendingSubmissionsScreen()),
+                  ),
+                  GoRoute(
+                    path: 'document-kit',
+                    builder: (context, state) => const DocumentKitScreen(),
                   ),
                 ],
               ),

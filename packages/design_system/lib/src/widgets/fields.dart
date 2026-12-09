@@ -31,6 +31,7 @@ class BkdTextField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.autofillHints,
     this.autocorrect = true,
+    this.onTap,
     this.onChanged,
     this.onSubmitted,
     this.validator,
@@ -67,6 +68,9 @@ class BkdTextField extends StatelessWidget {
   /// off, where a search field keeps them on.
   final bool autocorrect;
 
+  /// A tap on the field, for a read-only picker that opens a sheet.
+  final VoidCallback? onTap;
+
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final FormFieldValidator<String>? validator;
@@ -95,6 +99,7 @@ class BkdTextField extends StatelessWidget {
       textCapitalization: textCapitalization,
       autofillHints: autofillHints,
       autocorrect: autocorrect,
+      onTap: onTap,
       onChanged: onChanged,
       onFieldSubmitted: onSubmitted,
       validator: validator,
@@ -141,6 +146,7 @@ class BkdNumericField extends StatelessWidget {
     this.readOnly = false,
     this.autofocus = false,
     this.focusNode,
+    this.onTap,
     this.onChanged,
     this.onSubmitted,
     this.validator,
@@ -157,6 +163,7 @@ class BkdNumericField extends StatelessWidget {
   final bool readOnly;
   final bool autofocus;
   final FocusNode? focusNode;
+  final VoidCallback? onTap;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final FormFieldValidator<String>? validator;
@@ -176,6 +183,7 @@ class BkdNumericField extends StatelessWidget {
       readOnly: readOnly,
       autofocus: autofocus,
       focusNode: focusNode,
+      onTap: onTap,
       keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
       textInputAction: TextInputAction.next,
       inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]'))],

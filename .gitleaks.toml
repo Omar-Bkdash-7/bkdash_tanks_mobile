@@ -16,6 +16,8 @@ paths = [
   '''contracts/openapi\.json$''',
   '''packages/core/test/logging_test\.dart$''',
   '''packages/testing/lib/src/fixtures/openapi_examples\.g\.dart$''',
+  '''packages/design_system/test/golden_test\.dart$''',
+  '''packages/design_system/test/pending_submissions_tray_test\.dart$''',
 ]
 
 [[rules]]

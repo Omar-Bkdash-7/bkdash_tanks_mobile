@@ -17,6 +17,10 @@ dependencies:
     path: ../../packages/design_system
   bkdash_l10n:
     path: ../../packages/l10n
+  # S0.4: the document kit computes line totals and base equivalents with the
+  # same decimal rules as the backend.
+  bkdash_money:
+    path: ../../packages/money
   # The root ProviderScope of ADR-002; S0 fills it with the auth module.
   flutter_riverpod: 3.5.0
   # ADR-002's router: the permission-driven shell of S0.2.

@@ -941,5 +941,289 @@
         "example": "7"
       }
     }
+  },
+  "document_processing": "المستند قيد المعالجة…",
+  "@document_processing": {
+    "description": "Processing banner while a document saga is running."
+  },
+  "document_processingCapped": "لا يزال قيد المعالجة؛ يستمر فحص الحالة في الخلفية.",
+  "@document_processingCapped": {
+    "description": "Processing banner after the 60 second polling cap."
+  },
+  "document_processingFailed": "تعذّر فحص حالة المستند.",
+  "@document_processingFailed": {
+    "description": "Processing banner when the status check failed."
+  },
+  "document_actionCheckNow": "تحقّق الآن",
+  "@document_actionCheckNow": {
+    "description": "Manual refresh action on the processing banner."
+  },
+  "document_lines": "البنود",
+  "@document_lines": {
+    "description": "Section title above a document's lines."
+  },
+  "document_addLine": "إضافة بند",
+  "@document_addLine": {
+    "description": "Action that appends a line to a draft."
+  },
+  "document_noLines": "لا توجد بنود بعد",
+  "@document_noLines": {
+    "description": "Placeholder when a draft has no lines."
+  },
+  "document_totals": "الإجماليات",
+  "@document_totals": {
+    "description": "Section title above a document's totals."
+  },
+  "document_conflictTitle": "تغيّر المستند",
+  "@document_conflictTitle": {
+    "description": "Title of the 409 version conflict sheet."
+  },
+  "document_conflictBody": "حفظ شخص آخر هذا المستند قبل حفظك. أعد تحميل نسخة الخادم ثم أعد تطبيق التعديلات التي ما زالت تنطبق.",
+  "@document_conflictBody": {
+    "description": "Explanation in the version conflict sheet."
+  },
+  "document_conflictChangedBy": "غيّره",
+  "@document_conflictChangedBy": {
+    "description": "Label before the name of the account that saved the newer version."
+  },
+  "document_conflictVersion": "إصدار الخادم",
+  "@document_conflictVersion": {
+    "description": "Label before the server version in the conflict sheet."
+  },
+  "document_conflictReapply": "إعادة التحميل مع إبقاء تعديلاتي",
+  "@document_conflictReapply": {
+    "description": "Reload the server version and re-apply local edits."
+  },
+  "document_conflictReload": "إعادة التحميل",
+  "@document_conflictReload": {
+    "description": "Reload the server version and drop local edits."
+  },
+  "document_conflictKeepEditing": "متابعة التحرير",
+  "@document_conflictKeepEditing": {
+    "description": "Dismiss the conflict sheet without reloading."
+  },
+  "document_conflictLocalEdits": "تعديلات يمكن إعادة تطبيقها",
+  "@document_conflictLocalEdits": {
+    "description": "Heading for local edits the conflict sheet can re-apply."
+  },
+  "document_conflictDroppedEdits": "تعديلات لم تعد تنطبق",
+  "@document_conflictDroppedEdits": {
+    "description": "Heading for local edits that conflict with the server version."
+  },
+  "document_moneySection": "العملة وسعر الصرف",
+  "@document_moneySection": {
+    "description": "Title of the two-currency section."
+  },
+  "document_rate": "سعر الصرف",
+  "@document_rate": {
+    "description": "Label of the exchange-rate field."
+  },
+  "document_rateLocked": "سعر الصرف محدّد من الخادم.",
+  "@document_rateLocked": {
+    "description": "Shown when the account may not override the exchange rate."
+  },
+  "document_baseEquivalent": "المكافئ بالعملة الأساسية",
+  "@document_baseEquivalent": {
+    "description": "Label of the base-currency equivalent total."
+  },
+  "document_deviationWarning": "السعر يختلف عن السعر الرسمي. تحقّق من المبلغ قبل التأكيد.",
+  "@document_deviationWarning": {
+    "description": "Non-blocking warning when the rate deviates from the official rate."
+  },
+  "document_pendingTitle": "الإرسالات المعلّقة",
+  "@document_pendingTitle": {
+    "description": "Title of the pending-submission tray."
+  },
+  "document_pendingEmpty": "لا توجد إرسالات معلّقة.",
+  "@document_pendingEmpty": {
+    "description": "Empty state of the pending-submission tray."
+  },
+  "document_pendingCheck": "فحص الحالة",
+  "@document_pendingCheck": {
+    "description": "Check the server status of an unresolved submission."
+  },
+  "document_pendingRetry": "إعادة المحاولة بالمفتاح نفسه",
+  "@document_pendingRetry": {
+    "description": "Retry an unresolved submission with its stored idempotency key."
+  },
+  "document_pendingDiscard": "تجاهل",
+  "@document_pendingDiscard": {
+    "description": "Remove an unresolved submission after its status was checked."
+  },
+  "document_pendingDiscardBlocked": "افحص الحالة قبل التجاهل.",
+  "@document_pendingDiscardBlocked": {
+    "description": "Explains why discard is disabled before a status check."
+  },
+  "document_pendingCreated": "حُفظ",
+  "@document_pendingCreated": {
+    "description": "Label before the time a pending submission was stored."
+  },
+  "document_pendingKey": "المفتاح",
+  "@document_pendingKey": {
+    "description": "Label before the stored idempotency key."
+  },
+  "document_lineItem": "الصنف",
+  "@document_lineItem": {
+    "description": "Label of the item field in the line editor."
+  },
+  "document_lineChoose": "اختر صنفاً",
+  "@document_lineChoose": {
+    "description": "Placeholder of the line editor's item picker."
+  },
+  "document_lineSearch": "ابحث في الأصناف",
+  "@document_lineSearch": {
+    "description": "Search field inside the item picker."
+  },
+  "document_lineNoResults": "لا توجد أصناف مطابقة.",
+  "@document_lineNoResults": {
+    "description": "Empty state of the item picker."
+  },
+  "document_lineQuantity": "الكمية",
+  "@document_lineQuantity": {
+    "description": "Label of the quantity field in the line editor."
+  },
+  "document_linePrice": "سعر الوحدة",
+  "@document_linePrice": {
+    "description": "Label of the unit price field in the line editor."
+  },
+  "document_lineTotal": "إجمالي البند",
+  "@document_lineTotal": {
+    "description": "Label of the computed line total."
+  },
+  "document_lineRemove": "إزالة البند",
+  "@document_lineRemove": {
+    "description": "Removes a line from a draft."
+  },
+  "document_lineQuantityInvalid": "الكمية تسمح بثلاث خانات عشرية كحد أقصى.",
+  "@document_lineQuantityInvalid": {
+    "description": "Validation error for a quantity with more than three decimals."
+  },
+  "document_linePriceInvalid": "أدخل سعراً صالحاً.",
+  "@document_linePriceInvalid": {
+    "description": "Validation error for an unreadable unit price."
+  },
+  "document_lineRequired": "اختر صنفاً وأدخل الكمية والسعر.",
+  "@document_lineRequired": {
+    "description": "Validation error when a line is incomplete."
+  },
+  "document_currency": "العملة",
+  "@document_currency": {
+    "description": "Label of the currency picker."
+  },
+  "document_clearFilters": "مسح الفلاتر",
+  "@document_clearFilters": {
+    "description": "Clears every selected filter chip."
+  },
+  "document_pendingCheckFailed": "تعذّر فحص الحالة. حاول مرة أخرى.",
+  "@document_pendingCheckFailed": {
+    "description": "Snackbar when a pending-submission status check fails."
+  },
+  "document_pendingRetryFailed": "تعذّرت إعادة إرسال الطلب. مفتاحه ما زال محفوظاً.",
+  "@document_pendingRetryFailed": {
+    "description": "Snackbar when retrying a pending submission fails."
+  },
+  "document_pendingDiscarded": "تم تجاهل الإرسال.",
+  "@document_pendingDiscarded": {
+    "description": "Snackbar after a verified submission is removed from the tray."
+  },
+  "staff_more_pendingSubtitle": "إرسالات مالية غير محسومة",
+  "@staff_more_pendingSubtitle": {
+    "description": "Subtitle of the More tile that opens the pending-submission tray."
+  },
+  "staff_more_documentKit": "مجموعة المستندات",
+  "@staff_more_documentKit": {
+    "description": "Title of the sample screen that composes the document components."
+  },
+  "document_kit_title": "مجموعة المستندات",
+  "@document_kit_title": {
+    "description": "App-bar title of the document component sample screen."
+  },
+  "document_kit_tabDocument": "مستند",
+  "@document_kit_tabDocument": {
+    "description": "Tab label of the sample document."
+  },
+  "document_kit_tabLists": "القوائم",
+  "@document_kit_tabLists": {
+    "description": "Tab label of the sample paged list."
+  },
+  "document_kit_intro": "شاشة تجريبية تجمع مكوّنات المستند.",
+  "@document_kit_intro": {
+    "description": "Intro of the document component sample screen."
+  },
+  "document_kit_statusDraft": "مسودة",
+  "@document_kit_statusDraft": {
+    "description": "Status label of the sample draft document."
+  },
+  "document_kit_statusConfirmed": "مؤكد",
+  "@document_kit_statusConfirmed": {
+    "description": "Status label of a confirmed sample document."
+  },
+  "document_kit_finish": "إنهاء المعالجة",
+  "@document_kit_finish": {
+    "description": "Sample action that ends the simulated saga."
+  },
+  "document_kit_customer": "العميل",
+  "@document_kit_customer": {
+    "description": "Label before the sample document's customer."
+  },
+  "document_kit_customerName": "النور للتجارة",
+  "@document_kit_customerName": {
+    "description": "Name of the sample document's customer."
+  },
+  "document_kit_itemCement": "إسمنت ٥٠ كغ",
+  "@document_kit_itemCement": {
+    "description": "Name of a sample catalogue item."
+  },
+  "document_kit_itemSteel": "حديد تسليح ١٠ مم",
+  "@document_kit_itemSteel": {
+    "description": "Name of a sample catalogue item."
+  },
+  "document_kit_confirm": "تأكيد المستند",
+  "@document_kit_confirm": {
+    "description": "Sample idempotent confirm action."
+  },
+  "document_kit_confirmed": "تم التأكيد",
+  "@document_kit_confirmed": {
+    "description": "Completed label of the sample confirm action."
+  },
+  "document_kit_timeout": "لم يستجب الخادم. المفتاح محفوظ، لذا إعادة المحاولة آمنة.",
+  "@document_kit_timeout": {
+    "description": "Snackbar of the sample confirm that simulates a timeout."
+  },
+  "document_kit_showConflict": "عرض تعارض الإصدار",
+  "@document_kit_showConflict": {
+    "description": "Sample action that opens the conflict sheet."
+  },
+  "document_kit_void": "إلغاء المسودة",
+  "@document_kit_void": {
+    "description": "Sample destructive action that asks for a reason."
+  },
+  "document_kit_voidReason": "لماذا تُلغى هذه المسودة؟",
+  "@document_kit_voidReason": {
+    "description": "Prompt of the sample destructive action's reason dialog."
+  },
+  "document_kit_voided": "أُلغيت المسودة.",
+  "@document_kit_voided": {
+    "description": "Snackbar after the sample reason dialog returns."
+  },
+  "document_kit_recent": "المستندات الأخيرة",
+  "@document_kit_recent": {
+    "description": "Heading of the sample paged list."
+  },
+  "document_kit_search": "ابحث في المستندات",
+  "@document_kit_search": {
+    "description": "Search hint of the sample paged list."
+  },
+  "document_kit_pendingSample": "تأكيد INV-2026-000123",
+  "@document_kit_pendingSample": {
+    "description": "Title of the pending submission the sample screen creates."
+  },
+  "document_kit_pendingSubtitle": "تأكيد انتهت مهلته",
+  "@document_kit_pendingSubtitle": {
+    "description": "Subtitle of the pending submission the sample screen creates."
+  },
+  "document_kit_total": "الإجمالي",
+  "@document_kit_total": {
+    "description": "Grand-total row of the sample document."
   }
 }

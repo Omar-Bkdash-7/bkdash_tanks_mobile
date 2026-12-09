@@ -3,6 +3,7 @@ import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/pending/application/pending_submissions_controller.dart';
 import '../features/permissions/application/permissions_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
 import 'diagnostics.dart';
@@ -40,6 +41,9 @@ final systemConfigProvider = FutureProvider<SystemConfig>((ref) {
 /// keeps the token's claims and is retried on resume or after a 403.
 final bootstrapProvider = FutureProvider<Bootstrap>((ref) async {
   await ref.read(preferencesProvider.notifier).load();
+  // Same reasoning as the preferences: local, and the More badge must already
+  // be right on the first frame after the splash.
+  await ref.read(pendingSubmissionsProvider.notifier).load();
 
   final config = await ref.watch(systemConfigProvider.future);
 

@@ -717,4 +717,222 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get document_processing => 'The document is processing…';
+
+  @override
+  String get document_processingCapped =>
+      'Still processing; the status check continues in the background.';
+
+  @override
+  String get document_processingFailed => 'Could not check the document status.';
+
+  @override
+  String get document_actionCheckNow => 'Check now';
+
+  @override
+  String get document_lines => 'Lines';
+
+  @override
+  String get document_addLine => 'Add line';
+
+  @override
+  String get document_noLines => 'No lines yet';
+
+  @override
+  String get document_totals => 'Totals';
+
+  @override
+  String get document_conflictTitle => 'The document changed';
+
+  @override
+  String get document_conflictBody =>
+      'Someone else saved this document before you. Reload to see the server version, then re-apply the edits that still apply.';
+
+  @override
+  String get document_conflictChangedBy => 'Changed by';
+
+  @override
+  String get document_conflictVersion => 'Server version';
+
+  @override
+  String get document_conflictReapply => 'Reload and keep my edits';
+
+  @override
+  String get document_conflictReload => 'Reload';
+
+  @override
+  String get document_conflictKeepEditing => 'Keep editing';
+
+  @override
+  String get document_conflictLocalEdits => 'Edits that can be re-applied';
+
+  @override
+  String get document_conflictDroppedEdits => 'Edits that no longer apply';
+
+  @override
+  String get document_moneySection => 'Currency and exchange rate';
+
+  @override
+  String get document_rate => 'Exchange rate';
+
+  @override
+  String get document_rateLocked => 'The exchange rate is set by the server.';
+
+  @override
+  String get document_baseEquivalent => 'Base equivalent';
+
+  @override
+  String get document_deviationWarning =>
+      'The rate differs from the official rate. Check the amount before confirming.';
+
+  @override
+  String get document_pendingTitle => 'Pending submissions';
+
+  @override
+  String get document_pendingEmpty => 'No pending submissions.';
+
+  @override
+  String get document_pendingCheck => 'Check status';
+
+  @override
+  String get document_pendingRetry => 'Retry with same key';
+
+  @override
+  String get document_pendingDiscard => 'Discard';
+
+  @override
+  String get document_pendingDiscardBlocked => 'Check the status before discarding.';
+
+  @override
+  String get document_pendingCreated => 'Saved';
+
+  @override
+  String get document_pendingKey => 'Key';
+
+  @override
+  String get document_lineItem => 'Item';
+
+  @override
+  String get document_lineChoose => 'Choose an item';
+
+  @override
+  String get document_lineSearch => 'Search items';
+
+  @override
+  String get document_lineNoResults => 'No matching items.';
+
+  @override
+  String get document_lineQuantity => 'Quantity';
+
+  @override
+  String get document_linePrice => 'Unit price';
+
+  @override
+  String get document_lineTotal => 'Line total';
+
+  @override
+  String get document_lineRemove => 'Remove line';
+
+  @override
+  String get document_lineQuantityInvalid => 'Quantity allows at most 3 decimal places.';
+
+  @override
+  String get document_linePriceInvalid => 'Enter a valid price.';
+
+  @override
+  String get document_lineRequired => 'Choose an item and enter a quantity and price.';
+
+  @override
+  String get document_currency => 'Currency';
+
+  @override
+  String get document_clearFilters => 'Clear filters';
+
+  @override
+  String get document_pendingCheckFailed => 'Could not check the status. Try again.';
+
+  @override
+  String get document_pendingRetryFailed =>
+      'Could not retry the submission. Its key is still saved.';
+
+  @override
+  String get document_pendingDiscarded => 'Submission discarded.';
+
+  @override
+  String get staff_more_pendingSubtitle => 'Unresolved money postings';
+
+  @override
+  String get staff_more_documentKit => 'Document kit';
+
+  @override
+  String get document_kit_title => 'Document kit';
+
+  @override
+  String get document_kit_tabDocument => 'Document';
+
+  @override
+  String get document_kit_tabLists => 'Lists';
+
+  @override
+  String get document_kit_intro => 'A sample screen composing the document components.';
+
+  @override
+  String get document_kit_statusDraft => 'Draft';
+
+  @override
+  String get document_kit_statusConfirmed => 'Confirmed';
+
+  @override
+  String get document_kit_finish => 'Finish processing';
+
+  @override
+  String get document_kit_customer => 'Customer';
+
+  @override
+  String get document_kit_customerName => 'Al Noor Trading';
+
+  @override
+  String get document_kit_itemCement => 'Cement 50 kg';
+
+  @override
+  String get document_kit_itemSteel => 'Steel bars 10 mm';
+
+  @override
+  String get document_kit_confirm => 'Confirm document';
+
+  @override
+  String get document_kit_confirmed => 'Confirmed';
+
+  @override
+  String get document_kit_timeout =>
+      'The server did not answer. The key is kept, so Retry is safe.';
+
+  @override
+  String get document_kit_showConflict => 'Show version conflict';
+
+  @override
+  String get document_kit_void => 'Void draft';
+
+  @override
+  String get document_kit_voidReason => 'Why is this draft being voided?';
+
+  @override
+  String get document_kit_voided => 'Draft voided.';
+
+  @override
+  String get document_kit_recent => 'Recent documents';
+
+  @override
+  String get document_kit_search => 'Search documents';
+
+  @override
+  String get document_kit_pendingSample => 'Confirm INV-2026-000123';
+
+  @override
+  String get document_kit_pendingSubtitle => 'A confirm that timed out';
+
+  @override
+  String get document_kit_total => 'Total';
 }
