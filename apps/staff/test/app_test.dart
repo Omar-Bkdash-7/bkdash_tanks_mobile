@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/staff_harness.dart';
 
-/// The existing staff home is still a placeholder, but it now sits behind the
-/// same first-run record and settings screen as the customer app.
+/// The signed-in staff shell: the environment badge, the role-aware home and
+/// the two shared utility screens.
 Iterable<Banner> environmentBanners(WidgetTester tester) =>
     tester.widgetList<Banner>(find.byType(Banner)).where((banner) => banner.message != 'DEBUG');
 
@@ -16,14 +16,14 @@ const AppPreferences _returningUser = AppPreferences.chosen(language: AppLanguag
 
 void main() {
   testWidgets('a dev build shows its environment badge and its origin', (tester) async {
-    await pumpStaff(tester, storedPreferences: _returningUser);
+    await pumpStaff(tester, session: staffSession(), storedPreferences: _returningUser);
 
     expect(environmentBanners(tester).single.message, 'DEV');
     expect(find.textContaining('api.bkdash.example'), findsOneWidget);
   });
 
   testWidgets('the shared staff theme is applied', (tester) async {
-    await pumpStaff(tester, storedPreferences: _returningUser);
+    await pumpStaff(tester, session: staffSession(), storedPreferences: _returningUser);
 
     final context = tester.element(find.text('Staff workspace'));
     final theme = Theme.of(context);
@@ -32,11 +32,25 @@ void main() {
     expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).darkTheme, isNotNull);
   });
 
-  testWidgets('a staging build is badged, a production build is not', (tester) async {
-    await pumpStaff(tester, config: staffConfig('staging'), storedPreferences: _returningUser);
-    expect(environmentBanners(tester).single.message, 'STAGING');
+  testWidgets('a staging build is badged', (tester) async {
+    await pumpStaff(
+      tester,
+      config: staffConfig('staging'),
+      session: staffSession(),
+      storedPreferences: _returningUser,
+    );
 
-    await pumpStaff(tester, config: staffConfig('prod'), storedPreferences: _returningUser);
+    expect(environmentBanners(tester).single.message, 'STAGING');
+  });
+
+  testWidgets('a production build is not badged', (tester) async {
+    await pumpStaff(
+      tester,
+      config: staffConfig('prod'),
+      session: staffSession(),
+      storedPreferences: _returningUser,
+    );
+
     expect(environmentBanners(tester), isEmpty);
   });
 
@@ -53,7 +67,7 @@ void main() {
   });
 
   testWidgets('the diagnostics action opens the report screen', (tester) async {
-    await pumpStaff(tester, storedPreferences: _returningUser);
+    await pumpStaff(tester, session: staffSession(), storedPreferences: _returningUser);
 
     await tester.tap(find.byIcon(Icons.bug_report_outlined));
     await tester.pumpAndSettle();
@@ -63,7 +77,7 @@ void main() {
   });
 
   testWidgets('the settings action opens language and appearance', (tester) async {
-    await pumpStaff(tester, storedPreferences: _returningUser);
+    await pumpStaff(tester, session: staffSession(), storedPreferences: _returningUser);
 
     await tester.tap(find.byIcon(Icons.tune));
     await tester.pumpAndSettle();

@@ -11,12 +11,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/staff_harness.dart';
 
 /// The staff first run mirrors the customer one: the device language applies
-/// immediately and the onboarding is the only question before the placeholder
-/// home.
+/// immediately, onboarding is the only question and sign-in follows it.
 void main() {
   testWidgets('an Arabic device gets the Arabic onboarding', (tester) async {
     await pumpStaff(
       tester,
+      storedPreferences: null,
       overrides: <Override>[deviceLanguageProvider.overrideWithValue(AppLanguage.ar)],
     );
 
@@ -28,6 +28,7 @@ void main() {
   testWidgets('an English device gets the English onboarding', (tester) async {
     await pumpStaff(
       tester,
+      storedPreferences: null,
       overrides: <Override>[deviceLanguageProvider.overrideWithValue(AppLanguage.en)],
     );
 
@@ -38,19 +39,19 @@ void main() {
     );
   });
 
-  testWidgets('skipping persists the flag and opens the workspace', (tester) async {
+  testWidgets('skipping persists the flag and opens sign in', (tester) async {
     await pumpStaff(tester, storedPreferences: null);
 
     await tester.tap(find.byKey(const Key('onboarding_skip')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Staff workspace'), findsOneWidget);
+    expect(find.text('Staff sign in'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     final stored = jsonDecode(prefs.getString(SharedPreferencesStore.key)!) as Map<String, Object?>;
     expect(stored['onboardingSeen'], isTrue);
   });
 
-  testWidgets('the last page starts the workspace', (tester) async {
+  testWidgets('the last page opens sign in', (tester) async {
     await pumpStaff(tester, storedPreferences: null);
 
     for (var page = 0; page < 3; page++) {
@@ -58,7 +59,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(find.text('Staff workspace'), findsOneWidget);
+    expect(find.text('Staff sign in'), findsOneWidget);
   });
 
   testWidgets('a returning user never sees onboarding', (tester) async {
@@ -66,6 +67,13 @@ void main() {
       tester,
       storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
     );
+
+    expect(find.text('Staff sign in'), findsOneWidget);
+    expect(find.byKey(const Key('onboarding_skip')), findsNothing);
+  });
+
+  testWidgets('a restored session skips onboarding and opens the shell', (tester) async {
+    await pumpStaff(tester, session: staffSession(), storedPreferences: null);
 
     expect(find.text('Staff workspace'), findsOneWidget);
     expect(find.byKey(const Key('onboarding_skip')), findsNothing);

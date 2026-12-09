@@ -11,9 +11,9 @@ import '../../preferences/application/preferences_controller.dart';
 /// The device language is already applied by [preferencesProvider], so there
 /// is no language question here; the user changes it later from Settings.
 ///
-/// Skip and Get started both write the first-run flag. [BkdashStaffApp] watches
-/// the preferences provider, so the move to the home placeholder happens on
-/// its own.
+/// Skip and Get started both write the first-run flag. The router watches the
+/// preferences provider, so the move to sign-in (or to the restored shell)
+/// happens on its own.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 

@@ -715,5 +715,157 @@
   "staff_onboarding_inventory_body": "تحقق من المتاح وسجّل الحركات وحضّر أوامر الإنتاج من القائمة نفسها.",
   "@staff_onboarding_inventory_body": {
     "description": "Third staff onboarding page explanation."
+  },
+  "staff_action_go_home": "الذهاب إلى الرئيسية",
+  "@staff_action_go_home": {
+    "description": "Returns to the staff home from an error or explanation screen."
+  },
+  "staff_module_home": "الرئيسية",
+  "@staff_module_home": {
+    "description": "Staff module label: the role-aware home."
+  },
+  "staff_module_sales": "المبيعات",
+  "@staff_module_sales": {
+    "description": "Staff module label: customers, orders, invoices and payments."
+  },
+  "staff_module_inventory": "المخزون",
+  "@staff_module_inventory": {
+    "description": "Staff module label: items, stock and stocktake."
+  },
+  "staff_module_production": "الإنتاج",
+  "@staff_module_production": {
+    "description": "Staff module label: equipment, BOMs, runs and fuel."
+  },
+  "staff_module_procurement": "المشتريات",
+  "@staff_module_procurement": {
+    "description": "Staff module label: suppliers and purchase invoices."
+  },
+  "staff_module_hr": "الموارد البشرية",
+  "@staff_module_hr": {
+    "description": "Staff module label: workers, attendance and payroll."
+  },
+  "staff_module_finance": "المالية",
+  "@staff_module_finance": {
+    "description": "Staff module label: accounts, expenses, transfers and rates."
+  },
+  "staff_module_admin": "الإدارة",
+  "@staff_module_admin": {
+    "description": "Staff module label: users and permissions."
+  },
+  "staff_module_more": "المزيد",
+  "@staff_module_more": {
+    "description": "Bottom navigation label for the secondary modules and settings."
+  },
+  "staff_modules_title": "وحداتك",
+  "@staff_modules_title": {
+    "description": "Heading of the home screen's module cards."
+  },
+  "staff_modules_empty": "لا توجد وحدات مفعّلة لهذا الحساب بعد. اطلب من المسؤول منحك الوصول.",
+  "@staff_modules_empty": {
+    "description": "Shown when the account has no module permission."
+  },
+  "staff_module_placeholder_body": "وحدة {module} مرتبطة بسجل الصلاحيات، وتصل شاشاتها في مهمة لاحقة.",
+  "@staff_module_placeholder_body": {
+    "description": "Placeholder body on a module whose feature screens are not built yet.",
+    "placeholders": {
+      "module": {
+        "type": "String",
+        "example": "Sales"
+      }
+    }
+  },
+  "staff_more_title": "المزيد",
+  "@staff_more_title": {
+    "description": "Title of the More screen."
+  },
+  "staff_more_settings": "الإعدادات",
+  "@staff_more_settings": {
+    "description": "Opens language and appearance from More."
+  },
+  "staff_more_account": "الحساب",
+  "@staff_more_account": {
+    "description": "Section label for the signed-in account on More."
+  },
+  "staff_sign_out": "تسجيل الخروج",
+  "@staff_sign_out": {
+    "description": "Ends the staff session."
+  },
+  "staff_sign_out_confirm_title": "تسجيل الخروج؟",
+  "@staff_sign_out_confirm_title": {
+    "description": "Title of the sign-out confirmation."
+  },
+  "staff_sign_out_confirm_body": "ستحتاج إلى رمز بريد جديد لتسجيل الدخول مرة أخرى.",
+  "@staff_sign_out_confirm_body": {
+    "description": "Explains the consequence of signing out."
+  },
+  "staff_not_allowed_title": "الوصول مطلوب",
+  "@staff_not_allowed_title": {
+    "description": "Title when a route requires a permission the account lacks."
+  },
+  "staff_not_allowed_body": "لا يملك حسابك صلاحية فتح {module}. اطلب من المسؤول منحك الوصول.",
+  "@staff_not_allowed_body": {
+    "description": "Explains which module the account cannot open.",
+    "placeholders": {
+      "module": {
+        "type": "String",
+        "example": "Sales"
+      }
+    }
+  },
+  "staff_not_allowed_retry": "تحقق مرة أخرى",
+  "@staff_not_allowed_retry": {
+    "description": "Re-reads /auth/me after a permission may have been granted."
+  },
+  "staff_only_title": "يلزم حساب موظف",
+  "@staff_only_title": {
+    "description": "Title when a customer account signs in to the staff app."
+  },
+  "staff_only_body": "هذا حساب عميل. استخدم تطبيق بكداش للعملاء، أو سجّل الدخول بحساب موظف.",
+  "@staff_only_body": {
+    "description": "Explains why a customer session cannot use the staff app."
+  },
+  "staff_login_title": "دخول الموظفين",
+  "@staff_login_title": {
+    "description": "Title of the staff login screen."
+  },
+  "staff_login_intro": "استخدم بريد العمل، وسنرسل لك رمز تسجيل الدخول.",
+  "@staff_login_intro": {
+    "description": "Intro on the staff login screen."
+  },
+  "staff_home_open_module": "افتح وحدة",
+  "@staff_home_open_module": {
+    "description": "Hint above the module cards on the home screen."
+  },
+  "staff_more_role": "مسجّل الدخول بصفتك {role}",
+  "@staff_more_role": {
+    "description": "Shows the role of the signed-in account on More.",
+    "placeholders": {
+      "role": {
+        "type": "String",
+        "example": "Administrator"
+      }
+    }
+  },
+  "staff_role_admin": "مسؤول",
+  "@staff_role_admin": {
+    "description": "Display name of the ADMIN role."
+  },
+  "staff_role_staff": "موظف",
+  "@staff_role_staff": {
+    "description": "Display name of the STAFF role."
+  },
+  "staff_role_customer": "عميل",
+  "@staff_role_customer": {
+    "description": "Display name of the CUSTOMER role."
+  },
+  "staff_permission_count": "{count, plural, =0{لا صلاحيات} one{صلاحية واحدة} other{{count} صلاحيات}}",
+  "@staff_permission_count": {
+    "description": "Number of permissions the signed-in account holds.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "7"
+      }
+    }
   }
 }

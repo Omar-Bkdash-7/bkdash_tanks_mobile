@@ -639,5 +639,157 @@
   "staff_onboarding_inventory_body": "Check availability, record movements and prepare production runs from the same list.",
   "@staff_onboarding_inventory_body": {
     "description": "Third staff onboarding page explanation."
+  },
+  "staff_action_go_home": "Go to Home",
+  "@staff_action_go_home": {
+    "description": "Returns to the staff home from an error or explanation screen."
+  },
+  "staff_module_home": "Home",
+  "@staff_module_home": {
+    "description": "Staff module label: the role-aware home."
+  },
+  "staff_module_sales": "Sales",
+  "@staff_module_sales": {
+    "description": "Staff module label: customers, orders, invoices and payments."
+  },
+  "staff_module_inventory": "Inventory",
+  "@staff_module_inventory": {
+    "description": "Staff module label: items, stock and stocktake."
+  },
+  "staff_module_production": "Production",
+  "@staff_module_production": {
+    "description": "Staff module label: equipment, BOMs, runs and fuel."
+  },
+  "staff_module_procurement": "Procurement",
+  "@staff_module_procurement": {
+    "description": "Staff module label: suppliers and purchase invoices."
+  },
+  "staff_module_hr": "HR",
+  "@staff_module_hr": {
+    "description": "Staff module label: workers, attendance and payroll."
+  },
+  "staff_module_finance": "Finance",
+  "@staff_module_finance": {
+    "description": "Staff module label: accounts, expenses, transfers and rates."
+  },
+  "staff_module_admin": "Admin",
+  "@staff_module_admin": {
+    "description": "Staff module label: users and permissions."
+  },
+  "staff_module_more": "More",
+  "@staff_module_more": {
+    "description": "Bottom navigation label for the secondary modules and settings."
+  },
+  "staff_modules_title": "Your modules",
+  "@staff_modules_title": {
+    "description": "Heading of the home screen's module cards."
+  },
+  "staff_modules_empty": "No modules are enabled for this account yet. Ask an administrator for access.",
+  "@staff_modules_empty": {
+    "description": "Shown when the account has no module permission."
+  },
+  "staff_module_placeholder_body": "The {module} module is connected to the permission registry. Its screens arrive in a later task.",
+  "@staff_module_placeholder_body": {
+    "description": "Placeholder body on a module whose feature screens are not built yet.",
+    "placeholders": {
+      "module": {
+        "type": "String",
+        "example": "Sales"
+      }
+    }
+  },
+  "staff_more_title": "More",
+  "@staff_more_title": {
+    "description": "Title of the More screen."
+  },
+  "staff_more_settings": "Settings",
+  "@staff_more_settings": {
+    "description": "Opens language and appearance from More."
+  },
+  "staff_more_account": "Account",
+  "@staff_more_account": {
+    "description": "Section label for the signed-in account on More."
+  },
+  "staff_sign_out": "Sign out",
+  "@staff_sign_out": {
+    "description": "Ends the staff session."
+  },
+  "staff_sign_out_confirm_title": "Sign out?",
+  "@staff_sign_out_confirm_title": {
+    "description": "Title of the sign-out confirmation."
+  },
+  "staff_sign_out_confirm_body": "You will need a new email code to sign in again.",
+  "@staff_sign_out_confirm_body": {
+    "description": "Explains the consequence of signing out."
+  },
+  "staff_not_allowed_title": "Access needed",
+  "@staff_not_allowed_title": {
+    "description": "Title when a route requires a permission the account lacks."
+  },
+  "staff_not_allowed_body": "Your account does not have permission to open {module}. Ask an administrator for access.",
+  "@staff_not_allowed_body": {
+    "description": "Explains which module the account cannot open.",
+    "placeholders": {
+      "module": {
+        "type": "String",
+        "example": "Sales"
+      }
+    }
+  },
+  "staff_not_allowed_retry": "Check again",
+  "@staff_not_allowed_retry": {
+    "description": "Re-reads /auth/me after a permission may have been granted."
+  },
+  "staff_only_title": "Staff account required",
+  "@staff_only_title": {
+    "description": "Title when a customer account signs in to the staff app."
+  },
+  "staff_only_body": "This is a customer account. Use the Bkdash customer app, or sign in with a staff account.",
+  "@staff_only_body": {
+    "description": "Explains why a customer session cannot use the staff app."
+  },
+  "staff_login_title": "Staff sign in",
+  "@staff_login_title": {
+    "description": "Title of the staff login screen."
+  },
+  "staff_login_intro": "Use your work email. We will send you a sign-in code.",
+  "@staff_login_intro": {
+    "description": "Intro on the staff login screen."
+  },
+  "staff_home_open_module": "Open a module",
+  "@staff_home_open_module": {
+    "description": "Hint above the module cards on the home screen."
+  },
+  "staff_more_role": "Signed in as {role}",
+  "@staff_more_role": {
+    "description": "Shows the role of the signed-in account on More.",
+    "placeholders": {
+      "role": {
+        "type": "String",
+        "example": "Administrator"
+      }
+    }
+  },
+  "staff_role_admin": "Administrator",
+  "@staff_role_admin": {
+    "description": "Display name of the ADMIN role."
+  },
+  "staff_role_staff": "Staff",
+  "@staff_role_staff": {
+    "description": "Display name of the STAFF role."
+  },
+  "staff_role_customer": "Customer",
+  "@staff_role_customer": {
+    "description": "Display name of the CUSTOMER role."
+  },
+  "staff_permission_count": "{count, plural, =0{No permissions} one{1 permission} other{{count} permissions}}",
+  "@staff_permission_count": {
+    "description": "Number of permissions the signed-in account holds.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "7"
+      }
+    }
   }
 }
