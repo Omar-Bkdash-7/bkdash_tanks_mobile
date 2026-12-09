@@ -541,4 +541,117 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get staff_onboarding_inventory_body =>
       'Check availability, record movements and prepare production runs from the same list.';
+
+  @override
+  String get staff_action_go_home => 'Go to Home';
+
+  @override
+  String get staff_module_home => 'Home';
+
+  @override
+  String get staff_module_sales => 'Sales';
+
+  @override
+  String get staff_module_inventory => 'Inventory';
+
+  @override
+  String get staff_module_production => 'Production';
+
+  @override
+  String get staff_module_procurement => 'Procurement';
+
+  @override
+  String get staff_module_hr => 'HR';
+
+  @override
+  String get staff_module_finance => 'Finance';
+
+  @override
+  String get staff_module_admin => 'Admin';
+
+  @override
+  String get staff_module_more => 'More';
+
+  @override
+  String get staff_modules_title => 'Your modules';
+
+  @override
+  String get staff_modules_empty =>
+      'No modules are enabled for this account yet. Ask an administrator for access.';
+
+  @override
+  String staff_module_placeholder_body(String module) {
+    return 'The $module module is connected to the permission registry. Its screens arrive in a later task.';
+  }
+
+  @override
+  String get staff_more_title => 'More';
+
+  @override
+  String get staff_more_settings => 'Settings';
+
+  @override
+  String get staff_more_account => 'Account';
+
+  @override
+  String get staff_sign_out => 'Sign out';
+
+  @override
+  String get staff_sign_out_confirm_title => 'Sign out?';
+
+  @override
+  String get staff_sign_out_confirm_body => 'You will need a new email code to sign in again.';
+
+  @override
+  String get staff_not_allowed_title => 'Access needed';
+
+  @override
+  String staff_not_allowed_body(String module) {
+    return 'Your account does not have permission to open $module. Ask an administrator for access.';
+  }
+
+  @override
+  String get staff_not_allowed_retry => 'Check again';
+
+  @override
+  String get staff_only_title => 'Staff account required';
+
+  @override
+  String get staff_only_body =>
+      'This is a customer account. Use the Bkdash customer app, or sign in with a staff account.';
+
+  @override
+  String get staff_login_title => 'Staff sign in';
+
+  @override
+  String get staff_login_intro => 'Use your work email. We will send you a sign-in code.';
+
+  @override
+  String get staff_home_open_module => 'Open a module';
+
+  @override
+  String staff_more_role(String role) {
+    return 'Signed in as $role';
+  }
+
+  @override
+  String get staff_role_admin => 'Administrator';
+
+  @override
+  String get staff_role_staff => 'Staff';
+
+  @override
+  String get staff_role_customer => 'Customer';
+
+  @override
+  String staff_permission_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count permissions',
+      one: '1 permission',
+      zero: 'No permissions',
+    );
+    return '$_temp0';
+  }
 }

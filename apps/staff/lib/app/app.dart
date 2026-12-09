@@ -1,26 +1,40 @@
 import 'dart:async';
 
+import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 
-import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/permissions/application/permissions_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
 import '../features/preferences/domain/app_preferences.dart';
-import '../features/preferences/presentation/settings_screen.dart';
-import '../features/startup/presentation/splash_screen.dart';
-import 'diagnostics.dart';
 import 'providers.dart';
+import 'router.dart';
+
+/// The overrides every staff boot applies: the compiled configuration and the
+/// auth stack built from it.
+///
+/// `main` mounts them on the root [ProviderScope]; a test spreads this list and
+/// adds its fakes, so the app's real wiring is exercised rather than rebuilt.
+List<Override> staffAppOverrides(AppConfig config) => <Override>[
+  appConfigProvider.overrideWithValue(config),
+  // The provider the auth package exposes is the seam every session consumer
+  // reads; the app's own stack is what fills it.
+  authModuleProvider.overrideWith((ref) => ref.watch(authStackProvider)),
+];
 
 /// The staff app root.
 ///
-/// It owns the shared theme, localisations, the first-run preferences and the
-/// placeholder home that proves which environment this build talks to. The
-/// router and the permission-driven shell arrive with S0.1/S0.2; until then the
-/// same preference record and splash that the customer app uses keep the first
-/// run in the device language and palette.
+/// It owns the shared theme, localisations and router. It must be mounted under
+/// the root [ProviderScope] (`main` does it; a test wraps it with
+/// [staffAppOverrides] and its own fakes).
+///
+/// It also owns the one lifecycle subscription: a resume refreshes the token
+/// inside its window and re-reads `/auth/me`, so a permission granted while the
+/// app was in the background reaches the shell without a restart.
 class BkdashStaffApp extends ConsumerStatefulWidget {
   const BkdashStaffApp({super.key});
 
@@ -28,29 +42,38 @@ class BkdashStaffApp extends ConsumerStatefulWidget {
   ConsumerState<BkdashStaffApp> createState() => _BkdashStaffAppState();
 }
 
-class _BkdashStaffAppState extends ConsumerState<BkdashStaffApp> {
-  bool _preferencesReady = false;
-
+class _BkdashStaffAppState extends ConsumerState<BkdashStaffApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    unawaited(_loadPreferences());
+    WidgetsBinding.instance.addObserver(this);
   }
 
-  Future<void> _loadPreferences() async {
-    await ref.read(preferencesProvider.notifier).load();
-    if (!mounted) return;
-    setState(() => _preferencesReady = true);
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    final SessionState session = ref.read(sessionStateProvider);
+    if (session is! SessionSignedIn && session is! SessionExpired) return;
+
+    unawaited(ref.read(sessionControllerProvider).resumed());
+    unawaited(ref.read(permissionsProvider.notifier).refresh());
   }
 
   @override
   Widget build(BuildContext context) {
     final config = ref.watch(appConfigProvider);
+    final router = ref.watch(routerProvider);
     final preferences = ref.watch(preferencesProvider);
 
-    return MaterialApp(
+    return MaterialApp.router(
       // The environment badge already marks every non-production build; the
-      // framework's debug banner would only cover it.
+      // framework's debug banner would only cover it (and the goldens).
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context).staff_app_title,
       theme: BkdTheme.light(brand: BkdBrand.staff),
@@ -67,83 +90,10 @@ class _BkdashStaffAppState extends ConsumerState<BkdashStaffApp> {
       locale: Locale(preferences.language.name),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      routerConfig: router,
       builder: (context, child) => EnvironmentBadge(
         environment: config.environment,
         child: child ?? const SizedBox.shrink(),
-      ),
-      home: !_preferencesReady
-          ? const SplashScreen()
-          : !preferences.onboardingSeen
-          ? const OnboardingScreen()
-          : _StartScreen(config: config),
-    );
-  }
-}
-
-/// A placeholder until the dashboard lands in S1: it proves which environment
-/// and which origin this build talks to, and opens the shared settings screen.
-class _StartScreen extends StatelessWidget {
-  const _StartScreen({required this.config});
-
-  final AppConfig config;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.staff_app_title),
-        actions: <Widget>[
-          IconButton(
-            tooltip: l10n.account_settings,
-            icon: const Icon(Icons.tune),
-            onPressed: () =>
-                Navigator.of(context)
-                    .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
-          ),
-          IconButton(
-            tooltip: l10n.diagnostics_action,
-            icon: const Icon(Icons.bug_report_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => BkdDiagnosticsScreen(report: diagnosticsReport(config)),
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(BkdSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.staff_home_heading, style: theme.textTheme.headlineSmall),
-              const SizedBox(height: BkdSpacing.xs),
-              Text(
-                l10n.staff_home_subtitle,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: BkdSpacing.lg),
-              BkdCard(
-                child: Column(
-                  children: [
-                    BkdKeyValueRow(
-                      label: l10n.staff_home_environment,
-                      value: config.environment.label,
-                    ),
-                    const SizedBox(height: BkdSpacing.xs),
-                    BkdKeyValueRow(label: l10n.staff_home_origin, value: config.apiBaseUrl.host),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

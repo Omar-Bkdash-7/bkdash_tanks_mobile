@@ -1,0 +1,114 @@
+/// Every location the staff app knows, in one place.
+///
+/// The shell destinations of design/02 are Home · Sales · Inventory ·
+/// Production · More; procurement, HR, finance and admin live under More.
+/// Auth, onboarding and the startup gates sit outside the signed-in shell.
+abstract final class AppRoutes {
+  static const splash = '/splash';
+  static const startupError = '/startup-error';
+  static const update = '/update';
+  static const onboarding = '/onboarding';
+
+  static const login = '/login';
+  static const otp = '/otp';
+
+  static const home = '/home';
+  static const sales = '/sales';
+  static const inventory = '/inventory';
+  static const production = '/production';
+  static const more = '/more';
+
+  static const procurement = '/more/procurement';
+  static const hr = '/more/hr';
+  static const finance = '/more/finance';
+  static const admin = '/more/admin';
+
+  static const settings = '/settings';
+
+  /// The signed-in explanation when a route needs a permission the account
+  /// does not hold.
+  static const notAllowed = '/not-allowed';
+
+  /// A customer account in the staff app: the server issued a valid session,
+  /// but this is the wrong audience for it.
+  static const wrongApp = '/staff-only';
+
+  /// Locations a signed-out visitor may stay on.
+  static const Set<String> public = {login, otp};
+
+  /// Bootstrap locations that are shown before the session decides anything.
+  static const Set<String> startup = {splash, startupError, update};
+
+  /// The signed-in shell, its routes and the two signed-in explanations.
+  static const Set<String> signedInOnly = {
+    home,
+    sales,
+    inventory,
+    production,
+    more,
+    procurement,
+    hr,
+    finance,
+    admin,
+    settings,
+    notAllowed,
+    wrongApp,
+  };
+
+  /// Targets a deep link may carry through login or onboarding. The two
+  /// explanation screens are deliberately absent: they are outcomes, not
+  /// places a crafted `from` should be able to force.
+  static const Set<String> intendedOnly = {
+    home,
+    sales,
+    inventory,
+    production,
+    more,
+    procurement,
+    hr,
+    finance,
+    admin,
+    settings,
+  };
+
+  /// Every route this app defines, used to tell an unknown deep link from a
+  /// destination a redirect may compute.
+  static const Set<String> known = {...startup, ...public, onboarding, ...signedInOnly};
+
+  /// A target a redirect may carry through login or onboarding, or null.
+  ///
+  /// Only a signed-in shell location is accepted: a crafted `from` must not be
+  /// able to send the user to an auth screen, another origin or an explanation
+  /// screen that assumes a state it is not in.
+  static String? intendedTarget(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    if (!raw.startsWith('/') || raw.startsWith('//')) return null;
+
+    final Uri? uri = Uri.tryParse(raw);
+    if (uri == null || uri.hasScheme || uri.hasAuthority) return null;
+    if (!intendedOnly.contains(uri.path)) return null;
+    return uri.toString();
+  }
+
+  /// [route] carrying [from] as its `from` query, encoded once.
+  static String withFrom(String route, String? from) {
+    if (from == null) return route;
+    return Uri(path: route, queryParameters: <String, String>{'from': from}).toString();
+  }
+
+  /// The OTP step for [email], carrying the deep link's target.
+  static String otpFor({required String email, String? from}) {
+    return Uri(
+      path: otp,
+      queryParameters: <String, String>{'email': email, 'from': ?from},
+    ).toString();
+  }
+
+  /// Login with the address already filled in.
+  static String loginFor(String email, {String? from}) {
+    return Uri(
+      path: login,
+      queryParameters: <String, String>{if (email.isNotEmpty) 'email': email, 'from': ?from},
+    ).toString();
+  }
+}

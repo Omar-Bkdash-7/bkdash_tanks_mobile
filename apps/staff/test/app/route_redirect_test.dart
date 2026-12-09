@@ -1,0 +1,177 @@
+import 'package:bkdash_auth/bkdash_auth.dart';
+import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_staff/app/navigation/route_redirect.dart';
+import 'package:bkdash_staff/app/routes.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// The whole navigation map as a table: no router, no network, no widgets.
+void main() {
+  group('startup stages', () {
+    test('a booting app shows the splash and carries the deep link', () {
+      expect(
+        redirectFor(stage: StaffRouteStage.booting, location: AppRoutes.sales),
+        AppRoutes.withFrom(AppRoutes.splash, AppRoutes.sales),
+      );
+    });
+
+    test('a failed bootstrap shows the startup error', () {
+      expect(
+        redirectFor(stage: StaffRouteStage.startupFailed, location: AppRoutes.login),
+        AppRoutes.startupError,
+      );
+    });
+
+    test('a hard update gate holds every other route', () {
+      expect(
+        redirectFor(
+          stage: StaffRouteStage.updateRequired,
+          location: AppRoutes.home,
+          intended: AppRoutes.sales,
+        ),
+        AppRoutes.withFrom(AppRoutes.update, AppRoutes.sales),
+      );
+    });
+
+    test('a stage does not redirect to itself twice', () {
+      expect(redirectFor(stage: StaffRouteStage.booting, location: AppRoutes.splash), isNull);
+    });
+  });
+
+  group('onboarding', () {
+    test('a first launch opens onboarding from any route', () {
+      expect(
+        redirectFor(stage: StaffRouteStage.onboarding, location: AppRoutes.login),
+        AppRoutes.onboarding,
+      );
+    });
+
+    test('onboarding itself is left alone', () {
+      expect(
+        redirectFor(stage: StaffRouteStage.onboarding, location: AppRoutes.onboarding),
+        isNull,
+      );
+    });
+  });
+
+  group('signed out', () {
+    test('a public auth route stays', () {
+      expect(redirectFor(stage: StaffRouteStage.signedOut, location: AppRoutes.login), isNull);
+      expect(redirectFor(stage: StaffRouteStage.signedOut, location: AppRoutes.otp), isNull);
+    });
+
+    test('a protected route becomes login with the target', () {
+      expect(
+        redirectFor(stage: StaffRouteStage.signedOut, location: AppRoutes.sales),
+        AppRoutes.withFrom(AppRoutes.login, AppRoutes.sales),
+      );
+    });
+
+    test('onboarding completed becomes login, not the shell', () {
+      expect(
+        redirectFor(
+          stage: StaffRouteStage.signedOut,
+          location: AppRoutes.onboarding,
+          intended: AppRoutes.inventory,
+        ),
+        AppRoutes.withFrom(AppRoutes.login, AppRoutes.inventory),
+      );
+    });
+
+    test('an unknown deep link is not carried through login', () {
+      expect(redirectFor(stage: StaffRouteStage.signedOut, location: '/crafted'), AppRoutes.login);
+    });
+  });
+
+  group('role gate', () {
+    test('a customer session is sent to the staff-only explanation', () {
+      expect(
+        redirectFor(stage: StaffRouteStage.wrongRole, location: AppRoutes.home),
+        AppRoutes.wrongApp,
+      );
+    });
+
+    test('the explanation itself stays while the role is wrong', () {
+      expect(redirectFor(stage: StaffRouteStage.wrongRole, location: AppRoutes.wrongApp), isNull);
+    });
+  });
+
+  group('active shell', () {
+    const Permissions inventoryOnly = Permissions(
+      role: Role.staff,
+      granted: <Permission>{Permission.inventoryRead},
+    );
+    const Permissions admin = Permissions(role: Role.admin);
+
+    test('a permitted route stays', () {
+      expect(
+        redirectFor(
+          stage: StaffRouteStage.active,
+          location: AppRoutes.inventory,
+          permissions: inventoryOnly,
+        ),
+        isNull,
+      );
+    });
+
+    test('a missing permission becomes the not-allowed explanation', () {
+      expect(
+        redirectFor(
+          stage: StaffRouteStage.active,
+          location: AppRoutes.sales,
+          permissions: inventoryOnly,
+        ),
+        AppRoutes.withFrom(AppRoutes.notAllowed, AppRoutes.sales),
+      );
+    });
+
+    test('an admin holds every module implicitly', () {
+      expect(
+        redirectFor(stage: StaffRouteStage.active, location: AppRoutes.admin, permissions: admin),
+        isNull,
+      );
+    });
+
+    test('a carried target wins over the shell root', () {
+      expect(
+        redirectFor(
+          stage: StaffRouteStage.active,
+          location: AppRoutes.home,
+          intended: AppRoutes.finance,
+          permissions: admin,
+        ),
+        AppRoutes.finance,
+      );
+    });
+
+    test('the not-allowed screen can be left by its own retry', () {
+      expect(redirectFor(stage: StaffRouteStage.active, location: AppRoutes.notAllowed), isNull);
+    });
+
+    test('a wrong-app explanation is left once the session is usable', () {
+      expect(
+        redirectFor(stage: StaffRouteStage.active, location: AppRoutes.wrongApp),
+        AppRoutes.home,
+      );
+    });
+
+    test('an unknown deep link keeps the router error screen', () {
+      expect(
+        redirectFor(stage: StaffRouteStage.active, location: '/crafted', permissions: admin),
+        isNull,
+      );
+    });
+  });
+
+  group('intended targets', () {
+    test('only signed-in shell routes are carried', () {
+      expect(AppRoutes.intendedTarget(AppRoutes.sales), AppRoutes.sales);
+      expect(AppRoutes.intendedTarget('${AppRoutes.sales}?filter=open'), isNotNull);
+      expect(AppRoutes.intendedTarget(AppRoutes.login), isNull);
+      expect(AppRoutes.intendedTarget(AppRoutes.notAllowed), isNull);
+      expect(AppRoutes.intendedTarget('https://evil.example/sales'), isNull);
+      expect(AppRoutes.intendedTarget('//evil.example/sales'), isNull);
+      expect(AppRoutes.intendedTarget('/crafted'), isNull);
+      expect(AppRoutes.intendedTarget(null), isNull);
+    });
+  });
+}

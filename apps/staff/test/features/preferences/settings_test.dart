@@ -24,7 +24,7 @@ void main() {
   }
 
   testWidgets('the defaults follow the device and the digits note is shown', (tester) async {
-    await pumpStaff(tester, storedPreferences: returning);
+    await pumpStaff(tester, session: staffSession(), storedPreferences: returning);
     await openSettings(tester);
 
     final MaterialApp app = tester.widget<MaterialApp>(find.byType(MaterialApp));
@@ -37,7 +37,7 @@ void main() {
   });
 
   testWidgets('dark mode applies and is stored', (tester) async {
-    await pumpStaff(tester, storedPreferences: returning);
+    await pumpStaff(tester, session: staffSession(), storedPreferences: returning);
     await openSettings(tester);
 
     await tester.tap(find.text('Dark'));
@@ -52,7 +52,7 @@ void main() {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
-    await pumpStaff(tester, storedPreferences: returning);
+    await pumpStaff(tester, session: staffSession(), storedPreferences: returning);
     await openSettings(tester);
     expect(Theme.of(tester.element(find.text('Appearance'))).brightness, Brightness.dark);
 
@@ -65,7 +65,7 @@ void main() {
   });
 
   testWidgets('switching to Arabic changes the direction and is stored', (tester) async {
-    await pumpStaff(tester, storedPreferences: returning);
+    await pumpStaff(tester, session: staffSession(), storedPreferences: returning);
     await openSettings(tester);
 
     await tester.tap(find.text('العربية'));
@@ -79,6 +79,7 @@ void main() {
   testWidgets('a restart applies the stored language and theme', (tester) async {
     await pumpStaff(
       tester,
+      session: staffSession(),
       storedPreferences: const AppPreferences.chosen(
         language: AppLanguage.ar,
         theme: AppTheme.dark,

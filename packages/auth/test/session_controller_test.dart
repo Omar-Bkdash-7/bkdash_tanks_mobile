@@ -308,6 +308,37 @@ void main() {
       expect(states, [isA<SessionSignedIn>()]);
     });
 
+    test('applyClaims stores the new permissions without rotating the pair', () async {
+      final controller = controllerWith(session: sessionAt(now.add(const Duration(minutes: 15))));
+      await controller.restore();
+
+      final updated = TokenClaims.fromJson(
+        claims(permissions: <String>['sales:read', 'inventory:read']),
+      );
+      await controller.applyClaims(updated);
+
+      expect(controller.session!.permissions, contains(Permission.inventoryRead));
+      expect(store.session!.permissions, contains(Permission.inventoryRead));
+      expect(store.session!.tokens.refreshToken, 'refresh-1');
+      expect(refreshes, 0);
+    });
+
+    test('applyClaims preserves the expired state', () async {
+      onRefresh = (refreshToken) async => throw const NetworkFailure();
+      final controller = controllerWith(
+        session: sessionAt(now.subtract(const Duration(minutes: 1))),
+      );
+      await controller.restore();
+      expect(controller.state, isA<SessionExpired>());
+
+      await controller.applyClaims(
+        TokenClaims.fromJson(claims(permissions: <String>['sales:read', 'inventory:read'])),
+      );
+
+      expect(controller.state, isA<SessionExpired>());
+      expect(controller.session!.permissions, contains(Permission.inventoryRead));
+    });
+
     test('a resume outside the window does not rotate the pair', () async {
       final controller = controllerWith(session: sessionAt(now.add(const Duration(minutes: 5))));
       await controller.restore();

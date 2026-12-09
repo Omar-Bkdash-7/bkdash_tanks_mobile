@@ -1,0 +1,224 @@
+import 'package:bkdash_auth/bkdash_auth.dart';
+import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_design_system/bkdash_design_system.dart';
+import 'package:bkdash_l10n/bkdash_l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/auth/presentation/login_screen.dart';
+import '../features/auth/presentation/otp_screen.dart';
+import '../features/auth/presentation/staff_only_screen.dart';
+import '../features/home/presentation/home_screen.dart';
+import '../features/navigation/domain/staff_module.dart';
+import '../features/navigation/presentation/module_placeholder_screen.dart';
+import '../features/navigation/presentation/more_screen.dart';
+import '../features/navigation/presentation/not_allowed_screen.dart';
+import '../features/navigation/presentation/staff_shell.dart';
+import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/permissions/application/permissions_controller.dart';
+import '../features/preferences/application/preferences_controller.dart';
+import '../features/preferences/presentation/settings_screen.dart';
+import '../features/startup/presentation/splash_screen.dart';
+import '../features/startup/presentation/startup_error_screen.dart';
+import '../features/startup/presentation/update_required_screen.dart';
+import 'bootstrap.dart';
+import 'navigation/route_redirect.dart';
+import 'routes.dart';
+
+/// The one router of the app.
+///
+/// The redirect is the navigation map as code: bootstrap first (splash, startup
+/// failure, hard update), then onboarding or sign-in, then the staff role, and
+/// finally the permission-guarded shell. The decision itself lives in
+/// [redirectFor], a pure function, so the table can be tested without a router;
+/// this provider only computes the current [StaffRouteStage] and keeps the
+/// router refreshing when one of its inputs changes.
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = _RouterRefresh();
+  ref.listen(bootstrapProvider, (_, _) => refresh.ping());
+  ref.listen(sessionStateProvider, (_, _) => refresh.ping());
+  ref.listen(permissionsProvider, (_, _) => refresh.ping());
+  ref.listen(preferencesProvider, (_, _) => refresh.ping());
+  ref.onDispose(refresh.dispose);
+
+  final router = GoRouter(
+    initialLocation: AppRoutes.splash,
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final stage = _stage(ref);
+      final location = state.matchedLocation;
+      final carried = AppRoutes.intendedTarget(state.uri.queryParameters['from']);
+      final intended = carried ?? _requestedTarget(state, location);
+      return redirectFor(
+        stage: stage,
+        location: location,
+        intended: intended,
+        carried: carried,
+        permissions: ref.read(permissionsProvider),
+      );
+    },
+    errorBuilder: (context, state) => const _UnknownRouteScreen(),
+    routes: <RouteBase>[
+      GoRoute(path: AppRoutes.splash, builder: (context, state) => const SplashScreen()),
+      GoRoute(
+        path: AppRoutes.startupError,
+        builder: (context, state) => const StartupErrorScreen(),
+      ),
+      GoRoute(path: AppRoutes.update, builder: (context, state) => const UpdateRequiredScreen()),
+      GoRoute(path: AppRoutes.onboarding, builder: (context, state) => const OnboardingScreen()),
+      GoRoute(path: AppRoutes.login, builder: (context, state) => const LoginScreen()),
+      GoRoute(path: AppRoutes.otp, builder: (context, state) => const OtpScreen()),
+      GoRoute(path: AppRoutes.notAllowed, builder: (context, state) => const NotAllowedScreen()),
+      GoRoute(path: AppRoutes.wrongApp, builder: (context, state) => const StaffOnlyScreen()),
+      GoRoute(path: AppRoutes.settings, builder: (context, state) => const SettingsScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) => StaffShell(navigationShell: navigationShell),
+        branches: <StatefulShellBranch>[
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(path: AppRoutes.home, builder: (context, state) => const HomeScreen()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.sales,
+                builder: (context, state) =>
+                    const ModulePlaceholderScreen(module: StaffModuleId.sales),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.inventory,
+                builder: (context, state) =>
+                    const ModulePlaceholderScreen(module: StaffModuleId.inventory),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.production,
+                builder: (context, state) =>
+                    const ModulePlaceholderScreen(module: StaffModuleId.production),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.more,
+                builder: (context, state) => const MoreScreen(),
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: 'procurement',
+                    builder: (context, state) =>
+                        const ModulePlaceholderScreen(module: StaffModuleId.procurement),
+                  ),
+                  GoRoute(
+                    path: 'hr',
+                    builder: (context, state) =>
+                        const ModulePlaceholderScreen(module: StaffModuleId.hr),
+                  ),
+                  GoRoute(
+                    path: 'finance',
+                    builder: (context, state) =>
+                        const ModulePlaceholderScreen(module: StaffModuleId.finance),
+                  ),
+                  GoRoute(
+                    path: 'admin',
+                    builder: (context, state) =>
+                        const ModulePlaceholderScreen(module: StaffModuleId.admin),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+/// A deep link's own location, when it is a signed-in destination worth
+/// carrying through login and onboarding.
+String? _requestedTarget(GoRouterState state, String location) {
+  if (!AppRoutes.intendedOnly.contains(location)) return null;
+  return AppRoutes.intendedTarget(state.uri.toString());
+}
+
+/// The current stage of the redirect chain.
+StaffRouteStage _stage(Ref ref) {
+  final bootstrap = ref.read(bootstrapProvider);
+  if (bootstrap.isLoading) return StaffRouteStage.booting;
+  if (bootstrap.hasError) return StaffRouteStage.startupFailed;
+  if (bootstrap.requireValue.update == UpdateRequirement.hard) {
+    return StaffRouteStage.updateRequired;
+  }
+
+  final SessionState session = ref.read(sessionStateProvider);
+  if (session is SessionUnknown) return StaffRouteStage.booting;
+  if (session is SessionSignedOut) {
+    // A first launch introduces the app before sign-in. A restored session
+    // never does: it already has an account, and blocking it on onboarding
+    // would strand a user who cleared preferences but not the keystore.
+    if (!ref.read(preferencesProvider).onboardingSeen) return StaffRouteStage.onboarding;
+    return StaffRouteStage.signedOut;
+  }
+
+  final Session? signedIn = switch (session) {
+    SessionSignedIn(:final session) || SessionExpired(:final session) => session,
+    _ => null,
+  };
+  if (signedIn == null) return StaffRouteStage.booting;
+  if (!signedIn.role.usesStaffApp) return StaffRouteStage.wrongRole;
+  return StaffRouteStage.active;
+}
+
+/// A [Listenable] the router can refresh on, fed by the bootstrap, session,
+/// permission and preference providers.
+final class _RouterRefresh extends ChangeNotifier {
+  void ping() => notifyListeners();
+}
+
+class _UnknownRouteScreen extends StatelessWidget {
+  const _UnknownRouteScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(BkdSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(Icons.link_off, size: 40, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              const SizedBox(height: BkdSpacing.md),
+              Text(l10n.route_not_found_title, style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: BkdSpacing.xs),
+              Text(
+                l10n.route_not_found_body,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: BkdSpacing.lg),
+              BkdButton(
+                label: l10n.staff_action_go_home,
+                onPressed: () => context.go(AppRoutes.home),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
