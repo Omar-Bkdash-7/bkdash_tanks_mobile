@@ -969,6 +969,108 @@ abstract class AppLocalizations {
   /// **'تُعرض الأرقام دائمًا بالأرقام اللاتينية (0-9) في كل اللغات.'**
   String get settings_numbers_note;
 
+  /// Settings section for the device-credential lock.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل التطبيق'**
+  String get settings_app_lock;
+
+  /// Explains what the app lock does.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب بصمة إصبعك أو وجهك أو قفل شاشة هاتفك عند العودة.'**
+  String get settings_app_lock_helper;
+
+  /// Switch that turns the app lock on or off.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل التطبيق'**
+  String get settings_app_lock_enabled;
+
+  /// Explains that the lock uses the device credential.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّل افتراضيًا. يستخدم القفل قفل شاشة هاتفك.'**
+  String get settings_app_lock_enabled_helper;
+
+  /// Label of the background timeout choice.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد مغادرة التطبيق'**
+  String get settings_app_lock_background;
+
+  /// Explains the background timeout.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُقفل التطبيق عند عودتك بعد هذه المدة.'**
+  String get settings_app_lock_background_helper;
+
+  /// Label of the foreground inactivity timeout choice.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد عدم النشاط'**
+  String get settings_app_lock_inactivity;
+
+  /// Explains the inactivity timeout.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُقفل التطبيق عندما لا تُلمس الشاشة لهذه المدة.'**
+  String get settings_app_lock_inactivity_helper;
+
+  /// App-lock timeout that locks as soon as the app leaves the foreground.
+  ///
+  /// In ar, this message translates to:
+  /// **'فورًا'**
+  String get settings_app_lock_immediately;
+
+  /// A timeout of this many minutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 دقيقة} one{دقيقة واحدة} two{دقيقتان} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}'**
+  String settings_app_lock_minutes(int count);
+
+  /// Explains why a phone with no screen lock cannot use the feature.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضبط قفل شاشة على هاتفك لاستخدام قفل التطبيق.'**
+  String get settings_app_lock_device_note;
+
+  /// Title of the full-screen app lock.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق مقفل'**
+  String get staff_lock_title;
+
+  /// Explains how to leave the app lock.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح القفل بقفل شاشة هاتفك للمتابعة.'**
+  String get staff_lock_body;
+
+  /// Button that shows the device credential prompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح القفل'**
+  String get staff_lock_unlock;
+
+  /// Reason the operating system shows in the credential prompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح قفل تطبيق بكداش'**
+  String get staff_lock_prompt_reason;
+
+  /// Shown after a refused device credential.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم ينجح ذلك. حاول مرة أخرى.'**
+  String get staff_lock_failed;
+
+  /// Signs out from the app lock when the credential cannot be used.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get staff_lock_sign_out;
+
   /// Name of the staff app, shown in the title and the app bar.
   ///
   /// In ar, this message translates to:

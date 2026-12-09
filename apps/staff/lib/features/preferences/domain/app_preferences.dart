@@ -1,3 +1,5 @@
+import 'app_lock_preferences.dart';
+
 /// The two UI languages the customer app ships (ADR 007 revision).
 enum AppLanguage {
   ar,
@@ -43,23 +45,31 @@ enum AppTheme {
 
 /// The device preferences design/03 keeps in plain storage.
 ///
-/// [language] is the UI language, [theme] the light/dark choice and
-/// [onboardingSeen] the first-run flag the router reads. Numerals are not a
+/// [language] is the UI language, [theme] the light/dark choice,
+/// [onboardingSeen] the first-run flag the router reads and [appLock] the
+/// device-credential lock the settings screen controls. Numerals are not a
 /// preference: every formatter uses Latin digits (`0-9`) in every language.
 final class AppPreferences {
-  const AppPreferences({required this.language, required this.theme, required this.onboardingSeen});
+  const AppPreferences({
+    required this.language,
+    required this.theme,
+    required this.onboardingSeen,
+    this.appLock = AppLockPreferences.defaults,
+  });
 
   /// A first launch: the device language, the device theme and onboarding
   /// still due.
   const AppPreferences.firstRun({required this.language})
     : theme = AppTheme.system,
-      onboardingSeen = false;
+      onboardingSeen = false,
+      appLock = AppLockPreferences.defaults;
 
   /// A stored or test-built record; the first run is behind the user.
   const AppPreferences.chosen({
     this.language = AppLanguage.ar,
     this.theme = AppTheme.system,
     this.onboardingSeen = true,
+    this.appLock = AppLockPreferences.defaults,
   });
 
   /// Reads one stored record.
@@ -74,6 +84,11 @@ final class AppPreferences {
       language: AppLanguage.fromCode(json['language'] as String?) ?? AppLanguage.en,
       theme: AppTheme.fromCode(json['theme'] as String?) ?? AppTheme.system,
       onboardingSeen: json['onboardingSeen'] as bool? ?? true,
+      appLock: AppLockPreferences.fromJson(
+        json['appLock'] is Map<String, Object?>
+            ? json['appLock']! as Map<String, Object?>
+            : const <String, Object?>{},
+      ),
     );
   }
 
@@ -85,12 +100,21 @@ final class AppPreferences {
   /// Whether the first-run onboarding was completed or skipped.
   final bool onboardingSeen;
 
-  /// The same preferences with a new language, theme or onboarding state.
-  AppPreferences copyWith({AppLanguage? language, AppTheme? theme, bool? onboardingSeen}) {
+  /// The device-credential lock: whether it is on, and after how long.
+  final AppLockPreferences appLock;
+
+  /// The same preferences with a new language, theme, onboarding state or lock.
+  AppPreferences copyWith({
+    AppLanguage? language,
+    AppTheme? theme,
+    bool? onboardingSeen,
+    AppLockPreferences? appLock,
+  }) {
     return AppPreferences(
       language: language ?? this.language,
       theme: theme ?? this.theme,
       onboardingSeen: onboardingSeen ?? this.onboardingSeen,
+      appLock: appLock ?? this.appLock,
     );
   }
 
@@ -98,6 +122,7 @@ final class AppPreferences {
     'language': language.name,
     'theme': theme.name,
     'onboardingSeen': onboardingSeen,
+    'appLock': appLock.toJson(),
   };
 
   @override
@@ -105,12 +130,13 @@ final class AppPreferences {
       other is AppPreferences &&
       other.language == language &&
       other.theme == theme &&
-      other.onboardingSeen == onboardingSeen;
+      other.onboardingSeen == onboardingSeen &&
+      other.appLock == appLock;
 
   @override
-  int get hashCode => Object.hash(language, theme, onboardingSeen);
+  int get hashCode => Object.hash(language, theme, onboardingSeen, appLock);
 
   @override
   String toString() =>
-      'AppPreferences(${language.name}, ${theme.name}, onboarding: $onboardingSeen)';
+      'AppPreferences(${language.name}, ${theme.name}, onboarding: $onboardingSeen, $appLock)';
 }

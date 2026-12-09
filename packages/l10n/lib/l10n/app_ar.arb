@@ -668,6 +668,80 @@
   "@settings_numbers_note": {
     "description": "States the fixed digit rule; there is no digit setting."
   },
+  "settings_app_lock": "قفل التطبيق",
+  "@settings_app_lock": {
+    "description": "Settings section for the device-credential lock."
+  },
+  "settings_app_lock_helper": "اطلب بصمة إصبعك أو وجهك أو قفل شاشة هاتفك عند العودة.",
+  "@settings_app_lock_helper": {
+    "description": "Explains what the app lock does."
+  },
+  "settings_app_lock_enabled": "قفل التطبيق",
+  "@settings_app_lock_enabled": {
+    "description": "Switch that turns the app lock on or off."
+  },
+  "settings_app_lock_enabled_helper": "مفعّل افتراضيًا. يستخدم القفل قفل شاشة هاتفك.",
+  "@settings_app_lock_enabled_helper": {
+    "description": "Explains that the lock uses the device credential."
+  },
+  "settings_app_lock_background": "بعد مغادرة التطبيق",
+  "@settings_app_lock_background": {
+    "description": "Label of the background timeout choice."
+  },
+  "settings_app_lock_background_helper": "يُقفل التطبيق عند عودتك بعد هذه المدة.",
+  "@settings_app_lock_background_helper": {
+    "description": "Explains the background timeout."
+  },
+  "settings_app_lock_inactivity": "بعد عدم النشاط",
+  "@settings_app_lock_inactivity": {
+    "description": "Label of the foreground inactivity timeout choice."
+  },
+  "settings_app_lock_inactivity_helper": "يُقفل التطبيق عندما لا تُلمس الشاشة لهذه المدة.",
+  "@settings_app_lock_inactivity_helper": {
+    "description": "Explains the inactivity timeout."
+  },
+  "settings_app_lock_immediately": "فورًا",
+  "@settings_app_lock_immediately": {
+    "description": "App-lock timeout that locks as soon as the app leaves the foreground."
+  },
+  "settings_app_lock_minutes": "{count, plural, =0{0 دقيقة} one{دقيقة واحدة} two{دقيقتان} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}",
+  "@settings_app_lock_minutes": {
+    "description": "A timeout of this many minutes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "settings_app_lock_device_note": "اضبط قفل شاشة على هاتفك لاستخدام قفل التطبيق.",
+  "@settings_app_lock_device_note": {
+    "description": "Explains why a phone with no screen lock cannot use the feature."
+  },
+  "staff_lock_title": "التطبيق مقفل",
+  "@staff_lock_title": {
+    "description": "Title of the full-screen app lock."
+  },
+  "staff_lock_body": "افتح القفل بقفل شاشة هاتفك للمتابعة.",
+  "@staff_lock_body": {
+    "description": "Explains how to leave the app lock."
+  },
+  "staff_lock_unlock": "فتح القفل",
+  "@staff_lock_unlock": {
+    "description": "Button that shows the device credential prompt."
+  },
+  "staff_lock_prompt_reason": "فتح قفل تطبيق بكداش",
+  "@staff_lock_prompt_reason": {
+    "description": "Reason the operating system shows in the credential prompt."
+  },
+  "staff_lock_failed": "لم ينجح ذلك. حاول مرة أخرى.",
+  "@staff_lock_failed": {
+    "description": "Shown after a refused device credential."
+  },
+  "staff_lock_sign_out": "تسجيل الخروج",
+  "@staff_lock_sign_out": {
+    "description": "Signs out from the app lock when the credential cannot be used."
+  },
   "staff_app_title": "بكداش للموظفين",
   "@staff_app_title": {
     "description": "Name of the staff app, shown in the title and the app bar."
