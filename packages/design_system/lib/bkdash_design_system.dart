@@ -1,6 +1,14 @@
 /// Tokens, theme and the shared widget set of both apps.
 library;
 
+export 'src/document/document_scaffold.dart';
+export 'src/document/idempotent_intent.dart';
+export 'src/document/line_editor.dart';
+export 'src/document/pending_submission.dart';
+export 'src/document/pending_submissions_tray.dart';
+export 'src/document/saga_poll_controller.dart';
+export 'src/document/two_currency_section.dart';
+export 'src/document/version_conflict_sheet.dart';
 export 'src/environment_badge.dart';
 export 'src/theme/bkd_theme.dart';
 export 'src/tokens/bkd_colors.dart';

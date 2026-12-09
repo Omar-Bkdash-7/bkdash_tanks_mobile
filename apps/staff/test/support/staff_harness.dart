@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_staff/app/app.dart';
 import 'package:bkdash_staff/app/bootstrap.dart';
 import 'package:bkdash_staff/app/providers.dart';
 import 'package:bkdash_staff/features/app_lock/application/app_lock_controller.dart';
 import 'package:bkdash_staff/features/app_lock/data/device_authenticator.dart';
+import 'package:bkdash_staff/features/pending/data/pending_submission_store.dart';
 import 'package:bkdash_staff/features/preferences/data/preferences_store.dart';
 import 'package:bkdash_staff/features/preferences/domain/app_preferences.dart';
 import 'package:bkdash_testing/bkdash_testing.dart';
@@ -197,6 +199,7 @@ Future<AuthModule> pumpStaff(
   SystemConfig? systemConfig,
   Session? session,
   AppPreferences? storedPreferences = const AppPreferences.chosen(language: AppLanguage.en),
+  List<BkdPendingSubmission> storedPending = const <BkdPendingSubmission>[],
   bool failConfig = false,
   StaffBackend? backend,
   SessionStore? sessionStore,
@@ -217,11 +220,14 @@ Future<AuthModule> pumpStaff(
   );
   addTearDown(module.dispose);
 
-  SharedPreferences.setMockInitialValues(
-    storedPreferences == null
-        ? <String, Object>{}
-        : <String, Object>{SharedPreferencesStore.key: jsonEncode(storedPreferences.toJson())},
-  );
+  SharedPreferences.setMockInitialValues(<String, Object>{
+    if (storedPreferences != null)
+      SharedPreferencesStore.key: jsonEncode(storedPreferences.toJson()),
+    if (storedPending.isNotEmpty)
+      SharedPreferencesPendingSubmissionStore.key: jsonEncode(<Map<String, Object?>>[
+        for (final submission in storedPending) submission.toJson(),
+      ]),
+  });
 
   await tester.pumpWidget(
     ProviderScope(

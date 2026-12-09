@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
 import '../../auth/presentation/sign_out_action.dart';
+import '../../pending/application/pending_submissions_controller.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../domain/staff_module.dart';
 import 'module_labels.dart';
@@ -25,6 +26,10 @@ class MoreScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final Permissions? permissions = ref.watch(permissionsProvider);
     final List<StaffModule> modules = moreModules(permissions);
+    final int unresolved = ref
+        .watch(pendingSubmissionsProvider)
+        .where((submission) => !submission.verified)
+        .length;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.staff_more_title)),
@@ -51,10 +56,41 @@ class MoreScreen extends ConsumerWidget {
                 BkdCard(
                   padding: EdgeInsets.zero,
                   child: BkdListTile(
+                    leading: const Icon(Icons.pending_actions),
+                    title: l10n.document_pendingTitle,
+                    subtitle: l10n.staff_more_pendingSubtitle,
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        if (unresolved > 0) ...<Widget>[
+                          BkdCountBadge(count: unresolved, tone: BkdTone.warning),
+                          const SizedBox(width: BkdSpacing.xs),
+                        ],
+                        const Icon(Icons.chevron_right),
+                      ],
+                    ),
+                    onTap: () => context.push(AppRoutes.pendingSubmissions),
+                  ),
+                ),
+                const SizedBox(height: BkdSpacing.xs),
+                BkdCard(
+                  padding: EdgeInsets.zero,
+                  child: BkdListTile(
                     leading: const Icon(Icons.tune),
                     title: l10n.staff_more_settings,
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push(AppRoutes.settings),
+                  ),
+                ),
+                const SizedBox(height: BkdSpacing.xs),
+                BkdCard(
+                  padding: EdgeInsets.zero,
+                  child: BkdListTile(
+                    leading: const Icon(Icons.widgets_outlined),
+                    title: l10n.staff_more_documentKit,
+                    subtitle: l10n.document_kit_intro,
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(AppRoutes.documentKit),
                   ),
                 ),
                 const SizedBox(height: BkdSpacing.xl),

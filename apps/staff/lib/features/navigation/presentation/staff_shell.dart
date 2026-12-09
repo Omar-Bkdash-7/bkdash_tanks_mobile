@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../pending/application/pending_submissions_controller.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../domain/staff_module.dart';
 import 'module_labels.dart';
@@ -43,6 +44,10 @@ class StaffShell extends ConsumerWidget {
       return navigationShell;
     }
     final List<StaffModule> primary = primaryModules(permissions);
+    final int unresolved = ref
+        .watch(pendingSubmissionsProvider)
+        .where((submission) => !submission.verified)
+        .length;
 
     final List<int> branches = <int>[
       for (final module in primary) _branchOf[module.id]!,
@@ -71,12 +76,31 @@ class StaffShell extends ConsumerWidget {
               label: staffModuleLabel(l10n, module.id),
             ),
           NavigationDestination(
-            icon: const Icon(Icons.more_horiz),
-            selectedIcon: const Icon(Icons.more_horiz),
+            icon: _MoreIcon(count: unresolved),
+            selectedIcon: _MoreIcon(count: unresolved),
             label: l10n.staff_module_more,
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The More icon with the unresolved-submission count.
+///
+/// The count is unverified postings only: a checked, discardable record is no
+/// longer unresolved.
+class _MoreIcon extends StatelessWidget {
+  const _MoreIcon({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Badge(
+      isLabelVisible: count > 0,
+      label: Text(count > 99 ? '99+' : '$count'),
+      child: const Icon(Icons.more_horiz),
     );
   }
 }

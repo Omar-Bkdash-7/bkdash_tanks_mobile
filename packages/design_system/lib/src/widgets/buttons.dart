@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 
+import '../document/idempotent_intent.dart';
 import '../tokens/bkd_tokens.dart';
 
 /// The three button intents; the colour is the theme's job.
@@ -63,11 +64,21 @@ class BkdButton extends StatelessWidget {
 /// for [resetAfter] so the user sees that the action landed. If the future
 /// throws, the button returns to its normal state and [onError] receives the
 /// error; the screen decides whether to show a snackbar or a banner.
+///
+/// [onSubmit] is the idempotency-aware form: the callback receives the key of
+/// the current [BkdIdempotentIntent], which is created once per user intent and
+/// reused after a failure. [onAttempt] fires before every attempt, so a screen
+/// can persist the key in the pending-submission tray before the request can
+/// time out. The plain [onPressed] form stays for writes the contract does not
+/// key.
 class BkdIdempotentButton extends StatefulWidget {
   const BkdIdempotentButton({
     super.key,
     required this.label,
-    required this.onPressed,
+    this.onPressed,
+    this.onSubmit,
+    this.intent,
+    this.onAttempt,
     this.variant = BkdButtonVariant.primary,
     this.icon,
     this.completedLabel,
@@ -75,10 +86,22 @@ class BkdIdempotentButton extends StatefulWidget {
     this.resetAfter = const Duration(seconds: 2),
     this.onError,
     this.expand = false,
-  });
+  }) : assert(onPressed == null || onSubmit == null, 'use onPressed or onSubmit, not both');
 
   final String label;
   final Future<void> Function()? onPressed;
+
+  /// The keyed form of the action; mutually exclusive with [onPressed].
+  final Future<void> Function(String idempotencyKey)? onSubmit;
+
+  /// The intent whose key is reused across retries. A private one is created
+  /// when the caller does not need the key itself.
+  final BkdIdempotentIntent? intent;
+
+  /// Called with the key immediately before each attempt; awaited, so the
+  /// screen can persist the pending submission before the request can time out.
+  final Future<void> Function(String key)? onAttempt;
+
   final BkdButtonVariant variant;
   final IconData? icon;
   final String? completedLabel;
@@ -92,17 +115,26 @@ class BkdIdempotentButton extends StatefulWidget {
 }
 
 class _BkdIdempotentButtonState extends State<BkdIdempotentButton> {
+  late final BkdIdempotentIntent _intent = widget.intent ?? BkdIdempotentIntent();
   bool _inFlight = false;
   bool _completed = false;
   Timer? _reset;
 
   Future<void> _handle() async {
     final callback = widget.onPressed;
-    if (callback == null || _inFlight || _completed) return;
+    final submit = widget.onSubmit;
+    if ((callback == null && submit == null) || _inFlight || _completed) return;
 
     setState(() => _inFlight = true);
     try {
-      await callback();
+      if (submit != null) {
+        await _intent.run((key) async {
+          if (widget.onAttempt != null) await widget.onAttempt!(key);
+          await submit(key);
+        });
+      } else {
+        await callback!();
+      }
       if (!mounted) return;
       setState(() {
         _inFlight = false;
@@ -130,7 +162,7 @@ class _BkdIdempotentButtonState extends State<BkdIdempotentButton> {
       label: _completed ? (widget.completedLabel ?? widget.label) : widget.label,
       icon: _completed ? widget.completedIcon : widget.icon,
       loading: _inFlight,
-      onPressed: widget.onPressed == null ? null : _handle,
+      onPressed: widget.onPressed == null && widget.onSubmit == null ? null : _handle,
       variant: widget.variant,
       expand: widget.expand,
     );

@@ -1334,6 +1334,432 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =0{لا صلاحيات} one{صلاحية واحدة} other{{count} صلاحيات}}'**
   String staff_permission_count(int count);
+
+  /// Processing banner while a document saga is running.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستند قيد المعالجة…'**
+  String get document_processing;
+
+  /// Processing banner after the 60 second polling cap.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يزال قيد المعالجة؛ يستمر فحص الحالة في الخلفية.'**
+  String get document_processingCapped;
+
+  /// Processing banner when the status check failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فحص حالة المستند.'**
+  String get document_processingFailed;
+
+  /// Manual refresh action on the processing banner.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقّق الآن'**
+  String get document_actionCheckNow;
+
+  /// Section title above a document's lines.
+  ///
+  /// In ar, this message translates to:
+  /// **'البنود'**
+  String get document_lines;
+
+  /// Action that appends a line to a draft.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة بند'**
+  String get document_addLine;
+
+  /// Placeholder when a draft has no lines.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد بنود بعد'**
+  String get document_noLines;
+
+  /// Section title above a document's totals.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجماليات'**
+  String get document_totals;
+
+  /// Title of the 409 version conflict sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّر المستند'**
+  String get document_conflictTitle;
+
+  /// Explanation in the version conflict sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ شخص آخر هذا المستند قبل حفظك. أعد تحميل نسخة الخادم ثم أعد تطبيق التعديلات التي ما زالت تنطبق.'**
+  String get document_conflictBody;
+
+  /// Label before the name of the account that saved the newer version.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّره'**
+  String get document_conflictChangedBy;
+
+  /// Label before the server version in the conflict sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'إصدار الخادم'**
+  String get document_conflictVersion;
+
+  /// Reload the server version and re-apply local edits.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة التحميل مع إبقاء تعديلاتي'**
+  String get document_conflictReapply;
+
+  /// Reload the server version and drop local edits.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة التحميل'**
+  String get document_conflictReload;
+
+  /// Dismiss the conflict sheet without reloading.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة التحرير'**
+  String get document_conflictKeepEditing;
+
+  /// Heading for local edits the conflict sheet can re-apply.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديلات يمكن إعادة تطبيقها'**
+  String get document_conflictLocalEdits;
+
+  /// Heading for local edits that conflict with the server version.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديلات لم تعد تنطبق'**
+  String get document_conflictDroppedEdits;
+
+  /// Title of the two-currency section.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة وسعر الصرف'**
+  String get document_moneySection;
+
+  /// Label of the exchange-rate field.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الصرف'**
+  String get document_rate;
+
+  /// Shown when the account may not override the exchange rate.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الصرف محدّد من الخادم.'**
+  String get document_rateLocked;
+
+  /// Label of the base-currency equivalent total.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكافئ بالعملة الأساسية'**
+  String get document_baseEquivalent;
+
+  /// Non-blocking warning when the rate deviates from the official rate.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر يختلف عن السعر الرسمي. تحقّق من المبلغ قبل التأكيد.'**
+  String get document_deviationWarning;
+
+  /// Title of the pending-submission tray.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإرسالات المعلّقة'**
+  String get document_pendingTitle;
+
+  /// Empty state of the pending-submission tray.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد إرسالات معلّقة.'**
+  String get document_pendingEmpty;
+
+  /// Check the server status of an unresolved submission.
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص الحالة'**
+  String get document_pendingCheck;
+
+  /// Retry an unresolved submission with its stored idempotency key.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة بالمفتاح نفسه'**
+  String get document_pendingRetry;
+
+  /// Remove an unresolved submission after its status was checked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل'**
+  String get document_pendingDiscard;
+
+  /// Explains why discard is disabled before a status check.
+  ///
+  /// In ar, this message translates to:
+  /// **'افحص الحالة قبل التجاهل.'**
+  String get document_pendingDiscardBlocked;
+
+  /// Label before the time a pending submission was stored.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ'**
+  String get document_pendingCreated;
+
+  /// Label before the stored idempotency key.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفتاح'**
+  String get document_pendingKey;
+
+  /// Label of the item field in the line editor.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف'**
+  String get document_lineItem;
+
+  /// Placeholder of the line editor's item picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر صنفاً'**
+  String get document_lineChoose;
+
+  /// Search field inside the item picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في الأصناف'**
+  String get document_lineSearch;
+
+  /// Empty state of the item picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أصناف مطابقة.'**
+  String get document_lineNoResults;
+
+  /// Label of the quantity field in the line editor.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get document_lineQuantity;
+
+  /// Label of the unit price field in the line editor.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الوحدة'**
+  String get document_linePrice;
+
+  /// Label of the computed line total.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي البند'**
+  String get document_lineTotal;
+
+  /// Removes a line from a draft.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة البند'**
+  String get document_lineRemove;
+
+  /// Validation error for a quantity with more than three decimals.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية تسمح بثلاث خانات عشرية كحد أقصى.'**
+  String get document_lineQuantityInvalid;
+
+  /// Validation error for an unreadable unit price.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سعراً صالحاً.'**
+  String get document_linePriceInvalid;
+
+  /// Validation error when a line is incomplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر صنفاً وأدخل الكمية والسعر.'**
+  String get document_lineRequired;
+
+  /// Label of the currency picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get document_currency;
+
+  /// Clears every selected filter chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الفلاتر'**
+  String get document_clearFilters;
+
+  /// Snackbar when a pending-submission status check fails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فحص الحالة. حاول مرة أخرى.'**
+  String get document_pendingCheckFailed;
+
+  /// Snackbar when retrying a pending submission fails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت إعادة إرسال الطلب. مفتاحه ما زال محفوظاً.'**
+  String get document_pendingRetryFailed;
+
+  /// Snackbar after a verified submission is removed from the tray.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تجاهل الإرسال.'**
+  String get document_pendingDiscarded;
+
+  /// Subtitle of the More tile that opens the pending-submission tray.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسالات مالية غير محسومة'**
+  String get staff_more_pendingSubtitle;
+
+  /// Title of the sample screen that composes the document components.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموعة المستندات'**
+  String get staff_more_documentKit;
+
+  /// App-bar title of the document component sample screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموعة المستندات'**
+  String get document_kit_title;
+
+  /// Tab label of the sample document.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستند'**
+  String get document_kit_tabDocument;
+
+  /// Tab label of the sample paged list.
+  ///
+  /// In ar, this message translates to:
+  /// **'القوائم'**
+  String get document_kit_tabLists;
+
+  /// Intro of the document component sample screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاشة تجريبية تجمع مكوّنات المستند.'**
+  String get document_kit_intro;
+
+  /// Status label of the sample draft document.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودة'**
+  String get document_kit_statusDraft;
+
+  /// Status label of a confirmed sample document.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكد'**
+  String get document_kit_statusConfirmed;
+
+  /// Sample action that ends the simulated saga.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء المعالجة'**
+  String get document_kit_finish;
+
+  /// Label before the sample document's customer.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل'**
+  String get document_kit_customer;
+
+  /// Name of the sample document's customer.
+  ///
+  /// In ar, this message translates to:
+  /// **'النور للتجارة'**
+  String get document_kit_customerName;
+
+  /// Name of a sample catalogue item.
+  ///
+  /// In ar, this message translates to:
+  /// **'إسمنت ٥٠ كغ'**
+  String get document_kit_itemCement;
+
+  /// Name of a sample catalogue item.
+  ///
+  /// In ar, this message translates to:
+  /// **'حديد تسليح ١٠ مم'**
+  String get document_kit_itemSteel;
+
+  /// Sample idempotent confirm action.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد المستند'**
+  String get document_kit_confirm;
+
+  /// Completed label of the sample confirm action.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التأكيد'**
+  String get document_kit_confirmed;
+
+  /// Snackbar of the sample confirm that simulates a timeout.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يستجب الخادم. المفتاح محفوظ، لذا إعادة المحاولة آمنة.'**
+  String get document_kit_timeout;
+
+  /// Sample action that opens the conflict sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض تعارض الإصدار'**
+  String get document_kit_showConflict;
+
+  /// Sample destructive action that asks for a reason.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء المسودة'**
+  String get document_kit_void;
+
+  /// Prompt of the sample destructive action's reason dialog.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا تُلغى هذه المسودة؟'**
+  String get document_kit_voidReason;
+
+  /// Snackbar after the sample reason dialog returns.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغيت المسودة.'**
+  String get document_kit_voided;
+
+  /// Heading of the sample paged list.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستندات الأخيرة'**
+  String get document_kit_recent;
+
+  /// Search hint of the sample paged list.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في المستندات'**
+  String get document_kit_search;
+
+  /// Title of the pending submission the sample screen creates.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد INV-2026-000123'**
+  String get document_kit_pendingSample;
+
+  /// Subtitle of the pending submission the sample screen creates.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد انتهت مهلته'**
+  String get document_kit_pendingSubtitle;
+
+  /// Grand-total row of the sample document.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get document_kit_total;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
