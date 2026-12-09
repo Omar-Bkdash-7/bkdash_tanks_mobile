@@ -22,8 +22,8 @@ dev_dependencies:
   # The table classes are generated, never hand-written (ADR-001 pins the
   # versions). `flutter pub run build_runner build` regenerates them, and CI
   # fails when the committed file differs from a fresh run.
-  build_runner: ^2.4.0
+  build_runner: ^2.17.1
   drift_dev: ^2.35.3
   # Test-only: the migration test writes a v1 file with the raw driver, so it
   # does not depend on the code it is checking.
-  sqlite3: ^3.0.0
+  sqlite3: ^3.9.3
