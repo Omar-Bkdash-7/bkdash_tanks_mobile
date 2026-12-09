@@ -167,28 +167,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcome_create_account => 'Create an account';
 
   @override
-  String get language_title => 'Choose your language';
-
-  @override
-  String get language_body => 'Arabic is the default. You can change it later from Account.';
-
-  @override
   String get language_name_ar => 'العربية';
 
   @override
   String get language_name_en => 'English';
 
   @override
-  String get language_numerals => 'Numerals';
+  String onboarding_page_of(int current, int total) {
+    return 'Page $current of $total';
+  }
 
   @override
-  String get language_numerals_western => '123';
+  String get onboarding_skip => 'Skip';
 
   @override
-  String get language_numerals_eastern => '١٢٣';
+  String get onboarding_next => 'Next';
 
   @override
-  String get language_continue => 'Continue';
+  String get onboarding_start => 'Get started';
+
+  @override
+  String get onboarding_catalogue_title => 'Factory prices, your catalogue';
+
+  @override
+  String get onboarding_catalogue_body =>
+      'See the items and prices reserved for your account, with availability updated by the factory.';
+
+  @override
+  String get onboarding_orders_title => 'Order in a few taps';
+
+  @override
+  String get onboarding_orders_body =>
+      'Build an order, choose pickup or delivery, and follow every status change from request to invoice.';
+
+  @override
+  String get onboarding_statement_title => 'Every order and payment, clear';
+
+  @override
+  String get onboarding_statement_body =>
+      'Your running balance, invoices and payments in one statement you can share when you need it.';
+
+  @override
+  String get splash_tagline => 'Factory-direct wholesale, on your phone.';
 
   @override
   String get legal_terms_link => 'Terms of use';
@@ -450,4 +470,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get account_load_failed_body =>
       'Check your connection and try again. If it keeps happening, contact support.';
+
+  @override
+  String get account_settings => 'Language and appearance';
+
+  @override
+  String get settings_title => 'Language and appearance';
+
+  @override
+  String get settings_language => 'Language';
+
+  @override
+  String get settings_language_helper =>
+      'The app starts in your device language. Choose another one here.';
+
+  @override
+  String get settings_appearance => 'Appearance';
+
+  @override
+  String get settings_appearance_helper => 'System follows your device\'s light or dark setting.';
+
+  @override
+  String get settings_theme_system => 'System';
+
+  @override
+  String get settings_theme_light => 'Light';
+
+  @override
+  String get settings_theme_dark => 'Dark';
+
+  @override
+  String get settings_numbers_note =>
+      'Numbers are always shown with Latin digits (0-9), in every language.';
 }

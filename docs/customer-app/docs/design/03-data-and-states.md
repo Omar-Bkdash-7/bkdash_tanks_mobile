@@ -71,5 +71,5 @@ shows availability as information, and the app never promises stock.
 | Cart | Drift/prefs, key = user id + currency | cleared on logout and after 201 |
 | Catalogue cache | Drift, TTL 10 min | per currency; stale-while-revalidate; “updated hh:mm” |
 | Orders (last page) | Drift | instant reopen; refresh on open |
-| Preferences | prefs | language, numerals |
+| Preferences | prefs | language, theme, onboarding seen |
 No PII beyond name/phone/email already shown on screen; purge everything on logout (ADR-005).

@@ -363,18 +363,6 @@ abstract class AppLocalizations {
   /// **'إنشاء حساب'**
   String get welcome_create_account;
 
-  /// Headline of the first-run language chooser.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر لغتك'**
-  String get language_title;
-
-  /// Explanation under the language chooser's headline.
-  ///
-  /// In ar, this message translates to:
-  /// **'العربية هي اللغة الافتراضية. يمكنك تغييرها لاحقاً من حسابي.'**
-  String get language_body;
-
   /// The Arabic language, named in its own script.
   ///
   /// In ar, this message translates to:
@@ -387,29 +375,71 @@ abstract class AppLocalizations {
   /// **'English'**
   String get language_name_en;
 
-  /// Label of the numeral-style choice on the language screen.
+  /// Position of the current onboarding page, read by a screen reader.
   ///
   /// In ar, this message translates to:
-  /// **'شكل الأرقام'**
-  String get language_numerals;
+  /// **'الصفحة {current} من {total}'**
+  String onboarding_page_of(int current, int total);
 
-  /// Sample of Western digits; the setting is explained by the label above.
+  /// Skips the first-run introduction and opens Welcome.
   ///
   /// In ar, this message translates to:
-  /// **'123'**
-  String get language_numerals_western;
+  /// **'تخطي'**
+  String get onboarding_skip;
 
-  /// Sample of Eastern Arabic-Indic digits.
+  /// Moves to the next onboarding page.
   ///
   /// In ar, this message translates to:
-  /// **'١٢٣'**
-  String get language_numerals_eastern;
+  /// **'التالي'**
+  String get onboarding_next;
 
-  /// Saves the language and numeral choice and opens Welcome.
+  /// Completes the first-run introduction and opens Welcome.
   ///
   /// In ar, this message translates to:
-  /// **'متابعة'**
-  String get language_continue;
+  /// **'ابدأ الآن'**
+  String get onboarding_start;
+
+  /// First onboarding page title: the customer's own priced catalogue.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسعار المصنع في متناول يدك'**
+  String get onboarding_catalogue_title;
+
+  /// First onboarding page explanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطّلع على الأصناف والأسعار المخصّصة لحسابك، مع توافر يحدّثه المصنع.'**
+  String get onboarding_catalogue_body;
+
+  /// Second onboarding page title: placing an order.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب بلمسات قليلة'**
+  String get onboarding_orders_title;
+
+  /// Second onboarding page explanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهّز طلبك، اختر الاستلام أو التوصيل، وتابع كل تغيير من الطلب حتى الفاتورة.'**
+  String get onboarding_orders_body;
+
+  /// Third onboarding page title: the account statement.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل طلب ودفعة بوضوح'**
+  String get onboarding_statement_title;
+
+  /// Third onboarding page explanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك الجاري وفواتيرك ودفعاتك في كشف واحد يمكنك مشاركته عند الحاجة.'**
+  String get onboarding_statement_body;
+
+  /// One-line tagline under the brand mark on the splash screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'جملة من المصنع مباشرة، على هاتفك.'**
+  String get splash_tagline;
 
   /// Link to the deployment's terms of use.
   ///
@@ -878,6 +908,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تحقق من اتصالك ثم أعد المحاولة. إذا استمرت المشكلة تواصل مع الدعم.'**
   String get account_load_failed_body;
+
+  /// Account action that opens the language and appearance settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة والمظهر'**
+  String get account_settings;
+
+  /// Title of the settings screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة والمظهر'**
+  String get settings_title;
+
+  /// Section label of the language choice.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get settings_language;
+
+  /// Explains that the first launch follows the device language.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ التطبيق بلغة جهازك، ويمكنك اختيار لغة أخرى من هنا.'**
+  String get settings_language_helper;
+
+  /// Section label of the light/dark choice.
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر'**
+  String get settings_appearance;
+
+  /// Explains what the System appearance option does.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيار «النظام» يتبع إعداد الفاتح أو الداكن في جهازك.'**
+  String get settings_appearance_helper;
+
+  /// Appearance option that follows the device.
+  ///
+  /// In ar, this message translates to:
+  /// **'النظام'**
+  String get settings_theme_system;
+
+  /// Appearance option that forces the light palette.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتح'**
+  String get settings_theme_light;
+
+  /// Appearance option that forces the dark palette.
+  ///
+  /// In ar, this message translates to:
+  /// **'داكن'**
+  String get settings_theme_dark;
+
+  /// States the fixed digit rule; there is no digit setting.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُعرض الأرقام دائمًا بالأرقام اللاتينية (0-9) في كل اللغات.'**
+  String get settings_numbers_note;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

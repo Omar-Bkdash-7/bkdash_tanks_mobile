@@ -16,12 +16,17 @@ dependencies:
     path: ../money
   bkdash_l10n:
     path: ../l10n
+  # C1.6: the onboarding and auth illustrations are vector assets, so they
+  # stay sharp at every density and follow the brand palette.
+  flutter_svg: ^2.2.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
 flutter:
+  assets:
+    - assets/illustrations/
   fonts:
     # Arabic-first, with Latin glyphs in the same family. The Latin Plex faces
     # are the fallback for extended Latin. Both are SIL OFL 1.1 (see

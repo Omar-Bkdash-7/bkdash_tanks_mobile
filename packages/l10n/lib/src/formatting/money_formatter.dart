@@ -1,7 +1,6 @@
 import 'package:bkdash_money/bkdash_money.dart';
 
 import 'bidi.dart';
-import 'numeral_system.dart';
 
 /// The single place an amount, price, quantity or rate becomes text.
 ///
@@ -9,6 +8,8 @@ import 'numeral_system.dart';
 /// * the number is formatted explicitly — grouping and separators are this
 ///   class's settings, never the platform's ICU defaults, so the same build
 ///   renders the same string on every phone;
+/// * digits are always Latin (`0-9`), in Arabic and English alike. There is no
+///   digit preference: an Arabic screen shows `1,250.50`, never `١٬٢٥٠٫٥٠`.
 /// * a number inside Arabic text is wrapped in an LTR isolate, so `-1,500`
 ///   keeps its minus on the left instead of flipping.
 ///
@@ -16,14 +17,10 @@ import 'numeral_system.dart';
 /// person reads.
 final class MoneyFormatter {
   const MoneyFormatter({
-    this.numerals = NumeralSystem.western,
     this.groupingSeparator = ',',
     this.decimalSeparator = '.',
     this.isolateNumbers = true,
   });
-
-  /// Digits choice, applied after formatting.
-  final NumeralSystem numerals;
 
   final String groupingSeparator;
   final String decimalSeparator;
@@ -60,8 +57,7 @@ final class MoneyFormatter {
     final grouped = _group(whole);
     final withSeparator = grouped + fraction.replaceFirst('.', decimalSeparator);
     final signed = negative ? '-$withSeparator' : withSeparator;
-    final localised = numerals.apply(signed);
-    return isolateNumbers ? isolateLtr(localised) : localised;
+    return isolateNumbers ? isolateLtr(signed) : signed;
   }
 
   String _group(String digits) {

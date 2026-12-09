@@ -51,7 +51,24 @@ void main() {
     'welcome_en_ltr',
     storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
   );
-  _golden('language_ar_rtl', storedPreferences: null);
+  // C1.6: the settings screen in both directions, and Welcome in the dark
+  // palette the device or the switch can ask for.
+  _golden(
+    'settings_ar_rtl',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),
+    session: signedInSession(),
+    route: '/settings',
+  );
+  _golden(
+    'settings_en_ltr',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
+    session: signedInSession(),
+    route: '/settings',
+  );
+  _golden(
+    'welcome_dark',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.en, theme: AppTheme.dark),
+  );
   _golden(
     'register_ar_rtl',
     storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),

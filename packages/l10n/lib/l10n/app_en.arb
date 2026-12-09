@@ -126,14 +126,6 @@
   "@welcome_create_account": {
     "description": "Secondary action on the welcome screen for new customers."
   },
-  "language_title": "Choose your language",
-  "@language_title": {
-    "description": "Headline of the first-run language chooser."
-  },
-  "language_body": "Arabic is the default. You can change it later from Account.",
-  "@language_body": {
-    "description": "Explanation under the language chooser's headline."
-  },
   "language_name_ar": "العربية",
   "@language_name_ar": {
     "description": "The Arabic language, named in its own script."
@@ -142,21 +134,57 @@
   "@language_name_en": {
     "description": "The English language, named in its own script."
   },
-  "language_numerals": "Numerals",
-  "@language_numerals": {
-    "description": "Label of the numeral-style choice on the language screen."
+  "onboarding_page_of": "Page {current} of {total}",
+  "@onboarding_page_of": {
+    "description": "Position of the current onboarding page, read by a screen reader.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
-  "language_numerals_western": "123",
-  "@language_numerals_western": {
-    "description": "Sample of Western digits; the setting is explained by the label above."
+  "onboarding_skip": "Skip",
+  "@onboarding_skip": {
+    "description": "Skips the first-run introduction and opens Welcome."
   },
-  "language_numerals_eastern": "١٢٣",
-  "@language_numerals_eastern": {
-    "description": "Sample of Eastern Arabic-Indic digits."
+  "onboarding_next": "Next",
+  "@onboarding_next": {
+    "description": "Moves to the next onboarding page."
   },
-  "language_continue": "Continue",
-  "@language_continue": {
-    "description": "Saves the language and numeral choice and opens Welcome."
+  "onboarding_start": "Get started",
+  "@onboarding_start": {
+    "description": "Completes the first-run introduction and opens Welcome."
+  },
+  "onboarding_catalogue_title": "Factory prices, your catalogue",
+  "@onboarding_catalogue_title": {
+    "description": "First onboarding page title: the customer's own priced catalogue."
+  },
+  "onboarding_catalogue_body": "See the items and prices reserved for your account, with availability updated by the factory.",
+  "@onboarding_catalogue_body": {
+    "description": "First onboarding page explanation."
+  },
+  "onboarding_orders_title": "Order in a few taps",
+  "@onboarding_orders_title": {
+    "description": "Second onboarding page title: placing an order."
+  },
+  "onboarding_orders_body": "Build an order, choose pickup or delivery, and follow every status change from request to invoice.",
+  "@onboarding_orders_body": {
+    "description": "Second onboarding page explanation."
+  },
+  "onboarding_statement_title": "Every order and payment, clear",
+  "@onboarding_statement_title": {
+    "description": "Third onboarding page title: the account statement."
+  },
+  "onboarding_statement_body": "Your running balance, invoices and payments in one statement you can share when you need it.",
+  "@onboarding_statement_body": {
+    "description": "Third onboarding page explanation."
+  },
+  "splash_tagline": "Factory-direct wholesale, on your phone.",
+  "@splash_tagline": {
+    "description": "One-line tagline under the brand mark on the splash screen."
   },
   "legal_terms_link": "Terms of use",
   "@legal_terms_link": {
@@ -523,5 +551,45 @@
   "account_load_failed_body": "Check your connection and try again. If it keeps happening, contact support.",
   "@account_load_failed_body": {
     "description": "Explanation and next step when GET /me fails."
+  },
+  "account_settings": "Language and appearance",
+  "@account_settings": {
+    "description": "Account action that opens the language and appearance settings."
+  },
+  "settings_title": "Language and appearance",
+  "@settings_title": {
+    "description": "Title of the settings screen."
+  },
+  "settings_language": "Language",
+  "@settings_language": {
+    "description": "Section label of the language choice."
+  },
+  "settings_language_helper": "The app starts in your device language. Choose another one here.",
+  "@settings_language_helper": {
+    "description": "Explains that the first launch follows the device language."
+  },
+  "settings_appearance": "Appearance",
+  "@settings_appearance": {
+    "description": "Section label of the light/dark choice."
+  },
+  "settings_appearance_helper": "System follows your device's light or dark setting.",
+  "@settings_appearance_helper": {
+    "description": "Explains what the System appearance option does."
+  },
+  "settings_theme_system": "System",
+  "@settings_theme_system": {
+    "description": "Appearance option that follows the device."
+  },
+  "settings_theme_light": "Light",
+  "@settings_theme_light": {
+    "description": "Appearance option that forces the light palette."
+  },
+  "settings_theme_dark": "Dark",
+  "@settings_theme_dark": {
+    "description": "Appearance option that forces the dark palette."
+  },
+  "settings_numbers_note": "Numbers are always shown with Latin digits (0-9), in every language.",
+  "@settings_numbers_note": {
+    "description": "States the fixed digit rule; there is no digit setting."
   }
 }

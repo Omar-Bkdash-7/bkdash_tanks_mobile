@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/app_preferences.dart';
 
-/// Where the two device preferences live.
+/// Where the device preferences live.
 ///
 /// It is an interface so a widget test never touches the platform channel and
 /// so a later encrypted store can replace it without a screen changing.
@@ -20,7 +20,7 @@ abstract interface class PreferencesStore {
 ///
 /// One key, like the session record, so a crash between two writes cannot
 /// leave a half-updated pair. The values are not secrets: a language and a
-/// digit style do not belong in the keystore.
+/// first-run flag do not belong in the keystore.
 final class SharedPreferencesStore implements PreferencesStore {
   SharedPreferencesStore({Future<SharedPreferences> Function()? preferences})
     : _preferences = preferences ?? SharedPreferences.getInstance;

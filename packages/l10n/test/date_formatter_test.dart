@@ -49,12 +49,6 @@ void main() {
       expect(plain.time(wallClock), '00:05:09');
     });
 
-    test('the numerals setting applies to dates too', () {
-      const eastern = DateFormatter(numerals: NumeralSystem.easternArabic, isolateNumbers: false);
-
-      expect(eastern.businessDate(BusinessDate(2026, 1, 5)), '٠٥/٠١/٢٠٢٦');
-    });
-
     test('a date is isolated by default, so its parts cannot reorder in RTL', () {
       const isolated = DateFormatter();
 

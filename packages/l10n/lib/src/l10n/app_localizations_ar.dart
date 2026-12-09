@@ -173,28 +173,48 @@ class AppLocalizationsAr extends AppLocalizations {
   String get welcome_create_account => 'إنشاء حساب';
 
   @override
-  String get language_title => 'اختر لغتك';
-
-  @override
-  String get language_body => 'العربية هي اللغة الافتراضية. يمكنك تغييرها لاحقاً من حسابي.';
-
-  @override
   String get language_name_ar => 'العربية';
 
   @override
   String get language_name_en => 'English';
 
   @override
-  String get language_numerals => 'شكل الأرقام';
+  String onboarding_page_of(int current, int total) {
+    return 'الصفحة $current من $total';
+  }
 
   @override
-  String get language_numerals_western => '123';
+  String get onboarding_skip => 'تخطي';
 
   @override
-  String get language_numerals_eastern => '١٢٣';
+  String get onboarding_next => 'التالي';
 
   @override
-  String get language_continue => 'متابعة';
+  String get onboarding_start => 'ابدأ الآن';
+
+  @override
+  String get onboarding_catalogue_title => 'أسعار المصنع في متناول يدك';
+
+  @override
+  String get onboarding_catalogue_body =>
+      'اطّلع على الأصناف والأسعار المخصّصة لحسابك، مع توافر يحدّثه المصنع.';
+
+  @override
+  String get onboarding_orders_title => 'اطلب بلمسات قليلة';
+
+  @override
+  String get onboarding_orders_body =>
+      'جهّز طلبك، اختر الاستلام أو التوصيل، وتابع كل تغيير من الطلب حتى الفاتورة.';
+
+  @override
+  String get onboarding_statement_title => 'كل طلب ودفعة بوضوح';
+
+  @override
+  String get onboarding_statement_body =>
+      'رصيدك الجاري وفواتيرك ودفعاتك في كشف واحد يمكنك مشاركته عند الحاجة.';
+
+  @override
+  String get splash_tagline => 'جملة من المصنع مباشرة، على هاتفك.';
 
   @override
   String get legal_terms_link => 'شروط الاستخدام';
@@ -453,4 +473,34 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get account_load_failed_body =>
       'تحقق من اتصالك ثم أعد المحاولة. إذا استمرت المشكلة تواصل مع الدعم.';
+
+  @override
+  String get account_settings => 'اللغة والمظهر';
+
+  @override
+  String get settings_title => 'اللغة والمظهر';
+
+  @override
+  String get settings_language => 'اللغة';
+
+  @override
+  String get settings_language_helper => 'يبدأ التطبيق بلغة جهازك، ويمكنك اختيار لغة أخرى من هنا.';
+
+  @override
+  String get settings_appearance => 'المظهر';
+
+  @override
+  String get settings_appearance_helper => 'خيار «النظام» يتبع إعداد الفاتح أو الداكن في جهازك.';
+
+  @override
+  String get settings_theme_system => 'النظام';
+
+  @override
+  String get settings_theme_light => 'فاتح';
+
+  @override
+  String get settings_theme_dark => 'داكن';
+
+  @override
+  String get settings_numbers_note => 'تُعرض الأرقام دائمًا بالأرقام اللاتينية (0-9) في كل اللغات.';
 }

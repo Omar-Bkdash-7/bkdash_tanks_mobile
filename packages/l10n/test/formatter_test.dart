@@ -51,14 +51,10 @@ void main() {
     );
   });
 
-  test('the digit setting replaces every digit, numbers and dates alike', () {
-    final eastern = formatter.withNumerals(NumeralSystem.easternArabic);
-
-    expect(eastern.numerals, NumeralSystem.easternArabic);
-    expect(eastern.money(Money.parse('1250.5', 'USD', scale)), '١,٢٥٠.٥٠');
-    expect(eastern.businessDate(BusinessDate(2026, 1, 5)), '٠٥/٠١/٢٠٢٦');
-    // The original keeps its own setting.
-    expect(formatter.numerals, NumeralSystem.western);
+  test('digits are Latin in Arabic and English alike', () {
+    // The requirement is fixed, not a preference: money and dates never take
+    // the Eastern Arabic digit row, whatever the UI language.
+    expect(formatter.money(Money.parse('1250.5', 'USD', scale)), '1,250.50');
     expect(formatter.businessDate(BusinessDate(2026, 1, 5)), '05/01/2026');
   });
 

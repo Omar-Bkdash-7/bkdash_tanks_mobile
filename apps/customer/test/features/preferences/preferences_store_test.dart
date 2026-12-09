@@ -1,6 +1,5 @@
 import 'package:bkdash_customer/features/preferences/data/preferences_store.dart';
 import 'package:bkdash_customer/features/preferences/domain/app_preferences.dart';
-import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,11 +8,8 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
-  test('a written pair is read back by the next launch', () async {
-    const chosen = AppPreferences.chosen(
-      language: AppLanguage.en,
-      numerals: NumeralSystem.easternArabic,
-    );
+  test('a written record is read back by the next launch', () async {
+    const chosen = AppPreferences.chosen(language: AppLanguage.en, theme: AppTheme.dark);
     await SharedPreferencesStore().write(chosen);
 
     expect(await SharedPreferencesStore().read(), chosen);
@@ -33,15 +29,29 @@ void main() {
     expect(prefs.getString(SharedPreferencesStore.key), isNull);
   });
 
-  test('a record with an unknown language keeps its other half', () async {
+  test('an unknown language and theme keep the documented defaults', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
-      SharedPreferencesStore.key: '{"language":"fr","numerals":"easternArabic"}',
+      SharedPreferencesStore.key: '{"language":"fr","theme":"sepia","onboardingSeen":true}',
+    });
+
+    final stored = await SharedPreferencesStore().read();
+
+    expect(stored?.language, AppLanguage.en);
+    expect(stored?.theme, AppTheme.system);
+    expect(stored?.onboardingSeen, isTrue);
+  });
+
+  test('a record from the old language chooser is not shown onboarding again', () async {
+    // The pre-C1.6 record had no theme and no onboarding flag; completing the
+    // old chooser already counted as a first run.
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      SharedPreferencesStore.key: '{"language":"ar","numerals":"western"}',
     });
 
     final stored = await SharedPreferencesStore().read();
 
     expect(stored?.language, AppLanguage.ar);
-    expect(stored?.numerals, NumeralSystem.easternArabic);
-    expect(stored?.languageChosen, isTrue);
+    expect(stored?.theme, AppTheme.system);
+    expect(stored?.onboardingSeen, isTrue);
   });
 }

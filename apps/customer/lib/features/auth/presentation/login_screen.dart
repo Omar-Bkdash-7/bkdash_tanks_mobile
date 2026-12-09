@@ -112,6 +112,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
+                      BkdIllustrationView(illustration: BkdIllustration.authLogin, height: 140),
+                      const SizedBox(height: BkdSpacing.md),
                       Text(
                         l10n.auth_login_intro,
                         style: theme.textTheme.bodyMedium?.copyWith(
