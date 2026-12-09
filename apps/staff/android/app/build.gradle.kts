@@ -118,6 +118,10 @@ flutter {
 }
 
 dependencies {
+    // local_auth (S0.3) requires the activity's launch theme to inherit from
+    // Theme.AppCompat; the plugin itself only brings biometric/fragment.
+    implementation("androidx.appcompat:appcompat:1.7.1")
+
     // Import the Firebase BoM
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
 

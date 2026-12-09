@@ -37,9 +37,9 @@ class StaffShell extends ConsumerWidget {
     final Permissions? permissions = ref.watch(permissionsProvider);
     if (permissions == null) {
       // The session ended while this branch was still on screen (sign-out from
-      // a screen): the router is replacing it with login. `NavigationBar` needs
-      // at least two destinations, and "More" alone is not one, so the bar
-      // cannot be built from a signed-out claim set.
+      // a screen, the lock fallback): the router is replacing it with login.
+      // `NavigationBar` needs at least two destinations, and "More" alone is
+      // not one, so the bar cannot be built from a signed-out claim set.
       return navigationShell;
     }
     final List<StaffModule> primary = primaryModules(permissions);

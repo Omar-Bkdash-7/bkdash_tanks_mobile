@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../data/preferences_store.dart';
+import '../domain/app_lock_preferences.dart';
 import '../domain/app_preferences.dart';
 
 /// The platform store the app writes; a test overrides it with an in-memory
@@ -56,8 +57,20 @@ final class PreferencesController extends Notifier<AppPreferences> {
 
   /// Applies a change and persists it. The first run does not call this: its
   /// language and theme are already the device's.
-  Future<void> save({AppLanguage? language, AppTheme? theme, bool? onboardingSeen}) {
-    return _save(state.copyWith(language: language, theme: theme, onboardingSeen: onboardingSeen));
+  Future<void> save({
+    AppLanguage? language,
+    AppTheme? theme,
+    bool? onboardingSeen,
+    AppLockPreferences? appLock,
+  }) {
+    return _save(
+      state.copyWith(
+        language: language,
+        theme: theme,
+        onboardingSeen: onboardingSeen,
+        appLock: appLock,
+      ),
+    );
   }
 
   /// Changes the UI language from the settings screen.
@@ -65,6 +78,9 @@ final class PreferencesController extends Notifier<AppPreferences> {
 
   /// Changes the light/dark mode from the settings screen.
   Future<void> setTheme(AppTheme theme) => save(theme: theme);
+
+  /// Changes whether and when the app locks from the settings screen.
+  Future<void> setAppLock(AppLockPreferences appLock) => save(appLock: appLock);
 
   /// Marks the first-run onboarding done, whether the user read it or skipped.
   Future<void> completeOnboarding() => save(onboardingSeen: true);

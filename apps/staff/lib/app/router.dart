@@ -19,6 +19,7 @@ import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/permissions/application/permissions_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
 import '../features/preferences/presentation/settings_screen.dart';
+import '../features/privacy/presentation/sensitive_screen.dart';
 import '../features/startup/presentation/splash_screen.dart';
 import '../features/startup/presentation/startup_error_screen.dart';
 import '../features/startup/presentation/update_required_screen.dart';
@@ -120,18 +121,23 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'hr',
-                    builder: (context, state) =>
-                        const ModulePlaceholderScreen(module: StaffModuleId.hr),
+                    // Payroll lands here; the placeholder carries the screen
+                    // privacy flag from S0.3 so the channel has a live user.
+                    builder: (context, state) => const SensitiveScreen(
+                      child: ModulePlaceholderScreen(module: StaffModuleId.hr),
+                    ),
                   ),
                   GoRoute(
                     path: 'finance',
-                    builder: (context, state) =>
-                        const ModulePlaceholderScreen(module: StaffModuleId.finance),
+                    builder: (context, state) => const SensitiveScreen(
+                      child: ModulePlaceholderScreen(module: StaffModuleId.finance),
+                    ),
                   ),
                   GoRoute(
                     path: 'admin',
-                    builder: (context, state) =>
-                        const ModulePlaceholderScreen(module: StaffModuleId.admin),
+                    builder: (context, state) => const SensitiveScreen(
+                      child: ModulePlaceholderScreen(module: StaffModuleId.admin),
+                    ),
                   ),
                 ],
               ),

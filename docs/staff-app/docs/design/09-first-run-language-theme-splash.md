@@ -1,17 +1,17 @@
 # 09 — First run: language, theme, splash and illustrations
 
-**Status:** decided with customer C1.6 (2026-12-08); the preference, splash,
-onboarding and settings parts are adopted by the staff app (2026-12-09). The
-router, auth stack and permission shell still arrive with S0.1/S0.2.
+**Status:** decided with customer C1.6 (2026-12-08); adopted by the staff app
+(2026-12-09): preferences, splash, onboarding, settings, email-OTP sign-in and
+the permission-driven shell. Staff screen goldens remain open.
 **Source of truth for the customer app:** `apps/customer/lib/features/preferences/`
 and `apps/customer/test/first_run_test.dart`. **Shared widgets/assets:**
 `packages/design_system` and `packages/l10n`.
 
-The staff app now loads the same preference record behind `BkdSplashScreen`,
-shows staff-specific onboarding once, and opens the language/appearance screen
-from its placeholder home. The staff auth screens and the permission-driven
-shell are still to come; the shared auth illustrations and settings screen are
-ready for them.
+The staff app loads the same preference record behind `BkdSplashScreen`, shows
+staff-specific onboarding once, signs in with the shared email-OTP flow and runs
+the permission-driven shell. Language, appearance and app-lock settings are
+reached from Home and More. The shared auth illustrations are in use; the staff
+screens do not have golden bytes yet.
 
 ## Decisions
 
@@ -169,14 +169,14 @@ One `shared_preferences` record under `bkdash.preferences`, JSON:
    splash before it chooses the onboarding or the placeholder home.
 3. **Done — language and palette.** `locale` and `themeMode` are passed to
    `MaterialApp`, and `BkdSplashScreen` is the booting screen.
-4. **Done for the placeholder — settings.** The home app bar opens the shared
-   settings screen (language, appearance, fixed-digits note); S9.2 adds it to
-   the More section when the permission shell lands.
-5. **Pending the sign-in flow.** Reuse `auth_login.svg` and `auth_otp.svg` when
-   the staff auth screens exist; the staff app has no create-account screen.
-6. **Pending the shell.** Add dark-palette goldens for the staff shell and auth
-   screens when they exist; the placeholder home and onboarding are covered by
-   widget tests today, not by shared golden bytes.
+4. **Done — settings.** Home and More open the shared settings screen (language,
+   appearance, fixed-digits note, app-lock switch and timeouts).
+5. **Done — sign-in.** Login and OTP use `auth_login.svg` and `auth_otp.svg`;
+   the staff app has no create-account screen.
+6. **Done for the shell; goldens pending.** The staff shell, auth, onboarding and
+   settings screens are covered by widget tests; no staff golden bytes exist
+   yet. The Linux `goldens` workflow currently renders `packages/design_system`
+   and `apps/customer` only.
 
 ## Verification (customer, this repository)
 
@@ -193,14 +193,19 @@ One `shared_preferences` record under `bkdash.preferences`, JSON:
   screens that now carry their illustrations. Golden bytes are rendered on the
   Linux CI runner (`goldens` workflow); a laptop cannot produce them.
 
-## Verification (staff, this branch)
+## Verification (staff, this repository)
 
 - `apps/staff/test/first_run_test.dart` — Arabic/English device language,
-  onboarding pages, Skip/Get started persistence, returning user.
+  onboarding pages, Skip/Get started persistence, returning user, restored
+  session.
 - `apps/staff/test/features/preferences/` — record round-trip, unknown and
   legacy records, broken disk, settings screen (language, dark, light over a
-  dark device, restart).
+  dark device, restart, app-lock persistence).
+- `apps/staff/test/features/auth/` — OTP cooldown and digit normalisation, the
+  email and code steps, the role gate and the confirmed sign-out.
 - `apps/staff/test/app_test.dart` — environment badge and origin, staff theme,
   diagnostics, settings entry point.
 - The staff onboarding uses `staff_dashboard.svg`, `staff_sales.svg` and
   `staff_inventory.svg`, so it does not reuse the customer scenes.
+- Goldens: none for the staff screens yet; this is recorded in
+  [`verification/s0.1-verification.md`](../tasks/verification/s0.1-verification.md).

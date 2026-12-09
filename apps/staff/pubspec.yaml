@@ -29,6 +29,8 @@ dependencies:
     path: ../../packages/observability
   # C1.6 / S0.1: language, theme and the onboarding flag survive a restart.
   shared_preferences: ^2.5.3
+  # S0.3: biometric / device-credential lock on cold start and after a timeout.
+  local_auth: ^3.0.2
   # P0.7: the app owns Firebase initialisation (Crashlytics) and the staff
   # notification channel. `firebase_messaging` 17 tracks `firebase_core` 5.
   firebase_core: ^5.2.0

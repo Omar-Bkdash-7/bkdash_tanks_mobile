@@ -505,6 +505,70 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_numbers_note => 'تُعرض الأرقام دائمًا بالأرقام اللاتينية (0-9) في كل اللغات.';
 
   @override
+  String get settings_app_lock => 'قفل التطبيق';
+
+  @override
+  String get settings_app_lock_helper => 'اطلب بصمة إصبعك أو وجهك أو قفل شاشة هاتفك عند العودة.';
+
+  @override
+  String get settings_app_lock_enabled => 'قفل التطبيق';
+
+  @override
+  String get settings_app_lock_enabled_helper => 'مفعّل افتراضيًا. يستخدم القفل قفل شاشة هاتفك.';
+
+  @override
+  String get settings_app_lock_background => 'بعد مغادرة التطبيق';
+
+  @override
+  String get settings_app_lock_background_helper => 'يُقفل التطبيق عند عودتك بعد هذه المدة.';
+
+  @override
+  String get settings_app_lock_inactivity => 'بعد عدم النشاط';
+
+  @override
+  String get settings_app_lock_inactivity_helper =>
+      'يُقفل التطبيق عندما لا تُلمس الشاشة لهذه المدة.';
+
+  @override
+  String get settings_app_lock_immediately => 'فورًا';
+
+  @override
+  String settings_app_lock_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+      zero: '0 دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_app_lock_device_note => 'اضبط قفل شاشة على هاتفك لاستخدام قفل التطبيق.';
+
+  @override
+  String get staff_lock_title => 'التطبيق مقفل';
+
+  @override
+  String get staff_lock_body => 'افتح القفل بقفل شاشة هاتفك للمتابعة.';
+
+  @override
+  String get staff_lock_unlock => 'فتح القفل';
+
+  @override
+  String get staff_lock_prompt_reason => 'فتح قفل تطبيق بكداش';
+
+  @override
+  String get staff_lock_failed => 'لم ينجح ذلك. حاول مرة أخرى.';
+
+  @override
+  String get staff_lock_sign_out => 'تسجيل الخروج';
+
+  @override
   String get staff_app_title => 'بكداش للموظفين';
 
   @override

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/preferences_controller.dart';
+import '../domain/app_lock_preferences.dart';
 import '../domain/app_preferences.dart';
 
 /// Language and appearance, the two choices the user owns (C1.6).
@@ -23,7 +24,7 @@ class SettingsScreen extends ConsumerWidget {
     final PreferencesController controller = ref.read(preferencesProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settings_title)),
+      appBar: AppBar(title: Text(l10n.staff_more_settings)),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -100,9 +101,105 @@ class SettingsScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                const SizedBox(height: BkdSpacing.xl),
+                Text(l10n.settings_app_lock, style: theme.textTheme.titleMedium),
+                const SizedBox(height: BkdSpacing.xxs),
+                Text(
+                  l10n.settings_app_lock_helper,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: BkdSpacing.xs),
+                SwitchListTile.adaptive(
+                  key: const Key('settings_app_lock_enabled'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.settings_app_lock_enabled),
+                  subtitle: Text(l10n.settings_app_lock_enabled_helper),
+                  value: preferences.appLock.enabled,
+                  onChanged: (bool enabled) =>
+                      controller.setAppLock(preferences.appLock.copyWith(enabled: enabled)),
+                ),
+                if (preferences.appLock.enabled) ...<Widget>[
+                  const SizedBox(height: BkdSpacing.sm),
+                  _LockDelayField(
+                    key: const Key('settings_app_lock_background'),
+                    label: l10n.settings_app_lock_background,
+                    helper: l10n.settings_app_lock_background_helper,
+                    value: preferences.appLock.background,
+                    l10n: l10n,
+                    onChanged: (AppLockDelay delay) =>
+                        controller.setAppLock(preferences.appLock.copyWith(background: delay)),
+                  ),
+                  const SizedBox(height: BkdSpacing.md),
+                  _LockDelayField(
+                    key: const Key('settings_app_lock_inactivity'),
+                    label: l10n.settings_app_lock_inactivity,
+                    helper: l10n.settings_app_lock_inactivity_helper,
+                    value: preferences.appLock.inactivity,
+                    l10n: l10n,
+                    onChanged: (AppLockDelay delay) =>
+                        controller.setAppLock(preferences.appLock.copyWith(inactivity: delay)),
+                  ),
+                  const SizedBox(height: BkdSpacing.sm),
+                  Text(
+                    l10n.settings_app_lock_device_note,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One timeout choice of the app-lock section.
+///
+/// `DropdownButton` is fully controlled by the stored preference, so a record
+/// that changes from elsewhere updates the field too.
+class _LockDelayField extends StatelessWidget {
+  const _LockDelayField({
+    super.key,
+    required this.label,
+    required this.helper,
+    required this.value,
+    required this.l10n,
+    required this.onChanged,
+  });
+
+  final String label;
+  final String helper;
+  final AppLockDelay value;
+  final AppLocalizations l10n;
+  final ValueChanged<AppLockDelay> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return InputDecorator(
+      decoration: InputDecoration(labelText: label, helperText: helper),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<AppLockDelay>(
+          value: value,
+          isExpanded: true,
+          items: <DropdownMenuItem<AppLockDelay>>[
+            for (final AppLockDelay delay in AppLockDelay.values)
+              DropdownMenuItem<AppLockDelay>(
+                value: delay,
+                child: Text(
+                  delay == AppLockDelay.immediately
+                      ? l10n.settings_app_lock_immediately
+                      : l10n.settings_app_lock_minutes(delay.minutes),
+                ),
+              ),
+          ],
+          onChanged: (AppLockDelay? delay) {
+            if (delay != null) onChanged(delay);
+          },
         ),
       ),
     );

@@ -504,6 +504,69 @@ class AppLocalizationsEn extends AppLocalizations {
       'Numbers are always shown with Latin digits (0-9), in every language.';
 
   @override
+  String get settings_app_lock => 'App lock';
+
+  @override
+  String get settings_app_lock_helper =>
+      'Ask for your fingerprint, face or screen lock when you return.';
+
+  @override
+  String get settings_app_lock_enabled => 'Lock the app';
+
+  @override
+  String get settings_app_lock_enabled_helper =>
+      'On by default. The lock uses your phone\'s own screen lock.';
+
+  @override
+  String get settings_app_lock_background => 'After leaving the app';
+
+  @override
+  String get settings_app_lock_background_helper => 'Lock when you come back after this long.';
+
+  @override
+  String get settings_app_lock_inactivity => 'After inactivity';
+
+  @override
+  String get settings_app_lock_inactivity_helper =>
+      'Lock when the screen has not been touched for this long.';
+
+  @override
+  String get settings_app_lock_immediately => 'Immediately';
+
+  @override
+  String settings_app_lock_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_app_lock_device_note =>
+      'Set a screen lock on your phone to use the app lock.';
+
+  @override
+  String get staff_lock_title => 'App locked';
+
+  @override
+  String get staff_lock_body => 'Unlock with your phone\'s screen lock to continue.';
+
+  @override
+  String get staff_lock_unlock => 'Unlock';
+
+  @override
+  String get staff_lock_prompt_reason => 'Unlock Bkdash Staff';
+
+  @override
+  String get staff_lock_failed => 'That did not work. Try again.';
+
+  @override
+  String get staff_lock_sign_out => 'Sign out';
+
+  @override
   String get staff_app_title => 'Bkdash Staff';
 
   @override
