@@ -690,6 +690,142 @@
   "@staff_home_origin": {
     "description": "Label of the API origin on the staff home."
   },
+  "dashboard_title": "Dashboard",
+  "@dashboard_title": {
+    "description": "Heading of the live dashboard section on the staff home."
+  },
+  "dashboard_asOf": "As of {time}",
+  "@dashboard_asOf": {
+    "description": "The moment the dashboard figures were read.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboard_partUnavailable": "This section is temporarily unavailable. Try again shortly.",
+  "@dashboard_partUnavailable": {
+    "description": "One dashboard card whose service is down; the other cards stay."
+  },
+  "dashboard_receivables": "Receivables",
+  "@dashboard_receivables": {
+    "description": "Dashboard card: what customers still owe."
+  },
+  "dashboard_payables": "Payables",
+  "@dashboard_payables": {
+    "description": "Dashboard card: what suppliers are still owed."
+  },
+  "dashboard_stockValue": "Stock value",
+  "@dashboard_stockValue": {
+    "description": "Dashboard card: the costed value of stock on hand."
+  },
+  "dashboard_cash": "Cash",
+  "@dashboard_cash": {
+    "description": "Dashboard card: cash across the accounts."
+  },
+  "dashboard_todaySales": "Today's sales",
+  "@dashboard_todaySales": {
+    "description": "Dashboard card: today's invoiced revenue."
+  },
+  "dashboard_customerCount": "Customers: {count}",
+  "@dashboard_customerCount": {
+    "description": "Receivables caption: how many customers owe money.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard_overLimit": "Over limit: {count}",
+  "@dashboard_overLimit": {
+    "description": "Receivables caption: how many customers are over their credit limit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard_itemCount": "Items: {count}",
+  "@dashboard_itemCount": {
+    "description": "Stock caption: how many items the value covers.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard_lowStock": "Low stock: {count}",
+  "@dashboard_lowStock": {
+    "description": "Stock caption: how many items are at or below their minimum.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard_forbidden": "The dashboard needs the reports permission.",
+  "@dashboard_forbidden": {
+    "description": "Shown on the home when the account cannot read reports."
+  },
+  "home_queue_title": "Action queue",
+  "@home_queue_title": {
+    "description": "Heading of the home action queue."
+  },
+  "home_queue_orders": "Orders waiting for confirmation: {count}",
+  "@home_queue_orders": {
+    "description": "Action queue row: requested orders.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_queue_customers": "Customers waiting for approval: {count}",
+  "@home_queue_customers": {
+    "description": "Action queue row: customers waiting for approval.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_queue_drafts": "Drafts: {count}",
+  "@home_queue_drafts": {
+    "description": "Action queue row: invoice drafts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_queue_allClear": "Nothing is waiting for you now.",
+  "@home_queue_allClear": {
+    "description": "Shown when every action queue count is zero."
+  },
+  "home_quick_title": "Quick actions",
+  "@home_quick_title": {
+    "description": "Heading of the home quick actions."
+  },
+  "home_quick_newInvoice": "New invoice",
+  "@home_quick_newInvoice": {
+    "description": "Quick action: start a new invoice (sales:write)."
+  },
+  "home_quick_recordPayment": "Record payment",
+  "@home_quick_recordPayment": {
+    "description": "Quick action: record a customer payment (sales:pay)."
+  },
+  "home_quick_cashSale": "Cash sale",
+  "@home_quick_cashSale": {
+    "description": "Quick action: a cash sale (sales:pay)."
+  },
+  "home_quick_stockCheck": "Stock check",
+  "@home_quick_stockCheck": {
+    "description": "Quick action: check stock on hand (inventory:read)."
+  },
+  "home_quick_attendance": "Attendance",
+  "@home_quick_attendance": {
+    "description": "Quick action: record attendance (hr:write)."
+  },
   "staff_onboarding_dashboard_title": "Your factory at a glance",
   "@staff_onboarding_dashboard_title": {
     "description": "First staff onboarding page title: the dashboard."

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
@@ -10,20 +12,60 @@ import '../../../app/diagnostics.dart';
 import '../../../app/providers.dart';
 import '../../../app/routes.dart';
 import '../../auth/presentation/sign_out_action.dart';
+import '../../dashboard/application/dashboard_controller.dart';
+import '../../dashboard/presentation/dashboard_section.dart';
 import '../../navigation/domain/staff_module.dart';
 import '../../navigation/presentation/module_labels.dart';
 import '../../permissions/application/permissions_controller.dart';
+import '../application/home_queue_controller.dart';
+import 'action_queue_section.dart';
+import 'quick_actions_section.dart';
 
-/// The role-aware home of the staff app.
+/// The role-aware home of the staff app (design 02, S1).
 ///
-/// S1 replaces the cards with the real KPI dashboard. Until then this screen
-/// proves the permission registry end to end: only modules the claims make
-/// visible are listed, and every card opens the guarded route.
-class HomeScreen extends ConsumerWidget {
+/// Top to bottom: the live dashboard (S1.1), the action queue, the quick
+/// actions the claims allow, and the module shortcuts. Pull-to-refresh and a
+/// resume re-read all three: the dashboard within its 60 s cache, the queue
+/// always.
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Design 02: the counts refresh on resume, because an order or a customer
+  /// may have arrived while the app was in the background.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_refresh());
+  }
+
+  /// A resume or a pull: the claims may have changed elsewhere, so they are
+  /// re-read first, then the two data sections.
+  Future<void> _refresh() async {
+    await ref.read(permissionsProvider.notifier).refresh();
+    await Future.wait<void>(<Future<void>>[
+      ref.read(dashboardProvider.notifier).refresh(),
+      ref.read(homeQueueProvider.notifier).refresh(),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final AppConfig config = ref.watch(appConfigProvider);
@@ -62,63 +104,75 @@ class HomeScreen extends ConsumerWidget {
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              padding: const EdgeInsets.all(BkdSpacing.md),
-              children: <Widget>[
-                Text(l10n.staff_home_heading, style: theme.textTheme.headlineSmall),
-                const SizedBox(height: BkdSpacing.xs),
-                Text(
-                  l10n.staff_home_subtitle,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+            child: RefreshIndicator(
+              onRefresh: _refresh,
+              child: ListView(
+                padding: const EdgeInsets.all(BkdSpacing.md),
+                children: <Widget>[
+                  Text(l10n.staff_home_heading, style: theme.textTheme.headlineSmall),
+                  const SizedBox(height: BkdSpacing.xs),
+                  Text(
+                    l10n.staff_home_subtitle,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-                const SizedBox(height: BkdSpacing.lg),
-                BkdCard(
-                  child: Column(
-                    children: <Widget>[
-                      BkdKeyValueRow(
-                        label: l10n.staff_home_environment,
-                        value: config.environment.label,
+                  const SizedBox(height: BkdSpacing.lg),
+                  const DashboardSection(),
+                  const SizedBox(height: BkdSpacing.xl),
+                  const ActionQueueSection(),
+                  const SizedBox(height: BkdSpacing.xl),
+                  const QuickActionsSection(),
+                  const SizedBox(height: BkdSpacing.xl),
+                  BkdCard(
+                    child: Column(
+                      children: <Widget>[
+                        BkdKeyValueRow(
+                          label: l10n.staff_home_environment,
+                          value: config.environment.label,
+                        ),
+                        const SizedBox(height: BkdSpacing.xs),
+                        BkdKeyValueRow(
+                          label: l10n.staff_home_origin,
+                          value: config.apiBaseUrl.host,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: BkdSpacing.xl),
+                  Text(l10n.staff_modules_title, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: BkdSpacing.xxs),
+                  Text(
+                    l10n.staff_home_open_module,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: BkdSpacing.sm),
+                  if (modules.isEmpty)
+                    BkdCard(
+                      child: Text(
+                        l10n.staff_modules_empty,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    )
+                  else
+                    for (final module in modules) ...<Widget>[
+                      BkdCard(
+                        padding: EdgeInsets.zero,
+                        child: BkdListTile(
+                          leading: Icon(module.icon),
+                          title: staffModuleLabel(l10n, module.id),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.go(module.route),
+                        ),
                       ),
                       const SizedBox(height: BkdSpacing.xs),
-                      BkdKeyValueRow(label: l10n.staff_home_origin, value: config.apiBaseUrl.host),
                     ],
-                  ),
-                ),
-                const SizedBox(height: BkdSpacing.xl),
-                Text(l10n.staff_modules_title, style: theme.textTheme.titleMedium),
-                const SizedBox(height: BkdSpacing.xxs),
-                Text(
-                  l10n.staff_home_open_module,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: BkdSpacing.sm),
-                if (modules.isEmpty)
-                  BkdCard(
-                    child: Text(
-                      l10n.staff_modules_empty,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  )
-                else
-                  for (final module in modules) ...<Widget>[
-                    BkdCard(
-                      padding: EdgeInsets.zero,
-                      child: BkdListTile(
-                        leading: Icon(module.icon),
-                        title: staffModuleLabel(l10n, module.id),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.go(module.route),
-                      ),
-                    ),
-                    const SizedBox(height: BkdSpacing.xs),
-                  ],
-              ],
+                ],
+              ),
             ),
           ),
         ),

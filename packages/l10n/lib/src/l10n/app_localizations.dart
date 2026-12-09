@@ -1107,6 +1107,150 @@ abstract class AppLocalizations {
   /// **'الخادم'**
   String get staff_home_origin;
 
+  /// Heading of the live dashboard section on the staff home.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة المتابعة'**
+  String get dashboard_title;
+
+  /// The moment the dashboard figures were read.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {time}'**
+  String dashboard_asOf(String time);
+
+  /// One dashboard card whose service is down; the other cards stay.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا القسم غير متاح مؤقتاً. أعد المحاولة بعد قليل.'**
+  String get dashboard_partUnavailable;
+
+  /// Dashboard card: what customers still owe.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذمم العملاء'**
+  String get dashboard_receivables;
+
+  /// Dashboard card: what suppliers are still owed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذمم الموردين'**
+  String get dashboard_payables;
+
+  /// Dashboard card: the costed value of stock on hand.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة المخزون'**
+  String get dashboard_stockValue;
+
+  /// Dashboard card: cash across the accounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقد'**
+  String get dashboard_cash;
+
+  /// Dashboard card: today's invoiced revenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبيعات اليوم'**
+  String get dashboard_todaySales;
+
+  /// Receivables caption: how many customers owe money.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملاء: {count}'**
+  String dashboard_customerCount(int count);
+
+  /// Receivables caption: how many customers are over their credit limit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاوز الحد: {count}'**
+  String dashboard_overLimit(int count);
+
+  /// Stock caption: how many items the value covers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف: {count}'**
+  String dashboard_itemCount(int count);
+
+  /// Stock caption: how many items are at or below their minimum.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحت الحد: {count}'**
+  String dashboard_lowStock(int count);
+
+  /// Shown on the home when the account cannot read reports.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة المتابعة تحتاج صلاحية قراءة التقارير.'**
+  String get dashboard_forbidden;
+
+  /// Heading of the home action queue.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة العمل'**
+  String get home_queue_title;
+
+  /// Action queue row: requested orders.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات بانتظار التأكيد: {count}'**
+  String home_queue_orders(int count);
+
+  /// Action queue row: customers waiting for approval.
+  ///
+  /// In ar, this message translates to:
+  /// **'عملاء بانتظار الموافقة: {count}'**
+  String home_queue_customers(int count);
+
+  /// Action queue row: invoice drafts.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودات: {count}'**
+  String home_queue_drafts(int count);
+
+  /// Shown when every action queue count is zero.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء ينتظرك الآن.'**
+  String get home_queue_allClear;
+
+  /// Heading of the home quick actions.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجراءات سريعة'**
+  String get home_quick_title;
+
+  /// Quick action: start a new invoice (sales:write).
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة جديدة'**
+  String get home_quick_newInvoice;
+
+  /// Quick action: record a customer payment (sales:pay).
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل دفعة'**
+  String get home_quick_recordPayment;
+
+  /// Quick action: a cash sale (sales:pay).
+  ///
+  /// In ar, this message translates to:
+  /// **'بيع نقدي'**
+  String get home_quick_cashSale;
+
+  /// Quick action: check stock on hand (inventory:read).
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص المخزون'**
+  String get home_quick_stockCheck;
+
+  /// Quick action: record attendance (hr:write).
+  ///
+  /// In ar, this message translates to:
+  /// **'الحضور'**
+  String get home_quick_attendance;
+
   /// First staff onboarding page title: the dashboard.
   ///
   /// In ar, this message translates to:

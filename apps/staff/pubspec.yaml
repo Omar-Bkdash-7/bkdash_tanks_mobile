@@ -39,15 +39,17 @@ dependencies:
   # notification channel. `firebase_messaging` 17 tracks `firebase_core` 5.
   firebase_core: ^5.2.0
   firebase_messaging: ^17.1.0
+  # S1: the dashboard and action-queue repositories read their own endpoints.
+  dio: ^5.11.1
+  # S1: the dashboard's currency toggle divides a base amount by the rate.
+  decimal: ^3.2.7
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   bkdash_testing:
     path: ../../packages/testing
-  # The auth tests build the real AuthModule over a mock adapter; the generated
-  # client takes a Dio, and the app itself still never imports it.
-  dio: ^5.11.1
+  # The auth tests build the real AuthModule over a mock adapter.
 
 flutter:
   uses-material-design: true
