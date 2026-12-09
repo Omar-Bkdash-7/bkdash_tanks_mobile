@@ -55,7 +55,12 @@ class _NotAllowedScreenState extends ConsumerState<NotAllowedScreen> {
     if (!mounted) return;
     setState(() => _checking = false);
 
-    final Permissions? permissions = ref.read(permissionsProvider);
+    // `refresh()` updates the session controller synchronously, while
+    // `permissionsProvider` follows the session *stream* one microtask later.
+    // Reading the controller keeps a just-granted permission from being judged
+    // by the claims of the previous frame.
+    final Session? session = ref.read(authModuleProvider).controller.session;
+    final Permissions? permissions = session == null ? null : Permissions.of(session);
     final Set<Permission>? required = requiredPermissionsFor(from);
     final bool allowed = required == null || (permissions?.canAny(required) ?? false);
     if (allowed) {
