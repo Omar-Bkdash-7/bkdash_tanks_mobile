@@ -587,6 +587,94 @@ class AppLocalizationsAr extends AppLocalizations {
   String get staff_home_origin => 'الخادم';
 
   @override
+  String get dashboard_title => 'لوحة المتابعة';
+
+  @override
+  String dashboard_asOf(String time) {
+    return 'حتى $time';
+  }
+
+  @override
+  String get dashboard_partUnavailable => 'هذا القسم غير متاح مؤقتاً. أعد المحاولة بعد قليل.';
+
+  @override
+  String get dashboard_receivables => 'ذمم العملاء';
+
+  @override
+  String get dashboard_payables => 'ذمم الموردين';
+
+  @override
+  String get dashboard_stockValue => 'قيمة المخزون';
+
+  @override
+  String get dashboard_cash => 'النقد';
+
+  @override
+  String get dashboard_todaySales => 'مبيعات اليوم';
+
+  @override
+  String dashboard_customerCount(int count) {
+    return 'العملاء: $count';
+  }
+
+  @override
+  String dashboard_overLimit(int count) {
+    return 'تجاوز الحد: $count';
+  }
+
+  @override
+  String dashboard_itemCount(int count) {
+    return 'الأصناف: $count';
+  }
+
+  @override
+  String dashboard_lowStock(int count) {
+    return 'تحت الحد: $count';
+  }
+
+  @override
+  String get dashboard_forbidden => 'لوحة المتابعة تحتاج صلاحية قراءة التقارير.';
+
+  @override
+  String get home_queue_title => 'قائمة العمل';
+
+  @override
+  String home_queue_orders(int count) {
+    return 'طلبات بانتظار التأكيد: $count';
+  }
+
+  @override
+  String home_queue_customers(int count) {
+    return 'عملاء بانتظار الموافقة: $count';
+  }
+
+  @override
+  String home_queue_drafts(int count) {
+    return 'مسودات: $count';
+  }
+
+  @override
+  String get home_queue_allClear => 'لا شيء ينتظرك الآن.';
+
+  @override
+  String get home_quick_title => 'إجراءات سريعة';
+
+  @override
+  String get home_quick_newInvoice => 'فاتورة جديدة';
+
+  @override
+  String get home_quick_recordPayment => 'تسجيل دفعة';
+
+  @override
+  String get home_quick_cashSale => 'بيع نقدي';
+
+  @override
+  String get home_quick_stockCheck => 'فحص المخزون';
+
+  @override
+  String get home_quick_attendance => 'الحضور';
+
+  @override
   String get staff_onboarding_dashboard_title => 'المصنع كله في لمحة';
 
   @override

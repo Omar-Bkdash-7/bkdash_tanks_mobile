@@ -766,6 +766,142 @@
   "@staff_home_origin": {
     "description": "Label of the API origin on the staff home."
   },
+  "dashboard_title": "لوحة المتابعة",
+  "@dashboard_title": {
+    "description": "Heading of the live dashboard section on the staff home."
+  },
+  "dashboard_asOf": "حتى {time}",
+  "@dashboard_asOf": {
+    "description": "The moment the dashboard figures were read.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboard_partUnavailable": "هذا القسم غير متاح مؤقتاً. أعد المحاولة بعد قليل.",
+  "@dashboard_partUnavailable": {
+    "description": "One dashboard card whose service is down; the other cards stay."
+  },
+  "dashboard_receivables": "ذمم العملاء",
+  "@dashboard_receivables": {
+    "description": "Dashboard card: what customers still owe."
+  },
+  "dashboard_payables": "ذمم الموردين",
+  "@dashboard_payables": {
+    "description": "Dashboard card: what suppliers are still owed."
+  },
+  "dashboard_stockValue": "قيمة المخزون",
+  "@dashboard_stockValue": {
+    "description": "Dashboard card: the costed value of stock on hand."
+  },
+  "dashboard_cash": "النقد",
+  "@dashboard_cash": {
+    "description": "Dashboard card: cash across the accounts."
+  },
+  "dashboard_todaySales": "مبيعات اليوم",
+  "@dashboard_todaySales": {
+    "description": "Dashboard card: today's invoiced revenue."
+  },
+  "dashboard_customerCount": "العملاء: {count}",
+  "@dashboard_customerCount": {
+    "description": "Receivables caption: how many customers owe money.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard_overLimit": "تجاوز الحد: {count}",
+  "@dashboard_overLimit": {
+    "description": "Receivables caption: how many customers are over their credit limit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard_itemCount": "الأصناف: {count}",
+  "@dashboard_itemCount": {
+    "description": "Stock caption: how many items the value covers.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard_lowStock": "تحت الحد: {count}",
+  "@dashboard_lowStock": {
+    "description": "Stock caption: how many items are at or below their minimum.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard_forbidden": "لوحة المتابعة تحتاج صلاحية قراءة التقارير.",
+  "@dashboard_forbidden": {
+    "description": "Shown on the home when the account cannot read reports."
+  },
+  "home_queue_title": "قائمة العمل",
+  "@home_queue_title": {
+    "description": "Heading of the home action queue."
+  },
+  "home_queue_orders": "طلبات بانتظار التأكيد: {count}",
+  "@home_queue_orders": {
+    "description": "Action queue row: requested orders.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_queue_customers": "عملاء بانتظار الموافقة: {count}",
+  "@home_queue_customers": {
+    "description": "Action queue row: customers waiting for approval.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_queue_drafts": "مسودات: {count}",
+  "@home_queue_drafts": {
+    "description": "Action queue row: invoice drafts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_queue_allClear": "لا شيء ينتظرك الآن.",
+  "@home_queue_allClear": {
+    "description": "Shown when every action queue count is zero."
+  },
+  "home_quick_title": "إجراءات سريعة",
+  "@home_quick_title": {
+    "description": "Heading of the home quick actions."
+  },
+  "home_quick_newInvoice": "فاتورة جديدة",
+  "@home_quick_newInvoice": {
+    "description": "Quick action: start a new invoice (sales:write)."
+  },
+  "home_quick_recordPayment": "تسجيل دفعة",
+  "@home_quick_recordPayment": {
+    "description": "Quick action: record a customer payment (sales:pay)."
+  },
+  "home_quick_cashSale": "بيع نقدي",
+  "@home_quick_cashSale": {
+    "description": "Quick action: a cash sale (sales:pay)."
+  },
+  "home_quick_stockCheck": "فحص المخزون",
+  "@home_quick_stockCheck": {
+    "description": "Quick action: check stock on hand (inventory:read)."
+  },
+  "home_quick_attendance": "الحضور",
+  "@home_quick_attendance": {
+    "description": "Quick action: record attendance (hr:write)."
+  },
   "staff_onboarding_dashboard_title": "المصنع كله في لمحة",
   "@staff_onboarding_dashboard_title": {
     "description": "First staff onboarding page title: the dashboard."

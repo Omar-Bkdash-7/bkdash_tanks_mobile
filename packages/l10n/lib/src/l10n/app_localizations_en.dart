@@ -585,6 +585,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staff_home_origin => 'Server';
 
   @override
+  String get dashboard_title => 'Dashboard';
+
+  @override
+  String dashboard_asOf(String time) {
+    return 'As of $time';
+  }
+
+  @override
+  String get dashboard_partUnavailable =>
+      'This section is temporarily unavailable. Try again shortly.';
+
+  @override
+  String get dashboard_receivables => 'Receivables';
+
+  @override
+  String get dashboard_payables => 'Payables';
+
+  @override
+  String get dashboard_stockValue => 'Stock value';
+
+  @override
+  String get dashboard_cash => 'Cash';
+
+  @override
+  String get dashboard_todaySales => 'Today\'s sales';
+
+  @override
+  String dashboard_customerCount(int count) {
+    return 'Customers: $count';
+  }
+
+  @override
+  String dashboard_overLimit(int count) {
+    return 'Over limit: $count';
+  }
+
+  @override
+  String dashboard_itemCount(int count) {
+    return 'Items: $count';
+  }
+
+  @override
+  String dashboard_lowStock(int count) {
+    return 'Low stock: $count';
+  }
+
+  @override
+  String get dashboard_forbidden => 'The dashboard needs the reports permission.';
+
+  @override
+  String get home_queue_title => 'Action queue';
+
+  @override
+  String home_queue_orders(int count) {
+    return 'Orders waiting for confirmation: $count';
+  }
+
+  @override
+  String home_queue_customers(int count) {
+    return 'Customers waiting for approval: $count';
+  }
+
+  @override
+  String home_queue_drafts(int count) {
+    return 'Drafts: $count';
+  }
+
+  @override
+  String get home_queue_allClear => 'Nothing is waiting for you now.';
+
+  @override
+  String get home_quick_title => 'Quick actions';
+
+  @override
+  String get home_quick_newInvoice => 'New invoice';
+
+  @override
+  String get home_quick_recordPayment => 'Record payment';
+
+  @override
+  String get home_quick_cashSale => 'Cash sale';
+
+  @override
+  String get home_quick_stockCheck => 'Stock check';
+
+  @override
+  String get home_quick_attendance => 'Attendance';
+
+  @override
   String get staff_onboarding_dashboard_title => 'Your factory at a glance';
 
   @override
