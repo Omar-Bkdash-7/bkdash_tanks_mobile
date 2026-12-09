@@ -591,5 +591,53 @@
   "settings_numbers_note": "Numbers are always shown with Latin digits (0-9), in every language.",
   "@settings_numbers_note": {
     "description": "States the fixed digit rule; there is no digit setting."
+  },
+  "staff_app_title": "Bkdash Staff",
+  "@staff_app_title": {
+    "description": "Name of the staff app, shown in the title and the app bar."
+  },
+  "staff_splash_tagline": "Run the factory from your phone.",
+  "@staff_splash_tagline": {
+    "description": "One-line staff tagline under the brand mark on the splash screen."
+  },
+  "staff_home_heading": "Staff workspace",
+  "@staff_home_heading": {
+    "description": "Headline of the staff placeholder home until the dashboard lands."
+  },
+  "staff_home_subtitle": "Dashboard, sales and inventory in one place.",
+  "@staff_home_subtitle": {
+    "description": "Explanation under the staff home headline."
+  },
+  "staff_home_environment": "Environment",
+  "@staff_home_environment": {
+    "description": "Label of the build environment on the staff home."
+  },
+  "staff_home_origin": "Server",
+  "@staff_home_origin": {
+    "description": "Label of the API origin on the staff home."
+  },
+  "staff_onboarding_dashboard_title": "Your factory at a glance",
+  "@staff_onboarding_dashboard_title": {
+    "description": "First staff onboarding page title: the dashboard."
+  },
+  "staff_onboarding_dashboard_body": "See today's sales, orders and production progress as soon as you sign in.",
+  "@staff_onboarding_dashboard_body": {
+    "description": "First staff onboarding page explanation."
+  },
+  "staff_onboarding_sales_title": "Take orders and record payments",
+  "@staff_onboarding_sales_title": {
+    "description": "Second staff onboarding page title: sales and payments."
+  },
+  "staff_onboarding_sales_body": "Create a customer order, invoice it and record the payment in one flow.",
+  "@staff_onboarding_sales_body": {
+    "description": "Second staff onboarding page explanation."
+  },
+  "staff_onboarding_inventory_title": "Stock that matches the shelf",
+  "@staff_onboarding_inventory_title": {
+    "description": "Third staff onboarding page title: inventory."
+  },
+  "staff_onboarding_inventory_body": "Check availability, record movements and prepare production runs from the same list.",
+  "@staff_onboarding_inventory_body": {
+    "description": "Third staff onboarding page explanation."
   }
 }

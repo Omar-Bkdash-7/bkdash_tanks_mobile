@@ -503,4 +503,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_numbers_note => 'تُعرض الأرقام دائمًا بالأرقام اللاتينية (0-9) في كل اللغات.';
+
+  @override
+  String get staff_app_title => 'بكداش للموظفين';
+
+  @override
+  String get staff_splash_tagline => 'أدر المصنع من هاتفك.';
+
+  @override
+  String get staff_home_heading => 'مساحة عمل الموظفين';
+
+  @override
+  String get staff_home_subtitle => 'لوحة المتابعة والمبيعات والمخزون في مكان واحد.';
+
+  @override
+  String get staff_home_environment => 'البيئة';
+
+  @override
+  String get staff_home_origin => 'الخادم';
+
+  @override
+  String get staff_onboarding_dashboard_title => 'المصنع كله في لمحة';
+
+  @override
+  String get staff_onboarding_dashboard_body =>
+      'تابع مبيعات اليوم والطلبات وتقدّم الإنتاج فور تسجيل الدخول.';
+
+  @override
+  String get staff_onboarding_sales_title => 'أنشئ الطلبات وسجّل الدفعات';
+
+  @override
+  String get staff_onboarding_sales_body =>
+      'أنشئ طلب العميل وأصدر الفاتورة وسجّل الدفعة في مسار واحد.';
+
+  @override
+  String get staff_onboarding_inventory_title => 'مخزون يطابق الرفوف';
+
+  @override
+  String get staff_onboarding_inventory_body =>
+      'تحقق من المتاح وسجّل الحركات وحضّر أوامر الإنتاج من القائمة نفسها.';
 }
