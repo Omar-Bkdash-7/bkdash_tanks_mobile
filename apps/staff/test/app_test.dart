@@ -76,14 +76,15 @@ void main() {
     expect(find.text('DEV'), findsWidgets);
   });
 
-  testWidgets('the settings action opens language and appearance', (tester) async {
+  testWidgets('the settings action opens language, appearance and app lock', (tester) async {
     await pumpStaff(tester, session: staffSession(), storedPreferences: _returningUser);
 
     await tester.tap(find.byIcon(Icons.tune));
     await tester.pumpAndSettle();
 
-    expect(find.text('Language and appearance'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Language'), findsOneWidget);
     expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('App lock'), findsOneWidget);
   });
 }

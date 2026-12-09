@@ -6,6 +6,8 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_staff/app/app.dart';
 import 'package:bkdash_staff/app/bootstrap.dart';
 import 'package:bkdash_staff/app/providers.dart';
+import 'package:bkdash_staff/features/app_lock/application/app_lock_controller.dart';
+import 'package:bkdash_staff/features/app_lock/data/device_authenticator.dart';
 import 'package:bkdash_staff/features/preferences/data/preferences_store.dart';
 import 'package:bkdash_staff/features/preferences/domain/app_preferences.dart';
 import 'package:bkdash_testing/bkdash_testing.dart';
@@ -201,6 +203,7 @@ Future<AuthModule> pumpStaff(
   DioResponder? responder,
   BkdashLogger? logger,
   Clock? clock,
+  DeviceAuthenticator? authenticator,
   List<Override> overrides = const <Override>[],
 }) async {
   final AppConfig appConfig = config ?? staffConfig();
@@ -230,6 +233,12 @@ Future<AuthModule> pumpStaff(
           return systemConfig ?? staffTestConfig();
         }),
         if (clock != null) clockProvider.overrideWithValue(clock),
+        // A widget test never owns a real device credential. The default is a
+        // phone without one, so the lock cannot cover the shell; a lock test
+        // passes its own fake and the real prompt flow still runs.
+        deviceAuthenticatorProvider.overrideWithValue(
+          authenticator ?? const _NoDeviceAuthenticator(),
+        ),
         ...overrides,
       ],
       child: const BkdashStaffApp(),
@@ -237,4 +246,18 @@ Future<AuthModule> pumpStaff(
   );
   await tester.pumpAndSettle();
   return module;
+}
+
+/// The default test device: no secure lock screen, so the app lock is skipped
+/// exactly as design 04 requires on a phone that cannot open it.
+final class _NoDeviceAuthenticator implements DeviceAuthenticator {
+  const _NoDeviceAuthenticator();
+
+  @override
+  Future<bool> isAvailable() async => false;
+
+  @override
+  Future<DeviceAuthResult> authenticate({required String reason}) async {
+    return DeviceAuthResult.unavailable;
+  }
 }

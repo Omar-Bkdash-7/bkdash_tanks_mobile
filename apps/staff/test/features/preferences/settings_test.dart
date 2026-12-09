@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:bkdash_staff/features/preferences/data/preferences_store.dart';
+import 'package:bkdash_staff/features/preferences/domain/app_lock_preferences.dart';
 import 'package:bkdash_staff/features/preferences/domain/app_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,8 +73,40 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).locale, const Locale('ar'));
-    expect(Directionality.of(tester.element(find.text('اللغة والمظهر').first)), TextDirection.rtl);
+    expect(Directionality.of(tester.element(find.text('اللغة').first)), TextDirection.rtl);
     expect((await stored())['language'], 'ar');
+  });
+
+  testWidgets('the app lock switch and timeouts persist', (tester) async {
+    await pumpStaff(tester, session: staffSession(), storedPreferences: returning);
+    await openSettings(tester);
+
+    final Finder lockSwitch = find.byKey(const Key('settings_app_lock_enabled'));
+    await tester.scrollUntilVisible(lockSwitch, 200, scrollable: find.byType(Scrollable).last);
+    await tester.tap(lockSwitch);
+    await tester.pumpAndSettle();
+
+    final Map<String, Object?> off = (await stored())['appLock']! as Map<String, Object?>;
+    expect(off['enabled'], isFalse);
+    expect(find.byKey(const Key('settings_app_lock_background')), findsNothing);
+
+    await tester.tap(lockSwitch);
+    await tester.pumpAndSettle();
+    expect(((await stored())['appLock']! as Map<String, Object?>)['enabled'], isTrue);
+
+    final Finder background = find.byKey(const Key('settings_app_lock_background'));
+    await tester.ensureVisible(background);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: background, matching: find.byType(DropdownButton<AppLockDelay>)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('5 minutes').last);
+    await tester.pumpAndSettle();
+
+    final Map<String, Object?> storedLock = (await stored())['appLock']! as Map<String, Object?>;
+    expect(storedLock['backgroundMinutes'], 5);
+    expect(storedLock['inactivityMinutes'], 10);
   });
 
   testWidgets('a restart applies the stored language and theme', (tester) async {
