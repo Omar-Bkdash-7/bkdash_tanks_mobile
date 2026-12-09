@@ -1,0 +1,45 @@
+name: Render goldens and commit
+
+# One-off helper for the C1.6 branch: the normal `goldens` job renders on the
+# same Linux runner but uploads an artifact, and the repository's artifact
+# quota is currently full. This job commits the rendered PNGs directly so the
+# pixel gate can be reviewed and the helper can then be removed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    name: Render and commit goldens
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+
+      - name: Resolve the workspace
+        run: flutter pub get
+
+      - name: Render the golden matrix
+        run: |
+          (cd packages/design_system && flutter test --update-goldens test/golden_test.dart)
+          (cd apps/customer && flutter test --update-goldens test/golden_test.dart)
+
+      - name: Commit the rendered goldens
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/design_system/test/goldens apps/customer/test/goldens
+          if git diff --cached --quiet; then
+            echo "No golden changes to commit."
+            exit 0
+          fi
+          git commit -m "test(customer): render C1.6 goldens on Linux"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
