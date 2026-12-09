@@ -19,6 +19,12 @@ dependencies:
     path: ../../packages/l10n
   # The root ProviderScope of ADR-002; S0 fills it with the auth module.
   flutter_riverpod: 3.5.0
+  # ADR-002's router: the permission-driven shell of S0.2.
+  go_router: 18.1.4
+  bkdash_auth:
+    path: ../../packages/auth
+  bkdash_api_client:
+    path: ../../packages/api_client
   bkdash_observability:
     path: ../../packages/observability
   # C1.6 / S0.1: language, theme and the onboarding flag survive a restart.
@@ -31,6 +37,11 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  bkdash_testing:
+    path: ../../packages/testing
+  # The auth tests build the real AuthModule over a mock adapter; the generated
+  # client takes a Dio, and the app itself still never imports it.
+  dio: ^5.11.1
 
 flutter:
   uses-material-design: true

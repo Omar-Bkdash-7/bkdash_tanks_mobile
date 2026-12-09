@@ -542,4 +542,117 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get staff_onboarding_inventory_body =>
       'تحقق من المتاح وسجّل الحركات وحضّر أوامر الإنتاج من القائمة نفسها.';
+
+  @override
+  String get staff_action_go_home => 'الذهاب إلى الرئيسية';
+
+  @override
+  String get staff_module_home => 'الرئيسية';
+
+  @override
+  String get staff_module_sales => 'المبيعات';
+
+  @override
+  String get staff_module_inventory => 'المخزون';
+
+  @override
+  String get staff_module_production => 'الإنتاج';
+
+  @override
+  String get staff_module_procurement => 'المشتريات';
+
+  @override
+  String get staff_module_hr => 'الموارد البشرية';
+
+  @override
+  String get staff_module_finance => 'المالية';
+
+  @override
+  String get staff_module_admin => 'الإدارة';
+
+  @override
+  String get staff_module_more => 'المزيد';
+
+  @override
+  String get staff_modules_title => 'وحداتك';
+
+  @override
+  String get staff_modules_empty =>
+      'لا توجد وحدات مفعّلة لهذا الحساب بعد. اطلب من المسؤول منحك الوصول.';
+
+  @override
+  String staff_module_placeholder_body(String module) {
+    return 'وحدة $module مرتبطة بسجل الصلاحيات، وتصل شاشاتها في مهمة لاحقة.';
+  }
+
+  @override
+  String get staff_more_title => 'المزيد';
+
+  @override
+  String get staff_more_settings => 'الإعدادات';
+
+  @override
+  String get staff_more_account => 'الحساب';
+
+  @override
+  String get staff_sign_out => 'تسجيل الخروج';
+
+  @override
+  String get staff_sign_out_confirm_title => 'تسجيل الخروج؟';
+
+  @override
+  String get staff_sign_out_confirm_body => 'ستحتاج إلى رمز بريد جديد لتسجيل الدخول مرة أخرى.';
+
+  @override
+  String get staff_not_allowed_title => 'الوصول مطلوب';
+
+  @override
+  String staff_not_allowed_body(String module) {
+    return 'لا يملك حسابك صلاحية فتح $module. اطلب من المسؤول منحك الوصول.';
+  }
+
+  @override
+  String get staff_not_allowed_retry => 'تحقق مرة أخرى';
+
+  @override
+  String get staff_only_title => 'يلزم حساب موظف';
+
+  @override
+  String get staff_only_body =>
+      'هذا حساب عميل. استخدم تطبيق بكداش للعملاء، أو سجّل الدخول بحساب موظف.';
+
+  @override
+  String get staff_login_title => 'دخول الموظفين';
+
+  @override
+  String get staff_login_intro => 'استخدم بريد العمل، وسنرسل لك رمز تسجيل الدخول.';
+
+  @override
+  String get staff_home_open_module => 'افتح وحدة';
+
+  @override
+  String staff_more_role(String role) {
+    return 'مسجّل الدخول بصفتك $role';
+  }
+
+  @override
+  String get staff_role_admin => 'مسؤول';
+
+  @override
+  String get staff_role_staff => 'موظف';
+
+  @override
+  String get staff_role_customer => 'عميل';
+
+  @override
+  String staff_permission_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صلاحيات',
+      one: 'صلاحية واحدة',
+      zero: 'لا صلاحيات',
+    );
+    return '$_temp0';
+  }
 }

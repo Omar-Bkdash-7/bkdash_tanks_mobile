@@ -135,6 +135,38 @@ final class SessionController {
     return session;
   }
 
+  /// Replaces the claims of the current session after `GET /auth/me` answered.
+  ///
+  /// A token's claims are a snapshot of the moment it was issued; `/auth/me`
+  /// is how a permission change reaches an already signed-in device without
+  /// waiting for a refresh. The token pair is untouched, so this is not a
+  /// rotation and does not consume the refresh family.
+  ///
+  /// The write is best effort: a keystore that refuses the updated record must
+  /// not hide a permission the server just granted, and the next `/auth/me`
+  /// after a restart will write it again.
+  Future<Session> applyClaims(TokenClaims claims) async {
+    final Session? current = session;
+    if (current == null) {
+      throw const UnauthorizedFailure(message: 'there is no session to update');
+    }
+
+    final updated = Session(claims: claims, tokens: current.tokens);
+    try {
+      await store.write(updated);
+    } catch (error, stackTrace) {
+      logger.log(
+        LogLevel.warning,
+        'the refreshed claims could not be stored',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    _set(_state is SessionExpired ? SessionExpired(updated) : SessionSignedIn(updated));
+    return updated;
+  }
+
   /// Refreshes on resume when the token is inside the window; otherwise it
   /// does nothing, because a resume is not a reason to rotate a pair.
   Future<void> resumed() async {

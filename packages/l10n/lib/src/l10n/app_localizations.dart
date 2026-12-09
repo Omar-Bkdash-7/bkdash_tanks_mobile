@@ -1040,6 +1040,198 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تحقق من المتاح وسجّل الحركات وحضّر أوامر الإنتاج من القائمة نفسها.'**
   String get staff_onboarding_inventory_body;
+
+  /// Returns to the staff home from an error or explanation screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذهاب إلى الرئيسية'**
+  String get staff_action_go_home;
+
+  /// Staff module label: the role-aware home.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get staff_module_home;
+
+  /// Staff module label: customers, orders, invoices and payments.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبيعات'**
+  String get staff_module_sales;
+
+  /// Staff module label: items, stock and stocktake.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون'**
+  String get staff_module_inventory;
+
+  /// Staff module label: equipment, BOMs, runs and fuel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإنتاج'**
+  String get staff_module_production;
+
+  /// Staff module label: suppliers and purchase invoices.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشتريات'**
+  String get staff_module_procurement;
+
+  /// Staff module label: workers, attendance and payroll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموارد البشرية'**
+  String get staff_module_hr;
+
+  /// Staff module label: accounts, expenses, transfers and rates.
+  ///
+  /// In ar, this message translates to:
+  /// **'المالية'**
+  String get staff_module_finance;
+
+  /// Staff module label: users and permissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإدارة'**
+  String get staff_module_admin;
+
+  /// Bottom navigation label for the secondary modules and settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get staff_module_more;
+
+  /// Heading of the home screen's module cards.
+  ///
+  /// In ar, this message translates to:
+  /// **'وحداتك'**
+  String get staff_modules_title;
+
+  /// Shown when the account has no module permission.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد وحدات مفعّلة لهذا الحساب بعد. اطلب من المسؤول منحك الوصول.'**
+  String get staff_modules_empty;
+
+  /// Placeholder body on a module whose feature screens are not built yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'وحدة {module} مرتبطة بسجل الصلاحيات، وتصل شاشاتها في مهمة لاحقة.'**
+  String staff_module_placeholder_body(String module);
+
+  /// Title of the More screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get staff_more_title;
+
+  /// Opens language and appearance from More.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get staff_more_settings;
+
+  /// Section label for the signed-in account on More.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get staff_more_account;
+
+  /// Ends the staff session.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get staff_sign_out;
+
+  /// Title of the sign-out confirmation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج؟'**
+  String get staff_sign_out_confirm_title;
+
+  /// Explains the consequence of signing out.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستحتاج إلى رمز بريد جديد لتسجيل الدخول مرة أخرى.'**
+  String get staff_sign_out_confirm_body;
+
+  /// Title when a route requires a permission the account lacks.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصول مطلوب'**
+  String get staff_not_allowed_title;
+
+  /// Explains which module the account cannot open.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يملك حسابك صلاحية فتح {module}. اطلب من المسؤول منحك الوصول.'**
+  String staff_not_allowed_body(String module);
+
+  /// Re-reads /auth/me after a permission may have been granted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق مرة أخرى'**
+  String get staff_not_allowed_retry;
+
+  /// Title when a customer account signs in to the staff app.
+  ///
+  /// In ar, this message translates to:
+  /// **'يلزم حساب موظف'**
+  String get staff_only_title;
+
+  /// Explains why a customer session cannot use the staff app.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا حساب عميل. استخدم تطبيق بكداش للعملاء، أو سجّل الدخول بحساب موظف.'**
+  String get staff_only_body;
+
+  /// Title of the staff login screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخول الموظفين'**
+  String get staff_login_title;
+
+  /// Intro on the staff login screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم بريد العمل، وسنرسل لك رمز تسجيل الدخول.'**
+  String get staff_login_intro;
+
+  /// Hint above the module cards on the home screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح وحدة'**
+  String get staff_home_open_module;
+
+  /// Shows the role of the signed-in account on More.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسجّل الدخول بصفتك {role}'**
+  String staff_more_role(String role);
+
+  /// Display name of the ADMIN role.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسؤول'**
+  String get staff_role_admin;
+
+  /// Display name of the STAFF role.
+  ///
+  /// In ar, this message translates to:
+  /// **'موظف'**
+  String get staff_role_staff;
+
+  /// Display name of the CUSTOMER role.
+  ///
+  /// In ar, this message translates to:
+  /// **'عميل'**
+  String get staff_role_customer;
+
+  /// Number of permissions the signed-in account holds.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا صلاحيات} one{صلاحية واحدة} other{{count} صلاحيات}}'**
+  String staff_permission_count(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
