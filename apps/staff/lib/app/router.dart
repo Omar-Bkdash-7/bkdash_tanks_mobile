@@ -142,9 +142,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                     routes: <RouteBase>[
                       GoRoute(
                         path: 'new',
-                        builder: (context, state) => InvoiceFormScreen(
-                          orderId: state.uri.queryParameters['orderId'],
-                        ),
+                        builder: (context, state) =>
+                            InvoiceFormScreen(orderId: state.uri.queryParameters['orderId']),
                       ),
                       GoRoute(
                         path: ':invoiceId',

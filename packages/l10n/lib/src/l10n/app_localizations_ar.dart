@@ -947,6 +947,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get invoices_draftNote => 'المسودة ليست ديناً بعد. التأكيد هو الخطوة التالية.';
 
   @override
+  String get invoices_confirm => 'تأكيد الفاتورة';
+
+  @override
+  String get invoices_confirming => 'جارٍ التأكيد. فحص المخزون يعمل.';
+
+  @override
+  String get invoices_cancel => 'إلغاء الفاتورة';
+
+  @override
+  String get invoices_cancelBody => 'الإلغاء يعكس الدين ويعيد المخزون، ويُحفظ السبب.';
+
+  @override
+  String get invoices_cancelled => 'تم إلغاء الفاتورة';
+
+  @override
+  String get invoices_creditOverride => 'تجاوز حد الائتمان';
+
+  @override
+  String get invoices_creditOverrideHint => 'فقط عندما يوافق مدير على البيع.';
+
+  @override
+  String get invoices_rejectedHint => 'رفض فحص المخزون هذه الفاتورة.';
+
+  @override
+  String get invoices_rejectedFix => 'افحص المخزون أو سجّل دفعة أولاً، ثم أكّد مرة أخرى.';
+
+  @override
   String get orders_title => 'الطلبات';
 
   @override

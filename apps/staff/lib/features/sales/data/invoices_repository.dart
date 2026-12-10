@@ -18,6 +18,25 @@ abstract interface class InvoicesSource {
 
   /// `POST /v1/invoices` — direct, or from an order; always a `DRAFT`.
   Future<Invoice> create(InvoiceDraft draft, {required String idempotencyKey});
+
+  /// `POST /v1/invoices/:id/confirm` — the saga starts and answers `CONFIRMING`.
+  ///
+  /// The header is required by the contract: the same key replays the first
+  /// answer instead of starting a second saga.
+  Future<Invoice> confirm(
+    String invoiceId, {
+    bool overrideCredit,
+    int? expectedVersion,
+    required String idempotencyKey,
+  });
+
+  /// `POST /v1/invoices/:id/cancel` — the reversal and the restock.
+  Future<Invoice> cancel(
+    String invoiceId, {
+    String? reason,
+    int? expectedVersion,
+    required String idempotencyKey,
+  });
 }
 
 /// `GET/POST /v1/invoices` in the app's types.
@@ -71,6 +90,39 @@ final class InvoicesRepository implements InvoicesSource {
       options: Options(headers: <String, Object?>{'Idempotency-Key': idempotencyKey}),
     );
     return _invoice(response, 'POST /v1/invoices');
+  }
+
+  @override
+  Future<Invoice> confirm(
+    String invoiceId, {
+    bool overrideCredit = false,
+    int? expectedVersion,
+    required String idempotencyKey,
+  }) async {
+    final Response<dynamic> response = await _dio.post<dynamic>(
+      '/v1/invoices/$invoiceId/confirm',
+      data: <String, Object?>{
+        if (overrideCredit) 'overrideCredit': true,
+        'expectedVersion': ?expectedVersion,
+      },
+      options: Options(headers: <String, Object?>{'Idempotency-Key': idempotencyKey}),
+    );
+    return _invoice(response, 'POST /v1/invoices/:id/confirm');
+  }
+
+  @override
+  Future<Invoice> cancel(
+    String invoiceId, {
+    String? reason,
+    int? expectedVersion,
+    required String idempotencyKey,
+  }) async {
+    final Response<dynamic> response = await _dio.post<dynamic>(
+      '/v1/invoices/$invoiceId/cancel',
+      data: <String, Object?>{'reason': ?reason, 'expectedVersion': ?expectedVersion},
+      options: Options(headers: <String, Object?>{'Idempotency-Key': idempotencyKey}),
+    );
+    return _invoice(response, 'POST /v1/invoices/:id/cancel');
   }
 
   Map<String, Object?> _object(Response<dynamic> response, String route) {
