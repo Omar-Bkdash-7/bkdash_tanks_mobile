@@ -4,6 +4,7 @@ import 'package:bkdash_staff/app/providers.dart';
 import 'package:bkdash_staff/features/dashboard/application/dashboard_controller.dart';
 import 'package:bkdash_staff/features/dashboard/data/dashboard_repository.dart';
 import 'package:bkdash_staff/features/dashboard/domain/dashboard_snapshot.dart';
+import 'package:bkdash_staff/features/home/presentation/action_queue_section.dart';
 import 'package:bkdash_testing/bkdash_testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -301,6 +302,38 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Orders waiting for confirmation: 7'), findsOneWidget);
+    });
+
+    testWidgets('an unreadable queue offers a retry instead of a silent gap', (tester) async {
+      int attempts = 0;
+      final Session session = staffSession(permissions: <String>['sales:read']);
+      await pumpStaff(
+        tester,
+        session: session,
+        responder: (request) async {
+          if (request.path == '/v1/dashboard') return jsonResponse(dashboardBody());
+          if (request.path == '/v1/orders' ||
+              request.path == '/v1/customers' ||
+              request.path == '/v1/invoices') {
+            attempts++;
+            return jsonResponse(<String, Object?>{
+              'code': 'internal_error',
+              'message': 'down',
+            }, statusCode: 500);
+          }
+          return StaffBackend(session: session).responder(request);
+        },
+      );
+
+      expect(find.text('The action queue could not be read.'), findsOneWidget);
+
+      final int before = attempts;
+      await tester.tap(
+        find.descendant(of: find.byType(ActionQueueSection), matching: find.text('Retry')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(attempts, greaterThan(before));
     });
   });
 }

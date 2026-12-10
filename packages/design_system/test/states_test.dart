@@ -78,6 +78,13 @@ void main() {
       expect(find.byType(BkdSkeleton), findsNWidgets(3));
       expect(tester.getSize(find.byType(BkdSkeletonList)).height, greaterThan(120));
     });
+
+    testWidgets('a skeleton list clips a short body instead of overflowing', (tester) async {
+      // Six 56 px rows need 396 px; the customers list leaves about 340 px on
+      // a phone inside the shell. The placeholder must clip, not throw.
+      await pumpBkd(tester, const BkdSkeletonList(), size: const Size(420, 240));
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('BkdAsyncView', () {

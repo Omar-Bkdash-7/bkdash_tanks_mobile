@@ -97,6 +97,22 @@ void main() {
     expect(retries, 1);
   });
 
+  testWidgets('a first-page error shows the server support code', (tester) async {
+    await pumpBkd(
+      tester,
+      BkdPagedList<String>(
+        items: const [],
+        errorMessage: 'The list did not load.',
+        errorSupportCode: 'c-42',
+        onRetryError: () {},
+        itemBuilder: (context, item) => Text(item),
+      ),
+    );
+
+    expect(find.text('The list did not load.'), findsOneWidget);
+    expect(find.text(l10n.error_supportCode('c-42')), findsOneWidget);
+  });
+
   testWidgets('scrolling near the end asks for the next page once', (tester) async {
     var loads = 0;
     var loading = false;

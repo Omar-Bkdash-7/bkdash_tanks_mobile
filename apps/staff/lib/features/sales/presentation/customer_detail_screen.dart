@@ -44,14 +44,12 @@ class CustomerDetailScreen extends ConsumerWidget {
                 state: error is ForbiddenFailure
                     ? const BkdAsyncForbidden<Customer>()
                     : BkdAsyncFailure<Customer>(
-                        error is AppFailure
-                            ? error
-                            : const NetworkFailure(message: 'the customer could not be read'),
+                        error is AppFailure ? error : const UnknownFailure(),
                         onRetry: () => ref.invalidate(customerProvider(customerId)),
                       ),
                 builder: (context, value) => _Body(customer: value),
               ),
-              _ => const SingleChildScrollView(child: BkdSkeletonList(itemCount: 8)),
+              _ => const BkdSkeletonList(itemCount: 8),
             },
           ),
         ),

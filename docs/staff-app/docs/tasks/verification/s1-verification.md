@@ -64,7 +64,8 @@ S1.2; design [`07`](../../design/07-finance-reports.md) and
   permission and shows no card; a reader sees no quick action; a clerk sees
   exactly New invoice, Record payment and Cash sale.
 - **Queue.** The three counts render as 4 / 2 / 1, and a resume re-reads them
-  (7 after the server changed).
+  (7 after the server changed). A queue whose three reads all fail shows the
+  unavailable card and its retry re-reads them.
 
 ## Gates run
 
@@ -111,3 +112,18 @@ cd ../..
 dart run tool/check_boundaries.dart
 dart run tool/check_no_double.dart
 ```
+
+## Review follow-up (2026-12-10)
+
+- The customers queue row's `?status=PENDING_APPROVAL` is now consumed by the
+  S2.1 customers list; the orders and drafts rows still carry their status for
+  S2.4/S2.5. A non-customer status (or an unknown one) is ignored, not parsed
+  as a customer status.
+- A failed queue section is still hidden, but the failure is logged with its
+  error and stack trace; a queue where all three failed says so once and offers
+  a retry instead of showing only its title.
+- The dashboard skeleton now mirrors all five cards (two columns on a tablet),
+  and the queue skeleton reserves three rows, so the home does not jump when the
+  data arrives. The home's environment/origin test scrolls to that card now,
+  because the five-card placeholder pushes it past the first viewport on a
+  phone-sized surface.

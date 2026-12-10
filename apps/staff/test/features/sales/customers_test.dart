@@ -46,11 +46,16 @@ Map<String, Object?> customerBody({
 
 /// A source that slices a fixed list and records the last query it received.
 final class _FakeCustomers implements CustomersSource {
-  _FakeCustomers({List<Map<String, Object?>>? rows, this.failure})
+  _FakeCustomers({List<Map<String, Object?>>? rows, this.failure, this.loadMoreFailure})
     : rows = rows ?? <Map<String, Object?>>[customerBody()];
 
   final List<Map<String, Object?>> rows;
+
+  /// Fails every first-page read when set.
   AppFailure? failure;
+
+  /// Fails the reads at `offset > 0`, leaving the first page intact.
+  AppFailure? loadMoreFailure;
 
   int calls = 0;
   String? lastSearch;
@@ -75,7 +80,7 @@ final class _FakeCustomers implements CustomersSource {
     lastType = type;
     lastIncludeMerged = includeMerged;
     lastOffset = offset;
-    final AppFailure? failure = this.failure;
+    final AppFailure? failure = offset > 0 ? (loadMoreFailure ?? this.failure) : this.failure;
     if (failure != null) throw failure;
     final List<Map<String, Object?>> slice = rows.skip(offset).take(limit).toList();
     return CustomerPage.fromJson(<String, Object?>{
@@ -102,7 +107,7 @@ ProviderContainer _container(_FakeCustomers source) {
 
 /// Mounts one customers screen over the fake source and the real auth session,
 /// so the permission gate and the router behave as they do in the app.
-Future<void> _pumpCustomers(
+Future<GoRouter> _pumpCustomers(
   WidgetTester tester,
   _FakeCustomers source, {
   String initialLocation = '/sales',
@@ -117,7 +122,10 @@ Future<void> _pumpCustomers(
     routes: <RouteBase>[
       GoRoute(
         path: '/sales',
-        builder: (context, state) => const CustomersScreen(),
+        builder: (context, state) => CustomersScreen(
+          initialStatus: CustomerStatus.tryParse(state.uri.queryParameters['status']),
+          initialType: CustomerType.tryParse(state.uri.queryParameters['type']),
+        ),
         routes: <RouteBase>[
           GoRoute(
             path: 'customers/:customerId',
@@ -147,6 +155,7 @@ Future<void> _pumpCustomers(
     ),
   );
   await tester.pumpAndSettle();
+  return router;
 }
 
 void main() {
@@ -229,6 +238,27 @@ void main() {
       expect(container.read(customersControllerProvider).forbidden, isTrue);
       expect(container.read(customersControllerProvider).errorMessage, isNull);
     });
+
+    test('a failed next page keeps the rows and reports through the footer', () async {
+      final _FakeCustomers source = _FakeCustomers(
+        rows: <Map<String, Object?>>[
+          for (int i = 0; i < 25; i++) customerBody(id: 'c-$i', code: 'C-$i'),
+        ],
+        loadMoreFailure: const ServerFailure(message: 'The next page did not load.'),
+      );
+      final ProviderContainer container = _container(source);
+      container.listen(customersControllerProvider, (_, _) {});
+      await Future<void>.delayed(Duration.zero);
+
+      await container.read(customersControllerProvider.notifier).loadMore();
+
+      final CustomersState state = container.read(customersControllerProvider);
+      expect(state.items, hasLength(20));
+      expect(state.failure, isNull);
+      expect(state.moreFailure, isNotNull);
+      expect(state.footerErrorMessage, 'The next page did not load.');
+      expect(state.hasMore, isTrue);
+    });
   });
 
   group('CustomersScreen', () {
@@ -252,6 +282,34 @@ void main() {
       expect(find.textContaining('1,250,000'), findsOneWidget);
       expect(find.text('30 days'), findsOneWidget);
       expect(find.byKey(const Key('customer_orders')), findsOneWidget);
+    });
+
+    testWidgets('a queue deep link applies the status to the first read', (tester) async {
+      final _FakeCustomers source = _FakeCustomers();
+      await _pumpCustomers(tester, source, initialLocation: '/sales?status=PENDING_APPROVAL');
+
+      expect(source.lastStatus, CustomerStatus.pendingApproval);
+      expect(source.calls, 1, reason: 'the route filter must not cause a second read');
+    });
+
+    testWidgets('a later deep link re-reads with the new status', (tester) async {
+      final _FakeCustomers source = _FakeCustomers();
+      final GoRouter router = await _pumpCustomers(tester, source);
+      expect(source.lastStatus, isNull);
+
+      router.go('/sales?status=BLOCKED');
+      await tester.pumpAndSettle();
+
+      expect(source.lastStatus, CustomerStatus.blocked);
+      expect(source.lastOffset, 0);
+    });
+
+    testWidgets('an order status in the query is ignored by the customers list', (tester) async {
+      final _FakeCustomers source = _FakeCustomers();
+      await _pumpCustomers(tester, source, initialLocation: '/sales?status=REQUESTED');
+
+      expect(source.lastStatus, isNull);
+      expect(find.text('ACME Trading'), findsOneWidget);
     });
 
     testWidgets('an empty page explains what to change', (tester) async {

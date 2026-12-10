@@ -837,6 +837,10 @@
   "@home_queue_allClear": {
     "description": "Shown when every action queue count is zero."
   },
+  "home_queue_unavailable": "The action queue could not be read.",
+  "@home_queue_unavailable": {
+    "description": "Shown when every action queue count failed to load."
+  },
   "home_quick_title": "Quick actions",
   "@home_quick_title": {
     "description": "Heading of the home quick actions."

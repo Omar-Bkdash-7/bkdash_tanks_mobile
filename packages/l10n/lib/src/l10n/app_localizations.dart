@@ -1383,6 +1383,12 @@ abstract class AppLocalizations {
   /// **'لا شيء ينتظرك الآن.'**
   String get home_queue_allClear;
 
+  /// Shown when every action queue count failed to load.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر قراءة قائمة المهام.'**
+  String get home_queue_unavailable;
+
   /// Heading of the home quick actions.
   ///
   /// In ar, this message translates to:

@@ -172,7 +172,11 @@ class BkdSkeletonList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    // A skeleton is a placeholder, not content: on a short body (the sales
+    // list under its search bar, or a landscape phone) it must clip quietly
+    // instead of overflowing the first-page layout.
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
       padding: padding,
       child: Column(
         children: [

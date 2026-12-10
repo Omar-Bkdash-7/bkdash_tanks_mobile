@@ -41,11 +41,25 @@ class ActionQueueSection extends ConsumerWidget {
         Text(l10n.home_queue_title, style: theme.textTheme.titleMedium),
         const SizedBox(height: BkdSpacing.sm),
         if (queue.isLoading && value == null)
-          const BkdSkeleton(height: 72, borderRadius: BkdRadii.mdAll)
-        else if (value != null && value.orders == 0 && value.customers == 0 && value.drafts == 0)
+          const _QueueSkeleton()
+        else if (value == null || value.isEmpty)
+          BkdCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(l10n.home_queue_unavailable, style: theme.textTheme.bodyMedium),
+                const SizedBox(height: BkdSpacing.xs),
+                TextButton(
+                  onPressed: () => ref.read(homeQueueProvider.notifier).refresh(),
+                  child: Text(l10n.common_actionRetry),
+                ),
+              ],
+            ),
+          )
+        else if (value.orders == 0 && value.customers == 0 && value.drafts == 0)
           BkdCard(child: Text(l10n.home_queue_allClear, style: theme.textTheme.bodyMedium))
         else ...<Widget>[
-          if (value?.orders case final int orders) ...<Widget>[
+          if (value.orders case final int orders) ...<Widget>[
             BkdCard(
               padding: EdgeInsets.zero,
               child: BkdListTile(
@@ -57,7 +71,7 @@ class ActionQueueSection extends ConsumerWidget {
             ),
             const SizedBox(height: BkdSpacing.xs),
           ],
-          if (value?.customers case final int customers) ...<Widget>[
+          if (value.customers case final int customers) ...<Widget>[
             BkdCard(
               padding: EdgeInsets.zero,
               child: BkdListTile(
@@ -69,7 +83,7 @@ class ActionQueueSection extends ConsumerWidget {
             ),
             const SizedBox(height: BkdSpacing.xs),
           ],
-          if (value?.drafts case final int drafts)
+          if (value.drafts case final int drafts)
             BkdCard(
               padding: EdgeInsets.zero,
               child: BkdListTile(
@@ -86,4 +100,23 @@ class ActionQueueSection extends ConsumerWidget {
 
   Widget? _badge(int count) =>
       count == 0 ? null : BkdCountBadge(count: count, tone: BkdTone.warning);
+}
+
+/// Three rows, because the queue never shows more, so the section does not jump
+/// from one placeholder to three cards when the counts arrive.
+final class _QueueSkeleton extends StatelessWidget {
+  const _QueueSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      children: <Widget>[
+        BkdSkeleton(height: 72, borderRadius: BkdRadii.mdAll),
+        SizedBox(height: BkdSpacing.xs),
+        BkdSkeleton(height: 72, borderRadius: BkdRadii.mdAll),
+        SizedBox(height: BkdSpacing.xs),
+        BkdSkeleton(height: 72, borderRadius: BkdRadii.mdAll),
+      ],
+    );
+  }
 }

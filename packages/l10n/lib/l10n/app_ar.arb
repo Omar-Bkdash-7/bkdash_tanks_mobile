@@ -995,6 +995,10 @@
   "@home_queue_allClear": {
     "description": "Shown when every action queue count is zero."
   },
+  "home_queue_unavailable": "تعذر قراءة قائمة المهام.",
+  "@home_queue_unavailable": {
+    "description": "Shown when every action queue count failed to load."
+  },
   "home_quick_title": "إجراءات سريعة",
   "@home_quick_title": {
     "description": "Heading of the home quick actions."

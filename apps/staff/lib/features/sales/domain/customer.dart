@@ -14,11 +14,16 @@ enum CustomerType {
 
   /// The contract value; an unknown one fails loudly instead of inventing a
   /// type the server never sent.
-  static CustomerType parse(Object? value) {
+  static CustomerType parse(Object? value) =>
+      tryParse(value) ?? (throw FormatException('unknown customer type: $value'));
+
+  /// The contract value, or null when a URL carries a filter this list does
+  /// not know (an order status reaches Sales through the home queue).
+  static CustomerType? tryParse(Object? value) {
     for (final type in CustomerType.values) {
       if (type.wireName == value) return type;
     }
-    throw FormatException('unknown customer type: $value');
+    return null;
   }
 }
 
@@ -34,11 +39,16 @@ enum CustomerStatus {
 
   final String wireName;
 
-  static CustomerStatus parse(Object? value) {
+  static CustomerStatus parse(Object? value) =>
+      tryParse(value) ?? (throw FormatException('unknown customer status: $value'));
+
+  /// The contract value, or null when a URL carries a filter this list does
+  /// not know (`REQUESTED` orders and `DRAFT` invoices reach Sales too).
+  static CustomerStatus? tryParse(Object? value) {
     for (final status in CustomerStatus.values) {
       if (status.wireName == value) return status;
     }
-    throw FormatException('unknown customer status: $value');
+    return null;
   }
 }
 

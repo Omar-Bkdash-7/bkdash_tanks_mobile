@@ -742,6 +742,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_queue_allClear => 'Nothing is waiting for you now.';
 
   @override
+  String get home_queue_unavailable => 'The action queue could not be read.';
+
+  @override
   String get home_quick_title => 'Quick actions';
 
   @override

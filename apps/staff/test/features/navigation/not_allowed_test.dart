@@ -1,5 +1,6 @@
 import 'package:bkdash_staff/app/routes.dart';
 import 'package:bkdash_staff/features/navigation/presentation/staff_shell.dart';
+import 'package:bkdash_staff/features/sales/presentation/customers_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -40,7 +41,7 @@ void main() {
     backend.mePermissions = <String>['inventory:read', 'sales:read'];
     await retry(tester);
 
-    expect(find.textContaining('The Sales module is connected'), findsOneWidget);
+    expect(find.byType(CustomersScreen), findsOneWidget);
     expect(find.text('Access needed'), findsNothing);
   });
 

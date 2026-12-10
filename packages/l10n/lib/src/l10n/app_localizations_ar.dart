@@ -743,6 +743,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_queue_allClear => 'لا شيء ينتظرك الآن.';
 
   @override
+  String get home_queue_unavailable => 'تعذر قراءة قائمة المهام.';
+
+  @override
   String get home_quick_title => 'إجراءات سريعة';
 
   @override

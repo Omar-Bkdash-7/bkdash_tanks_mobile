@@ -17,8 +17,17 @@ import 'customer_labels.dart';
 ///
 /// The screen owns only the search text field; the filters and the pages live
 /// in [CustomersController], so a chip and a new search cannot race each other.
+/// A Sales deep link may carry `status` and `type`; the router parses them into
+/// [initialStatus] and [initialType], and this screen applies them once.
 class CustomersScreen extends ConsumerStatefulWidget {
-  const CustomersScreen({super.key});
+  const CustomersScreen({super.key, this.initialStatus, this.initialType});
+
+  /// The customer status a `/sales?status=` deep link named, when it is one
+  /// this list understands.
+  final CustomerStatus? initialStatus;
+
+  /// The customer type a `/sales?type=` deep link named.
+  final CustomerType? initialType;
 
   @override
   ConsumerState<CustomersScreen> createState() => _CustomersScreenState();
@@ -28,6 +37,33 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
   late final TextEditingController _search = TextEditingController(
     text: ref.read(customersControllerProvider).query.search,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    _applyRouteFiltersSoon();
+  }
+
+  @override
+  void didUpdateWidget(covariant CustomersScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialStatus != oldWidget.initialStatus ||
+        widget.initialType != oldWidget.initialType) {
+      _applyRouteFiltersSoon();
+    }
+  }
+
+  /// Riverpod forbids touching a provider in initState/didUpdateWidget; the
+  /// microtask runs after the frame and the controller folds it into the first
+  /// read when that read is still queued.
+  void _applyRouteFiltersSoon() {
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      ref
+          .read(customersControllerProvider.notifier)
+          .applyRouteFilters(status: widget.initialStatus, type: widget.initialType);
+    });
+  }
 
   @override
   void dispose() {
@@ -57,6 +93,8 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
               forbidden:
                   state.forbidden || permissions == null || !permissions.can(Permission.salesRead),
               errorMessage: state.errorMessage,
+              errorSupportCode: state.failure?.correlationId,
+              footerError: state.footerErrorMessage,
               searchController: _search,
               searchHint: l10n.customers_searchHint,
               onSearchChanged: controller.search,
@@ -65,6 +103,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
               onFiltersChanged: controller.applyFilters,
               onRefresh: controller.refresh,
               onLoadMore: controller.loadMore,
+              onRetryLoadMore: controller.loadMore,
               onRetryError: controller.refresh,
               empty: BkdEmptyState(
                 title: l10n.customers_empty,
