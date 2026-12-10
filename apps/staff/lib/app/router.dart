@@ -25,6 +25,8 @@ import '../features/privacy/presentation/sensitive_screen.dart';
 import '../features/sales/domain/customer.dart';
 import '../features/sales/presentation/customer_detail_screen.dart';
 import '../features/sales/presentation/customers_screen.dart';
+import '../features/sales/presentation/price_list_detail_screen.dart';
+import '../features/sales/presentation/price_lists_screen.dart';
 import '../features/startup/presentation/splash_screen.dart';
 import '../features/startup/presentation/startup_error_screen.dart';
 import '../features/startup/presentation/update_required_screen.dart';
@@ -99,6 +101,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'customers/:customerId',
                     builder: (context, state) =>
                         CustomerDetailScreen(customerId: state.pathParameters['customerId']!),
+                  ),
+                  GoRoute(
+                    path: 'price-lists',
+                    builder: (context, state) => const PriceListsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'price-lists/:priceListId',
+                    builder: (context, state) =>
+                        PriceListDetailScreen(priceListId: state.pathParameters['priceListId']!),
                   ),
                 ],
               ),

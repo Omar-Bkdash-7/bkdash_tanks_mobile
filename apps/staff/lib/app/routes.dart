@@ -21,6 +21,10 @@ abstract final class AppRoutes {
 
   /// One customer's snapshot (S2.1).
   static String customer(String customerId) => '$customerDetail/$customerId';
+
+  /// The price lists of S2.3.
+  static const priceLists = '/sales/price-lists';
+  static String priceList(String priceListId) => '$priceLists/$priceListId';
   static const inventory = '/inventory';
   static const production = '/production';
   static const more = '/more';
