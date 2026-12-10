@@ -1311,6 +1311,264 @@ abstract class AppLocalizations {
   /// **'مدموج'**
   String get customers_statusMerged;
 
+  /// No description provided for @invoices_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير'**
+  String get invoices_title;
+
+  /// No description provided for @invoices_searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالرقم أو العميل'**
+  String get invoices_searchHint;
+
+  /// No description provided for @invoices_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فواتير'**
+  String get invoices_empty;
+
+  /// No description provided for @invoices_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر البحث أو الفلاتر، أو أضف فاتورة.'**
+  String get invoices_emptyBody;
+
+  /// No description provided for @invoices_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة جديدة'**
+  String get invoices_new;
+
+  /// No description provided for @invoices_create.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الفاتورة'**
+  String get invoices_create;
+
+  /// No description provided for @invoices_created.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الفاتورة كمسودة'**
+  String get invoices_created;
+
+  /// No description provided for @invoices_fromOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الطلب'**
+  String get invoices_fromOrder;
+
+  /// No description provided for @invoices_customer.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل'**
+  String get invoices_customer;
+
+  /// No description provided for @invoices_currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get invoices_currency;
+
+  /// No description provided for @invoices_rate.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الصرف'**
+  String get invoices_rate;
+
+  /// No description provided for @invoices_rateHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'وحدات العملة الأساسية لوحدة واحدة من هذه العملة'**
+  String get invoices_rateHint;
+
+  /// No description provided for @invoices_officialRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الرسمي: {rate}'**
+  String invoices_officialRate(String rate);
+
+  /// No description provided for @invoices_deliveryMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم'**
+  String get invoices_deliveryMethod;
+
+  /// No description provided for @invoices_lines.
+  ///
+  /// In ar, this message translates to:
+  /// **'البنود'**
+  String get invoices_lines;
+
+  /// No description provided for @invoices_manualPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر يدوي'**
+  String get invoices_manualPrice;
+
+  /// No description provided for @invoices_manualPriceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتركه فارغاً لاستخدام قائمة أسعار العميل'**
+  String get invoices_manualPriceHint;
+
+  /// No description provided for @invoices_manualPriceReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب السعر اليدوي'**
+  String get invoices_manualPriceReason;
+
+  /// No description provided for @invoices_manualPriceReasonRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب سبب السعر اليدوي'**
+  String get invoices_manualPriceReasonRequired;
+
+  /// No description provided for @invoices_totals.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجماليات'**
+  String get invoices_totals;
+
+  /// No description provided for @invoices_subtotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع'**
+  String get invoices_subtotal;
+
+  /// No description provided for @invoices_discount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم'**
+  String get invoices_discount;
+
+  /// No description provided for @invoices_tax.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضريبة'**
+  String get invoices_tax;
+
+  /// No description provided for @invoices_deliveryFee.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجرة التوصيل'**
+  String get invoices_deliveryFee;
+
+  /// No description provided for @invoices_total.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get invoices_total;
+
+  /// No description provided for @invoices_totalBase.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي بالعملة الأساسية'**
+  String get invoices_totalBase;
+
+  /// No description provided for @invoices_paid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع'**
+  String get invoices_paid;
+
+  /// No description provided for @invoices_note.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get invoices_note;
+
+  /// No description provided for @invoices_dueDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الاستحقاق'**
+  String get invoices_dueDate;
+
+  /// No description provided for @invoices_order.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب'**
+  String get invoices_order;
+
+  /// No description provided for @invoices_openOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الطلب'**
+  String get invoices_openOrder;
+
+  /// No description provided for @invoices_statusDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودة'**
+  String get invoices_statusDraft;
+
+  /// No description provided for @invoices_statusConfirming.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التأكيد'**
+  String get invoices_statusConfirming;
+
+  /// No description provided for @invoices_statusConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكدة'**
+  String get invoices_statusConfirmed;
+
+  /// No description provided for @invoices_statusRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوضة'**
+  String get invoices_statusRejected;
+
+  /// No description provided for @invoices_statusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get invoices_statusCancelled;
+
+  /// No description provided for @invoices_paymentUnpaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مدفوعة'**
+  String get invoices_paymentUnpaid;
+
+  /// No description provided for @invoices_paymentPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعة جزئياً'**
+  String get invoices_paymentPartial;
+
+  /// No description provided for @invoices_paymentPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعة'**
+  String get invoices_paymentPaid;
+
+  /// No description provided for @invoices_deliveryNotRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا توصيل'**
+  String get invoices_deliveryNotRequired;
+
+  /// No description provided for @invoices_deliveryPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل معلّق'**
+  String get invoices_deliveryPending;
+
+  /// No description provided for @invoices_deliveryDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التسليم'**
+  String get invoices_deliveryDelivered;
+
+  /// No description provided for @invoices_draftNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسودة ليست ديناً بعد. التأكيد هو الخطوة التالية.'**
+  String get invoices_draftNote;
+
   /// No description provided for @orders_title.
   ///
   /// In ar, this message translates to:

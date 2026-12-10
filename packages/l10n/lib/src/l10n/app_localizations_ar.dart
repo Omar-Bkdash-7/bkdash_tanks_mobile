@@ -692,6 +692,137 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customers_statusMerged => 'مدموج';
 
   @override
+  String get invoices_title => 'الفواتير';
+
+  @override
+  String get invoices_searchHint => 'ابحث بالرقم أو العميل';
+
+  @override
+  String get invoices_empty => 'لا توجد فواتير';
+
+  @override
+  String get invoices_emptyBody => 'غيّر البحث أو الفلاتر، أو أضف فاتورة.';
+
+  @override
+  String get invoices_new => 'فاتورة جديدة';
+
+  @override
+  String get invoices_create => 'إنشاء الفاتورة';
+
+  @override
+  String get invoices_created => 'تم إنشاء الفاتورة كمسودة';
+
+  @override
+  String get invoices_fromOrder => 'من الطلب';
+
+  @override
+  String get invoices_customer => 'العميل';
+
+  @override
+  String get invoices_currency => 'العملة';
+
+  @override
+  String get invoices_rate => 'سعر الصرف';
+
+  @override
+  String get invoices_rateHint => 'وحدات العملة الأساسية لوحدة واحدة من هذه العملة';
+
+  @override
+  String invoices_officialRate(String rate) {
+    return 'السعر الرسمي: $rate';
+  }
+
+  @override
+  String get invoices_deliveryMethod => 'التسليم';
+
+  @override
+  String get invoices_lines => 'البنود';
+
+  @override
+  String get invoices_manualPrice => 'سعر يدوي';
+
+  @override
+  String get invoices_manualPriceHint => 'اتركه فارغاً لاستخدام قائمة أسعار العميل';
+
+  @override
+  String get invoices_manualPriceReason => 'سبب السعر اليدوي';
+
+  @override
+  String get invoices_manualPriceReasonRequired => 'اكتب سبب السعر اليدوي';
+
+  @override
+  String get invoices_totals => 'الإجماليات';
+
+  @override
+  String get invoices_subtotal => 'المجموع';
+
+  @override
+  String get invoices_discount => 'الخصم';
+
+  @override
+  String get invoices_tax => 'الضريبة';
+
+  @override
+  String get invoices_deliveryFee => 'أجرة التوصيل';
+
+  @override
+  String get invoices_total => 'الإجمالي';
+
+  @override
+  String get invoices_totalBase => 'الإجمالي بالعملة الأساسية';
+
+  @override
+  String get invoices_paid => 'المدفوع';
+
+  @override
+  String get invoices_note => 'ملاحظة';
+
+  @override
+  String get invoices_dueDate => 'تاريخ الاستحقاق';
+
+  @override
+  String get invoices_order => 'الطلب';
+
+  @override
+  String get invoices_openOrder => 'فتح الطلب';
+
+  @override
+  String get invoices_statusDraft => 'مسودة';
+
+  @override
+  String get invoices_statusConfirming => 'قيد التأكيد';
+
+  @override
+  String get invoices_statusConfirmed => 'مؤكدة';
+
+  @override
+  String get invoices_statusRejected => 'مرفوضة';
+
+  @override
+  String get invoices_statusCancelled => 'ملغاة';
+
+  @override
+  String get invoices_paymentUnpaid => 'غير مدفوعة';
+
+  @override
+  String get invoices_paymentPartial => 'مدفوعة جزئياً';
+
+  @override
+  String get invoices_paymentPaid => 'مدفوعة';
+
+  @override
+  String get invoices_deliveryNotRequired => 'بلا توصيل';
+
+  @override
+  String get invoices_deliveryPending => 'التوصيل معلّق';
+
+  @override
+  String get invoices_deliveryDelivered => 'تم التسليم';
+
+  @override
+  String get invoices_draftNote => 'المسودة ليست ديناً بعد. التأكيد هو الخطوة التالية.';
+
+  @override
   String get orders_title => 'الطلبات';
 
   @override

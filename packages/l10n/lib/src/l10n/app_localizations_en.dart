@@ -690,6 +690,137 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customers_statusMerged => 'Merged';
 
   @override
+  String get invoices_title => 'Invoices';
+
+  @override
+  String get invoices_searchHint => 'Search by number or customer';
+
+  @override
+  String get invoices_empty => 'No invoices';
+
+  @override
+  String get invoices_emptyBody => 'Change the search or the filters, or add an invoice.';
+
+  @override
+  String get invoices_new => 'New invoice';
+
+  @override
+  String get invoices_create => 'Create the invoice';
+
+  @override
+  String get invoices_created => 'Invoice created as a draft';
+
+  @override
+  String get invoices_fromOrder => 'From order';
+
+  @override
+  String get invoices_customer => 'Customer';
+
+  @override
+  String get invoices_currency => 'Currency';
+
+  @override
+  String get invoices_rate => 'Exchange rate';
+
+  @override
+  String get invoices_rateHint => 'Base units for one unit of this currency';
+
+  @override
+  String invoices_officialRate(String rate) {
+    return 'Official rate: $rate';
+  }
+
+  @override
+  String get invoices_deliveryMethod => 'Delivery';
+
+  @override
+  String get invoices_lines => 'Lines';
+
+  @override
+  String get invoices_manualPrice => 'Manual price';
+
+  @override
+  String get invoices_manualPriceHint => 'Leave empty to use the customer\'s price list';
+
+  @override
+  String get invoices_manualPriceReason => 'Reason for the manual price';
+
+  @override
+  String get invoices_manualPriceReasonRequired => 'Write the reason for the manual price';
+
+  @override
+  String get invoices_totals => 'Totals';
+
+  @override
+  String get invoices_subtotal => 'Subtotal';
+
+  @override
+  String get invoices_discount => 'Discount';
+
+  @override
+  String get invoices_tax => 'Tax';
+
+  @override
+  String get invoices_deliveryFee => 'Delivery fee';
+
+  @override
+  String get invoices_total => 'Total';
+
+  @override
+  String get invoices_totalBase => 'Total in base currency';
+
+  @override
+  String get invoices_paid => 'Paid';
+
+  @override
+  String get invoices_note => 'Note';
+
+  @override
+  String get invoices_dueDate => 'Due date';
+
+  @override
+  String get invoices_order => 'Order';
+
+  @override
+  String get invoices_openOrder => 'Open the order';
+
+  @override
+  String get invoices_statusDraft => 'Draft';
+
+  @override
+  String get invoices_statusConfirming => 'Confirming';
+
+  @override
+  String get invoices_statusConfirmed => 'Confirmed';
+
+  @override
+  String get invoices_statusRejected => 'Rejected';
+
+  @override
+  String get invoices_statusCancelled => 'Cancelled';
+
+  @override
+  String get invoices_paymentUnpaid => 'Unpaid';
+
+  @override
+  String get invoices_paymentPartial => 'Partly paid';
+
+  @override
+  String get invoices_paymentPaid => 'Paid';
+
+  @override
+  String get invoices_deliveryNotRequired => 'No delivery';
+
+  @override
+  String get invoices_deliveryPending => 'Delivery pending';
+
+  @override
+  String get invoices_deliveryDelivered => 'Delivered';
+
+  @override
+  String get invoices_draftNote => 'A draft is not a debt yet. Confirming it is the next step.';
+
+  @override
   String get orders_title => 'Orders';
 
   @override

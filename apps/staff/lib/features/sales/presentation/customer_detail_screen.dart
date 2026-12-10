@@ -126,8 +126,7 @@ final class _Body extends ConsumerWidget {
               label: l10n.customers_openOrders,
               icon: Icons.receipt_long_outlined,
               variant: BkdButtonVariant.secondary,
-              onPressed: () =>
-                  context.go('${AppRoutes.sales}?customerId=${customer.customerId}&view=orders'),
+              onPressed: () => context.go('${AppRoutes.orders}?customerId=${customer.customerId}'),
             ),
             BkdButton(
               key: const Key('customer_invoices'),
@@ -135,7 +134,7 @@ final class _Body extends ConsumerWidget {
               icon: Icons.description_outlined,
               variant: BkdButtonVariant.secondary,
               onPressed: () =>
-                  context.go('${AppRoutes.sales}?customerId=${customer.customerId}&view=invoices'),
+                  context.go('${AppRoutes.invoices}?customerId=${customer.customerId}'),
             ),
             BkdButton(
               key: const Key('customer_statement'),
