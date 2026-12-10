@@ -690,6 +690,131 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customers_statusMerged => 'Merged';
 
   @override
+  String get customers_name => 'Name';
+
+  @override
+  String get customers_address => 'Address';
+
+  @override
+  String get customers_new => 'New customer';
+
+  @override
+  String get customers_edit => 'Edit customer';
+
+  @override
+  String get customers_save => 'Save';
+
+  @override
+  String get customers_created => 'Customer created';
+
+  @override
+  String get customers_updated => 'Customer saved';
+
+  @override
+  String get customers_fieldRequired => 'Required';
+
+  @override
+  String get customers_fieldCode => '1 to 20 letters, digits, dot, dash or underscore';
+
+  @override
+  String get customers_fieldPhone => 'The phone needs at least 6 digits';
+
+  @override
+  String get customers_fieldEmail => 'Enter a valid email';
+
+  @override
+  String get customers_fieldAmount => 'Up to 16 digits and 2 decimals';
+
+  @override
+  String get customers_fieldTerms => 'Enter 0 to 365 days';
+
+  @override
+  String get customers_approve => 'Approve';
+
+  @override
+  String get customers_approveTitle => 'Approve the customer';
+
+  @override
+  String get customers_approveBody =>
+      'Approval unlocks the customer app account for this customer.';
+
+  @override
+  String get customers_approveLocale => 'Account language';
+
+  @override
+  String get customers_localeArabic => 'Arabic';
+
+  @override
+  String get customers_localeEnglish => 'English';
+
+  @override
+  String get customers_approved => 'Customer approved';
+
+  @override
+  String get customers_merge => 'Merge';
+
+  @override
+  String get customers_mergeTitle => 'Merge this customer';
+
+  @override
+  String get customers_mergeBody =>
+      'The documents and the balance move to the survivor. This cannot be undone.';
+
+  @override
+  String get customers_mergeSearch => 'Survivor';
+
+  @override
+  String get customers_mergeSearchHint => 'Name, code or phone';
+
+  @override
+  String get customers_mergeNoMatch => 'No customer to merge into. Search again.';
+
+  @override
+  String customers_mergeConfirm(String code) {
+    return 'Type the code $code to confirm';
+  }
+
+  @override
+  String get customers_mergeCodeMismatch => 'The code does not match';
+
+  @override
+  String get customers_mergeAction => 'Merge accounts';
+
+  @override
+  String get customers_merged => 'The two customers are merged';
+
+  @override
+  String get customers_openingBalance => 'Opening balance';
+
+  @override
+  String get customers_openingBalanceTitle => 'Opening balance';
+
+  @override
+  String get customers_openingBalanceBody =>
+      'One opening entry per currency. The amount is signed: a positive number is what the customer owes.';
+
+  @override
+  String get customers_openingAmount => 'Amount';
+
+  @override
+  String get customers_openingCurrency => 'Currency';
+
+  @override
+  String get customers_openingDate => 'Business date';
+
+  @override
+  String get customers_openingNote => 'Reason';
+
+  @override
+  String get customers_openingAllowNonEmpty => 'The ledger already moved; post it anyway';
+
+  @override
+  String get customers_openingAction => 'Post the opening balance';
+
+  @override
+  String get customers_openingPosted => 'Opening balance posted';
+
+  @override
   String get dashboard_title => 'Dashboard';
 
   @override

@@ -21,6 +21,10 @@ abstract final class AppRoutes {
 
   /// One customer's snapshot (S2.1).
   static String customer(String customerId) => '$customerDetail/$customerId';
+
+  /// The create form and the edit form of S2.2.
+  static const customerNew = '$customerDetail/new';
+  static String customerEdit(String customerId) => '$customerDetail/$customerId/edit';
   static const inventory = '/inventory';
   static const production = '/production';
   static const more = '/more';

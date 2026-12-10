@@ -78,8 +78,18 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
     final CustomersState state = ref.watch(customersControllerProvider);
     final CustomersController controller = ref.read(customersControllerProvider.notifier);
 
+    final bool canWrite = permissions?.can(Permission.salesWrite) ?? false;
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.customers_title)),
+      floatingActionButton: canWrite
+          ? FloatingActionButton.extended(
+              key: const Key('customer_new'),
+              onPressed: () => context.push(AppRoutes.customerNew),
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              label: Text(l10n.customers_new),
+            )
+          : null,
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
