@@ -25,6 +25,11 @@ abstract final class AppRoutes {
   /// The price lists of S2.3.
   static const priceLists = '/sales/price-lists';
   static String priceList(String priceListId) => '$priceLists/$priceListId';
+
+  /// The orders of S2.4, and the staff create form.
+  static const orders = '/sales/orders';
+  static const orderNew = '$orders/new';
+  static String order(String orderId) => '$orders/$orderId';
   static const inventory = '/inventory';
   static const production = '/production';
   static const more = '/more';
