@@ -15,6 +15,7 @@ import 'package:bkdash_staff/features/sales/data/invoices_repository.dart';
 import 'package:bkdash_staff/features/sales/domain/catalogue_item.dart';
 import 'package:bkdash_staff/features/sales/domain/customer.dart';
 import 'package:bkdash_staff/features/sales/domain/invoice.dart';
+import 'package:bkdash_staff/features/sales/domain/statement.dart';
 import 'package:bkdash_staff/features/sales/presentation/invoice_detail_screen.dart';
 import 'package:bkdash_staff/features/sales/presentation/invoice_form_screen.dart';
 import 'package:bkdash_staff/features/sales/presentation/invoices_screen.dart';
@@ -176,6 +177,15 @@ final class _FakeRates implements ExchangeRatesSource {
 }
 
 final class _FakeCustomers implements CustomersSource {
+  @override
+  Future<CustomerStatement> statement(
+    String customerId, {
+    required String currency,
+    String? from,
+    String? to,
+    StatementFormat format = StatementFormat.json,
+  }) => throw UnimplementedError('the invoice tests never read a statement');
+
   @override
   Future<CustomerPage> list({
     String? search,
