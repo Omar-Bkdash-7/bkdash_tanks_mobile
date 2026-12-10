@@ -1311,6 +1311,246 @@ abstract class AppLocalizations {
   /// **'مدموج'**
   String get customers_statusMerged;
 
+  /// No description provided for @customers_name.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get customers_name;
+
+  /// No description provided for @customers_address.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get customers_address;
+
+  /// No description provided for @customers_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'عميل جديد'**
+  String get customers_new;
+
+  /// No description provided for @customers_edit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل العميل'**
+  String get customers_edit;
+
+  /// No description provided for @customers_save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get customers_save;
+
+  /// No description provided for @customers_created.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء العميل'**
+  String get customers_created;
+
+  /// No description provided for @customers_updated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ العميل'**
+  String get customers_updated;
+
+  /// No description provided for @customers_fieldRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get customers_fieldRequired;
+
+  /// No description provided for @customers_fieldCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'من 1 إلى 20 حرفاً أو رقماً أو نقطة أو شرطة'**
+  String get customers_fieldCode;
+
+  /// No description provided for @customers_fieldPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج الهاتف 6 أرقام على الأقل'**
+  String get customers_fieldPhone;
+
+  /// No description provided for @customers_fieldEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل بريداً إلكترونياً صالحاً'**
+  String get customers_fieldEmail;
+
+  /// No description provided for @customers_fieldAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى 16 رقماً ومنزلتين عشريتين'**
+  String get customers_fieldAmount;
+
+  /// No description provided for @customers_fieldTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل من 0 إلى 365 يوماً'**
+  String get customers_fieldTerms;
+
+  /// No description provided for @customers_approve.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافقة'**
+  String get customers_approve;
+
+  /// No description provided for @customers_approveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموافقة على العميل'**
+  String get customers_approveTitle;
+
+  /// No description provided for @customers_approveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموافقة تفتح حساب العميل في تطبيق العملاء.'**
+  String get customers_approveBody;
+
+  /// No description provided for @customers_approveLocale.
+  ///
+  /// In ar, this message translates to:
+  /// **'لغة الحساب'**
+  String get customers_approveLocale;
+
+  /// No description provided for @customers_localeArabic.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get customers_localeArabic;
+
+  /// No description provided for @customers_localeEnglish.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإنجليزية'**
+  String get customers_localeEnglish;
+
+  /// No description provided for @customers_approved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت الموافقة على العميل'**
+  String get customers_approved;
+
+  /// No description provided for @customers_merge.
+  ///
+  /// In ar, this message translates to:
+  /// **'دمج'**
+  String get customers_merge;
+
+  /// No description provided for @customers_mergeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دمج هذا العميل'**
+  String get customers_mergeTitle;
+
+  /// No description provided for @customers_mergeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتقل المستندات والرصيد إلى العميل الباقي. لا يمكن التراجع عن ذلك.'**
+  String get customers_mergeBody;
+
+  /// No description provided for @customers_mergeSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل الباقي'**
+  String get customers_mergeSearch;
+
+  /// No description provided for @customers_mergeSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم أو الرمز أو الهاتف'**
+  String get customers_mergeSearchHint;
+
+  /// No description provided for @customers_mergeNoMatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد عميل للدمج فيه. ابحث مرة أخرى.'**
+  String get customers_mergeNoMatch;
+
+  /// No description provided for @customers_mergeConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الرمز {code} للتأكيد'**
+  String customers_mergeConfirm(String code);
+
+  /// No description provided for @customers_mergeCodeMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز غير مطابق'**
+  String get customers_mergeCodeMismatch;
+
+  /// No description provided for @customers_mergeAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'دمج الحسابين'**
+  String get customers_mergeAction;
+
+  /// No description provided for @customers_merged.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم دمج العميلين'**
+  String get customers_merged;
+
+  /// No description provided for @customers_openingBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الافتتاحي'**
+  String get customers_openingBalance;
+
+  /// No description provided for @customers_openingBalanceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الافتتاحي'**
+  String get customers_openingBalanceTitle;
+
+  /// No description provided for @customers_openingBalanceBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد افتتاحي واحد لكل عملة. المبلغ موقّع: الرقم الموجب هو ما على العميل.'**
+  String get customers_openingBalanceBody;
+
+  /// No description provided for @customers_openingAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get customers_openingAmount;
+
+  /// No description provided for @customers_openingCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get customers_openingCurrency;
+
+  /// No description provided for @customers_openingDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ العمل'**
+  String get customers_openingDate;
+
+  /// No description provided for @customers_openingNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب'**
+  String get customers_openingNote;
+
+  /// No description provided for @customers_openingAllowNonEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفتر تحرك؛ أضف القيد مع ذلك'**
+  String get customers_openingAllowNonEmpty;
+
+  /// No description provided for @customers_openingAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الرصيد الافتتاحي'**
+  String get customers_openingAction;
+
+  /// No description provided for @customers_openingPosted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل الرصيد الافتتاحي'**
+  String get customers_openingPosted;
+
   /// Heading of the live dashboard section on the staff home.
   ///
   /// In ar, this message translates to:

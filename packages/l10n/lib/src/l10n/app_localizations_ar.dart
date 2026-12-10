@@ -692,6 +692,130 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customers_statusMerged => 'مدموج';
 
   @override
+  String get customers_name => 'الاسم';
+
+  @override
+  String get customers_address => 'العنوان';
+
+  @override
+  String get customers_new => 'عميل جديد';
+
+  @override
+  String get customers_edit => 'تعديل العميل';
+
+  @override
+  String get customers_save => 'حفظ';
+
+  @override
+  String get customers_created => 'تم إنشاء العميل';
+
+  @override
+  String get customers_updated => 'تم حفظ العميل';
+
+  @override
+  String get customers_fieldRequired => 'مطلوب';
+
+  @override
+  String get customers_fieldCode => 'من 1 إلى 20 حرفاً أو رقماً أو نقطة أو شرطة';
+
+  @override
+  String get customers_fieldPhone => 'يحتاج الهاتف 6 أرقام على الأقل';
+
+  @override
+  String get customers_fieldEmail => 'أدخل بريداً إلكترونياً صالحاً';
+
+  @override
+  String get customers_fieldAmount => 'حتى 16 رقماً ومنزلتين عشريتين';
+
+  @override
+  String get customers_fieldTerms => 'أدخل من 0 إلى 365 يوماً';
+
+  @override
+  String get customers_approve => 'موافقة';
+
+  @override
+  String get customers_approveTitle => 'الموافقة على العميل';
+
+  @override
+  String get customers_approveBody => 'الموافقة تفتح حساب العميل في تطبيق العملاء.';
+
+  @override
+  String get customers_approveLocale => 'لغة الحساب';
+
+  @override
+  String get customers_localeArabic => 'العربية';
+
+  @override
+  String get customers_localeEnglish => 'الإنجليزية';
+
+  @override
+  String get customers_approved => 'تمت الموافقة على العميل';
+
+  @override
+  String get customers_merge => 'دمج';
+
+  @override
+  String get customers_mergeTitle => 'دمج هذا العميل';
+
+  @override
+  String get customers_mergeBody =>
+      'تنتقل المستندات والرصيد إلى العميل الباقي. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get customers_mergeSearch => 'العميل الباقي';
+
+  @override
+  String get customers_mergeSearchHint => 'الاسم أو الرمز أو الهاتف';
+
+  @override
+  String get customers_mergeNoMatch => 'لا يوجد عميل للدمج فيه. ابحث مرة أخرى.';
+
+  @override
+  String customers_mergeConfirm(String code) {
+    return 'اكتب الرمز $code للتأكيد';
+  }
+
+  @override
+  String get customers_mergeCodeMismatch => 'الرمز غير مطابق';
+
+  @override
+  String get customers_mergeAction => 'دمج الحسابين';
+
+  @override
+  String get customers_merged => 'تم دمج العميلين';
+
+  @override
+  String get customers_openingBalance => 'الرصيد الافتتاحي';
+
+  @override
+  String get customers_openingBalanceTitle => 'الرصيد الافتتاحي';
+
+  @override
+  String get customers_openingBalanceBody =>
+      'قيد افتتاحي واحد لكل عملة. المبلغ موقّع: الرقم الموجب هو ما على العميل.';
+
+  @override
+  String get customers_openingAmount => 'المبلغ';
+
+  @override
+  String get customers_openingCurrency => 'العملة';
+
+  @override
+  String get customers_openingDate => 'تاريخ العمل';
+
+  @override
+  String get customers_openingNote => 'السبب';
+
+  @override
+  String get customers_openingAllowNonEmpty => 'الدفتر تحرك؛ أضف القيد مع ذلك';
+
+  @override
+  String get customers_openingAction => 'تسجيل الرصيد الافتتاحي';
+
+  @override
+  String get customers_openingPosted => 'تم تسجيل الرصيد الافتتاحي';
+
+  @override
   String get dashboard_title => 'لوحة المتابعة';
 
   @override
