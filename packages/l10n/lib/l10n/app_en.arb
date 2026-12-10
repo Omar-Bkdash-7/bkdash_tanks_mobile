@@ -222,6 +222,30 @@
   "@startup_failed_body": {
     "description": "Explanation under the startup failure headline."
   },
+  "startup_devServer_title": "Server address",
+  "@startup_devServer_title": {
+    "description": "Headline of the development-only server address field."
+  },
+  "startup_devServer_body": "This is a development build. If the phone cannot reach the address compiled into the build, enter the address of the machine running the backend on the same Wi-Fi network, then retry.",
+  "@startup_devServer_body": {
+    "description": "Explanation of why a development build may need another server address."
+  },
+  "startup_devServer_label": "API server URL",
+  "@startup_devServer_label": {
+    "description": "Label of the development server URL field."
+  },
+  "startup_devServer_action": "Use this server",
+  "@startup_devServer_action": {
+    "description": "Button that applies the typed development server URL and retries."
+  },
+  "startup_devServer_invalid": "Enter a valid address such as http://192.168.1.10:8081",
+  "@startup_devServer_invalid": {
+    "description": "Validation message for a development server URL that cannot be parsed."
+  },
+  "startup_devServer_reset": "Reset to build default",
+  "@startup_devServer_reset": {
+    "description": "Button that drops the saved development server URL."
+  },
   "update_required_title": "Update required",
   "@update_required_title": {
     "description": "Headline of the hard update gate."

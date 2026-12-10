@@ -5,6 +5,7 @@ import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_customer/app/app.dart';
 import 'package:bkdash_customer/app/bootstrap.dart';
+import 'package:bkdash_customer/app/dev_server.dart';
 import 'package:bkdash_customer/app/providers.dart';
 import 'package:bkdash_customer/features/auth/application/last_email.dart';
 import 'package:bkdash_customer/features/auth/application/otp_service.dart';
@@ -19,6 +20,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_me_backend.dart';
+import 'memory_dev_server_store.dart';
 import 'memory_last_email_store.dart';
 import 'memory_otp_cooldown_store.dart';
 import 'memory_preferences_store.dart';
@@ -123,11 +125,17 @@ AuthModule authModuleFor({
 
 /// The app and the fakes a test drives it with.
 final class TestApp {
-  TestApp({required this.module, required this.backend, required this.preferences});
+  TestApp({
+    required this.module,
+    required this.backend,
+    required this.preferences,
+    required this.devServer,
+  });
 
   final AuthModule module;
   final FakeMeBackend backend;
   final PreferencesStore preferences;
+  final DevServerStore devServer;
 }
 
 /// Mounts the real app with real wiring and a fake `/me`.
@@ -143,9 +151,11 @@ Future<TestApp> pumpCustomer(
   SystemConfig? config,
   AppConfig? appConfig,
   bool failConfig = false,
+  Future<SystemConfig> Function()? systemConfigLoader,
   FakeMeBackend? backend,
   AppPreferences? storedPreferences = const AppPreferences.chosen(language: AppLanguage.en),
   PreferencesStore? preferencesStore,
+  DevServerStore? devServerStore,
   OtpCooldownStore? otpCooldownStore,
   LastEmailStore? lastEmailStore,
   SessionStore? sessionStore,
@@ -166,6 +176,7 @@ Future<TestApp> pumpCustomer(
   );
   final PreferencesStore preferences =
       preferencesStore ?? MemoryPreferencesStore(storedPreferences);
+  final DevServerStore devServer = devServerStore ?? MemoryDevServerStore();
   final OtpCooldownStore cooldowns = otpCooldownStore ?? MemoryOtpCooldownStore();
   final LastEmailStore lastEmails = lastEmailStore ?? MemoryLastEmailStore();
   addTearDown(module.dispose);
@@ -175,10 +186,12 @@ Future<TestApp> pumpCustomer(
         ...customerAppOverrides(appConfig ?? configFor('dev')),
         authStackProvider.overrideWithValue(module),
         systemConfigProvider.overrideWith((ref) async {
+          if (systemConfigLoader != null) return systemConfigLoader();
           if (failConfig) throw const NetworkFailure(message: 'offline');
           return config ?? testConfig();
         }),
         preferencesStoreProvider.overrideWithValue(preferences),
+        devServerStoreProvider.overrideWithValue(devServer),
         otpCooldownStoreProvider.overrideWithValue(cooldowns),
         lastEmailStoreProvider.overrideWithValue(lastEmails),
         if (clock != null) clockProvider.overrideWithValue(clock),
@@ -188,5 +201,5 @@ Future<TestApp> pumpCustomer(
     ),
   );
   if (settle) await tester.pumpAndSettle();
-  return TestApp(module: module, backend: fake, preferences: preferences);
+  return TestApp(module: module, backend: fake, preferences: preferences, devServer: devServer);
 }

@@ -245,6 +245,25 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم نتمكن من قراءة إعدادات الخدمة. تحقق من اتصالك ثم أعد المحاولة.';
 
   @override
+  String get startup_devServer_title => 'عنوان الخادم';
+
+  @override
+  String get startup_devServer_body =>
+      'هذا إصدار تطويري. إن لم يستطع الهاتف الوصول إلى عنوان الخدمة المضبوط في البناء، فأدخل عنوان جهاز التطوير على نفس شبكة Wi-Fi ثم أعد المحاولة.';
+
+  @override
+  String get startup_devServer_label => 'رابط خدمة API';
+
+  @override
+  String get startup_devServer_action => 'استخدام هذا الخادم';
+
+  @override
+  String get startup_devServer_invalid => 'أدخل عنواناً صالحاً مثل http://192.168.1.10:8081';
+
+  @override
+  String get startup_devServer_reset => 'العودة إلى عنوان البناء';
+
+  @override
   String get update_required_title => 'التحديث مطلوب';
 
   @override

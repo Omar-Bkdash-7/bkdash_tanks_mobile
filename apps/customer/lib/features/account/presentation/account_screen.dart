@@ -43,7 +43,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final config = ref.watch(appConfigProvider);
+    final config = ref.watch(effectiveAppConfigProvider);
     final state = ref.watch(sessionStateProvider);
     final current = switch (state) {
       SessionSignedIn(:final session) => session,

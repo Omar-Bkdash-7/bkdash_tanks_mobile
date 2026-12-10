@@ -11,17 +11,18 @@ The workspace has product flavors (`dev`, `staging`, `prod`). An **unflavored**
 not exist, and Flutter reports that it could not find an APK. Always pass the
 flavor and the matching config file.
 
-The quickest path is the script, which also sets up `adb reverse` for a USB
-phone. It uses the built-in Windows PowerShell, so `pwsh` is not required:
+The quickest path is the script. For a phone it detects the host's LAN address
+and compiles it in; `-Transport adb-reverse` forces a tunnel and `127.0.0.1`
+instead. It uses the built-in Windows PowerShell, so `pwsh` is not required:
 
 ```powershell
 tool\run_dev.cmd -App customer -Target usb
 tool\run_dev.cmd -App staff -Target emulator
 ```
 
-Before launching, the script checks `http://127.0.0.1:8081/v1/config` and stops
-with the expected URL if the gateway is not there; pass `-SkipBackendCheck` to
-launch anyway.
+Before launching, the script checks `GET /v1/config` through the origin it chose
+and stops with the expected URL if the gateway is not there; pass
+`-SkipBackendCheck` to launch anyway.
 
 From an app folder the wrapper defaults to the USB phone:
 
@@ -41,15 +42,25 @@ flutter run --flavor dev --dart-define-from-file=../../config/dev-device.json   
 A bare `flutter run` is now rejected by Gradle with the command to use, instead
 of the misleading "Gradle build failed to produce an .apk file".
 
-For a physical phone, `10.0.2.2` is not the host. Run
-`adb reverse tcp:8081 tcp:8081` and use `config/dev-device.json` (it points at
-`127.0.0.1:8081`); the script does both. `config/dev.json` expects the gateway
-on `8081`, the `GATEWAY_PORT` in `../bkdash_backend/deploy/compose/.env` (the
-kind cluster owns `8080`, so the two can run together). If your compose gateway
-is on another port, pass `-Port <port>` to the script. The backend's
+For a physical phone, `10.0.2.2` is not the host. The script uses the machine's
+LAN address (for example `http://192.168.1.105:8081`); the phone must be on the
+same Wi-Fi and the port must be allowed through Windows Firewall. If the network
+isolates clients, run `adb reverse tcp:8081 tcp:8081` and pass
+`-Transport adb-reverse` (or use `config/dev-device.json`, which points at
+`127.0.0.1:8081`). `config/dev.json` expects the gateway on `8081`, the
+`GATEWAY_PORT` in `../bkdash_backend/deploy/compose/.env` (the kind cluster owns
+`8080`, so the two can run together). If your compose gateway is on another
+port, pass `-Port <port>` to the script. The backend's
 `npm run start:dev -- gateway` is currently broken because `apps/gateway` is not
 a Nest CLI project; the compose image is the working local path until that
 backend follow-up lands.
+
+If the app still cannot read the configuration — an IDE launch, a stale APK, or
+a phone on another network — the startup error screen in a **dev** build now
+shows a **Server address** field. Enter the machine's LAN origin (for example
+`192.168.1.105:8081`), tap **Use this server**, and the app stores it and
+retries. The override survives a restart and is ignored by staging and
+production builds; **Reset to build default** removes it.
 
 In Android Studio, open `apps/customer` or `apps/staff` and choose the
 **main.dart (dev)** run configuration. The **main.dart (dev, USB device)** one
@@ -63,7 +74,9 @@ choose **Customer (dev, USB phone)** / **Staff (dev, USB phone)** and press F5;
 the `adb reverse` task runs first. The same configurations live in each app's
 `.vscode/` folder, so opening `apps/customer` or `apps/staff` directly also
 works. Pressing F5 on a bare generated "Dart & Flutter" configuration bypasses
-the folder configs and is not supported.
+the folder configs and is not supported. If the tunnel task cannot run on your
+machine, launch the configuration anyway and use the startup screen's server
+address field.
 
 Build without running:
 

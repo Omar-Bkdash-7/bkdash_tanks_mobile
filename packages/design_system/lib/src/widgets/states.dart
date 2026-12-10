@@ -43,6 +43,7 @@ class BkdErrorState extends StatelessWidget {
     this.message,
     this.supportCode,
     this.onRetry,
+    this.footer,
     this.icon = Icons.error_outline,
   });
 
@@ -50,6 +51,11 @@ class BkdErrorState extends StatelessWidget {
   final String? message;
   final String? supportCode;
   final VoidCallback? onRetry;
+
+  /// Extra content below the retry action, for a screen that can offer more
+  /// than retrying (the dev startup screen's server address, for example).
+  final Widget? footer;
+
   final IconData icon;
 
   @override
@@ -62,6 +68,7 @@ class BkdErrorState extends StatelessWidget {
       supportCode: supportCode == null ? null : l10n.error_supportCode(supportCode!),
       actionLabel: onRetry == null ? null : l10n.common_actionRetry,
       onAction: onRetry,
+      footer: footer,
     );
   }
 }
@@ -307,6 +314,7 @@ class _StateLayout extends StatelessWidget {
     this.supportCode,
     this.actionLabel,
     this.onAction,
+    this.footer,
   });
 
   final IconData icon;
@@ -315,6 +323,7 @@ class _StateLayout extends StatelessWidget {
   final String? supportCode;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -361,6 +370,7 @@ class _StateLayout extends StatelessWidget {
                 variant: BkdButtonVariant.secondary,
               ),
             ],
+            if (footer != null) ...[const SizedBox(height: BkdSpacing.sm), footer!],
           ],
         ),
       ),
