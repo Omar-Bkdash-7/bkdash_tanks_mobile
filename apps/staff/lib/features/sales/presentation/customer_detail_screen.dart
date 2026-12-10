@@ -141,8 +141,7 @@ final class _Body extends ConsumerWidget {
               label: l10n.customers_openStatement,
               icon: Icons.table_chart_outlined,
               variant: BkdButtonVariant.secondary,
-              onPressed: () =>
-                  context.go('${AppRoutes.sales}?customerId=${customer.customerId}&view=statement'),
+              onPressed: () => context.go(AppRoutes.customerStatement(customer.customerId)),
             ),
           ],
         ),

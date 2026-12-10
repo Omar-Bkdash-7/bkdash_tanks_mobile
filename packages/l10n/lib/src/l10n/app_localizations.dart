@@ -1305,6 +1305,144 @@ abstract class AppLocalizations {
   /// **'موقوف'**
   String get customers_statusBlocked;
 
+  /// No description provided for @customers_statementTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الحساب'**
+  String get customers_statementTitle;
+
+  /// No description provided for @customers_statementCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get customers_statementCurrency;
+
+  /// No description provided for @customers_statementThisMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الشهر'**
+  String get customers_statementThisMonth;
+
+  /// No description provided for @customers_statementLastMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر الماضي'**
+  String get customers_statementLastMonth;
+
+  /// No description provided for @customers_statementLastThirtyDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'30 يوماً'**
+  String get customers_statementLastThirtyDays;
+
+  /// No description provided for @customers_statementThisYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه السنة'**
+  String get customers_statementThisYear;
+
+  /// No description provided for @customers_statementAllTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get customers_statementAllTime;
+
+  /// No description provided for @customers_statementCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخصص'**
+  String get customers_statementCustom;
+
+  /// No description provided for @customers_statementOpening.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الافتتاحي'**
+  String get customers_statementOpening;
+
+  /// No description provided for @customers_statementClosing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الختامي'**
+  String get customers_statementClosing;
+
+  /// No description provided for @customers_statementEntries.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحركات'**
+  String get customers_statementEntries;
+
+  /// No description provided for @customers_statementEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حركات في هذه الفترة.'**
+  String get customers_statementEmpty;
+
+  /// No description provided for @customers_statementShareCsv.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة CSV'**
+  String get customers_statementShareCsv;
+
+  /// No description provided for @customers_statementCsvCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ CSV إلى الحافظة.'**
+  String get customers_statementCsvCopied;
+
+  /// No description provided for @customers_statementCsvFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحمّل CSV. حاول مرة أخرى.'**
+  String get customers_statementCsvFailed;
+
+  /// No description provided for @customers_entryOpening.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد افتتاحي'**
+  String get customers_entryOpening;
+
+  /// No description provided for @customers_entryInvoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة'**
+  String get customers_entryInvoice;
+
+  /// No description provided for @customers_entryInvoiceCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة ملغاة'**
+  String get customers_entryInvoiceCancel;
+
+  /// No description provided for @customers_entryPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة'**
+  String get customers_entryPayment;
+
+  /// No description provided for @customers_entryPaymentVoid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة ملغاة'**
+  String get customers_entryPaymentVoid;
+
+  /// No description provided for @customers_entryReturnCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد مرتجع'**
+  String get customers_entryReturnCredit;
+
+  /// No description provided for @customers_entryAdjustment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوية'**
+  String get customers_entryAdjustment;
+
+  /// No description provided for @customers_entryWriteOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'شطب'**
+  String get customers_entryWriteOff;
+
   /// Customer status: merged into another record.
   ///
   /// In ar, this message translates to:

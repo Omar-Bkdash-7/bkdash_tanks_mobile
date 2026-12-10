@@ -6,6 +6,7 @@ import 'package:bkdash_staff/app/bootstrap.dart';
 import 'package:bkdash_staff/features/sales/application/customers_controller.dart';
 import 'package:bkdash_staff/features/sales/data/customers_repository.dart';
 import 'package:bkdash_staff/features/sales/domain/customer.dart';
+import 'package:bkdash_staff/features/sales/domain/statement.dart';
 import 'package:bkdash_staff/features/sales/presentation/customer_detail_screen.dart';
 import 'package:bkdash_staff/features/sales/presentation/customers_screen.dart';
 import 'package:flutter/material.dart';
@@ -59,6 +60,15 @@ final class _FakeCustomers implements CustomersSource {
 
   int calls = 0;
   String? lastSearch;
+
+  @override
+  Future<CustomerStatement> statement(
+    String customerId, {
+    required String currency,
+    String? from,
+    String? to,
+    StatementFormat format = StatementFormat.json,
+  }) => throw UnimplementedError('the customers tests never read a statement');
   CustomerStatus? lastStatus;
   CustomerType? lastType;
   bool? lastIncludeMerged;

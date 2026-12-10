@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../domain/customer.dart';
+import '../domain/statement.dart';
 
 /// What the customers screens need from the network; a test supplies its own.
 abstract interface class CustomersSource {
@@ -15,6 +16,15 @@ abstract interface class CustomersSource {
   });
 
   Future<Customer> get(String customerId);
+
+  /// `GET /v1/customers/:id/statement` for one currency and window.
+  Future<CustomerStatement> statement(
+    String customerId, {
+    required String currency,
+    String? from,
+    String? to,
+    StatementFormat format = StatementFormat.json,
+  });
 }
 
 /// `GET /v1/customers` and `GET /v1/customers/:id` in the app's types.
@@ -68,5 +78,29 @@ final class CustomersRepository implements CustomersSource {
       throw const FormatException('GET /v1/customers/:id must carry a customer');
     }
     return Customer.fromJson(customer);
+  }
+
+  @override
+  Future<CustomerStatement> statement(
+    String customerId, {
+    required String currency,
+    String? from,
+    String? to,
+    StatementFormat format = StatementFormat.json,
+  }) async {
+    final Response<dynamic> response = await _dio.get<dynamic>(
+      '/v1/customers/$customerId/statement',
+      queryParameters: <String, Object?>{
+        'currency': currency,
+        'from': ?from,
+        'to': ?to,
+        'format': format.wireName,
+      },
+    );
+    final Object? data = response.data;
+    if (data is! Map<String, Object?>) {
+      throw const FormatException('GET /v1/customers/:id/statement must answer an object');
+    }
+    return CustomerStatement.fromJson(data);
   }
 }
