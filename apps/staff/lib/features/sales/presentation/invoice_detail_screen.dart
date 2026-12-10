@@ -1,3 +1,4 @@
+import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
@@ -6,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../../permissions/application/permissions_controller.dart';
+import '../application/invoice_transitions.dart';
 import '../application/invoices_controller.dart';
 import '../domain/invoice.dart';
 import 'amount_text.dart';
@@ -97,6 +100,10 @@ final class _Body extends ConsumerWidget {
             ),
           ],
         ),
+        if (invoice.status == InvoiceStatus.confirming) ...<Widget>[
+          const SizedBox(height: BkdSpacing.sm),
+          _ConfirmingBanner(invoice: invoice),
+        ],
         if (invoice.stockError != null) ...<Widget>[
           const SizedBox(height: BkdSpacing.sm),
           BkdCard(
@@ -209,7 +216,183 @@ final class _Body extends ConsumerWidget {
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],
+        _Actions(invoice: invoice),
       ],
     );
   }
+}
+
+/// The saga banner of design/08: it polls the invoice until the status is
+/// terminal, and the screen never offers a second submit while it runs.
+final class _ConfirmingBanner extends ConsumerStatefulWidget {
+  const _ConfirmingBanner({required this.invoice});
+
+  final Invoice invoice;
+
+  @override
+  ConsumerState<_ConfirmingBanner> createState() => _ConfirmingBannerState();
+}
+
+class _ConfirmingBannerState extends ConsumerState<_ConfirmingBanner> {
+  late final SagaPollController _poller = SagaPollController(check: _check);
+
+  @override
+  void initState() {
+    super.initState();
+    _poller.start();
+  }
+
+  @override
+  void dispose() {
+    _poller.dispose();
+    super.dispose();
+  }
+
+  /// True once the invoice left `CONFIRMING`; the detail is re-read then.
+  Future<bool> _check() async {
+    final Invoice invoice = await ref
+        .read(invoicesRepositoryProvider)
+        .get(widget.invoice.invoiceId);
+    if (invoice.status == InvoiceStatus.confirming) return false;
+    ref.invalidate(invoiceProvider(widget.invoice.invoiceId));
+    return true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BkdProcessingBanner.saga(controller: _poller);
+  }
+}
+
+/// Confirm and cancel (S2.6), gated by `sales:write` and `sales:override-credit`.
+final class _Actions extends ConsumerStatefulWidget {
+  const _Actions({required this.invoice});
+
+  final Invoice invoice;
+
+  @override
+  ConsumerState<_Actions> createState() => _ActionsState();
+}
+
+class _ActionsState extends ConsumerState<_Actions> {
+  final BkdIdempotentIntent _cancelIntent = BkdIdempotentIntent();
+  bool _overrideCredit = false;
+
+  Invoice get _invoice => widget.invoice;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final Permissions? permissions = ref.watch(permissionsProvider);
+    final bool canWrite = permissions?.can(Permission.salesWrite) ?? false;
+    final bool canOverrideCredit = permissions?.can(Permission.salesOverrideCredit) ?? false;
+    final bool canConfirm = _invoice.status == InvoiceStatus.draft;
+    final bool canCancel =
+        _invoice.status == InvoiceStatus.draft || _invoice.status == InvoiceStatus.confirmed;
+
+    if (!canWrite || (!canConfirm && !canCancel && !_invoice.isRejected)) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const SizedBox(height: BkdSpacing.lg),
+        if (_invoice.isRejected) ...<Widget>[
+          BkdCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(l10n.invoices_rejectedHint),
+                const SizedBox(height: BkdSpacing.xxs),
+                Text(l10n.invoices_rejectedFix, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+          const SizedBox(height: BkdSpacing.sm),
+        ],
+        if (canConfirm && canOverrideCredit)
+          SwitchListTile(
+            key: const Key('invoice_override_credit'),
+            contentPadding: EdgeInsets.zero,
+            value: _overrideCredit,
+            title: Text(l10n.invoices_creditOverride),
+            subtitle: Text(l10n.invoices_creditOverrideHint),
+            onChanged: (value) => setState(() => _overrideCredit = value),
+          ),
+        if (canConfirm)
+          BkdIdempotentButton(
+            key: const Key('invoice_confirm'),
+            label: l10n.invoices_confirm,
+            icon: Icons.check_circle_outline,
+            expand: true,
+            onSubmit: _confirm,
+          ),
+        if (canCancel) ...<Widget>[
+          const SizedBox(height: BkdSpacing.sm),
+          BkdButton(
+            key: const Key('invoice_cancel'),
+            label: l10n.invoices_cancel,
+            icon: Icons.cancel_outlined,
+            variant: BkdButtonVariant.destructive,
+            onPressed: _askReasonThenCancel,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _confirm(String idempotencyKey) async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      await ref
+          .read(invoiceTransitionsProvider)
+          .confirm(
+            _invoice.invoiceId,
+            title: '${l10n.invoices_title} ${_invoice.invoiceNo}',
+            amountLabel: '${_invoice.currency} ${_invoice.total}',
+            overrideCredit: _overrideCredit,
+            expectedVersion: _invoice.version,
+            idempotencyKey: idempotencyKey,
+          );
+      if (!mounted) return;
+      BkdSnackBars.success(context, l10n.invoices_confirming);
+    } on Object catch (error) {
+      if (!mounted) return;
+      BkdSnackBars.error(context, _failureText(l10n, error));
+      rethrow;
+    }
+  }
+
+  Future<void> _askReasonThenCancel() async {
+    final l10n = AppLocalizations.of(context);
+    final String? reason = await showBkdReasonDialog(
+      context: context,
+      title: l10n.invoices_cancel,
+      message: l10n.invoices_cancelBody,
+      confirmLabel: l10n.invoices_cancel,
+    );
+    if (reason == null || !mounted) return;
+
+    try {
+      await _cancelIntent.run((key) async {
+        await ref
+            .read(invoiceTransitionsProvider)
+            .cancel(
+              _invoice.invoiceId,
+              reason: reason,
+              expectedVersion: _invoice.version,
+              idempotencyKey: key,
+            );
+      });
+      if (!mounted) return;
+      BkdSnackBars.success(context, l10n.invoices_cancelled);
+    } on Object catch (error) {
+      if (!mounted) return;
+      BkdSnackBars.error(context, _failureText(l10n, error));
+    }
+  }
+
+  String _failureText(AppLocalizations l10n, Object error) =>
+      error is AppFailure && error.message != null ? error.message! : l10n.error_unexpected;
 }
