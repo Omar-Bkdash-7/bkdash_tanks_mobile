@@ -24,6 +24,7 @@ import '../features/preferences/presentation/settings_screen.dart';
 import '../features/privacy/presentation/sensitive_screen.dart';
 import '../features/sales/domain/customer.dart';
 import '../features/sales/presentation/customer_detail_screen.dart';
+import '../features/sales/presentation/customer_form_screen.dart';
 import '../features/sales/presentation/customers_screen.dart';
 import '../features/startup/presentation/splash_screen.dart';
 import '../features/startup/presentation/startup_error_screen.dart';
@@ -95,10 +96,21 @@ final routerProvider = Provider<GoRouter>((ref) {
                   initialType: CustomerType.tryParse(state.uri.queryParameters['type']),
                 ),
                 routes: <RouteBase>[
+                  // The create form is a static segment, so it must come before
+                  // the `:customerId` route that would otherwise swallow it.
+                  GoRoute(
+                    path: 'customers/new',
+                    builder: (context, state) => const CustomerFormScreen(),
+                  ),
                   GoRoute(
                     path: 'customers/:customerId',
                     builder: (context, state) =>
                         CustomerDetailScreen(customerId: state.pathParameters['customerId']!),
+                  ),
+                  GoRoute(
+                    path: 'customers/:customerId/edit',
+                    builder: (context, state) =>
+                        CustomerFormScreen(customerId: state.pathParameters['customerId']!),
                   ),
                 ],
               ),
