@@ -4,7 +4,9 @@ import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/routes.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../application/orders_controller.dart';
 import '../domain/sales_order.dart';
@@ -208,6 +210,18 @@ class _BodyState extends ConsumerState<_Body> {
             spacing: BkdSpacing.xs,
             runSpacing: BkdSpacing.xs,
             children: <Widget>[for (final action in _order.availableActions) _actionButton(action)],
+          ),
+        ],
+        if (canWrite &&
+            (_order.status == OrderStatus.confirmed ||
+                _order.status == OrderStatus.partiallyInvoiced)) ...<Widget>[
+          const SizedBox(height: BkdSpacing.md),
+          BkdButton(
+            key: const Key('order_invoice'),
+            label: l10n.invoices_new,
+            icon: Icons.note_add_outlined,
+            variant: BkdButtonVariant.secondary,
+            onPressed: () => context.push(AppRoutes.invoiceFromOrder(_order.orderId)),
           ),
         ],
       ],

@@ -30,6 +30,12 @@ abstract final class AppRoutes {
   static const orders = '/sales/orders';
   static const orderNew = '$orders/new';
   static String order(String orderId) => '$orders/$orderId';
+
+  /// The invoices of S2.5, the create form and the from-order form.
+  static const invoices = '/sales/invoices';
+  static const invoiceNew = '$invoices/new';
+  static String invoice(String invoiceId) => '$invoices/$invoiceId';
+  static String invoiceFromOrder(String orderId) => '$invoiceNew?orderId=$orderId';
   static const inventory = '/inventory';
   static const production = '/production';
   static const more = '/more';
