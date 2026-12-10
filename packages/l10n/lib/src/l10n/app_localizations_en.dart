@@ -946,6 +946,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoices_draftNote => 'A draft is not a debt yet. Confirming it is the next step.';
 
   @override
+  String get invoices_confirm => 'Confirm the invoice';
+
+  @override
+  String get invoices_confirming => 'Confirming. The stock check is running.';
+
+  @override
+  String get invoices_cancel => 'Cancel the invoice';
+
+  @override
+  String get invoices_cancelBody =>
+      'Cancelling reverses the debt and returns the stock. The reason is kept.';
+
+  @override
+  String get invoices_cancelled => 'Invoice cancelled';
+
+  @override
+  String get invoices_creditOverride => 'Override the credit limit';
+
+  @override
+  String get invoices_creditOverrideHint => 'Only when a manager approved the sale.';
+
+  @override
+  String get invoices_rejectedHint => 'The stock check refused this invoice.';
+
+  @override
+  String get invoices_rejectedFix =>
+      'Check the stock, or take a payment first, then confirm again.';
+
+  @override
   String get orders_title => 'Orders';
 
   @override
