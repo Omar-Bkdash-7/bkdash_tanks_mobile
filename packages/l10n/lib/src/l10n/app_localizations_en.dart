@@ -815,6 +815,106 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customers_openingPosted => 'Opening balance posted';
 
   @override
+  String get priceLists_title => 'Price lists';
+
+  @override
+  String get priceLists_searchHint => 'Search by code or name';
+
+  @override
+  String get priceLists_empty => 'No price lists';
+
+  @override
+  String get priceLists_emptyBody => 'Change the search, or add a price list.';
+
+  @override
+  String get priceLists_new => 'New price list';
+
+  @override
+  String get priceLists_editList => 'Edit price list';
+
+  @override
+  String get priceLists_code => 'Code';
+
+  @override
+  String get priceLists_name => 'Name';
+
+  @override
+  String get priceLists_default => 'Default';
+
+  @override
+  String get priceLists_active => 'Active';
+
+  @override
+  String get priceLists_inactive => 'Inactive';
+
+  @override
+  String get priceLists_yes => 'Yes';
+
+  @override
+  String get priceLists_no => 'No';
+
+  @override
+  String get priceLists_save => 'Save';
+
+  @override
+  String get priceLists_saved => 'Price list saved';
+
+  @override
+  String get priceLists_tiers => 'Tiers';
+
+  @override
+  String get priceLists_noTiers => 'No tier yet';
+
+  @override
+  String get priceLists_noTiersBody => 'Add a tier to set a price for an item.';
+
+  @override
+  String get priceLists_addTier => 'Add tier';
+
+  @override
+  String get priceLists_item => 'Item';
+
+  @override
+  String get priceLists_itemHint => 'SKU or name';
+
+  @override
+  String get priceLists_noItem => 'No item found';
+
+  @override
+  String get priceLists_minQty => 'From quantity';
+
+  @override
+  String get priceLists_unitPrice => 'Unit price';
+
+  @override
+  String get priceLists_removeTier => 'Remove this tier?';
+
+  @override
+  String get priceLists_remove => 'Remove';
+
+  @override
+  String get priceLists_tierSaved => 'Tier saved';
+
+  @override
+  String get priceLists_tierRemoved => 'Tier removed';
+
+  @override
+  String get priceLists_catalogueForbidden =>
+      'You cannot read the catalogue, so item search is not available.';
+
+  @override
+  String get priceLists_fieldRequired => 'Required';
+
+  @override
+  String get priceLists_fieldCode => '1 to 20 letters, digits, dot, dash or underscore';
+
+  @override
+  String get priceLists_fieldQty => 'Up to 15 digits and 3 decimals';
+
+  @override
+  String get priceLists_fieldPrice => 'Up to 12 digits and 6 decimals';
+
+  @override
   String get dashboard_title => 'Dashboard';
 
   @override
