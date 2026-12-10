@@ -26,6 +26,13 @@ abstract final class AppRoutes {
   static const customerNew = '$customerDetail/new';
   static String customerEdit(String customerId) => '$customerDetail/$customerId/edit';
 
+  /// One customer's ledger in one currency (S2.7); `currency` picks the
+  /// secondary one.
+  static String customerStatement(String customerId, {String? currency}) => Uri(
+    path: '${customer(customerId)}/statement',
+    queryParameters: <String, String>{'currency': ?currency},
+  ).toString();
+
   /// The price lists of S2.3.
   static const priceLists = '/sales/price-lists';
   static String priceList(String priceListId) => '$priceLists/$priceListId';

@@ -25,6 +25,7 @@ import '../features/privacy/presentation/sensitive_screen.dart';
 import '../features/sales/domain/customer.dart';
 import '../features/sales/presentation/customer_detail_screen.dart';
 import '../features/sales/presentation/customer_form_screen.dart';
+import '../features/sales/presentation/customer_statement_screen.dart';
 import '../features/sales/presentation/customers_screen.dart';
 import '../features/sales/presentation/invoice_detail_screen.dart';
 import '../features/sales/presentation/invoice_form_screen.dart';
@@ -114,6 +115,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'customers/:customerId',
                     builder: (context, state) =>
                         CustomerDetailScreen(customerId: state.pathParameters['customerId']!),
+                    routes: <RouteBase>[
+                      GoRoute(
+                        path: 'statement',
+                        builder: (context, state) => CustomerStatementScreen(
+                          customerId: state.pathParameters['customerId']!,
+                          initialCurrency: state.uri.queryParameters['currency'],
+                        ),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'customers/:customerId/edit',

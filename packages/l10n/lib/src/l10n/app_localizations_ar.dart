@@ -689,6 +689,75 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customers_statusBlocked => 'موقوف';
 
   @override
+  String get customers_statementTitle => 'كشف الحساب';
+
+  @override
+  String get customers_statementCurrency => 'العملة';
+
+  @override
+  String get customers_statementThisMonth => 'هذا الشهر';
+
+  @override
+  String get customers_statementLastMonth => 'الشهر الماضي';
+
+  @override
+  String get customers_statementLastThirtyDays => '30 يوماً';
+
+  @override
+  String get customers_statementThisYear => 'هذه السنة';
+
+  @override
+  String get customers_statementAllTime => 'الكل';
+
+  @override
+  String get customers_statementCustom => 'مخصص';
+
+  @override
+  String get customers_statementOpening => 'الرصيد الافتتاحي';
+
+  @override
+  String get customers_statementClosing => 'الرصيد الختامي';
+
+  @override
+  String get customers_statementEntries => 'الحركات';
+
+  @override
+  String get customers_statementEmpty => 'لا حركات في هذه الفترة.';
+
+  @override
+  String get customers_statementShareCsv => 'مشاركة CSV';
+
+  @override
+  String get customers_statementCsvCopied => 'تم نسخ CSV إلى الحافظة.';
+
+  @override
+  String get customers_statementCsvFailed => 'لم يُحمّل CSV. حاول مرة أخرى.';
+
+  @override
+  String get customers_entryOpening => 'رصيد افتتاحي';
+
+  @override
+  String get customers_entryInvoice => 'فاتورة';
+
+  @override
+  String get customers_entryInvoiceCancel => 'فاتورة ملغاة';
+
+  @override
+  String get customers_entryPayment => 'دفعة';
+
+  @override
+  String get customers_entryPaymentVoid => 'دفعة ملغاة';
+
+  @override
+  String get customers_entryReturnCredit => 'رصيد مرتجع';
+
+  @override
+  String get customers_entryAdjustment => 'تسوية';
+
+  @override
+  String get customers_entryWriteOff => 'شطب';
+
+  @override
   String get customers_statusMerged => 'مدموج';
 
   @override

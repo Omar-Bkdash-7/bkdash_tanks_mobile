@@ -687,6 +687,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customers_statusBlocked => 'Blocked';
 
   @override
+  String get customers_statementTitle => 'Statement';
+
+  @override
+  String get customers_statementCurrency => 'Currency';
+
+  @override
+  String get customers_statementThisMonth => 'This month';
+
+  @override
+  String get customers_statementLastMonth => 'Last month';
+
+  @override
+  String get customers_statementLastThirtyDays => '30 days';
+
+  @override
+  String get customers_statementThisYear => 'This year';
+
+  @override
+  String get customers_statementAllTime => 'All';
+
+  @override
+  String get customers_statementCustom => 'Custom';
+
+  @override
+  String get customers_statementOpening => 'Opening balance';
+
+  @override
+  String get customers_statementClosing => 'Closing balance';
+
+  @override
+  String get customers_statementEntries => 'Entries';
+
+  @override
+  String get customers_statementEmpty => 'No entries in this period.';
+
+  @override
+  String get customers_statementShareCsv => 'Share CSV';
+
+  @override
+  String get customers_statementCsvCopied => 'The CSV is on the clipboard.';
+
+  @override
+  String get customers_statementCsvFailed => 'The CSV did not load. Try again.';
+
+  @override
+  String get customers_entryOpening => 'Opening balance';
+
+  @override
+  String get customers_entryInvoice => 'Invoice';
+
+  @override
+  String get customers_entryInvoiceCancel => 'Invoice cancelled';
+
+  @override
+  String get customers_entryPayment => 'Payment';
+
+  @override
+  String get customers_entryPaymentVoid => 'Payment voided';
+
+  @override
+  String get customers_entryReturnCredit => 'Return credit';
+
+  @override
+  String get customers_entryAdjustment => 'Adjustment';
+
+  @override
+  String get customers_entryWriteOff => 'Write-off';
+
+  @override
   String get customers_statusMerged => 'Merged';
 
   @override
