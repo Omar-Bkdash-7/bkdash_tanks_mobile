@@ -1311,6 +1311,204 @@ abstract class AppLocalizations {
   /// **'مدموج'**
   String get customers_statusMerged;
 
+  /// No description provided for @priceLists_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوائم الأسعار'**
+  String get priceLists_title;
+
+  /// No description provided for @priceLists_searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالرمز أو الاسم'**
+  String get priceLists_searchHint;
+
+  /// No description provided for @priceLists_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد قوائم أسعار'**
+  String get priceLists_empty;
+
+  /// No description provided for @priceLists_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر البحث، أو أضف قائمة أسعار.'**
+  String get priceLists_emptyBody;
+
+  /// No description provided for @priceLists_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة أسعار جديدة'**
+  String get priceLists_new;
+
+  /// No description provided for @priceLists_editList.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل قائمة الأسعار'**
+  String get priceLists_editList;
+
+  /// No description provided for @priceLists_code.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز'**
+  String get priceLists_code;
+
+  /// No description provided for @priceLists_name.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get priceLists_name;
+
+  /// No description provided for @priceLists_default.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتراضية'**
+  String get priceLists_default;
+
+  /// No description provided for @priceLists_active.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشطة'**
+  String get priceLists_active;
+
+  /// No description provided for @priceLists_inactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير نشطة'**
+  String get priceLists_inactive;
+
+  /// No description provided for @priceLists_yes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم'**
+  String get priceLists_yes;
+
+  /// No description provided for @priceLists_no.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا'**
+  String get priceLists_no;
+
+  /// No description provided for @priceLists_save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get priceLists_save;
+
+  /// No description provided for @priceLists_saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ قائمة الأسعار'**
+  String get priceLists_saved;
+
+  /// No description provided for @priceLists_tiers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشرائح'**
+  String get priceLists_tiers;
+
+  /// No description provided for @priceLists_noTiers.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد شرائح بعد'**
+  String get priceLists_noTiers;
+
+  /// No description provided for @priceLists_noTiersBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف شريحة لتحديد سعر لمادة.'**
+  String get priceLists_noTiersBody;
+
+  /// No description provided for @priceLists_addTier.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة شريحة'**
+  String get priceLists_addTier;
+
+  /// No description provided for @priceLists_item.
+  ///
+  /// In ar, this message translates to:
+  /// **'المادة'**
+  String get priceLists_item;
+
+  /// No description provided for @priceLists_itemHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز أو الاسم'**
+  String get priceLists_itemHint;
+
+  /// No description provided for @priceLists_noItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مادة'**
+  String get priceLists_noItem;
+
+  /// No description provided for @priceLists_minQty.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الكمية'**
+  String get priceLists_minQty;
+
+  /// No description provided for @priceLists_unitPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الوحدة'**
+  String get priceLists_unitPrice;
+
+  /// No description provided for @priceLists_removeTier.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذه الشريحة؟'**
+  String get priceLists_removeTier;
+
+  /// No description provided for @priceLists_remove.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get priceLists_remove;
+
+  /// No description provided for @priceLists_tierSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الشريحة'**
+  String get priceLists_tierSaved;
+
+  /// No description provided for @priceLists_tierRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف الشريحة'**
+  String get priceLists_tierRemoved;
+
+  /// No description provided for @priceLists_catalogueForbidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكنك قراءة دليل المواد، فالبحث عن المواد غير متاح.'**
+  String get priceLists_catalogueForbidden;
+
+  /// No description provided for @priceLists_fieldRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get priceLists_fieldRequired;
+
+  /// No description provided for @priceLists_fieldCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'من 1 إلى 20 حرفاً أو رقماً أو نقطة أو شرطة'**
+  String get priceLists_fieldCode;
+
+  /// No description provided for @priceLists_fieldQty.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى 15 رقماً و3 منازل عشرية'**
+  String get priceLists_fieldQty;
+
+  /// No description provided for @priceLists_fieldPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى 12 رقماً و6 منازل عشرية'**
+  String get priceLists_fieldPrice;
+
   /// Heading of the live dashboard section on the staff home.
   ///
   /// In ar, this message translates to:

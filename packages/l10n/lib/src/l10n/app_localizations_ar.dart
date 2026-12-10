@@ -692,6 +692,106 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customers_statusMerged => 'مدموج';
 
   @override
+  String get priceLists_title => 'قوائم الأسعار';
+
+  @override
+  String get priceLists_searchHint => 'ابحث بالرمز أو الاسم';
+
+  @override
+  String get priceLists_empty => 'لا توجد قوائم أسعار';
+
+  @override
+  String get priceLists_emptyBody => 'غيّر البحث، أو أضف قائمة أسعار.';
+
+  @override
+  String get priceLists_new => 'قائمة أسعار جديدة';
+
+  @override
+  String get priceLists_editList => 'تعديل قائمة الأسعار';
+
+  @override
+  String get priceLists_code => 'الرمز';
+
+  @override
+  String get priceLists_name => 'الاسم';
+
+  @override
+  String get priceLists_default => 'افتراضية';
+
+  @override
+  String get priceLists_active => 'نشطة';
+
+  @override
+  String get priceLists_inactive => 'غير نشطة';
+
+  @override
+  String get priceLists_yes => 'نعم';
+
+  @override
+  String get priceLists_no => 'لا';
+
+  @override
+  String get priceLists_save => 'حفظ';
+
+  @override
+  String get priceLists_saved => 'تم حفظ قائمة الأسعار';
+
+  @override
+  String get priceLists_tiers => 'الشرائح';
+
+  @override
+  String get priceLists_noTiers => 'لا توجد شرائح بعد';
+
+  @override
+  String get priceLists_noTiersBody => 'أضف شريحة لتحديد سعر لمادة.';
+
+  @override
+  String get priceLists_addTier => 'إضافة شريحة';
+
+  @override
+  String get priceLists_item => 'المادة';
+
+  @override
+  String get priceLists_itemHint => 'الرمز أو الاسم';
+
+  @override
+  String get priceLists_noItem => 'لا توجد مادة';
+
+  @override
+  String get priceLists_minQty => 'من الكمية';
+
+  @override
+  String get priceLists_unitPrice => 'سعر الوحدة';
+
+  @override
+  String get priceLists_removeTier => 'حذف هذه الشريحة؟';
+
+  @override
+  String get priceLists_remove => 'حذف';
+
+  @override
+  String get priceLists_tierSaved => 'تم حفظ الشريحة';
+
+  @override
+  String get priceLists_tierRemoved => 'تم حذف الشريحة';
+
+  @override
+  String get priceLists_catalogueForbidden =>
+      'لا يمكنك قراءة دليل المواد، فالبحث عن المواد غير متاح.';
+
+  @override
+  String get priceLists_fieldRequired => 'مطلوب';
+
+  @override
+  String get priceLists_fieldCode => 'من 1 إلى 20 حرفاً أو رقماً أو نقطة أو شرطة';
+
+  @override
+  String get priceLists_fieldQty => 'حتى 15 رقماً و3 منازل عشرية';
+
+  @override
+  String get priceLists_fieldPrice => 'حتى 12 رقماً و6 منازل عشرية';
+
+  @override
   String get dashboard_title => 'لوحة المتابعة';
 
   @override
