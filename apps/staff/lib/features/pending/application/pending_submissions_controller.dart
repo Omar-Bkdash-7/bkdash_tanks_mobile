@@ -25,8 +25,21 @@ typedef PendingStatusCheck = Future<bool> Function(BkdPendingSubmission submissi
 /// endpoint provides it, and a test overrides it with a fake.
 typedef PendingRetry = Future<void> Function(BkdPendingSubmission submission);
 
-final pendingStatusCheckProvider = Provider<PendingStatusCheck?>((ref) => null);
-final pendingRetryProvider = Provider<PendingRetry?>((ref) => null);
+/// The handlers the feature that owns the endpoint registers at startup.
+///
+/// It is a plain object, not a provider, so the app root can fill it once and a
+/// test can still override the two providers below without a second override.
+final class PendingHandlerRegistry {
+  PendingStatusCheck? statusCheck;
+  PendingRetry? retry;
+}
+
+final pendingHandlerRegistry = PendingHandlerRegistry();
+
+final pendingStatusCheckProvider = Provider<PendingStatusCheck?>(
+  (ref) => pendingHandlerRegistry.statusCheck,
+);
+final pendingRetryProvider = Provider<PendingRetry?>((ref) => pendingHandlerRegistry.retry);
 
 /// The unresolved money postings, newest first.
 final pendingSubmissionsProvider =

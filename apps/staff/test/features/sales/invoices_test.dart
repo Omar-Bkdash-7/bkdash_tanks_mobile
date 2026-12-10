@@ -2,7 +2,10 @@ import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:bkdash_staff/app/bootstrap.dart';
+import 'package:bkdash_staff/features/pending/application/pending_submissions_controller.dart';
+import 'package:bkdash_staff/features/pending/data/pending_submission_store.dart';
 import 'package:bkdash_staff/features/sales/application/customers_controller.dart';
+import 'package:bkdash_staff/features/sales/application/invoice_transitions.dart';
 import 'package:bkdash_staff/features/sales/application/invoices_controller.dart';
 import 'package:bkdash_staff/features/sales/application/price_lists_controller.dart';
 import 'package:bkdash_staff/features/sales/data/catalogue_repository.dart';
@@ -120,6 +123,44 @@ final class _FakeInvoices implements InvoicesSource {
     keys.add(idempotencyKey);
     return Invoice.fromJson(rows.first);
   }
+
+  bool? lastOverrideCredit;
+  int? lastExpectedVersion;
+  String? lastCancelReason;
+  InvoiceStatus nextStatus = InvoiceStatus.confirming;
+
+  @override
+  Future<Invoice> confirm(
+    String invoiceId, {
+    bool overrideCredit = false,
+    int? expectedVersion,
+    required String idempotencyKey,
+  }) async {
+    lastOverrideCredit = overrideCredit;
+    lastExpectedVersion = expectedVersion;
+    keys.add(idempotencyKey);
+    final Map<String, Object?> confirmed = <String, Object?>{
+      ...rows.first,
+      'status': nextStatus.wireName,
+    };
+    rows[0] = confirmed;
+    return Invoice.fromJson(confirmed);
+  }
+
+  @override
+  Future<Invoice> cancel(
+    String invoiceId, {
+    String? reason,
+    int? expectedVersion,
+    required String idempotencyKey,
+  }) async {
+    lastCancelReason = reason;
+    lastExpectedVersion = expectedVersion;
+    keys.add(idempotencyKey);
+    final Map<String, Object?> cancelled = <String, Object?>{...rows.first, 'status': 'CANCELLED'};
+    rows[0] = cancelled;
+    return Invoice.fromJson(cancelled);
+  }
 }
 
 final class _FakeRates implements ExchangeRatesSource {
@@ -177,6 +218,19 @@ final class _FakeCustomers implements CustomersSource {
   Future<Customer> get(String customerId) async => throw UnimplementedError();
 }
 
+/// The tray's store in memory, so a test never touches the platform channel.
+final class _MemoryPendingStore implements PendingSubmissionStore {
+  List<BkdPendingSubmission> items = const <BkdPendingSubmission>[];
+
+  @override
+  Future<List<BkdPendingSubmission>> read() async => items;
+
+  @override
+  Future<void> write(List<BkdPendingSubmission> submissions) async {
+    items = List<BkdPendingSubmission>.unmodifiable(submissions);
+  }
+}
+
 final class _FakeCatalogue implements CatalogueSource {
   @override
   Future<CataloguePage> list({String? search, int limit = 50, int offset = 0}) async {
@@ -202,6 +256,7 @@ Future<void> _pump(
   _FakeInvoices source, {
   String initialLocation = '/sales/invoices',
   List<String> permissions = const <String>['sales:read', 'sales:write'],
+  PendingSubmissionStore? pendingStore,
 }) async {
   final AuthModule module = staffAuthModule(session: staffSession(permissions: permissions));
   addTearDown(module.dispose);
@@ -241,6 +296,7 @@ Future<void> _pump(
         exchangeRatesRepositoryProvider.overrideWithValue(const _FakeRates()),
         customersRepositoryProvider.overrideWithValue(_FakeCustomers()),
         catalogueRepositoryProvider.overrideWithValue(_FakeCatalogue()),
+        pendingSubmissionStoreProvider.overrideWithValue(pendingStore ?? _MemoryPendingStore()),
         systemConfigProvider.overrideWith((ref) async => staffTestConfig()),
       ],
       child: MaterialApp.router(
@@ -321,6 +377,162 @@ void main() {
 
       expect(find.text('SYP 72000'), findsWidgets);
       expect(find.text('Draft'), findsWidgets);
+    });
+  });
+
+  group('InvoiceDetailScreen transitions', () {
+    testWidgets('confirm sends one key, the version and no credit override', (tester) async {
+      final _FakeInvoices source = _FakeInvoices()..nextStatus = InvoiceStatus.confirmed;
+      final _MemoryPendingStore store = _MemoryPendingStore();
+      await _pump(tester, source, initialLocation: '/sales/invoices/inv-1', pendingStore: store);
+
+      await tester.dragUntilVisible(
+        find.byKey(const Key('invoice_confirm')),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('invoice_confirm')));
+      await tester.pumpAndSettle();
+
+      expect(source.keys, hasLength(1));
+      expect(source.lastExpectedVersion, 1);
+      expect(source.lastOverrideCredit, isFalse);
+      expect(store.items, isEmpty, reason: 'a resolved posting leaves the tray');
+    });
+
+    testWidgets('the credit override needs its claim and travels in the body', (tester) async {
+      final _FakeInvoices source = _FakeInvoices()..nextStatus = InvoiceStatus.confirmed;
+      await _pump(
+        tester,
+        source,
+        initialLocation: '/sales/invoices/inv-1',
+        permissions: const <String>['sales:read', 'sales:write', 'sales:override-credit'],
+      );
+
+      await tester.dragUntilVisible(
+        find.byKey(const Key('invoice_override_credit')),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('invoice_override_credit')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('invoice_confirm')));
+      await tester.pumpAndSettle();
+
+      expect(source.lastOverrideCredit, isTrue);
+    });
+
+    testWidgets('cancel asks for a reason and sends it', (tester) async {
+      final _FakeInvoices source = _FakeInvoices();
+      await _pump(tester, source, initialLocation: '/sales/invoices/inv-1');
+
+      await tester.dragUntilVisible(
+        find.byKey(const Key('invoice_cancel')),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('invoice_cancel')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'wrong customer');
+      await tester.tap(find.text('Cancel the invoice').last);
+      await tester.pumpAndSettle();
+
+      expect(source.lastCancelReason, 'wrong customer');
+      expect(source.keys, hasLength(1));
+    });
+
+    testWidgets('a rejected invoice explains the fix', (tester) async {
+      final _FakeInvoices source = _FakeInvoices(
+        rows: <Map<String, Object?>>[
+          <String, Object?>{...invoiceBody(status: 'REJECTED'), 'stockError': 'insufficient_stock'},
+        ],
+      );
+      await _pump(tester, source, initialLocation: '/sales/invoices/inv-1');
+
+      await tester.dragUntilVisible(
+        find.text('The stock check refused this invoice.'),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+
+      expect(find.text('The stock check refused this invoice.'), findsOneWidget);
+      expect(find.byKey(const Key('invoice_confirm')), findsNothing);
+    });
+  });
+
+  group('pending tray seams', () {
+    // The seams take a Ref, so a test reads them through a provider, exactly as
+    // `staffAppOverrides` hands them to the tray.
+    final statusCheck = Provider<Future<bool> Function(BkdPendingSubmission)>(
+      (ref) =>
+          (submission) => invoicePendingStatusCheck(ref, submission),
+    );
+    final retry = Provider<Future<void> Function(BkdPendingSubmission)>(
+      (ref) =>
+          (submission) => invoicePendingRetry(ref, submission),
+    );
+
+    test('the status check resolves once the saga left CONFIRMING', () async {
+      final _FakeInvoices source = _FakeInvoices(
+        rows: <Map<String, Object?>>[invoiceBody(status: 'CONFIRMING')],
+      );
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[invoicesRepositoryProvider.overrideWithValue(source)],
+      );
+      addTearDown(container.dispose);
+      final BkdPendingSubmission submission = BkdPendingSubmission(
+        id: 'invoice-confirm:inv-1',
+        idempotencyKey: 'key-1',
+        title: 'Invoice INV-1',
+        createdAt: DateTime.utc(2026),
+      );
+
+      expect(await container.read(statusCheck)(submission), isFalse);
+
+      source.rows[0] = <String, Object?>{...source.rows.first, 'status': 'CONFIRMED'};
+      expect(await container.read(statusCheck)(submission), isTrue);
+    });
+
+    test('the retry replays the confirm with the stored key', () async {
+      final _FakeInvoices source = _FakeInvoices();
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[invoicesRepositoryProvider.overrideWithValue(source)],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(retry)(
+        BkdPendingSubmission(
+          id: 'invoice-confirm:inv-1',
+          idempotencyKey: 'key-9',
+          title: 'Invoice INV-1',
+          createdAt: DateTime.utc(2026),
+        ),
+      );
+
+      expect(source.keys, <String>['key-9']);
+    });
+
+    test('a record of another document is left alone', () async {
+      final _FakeInvoices source = _FakeInvoices();
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[invoicesRepositoryProvider.overrideWithValue(source)],
+      );
+      addTearDown(container.dispose);
+
+      final bool resolved = await container.read(statusCheck)(
+        BkdPendingSubmission(
+          id: 'payment:1',
+          idempotencyKey: 'key-1',
+          title: 'Payment',
+          createdAt: DateTime.utc(2026),
+        ),
+      );
+
+      expect(resolved, isFalse);
+      expect(source.calls, 0);
     });
   });
 

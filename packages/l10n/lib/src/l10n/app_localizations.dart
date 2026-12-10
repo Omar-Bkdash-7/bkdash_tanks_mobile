@@ -1569,6 +1569,60 @@ abstract class AppLocalizations {
   /// **'المسودة ليست ديناً بعد. التأكيد هو الخطوة التالية.'**
   String get invoices_draftNote;
 
+  /// No description provided for @invoices_confirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الفاتورة'**
+  String get invoices_confirm;
+
+  /// No description provided for @invoices_confirming.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التأكيد. فحص المخزون يعمل.'**
+  String get invoices_confirming;
+
+  /// No description provided for @invoices_cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الفاتورة'**
+  String get invoices_cancel;
+
+  /// No description provided for @invoices_cancelBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإلغاء يعكس الدين ويعيد المخزون، ويُحفظ السبب.'**
+  String get invoices_cancelBody;
+
+  /// No description provided for @invoices_cancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الفاتورة'**
+  String get invoices_cancelled;
+
+  /// No description provided for @invoices_creditOverride.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاوز حد الائتمان'**
+  String get invoices_creditOverride;
+
+  /// No description provided for @invoices_creditOverrideHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'فقط عندما يوافق مدير على البيع.'**
+  String get invoices_creditOverrideHint;
+
+  /// No description provided for @invoices_rejectedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض فحص المخزون هذه الفاتورة.'**
+  String get invoices_rejectedHint;
+
+  /// No description provided for @invoices_rejectedFix.
+  ///
+  /// In ar, this message translates to:
+  /// **'افحص المخزون أو سجّل دفعة أولاً، ثم أكّد مرة أخرى.'**
+  String get invoices_rejectedFix;
+
   /// No description provided for @orders_title.
   ///
   /// In ar, this message translates to:

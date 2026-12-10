@@ -110,14 +110,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'orders',
-                    builder: (context, state) => OrdersScreen(
-                      customerId: state.uri.queryParameters['customerId'],
-                    ),
+                    builder: (context, state) =>
+                        OrdersScreen(customerId: state.uri.queryParameters['customerId']),
                     routes: <RouteBase>[
-                      GoRoute(
-                        path: 'new',
-                        builder: (context, state) => const OrderFormScreen(),
-                      ),
+                      GoRoute(path: 'new', builder: (context, state) => const OrderFormScreen()),
                       GoRoute(
                         path: ':orderId',
                         builder: (context, state) =>
@@ -134,9 +130,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                     routes: <RouteBase>[
                       GoRoute(
                         path: 'new',
-                        builder: (context, state) => InvoiceFormScreen(
-                          orderId: state.uri.queryParameters['orderId'],
-                        ),
+                        builder: (context, state) =>
+                            InvoiceFormScreen(orderId: state.uri.queryParameters['orderId']),
                       ),
                       GoRoute(
                         path: ':invoiceId',
