@@ -815,6 +815,168 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customers_openingPosted => 'Opening balance posted';
 
   @override
+  String get orders_title => 'Orders';
+
+  @override
+  String get orders_searchHint => 'Search by number or customer';
+
+  @override
+  String get orders_empty => 'No orders';
+
+  @override
+  String get orders_emptyBody => 'Change the search or the filters, or add an order.';
+
+  @override
+  String get orders_new => 'New order';
+
+  @override
+  String get orders_customer => 'Customer';
+
+  @override
+  String get orders_statusDraft => 'Draft';
+
+  @override
+  String get orders_statusRequested => 'Requested';
+
+  @override
+  String get orders_statusConfirmed => 'Confirmed';
+
+  @override
+  String get orders_statusPartiallyInvoiced => 'Partly invoiced';
+
+  @override
+  String get orders_statusInvoiced => 'Invoiced';
+
+  @override
+  String get orders_statusCancelled => 'Cancelled';
+
+  @override
+  String get orders_statusRejected => 'Rejected';
+
+  @override
+  String get orders_sourceStaff => 'Staff';
+
+  @override
+  String get orders_sourceCustomerApp => 'Customer app';
+
+  @override
+  String get orders_customerAppFlag => 'From the customer app';
+
+  @override
+  String get orders_reservation => 'Stock';
+
+  @override
+  String get orders_reservationNotRequired => 'No stock check';
+
+  @override
+  String get orders_reservationPending => 'Checking the stock';
+
+  @override
+  String get orders_reservationApplied => 'Stock reserved';
+
+  @override
+  String get orders_reservationFailed => 'The stock check failed';
+
+  @override
+  String get orders_reservationFailedHint => 'Contact the customer and retry later.';
+
+  @override
+  String get orders_lines => 'Lines';
+
+  @override
+  String get orders_item => 'Item';
+
+  @override
+  String get orders_quantity => 'Quantity';
+
+  @override
+  String get orders_addLine => 'Add a line';
+
+  @override
+  String get orders_currency => 'Currency';
+
+  @override
+  String get orders_deliveryMethod => 'Delivery';
+
+  @override
+  String get orders_pickup => 'Pickup';
+
+  @override
+  String get orders_deliver => 'Delivery';
+
+  @override
+  String get orders_requestedFor => 'Requested delivery';
+
+  @override
+  String get orders_orderDate => 'Order date';
+
+  @override
+  String get orders_subtotal => 'Subtotal';
+
+  @override
+  String get orders_discount => 'Discount';
+
+  @override
+  String get orders_tax => 'Tax';
+
+  @override
+  String get orders_deliveryFee => 'Delivery fee';
+
+  @override
+  String get orders_total => 'Total';
+
+  @override
+  String get orders_totalBase => 'Total in base currency';
+
+  @override
+  String get orders_notes => 'Customer note';
+
+  @override
+  String get orders_internalNote => 'Internal note';
+
+  @override
+  String get orders_confirm => 'Confirm';
+
+  @override
+  String get orders_reject => 'Reject';
+
+  @override
+  String get orders_cancel => 'Cancel order';
+
+  @override
+  String get orders_rejectBody => 'The customer sees this reason. It stays on the order.';
+
+  @override
+  String get orders_cancelBody => 'Cancelling releases the stock hold. The reason is kept.';
+
+  @override
+  String get orders_confirmed => 'Order confirmed';
+
+  @override
+  String get orders_rejected => 'Order rejected';
+
+  @override
+  String get orders_cancelled => 'Order cancelled';
+
+  @override
+  String get orders_create => 'Create the order';
+
+  @override
+  String get orders_created => 'Order created as a draft';
+
+  @override
+  String get orders_customerHint => 'Name, code or phone';
+
+  @override
+  String get orders_noCustomer => 'Choose a customer';
+
+  @override
+  String get orders_noLines => 'Add at least one line';
+
+  @override
+  String get orders_fieldQty => 'Enter a quantity with up to 15 digits and 3 decimals';
+
+  @override
   String get priceLists_title => 'Price lists';
 
   @override

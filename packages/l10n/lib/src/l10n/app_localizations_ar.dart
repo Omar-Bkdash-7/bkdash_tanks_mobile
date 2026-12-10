@@ -816,6 +816,168 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customers_openingPosted => 'تم تسجيل الرصيد الافتتاحي';
 
   @override
+  String get orders_title => 'الطلبات';
+
+  @override
+  String get orders_searchHint => 'ابحث بالرقم أو العميل';
+
+  @override
+  String get orders_empty => 'لا توجد طلبات';
+
+  @override
+  String get orders_emptyBody => 'غيّر البحث أو الفلاتر، أو أضف طلباً.';
+
+  @override
+  String get orders_new => 'طلب جديد';
+
+  @override
+  String get orders_customer => 'العميل';
+
+  @override
+  String get orders_statusDraft => 'مسودة';
+
+  @override
+  String get orders_statusRequested => 'مطلوب';
+
+  @override
+  String get orders_statusConfirmed => 'مؤكد';
+
+  @override
+  String get orders_statusPartiallyInvoiced => 'مفوتر جزئياً';
+
+  @override
+  String get orders_statusInvoiced => 'مفوتر';
+
+  @override
+  String get orders_statusCancelled => 'ملغى';
+
+  @override
+  String get orders_statusRejected => 'مرفوض';
+
+  @override
+  String get orders_sourceStaff => 'الموظفون';
+
+  @override
+  String get orders_sourceCustomerApp => 'تطبيق العملاء';
+
+  @override
+  String get orders_customerAppFlag => 'من تطبيق العملاء';
+
+  @override
+  String get orders_reservation => 'المخزون';
+
+  @override
+  String get orders_reservationNotRequired => 'لا حاجة لفحص المخزون';
+
+  @override
+  String get orders_reservationPending => 'جارٍ فحص المخزون';
+
+  @override
+  String get orders_reservationApplied => 'تم حجز المخزون';
+
+  @override
+  String get orders_reservationFailed => 'فشل فحص المخزون';
+
+  @override
+  String get orders_reservationFailedHint => 'تواصل مع العميل وأعد المحاولة لاحقاً.';
+
+  @override
+  String get orders_lines => 'البنود';
+
+  @override
+  String get orders_item => 'المادة';
+
+  @override
+  String get orders_quantity => 'الكمية';
+
+  @override
+  String get orders_addLine => 'إضافة بند';
+
+  @override
+  String get orders_currency => 'العملة';
+
+  @override
+  String get orders_deliveryMethod => 'التسليم';
+
+  @override
+  String get orders_pickup => 'استلام';
+
+  @override
+  String get orders_deliver => 'توصيل';
+
+  @override
+  String get orders_requestedFor => 'تاريخ التسليم المطلوب';
+
+  @override
+  String get orders_orderDate => 'تاريخ الطلب';
+
+  @override
+  String get orders_subtotal => 'المجموع';
+
+  @override
+  String get orders_discount => 'الخصم';
+
+  @override
+  String get orders_tax => 'الضريبة';
+
+  @override
+  String get orders_deliveryFee => 'أجرة التوصيل';
+
+  @override
+  String get orders_total => 'الإجمالي';
+
+  @override
+  String get orders_totalBase => 'الإجمالي بالعملة الأساسية';
+
+  @override
+  String get orders_notes => 'ملاحظة العميل';
+
+  @override
+  String get orders_internalNote => 'ملاحظة داخلية';
+
+  @override
+  String get orders_confirm => 'تأكيد';
+
+  @override
+  String get orders_reject => 'رفض';
+
+  @override
+  String get orders_cancel => 'إلغاء الطلب';
+
+  @override
+  String get orders_rejectBody => 'يرى العميل هذا السبب ويبقى على الطلب.';
+
+  @override
+  String get orders_cancelBody => 'الإلغاء يحرر حجز المخزون ويُحفظ السبب.';
+
+  @override
+  String get orders_confirmed => 'تم تأكيد الطلب';
+
+  @override
+  String get orders_rejected => 'تم رفض الطلب';
+
+  @override
+  String get orders_cancelled => 'تم إلغاء الطلب';
+
+  @override
+  String get orders_create => 'إنشاء الطلب';
+
+  @override
+  String get orders_created => 'تم إنشاء الطلب كمسودة';
+
+  @override
+  String get orders_customerHint => 'الاسم أو الرمز أو الهاتف';
+
+  @override
+  String get orders_noCustomer => 'اختر عميلاً';
+
+  @override
+  String get orders_noLines => 'أضف بنداً واحداً على الأقل';
+
+  @override
+  String get orders_fieldQty => 'أدخل كمية حتى 15 رقماً و3 منازل عشرية';
+
+  @override
   String get priceLists_title => 'قوائم الأسعار';
 
   @override

@@ -85,6 +85,12 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
         title: Text(l10n.customers_title),
         actions: <Widget>[
           IconButton(
+            key: const Key('orders_button'),
+            tooltip: l10n.orders_title,
+            icon: const Icon(Icons.receipt_long_outlined),
+            onPressed: () => context.push(AppRoutes.orders),
+          ),
+          IconButton(
             key: const Key('price_lists_button'),
             tooltip: l10n.priceLists_title,
             icon: const Icon(Icons.price_change_outlined),
