@@ -322,12 +322,24 @@ final class _DashboardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
-      children: <Widget>[
-        BkdSkeleton(height: 96, borderRadius: BkdRadii.mdAll),
-        SizedBox(height: BkdSpacing.sm),
-        BkdSkeleton(height: 96, borderRadius: BkdRadii.mdAll),
-      ],
+    // Mirror the five live cards, including the two-column tablet layout, so
+    // the home does not jump when the figures replace the placeholders.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double width = constraints.maxWidth;
+        final double cardWidth = width >= 560 ? (width - BkdSpacing.sm) / 2 : width;
+        return Wrap(
+          spacing: BkdSpacing.sm,
+          runSpacing: BkdSpacing.sm,
+          children: <Widget>[
+            for (var index = 0; index < 5; index++)
+              SizedBox(
+                width: cardWidth,
+                child: const BkdSkeleton(height: 96, borderRadius: BkdRadii.mdAll),
+              ),
+          ],
+        );
+      },
     );
   }
 }

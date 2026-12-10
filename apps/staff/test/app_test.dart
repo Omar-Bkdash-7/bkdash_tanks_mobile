@@ -19,6 +19,9 @@ void main() {
     await pumpStaff(tester, session: staffSession(), storedPreferences: _returningUser);
 
     expect(environmentBanners(tester).single.message, 'DEV');
+    // The home is a lazy list; the origin sits below the dashboard and the
+    // queue, so it is built only after a scroll on a phone-sized surface.
+    await tester.scrollUntilVisible(find.textContaining('api.bkdash.example'), 200);
     expect(find.textContaining('api.bkdash.example'), findsOneWidget);
   });
 

@@ -34,18 +34,27 @@ final class HomeQueueController extends AsyncNotifier<HomeQueue> {
     }
     final HomeQueueRepository repository = ref.read(homeQueueRepositoryProvider);
     final List<int?> counts = await Future.wait<int?>(<Future<int?>>[
-      _orNull(repository.pendingOrders),
-      _orNull(repository.pendingCustomers),
-      _orNull(repository.draftInvoices),
+      _orNull('pending orders', repository.pendingOrders),
+      _orNull('customers waiting for approval', repository.pendingCustomers),
+      _orNull('draft invoices', repository.draftInvoices),
     ]);
     return HomeQueue(orders: counts[0], customers: counts[1], drafts: counts[2]);
   }
 
-  /// One failed section is one missing row, not a failed queue.
-  Future<int?> _orNull(Future<int> Function() call) async {
+  /// One failed section is one missing row, not a failed queue; the reason is
+  /// logged so a malformed response is not silently mistaken for nothing to do.
+  Future<int?> _orNull(String section, Future<int> Function() call) async {
     try {
       return await call();
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      ref
+          .read(loggerProvider)
+          .log(
+            LogLevel.warning,
+            'the $section count could not be read; the queue hides that row',
+            error: error,
+            stackTrace: stackTrace,
+          );
       return null;
     }
   }

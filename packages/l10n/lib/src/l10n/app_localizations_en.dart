@@ -604,6 +604,92 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staff_home_origin => 'Server';
 
   @override
+  String get customers_title => 'Customers';
+
+  @override
+  String get customers_searchHint => 'Search by name, code or phone';
+
+  @override
+  String get customers_empty => 'No customers';
+
+  @override
+  String get customers_emptyBody => 'Change the search or the filters, or add a new customer.';
+
+  @override
+  String get customers_detailTitle => 'Customer';
+
+  @override
+  String get customers_code => 'Code';
+
+  @override
+  String get customers_type => 'Type';
+
+  @override
+  String get customers_contact => 'Contact';
+
+  @override
+  String get customers_phone => 'Phone';
+
+  @override
+  String get customers_email => 'Email';
+
+  @override
+  String get customers_city => 'City';
+
+  @override
+  String get customers_creditLimit => 'Credit limit';
+
+  @override
+  String get customers_paymentTerms => 'Payment terms';
+
+  @override
+  String customers_paymentTermsDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get customers_taxNumber => 'Tax number';
+
+  @override
+  String get customers_notes => 'Notes';
+
+  @override
+  String get customers_quickLinks => 'Quick links';
+
+  @override
+  String get customers_openOrders => 'Orders';
+
+  @override
+  String get customers_openInvoices => 'Invoices';
+
+  @override
+  String get customers_openStatement => 'Statement';
+
+  @override
+  String get customers_mergedNote => 'This account was merged into another one.';
+
+  @override
+  String get customers_typeWholesale => 'Wholesale';
+
+  @override
+  String get customers_typeRetail => 'Retail';
+
+  @override
+  String get customers_typeWalkIn => 'Walk-in';
+
+  @override
+  String get customers_statusPending => 'Pending approval';
+
+  @override
+  String get customers_statusActive => 'Active';
+
+  @override
+  String get customers_statusBlocked => 'Blocked';
+
+  @override
+  String get customers_statusMerged => 'Merged';
+
+  @override
   String get dashboard_title => 'Dashboard';
 
   @override
@@ -673,6 +759,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get home_queue_allClear => 'Nothing is waiting for you now.';
+
+  @override
+  String get home_queue_unavailable => 'The action queue could not be read.';
 
   @override
   String get home_quick_title => 'Quick actions';
