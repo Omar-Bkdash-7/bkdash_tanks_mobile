@@ -25,6 +25,10 @@ abstract final class AppRoutes {
   /// The create form and the edit form of S2.2.
   static const customerNew = '$customerDetail/new';
   static String customerEdit(String customerId) => '$customerDetail/$customerId/edit';
+
+  /// The price lists of S2.3.
+  static const priceLists = '/sales/price-lists';
+  static String priceList(String priceListId) => '$priceLists/$priceListId';
   static const inventory = '/inventory';
   static const production = '/production';
   static const more = '/more';
