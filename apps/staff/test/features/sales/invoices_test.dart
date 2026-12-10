@@ -178,6 +178,40 @@ final class _FakeRates implements ExchangeRatesSource {
 
 final class _FakeCustomers implements CustomersSource {
   @override
+  Future<Customer> create(CustomerWrite write, {required String idempotencyKey}) =>
+      throw UnimplementedError('the invoice tests never write a customer');
+
+  @override
+  Future<Customer> update(
+    String customerId,
+    CustomerWrite write, {
+    required String idempotencyKey,
+  }) => throw UnimplementedError('the invoice tests never write a customer');
+
+  @override
+  Future<Customer> approve(
+    String customerId, {
+    required CustomerType type,
+    String? priceListId,
+    String locale = 'ar',
+    required String idempotencyKey,
+  }) => throw UnimplementedError('the invoice tests never approve a customer');
+
+  @override
+  Future<CustomerMergeResult> merge(
+    String customerId, {
+    required String intoCustomerId,
+    required String idempotencyKey,
+  }) => throw UnimplementedError('the invoice tests never merge a customer');
+
+  @override
+  Future<StatementEntry> openingBalance(
+    String customerId,
+    OpeningBalanceWrite write, {
+    required String idempotencyKey,
+  }) => throw UnimplementedError('the invoice tests never write an opening balance');
+
+  @override
   Future<CustomerStatement> statement(
     String customerId, {
     required String currency,

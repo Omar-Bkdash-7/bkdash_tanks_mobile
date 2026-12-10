@@ -221,28 +221,4 @@ final class CustomersRepository implements CustomersSource {
     }
     return Customer.fromJson(customer);
   }
-
-  @override
-  Future<CustomerStatement> statement(
-    String customerId, {
-    required String currency,
-    String? from,
-    String? to,
-    StatementFormat format = StatementFormat.json,
-  }) async {
-    final Response<dynamic> response = await _dio.get<dynamic>(
-      '/v1/customers/$customerId/statement',
-      queryParameters: <String, Object?>{
-        'currency': currency,
-        'from': ?from,
-        'to': ?to,
-        'format': format.wireName,
-      },
-    );
-    final Object? data = response.data;
-    if (data is! Map<String, Object?>) {
-      throw const FormatException('GET /v1/customers/:id/statement must answer an object');
-    }
-    return CustomerStatement.fromJson(data);
-  }
 }

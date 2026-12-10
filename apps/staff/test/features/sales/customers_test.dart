@@ -62,14 +62,6 @@ final class _FakeCustomers implements CustomersSource {
   int calls = 0;
   String? lastSearch;
 
-  @override
-  Future<CustomerStatement> statement(
-    String customerId, {
-    required String currency,
-    String? from,
-    String? to,
-    StatementFormat format = StatementFormat.json,
-  }) => throw UnimplementedError('the customers tests never read a statement');
   CustomerStatus? lastStatus;
   CustomerType? lastType;
   bool? lastIncludeMerged;
