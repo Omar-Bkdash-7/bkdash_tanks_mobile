@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/pending/application/pending_submissions_controller.dart';
 import '../features/permissions/application/permissions_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
+import 'dev_server.dart';
 import 'diagnostics.dart';
 import 'providers.dart';
 
@@ -44,6 +45,12 @@ final bootstrapProvider = FutureProvider<Bootstrap>((ref) async {
   // Same reasoning as the preferences: local, and the More badge must already
   // be right on the first frame after the splash.
   await ref.read(pendingSubmissionsProvider.notifier).load();
+
+  // A dev build may have a saved server address from a previous failure. Load
+  // it before the first config read, so a stale compiled origin never costs a
+  // timeout; every other environment ignores the stored value.
+  final environment = ref.read(appConfigProvider).environment;
+  await ref.read(devServerOverrideProvider.notifier).load(environment);
 
   final config = await ref.watch(systemConfigProvider.future);
 

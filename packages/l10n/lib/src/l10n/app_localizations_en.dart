@@ -239,6 +239,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'We could not read the service configuration. Check your connection and try again.';
 
   @override
+  String get startup_devServer_title => 'Server address';
+
+  @override
+  String get startup_devServer_body =>
+      'This is a development build. If the phone cannot reach the address compiled into the build, enter the address of the machine running the backend on the same Wi-Fi network, then retry.';
+
+  @override
+  String get startup_devServer_label => 'API server URL';
+
+  @override
+  String get startup_devServer_action => 'Use this server';
+
+  @override
+  String get startup_devServer_invalid => 'Enter a valid address such as http://192.168.1.10:8081';
+
+  @override
+  String get startup_devServer_reset => 'Reset to build default';
+
+  @override
   String get update_required_title => 'Update required';
 
   @override

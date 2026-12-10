@@ -495,6 +495,42 @@ abstract class AppLocalizations {
   /// **'لم نتمكن من قراءة إعدادات الخدمة. تحقق من اتصالك ثم أعد المحاولة.'**
   String get startup_failed_body;
 
+  /// Headline of the development-only server address field.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان الخادم'**
+  String get startup_devServer_title;
+
+  /// Explanation of why a development build may need another server address.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا إصدار تطويري. إن لم يستطع الهاتف الوصول إلى عنوان الخدمة المضبوط في البناء، فأدخل عنوان جهاز التطوير على نفس شبكة Wi-Fi ثم أعد المحاولة.'**
+  String get startup_devServer_body;
+
+  /// Label of the development server URL field.
+  ///
+  /// In ar, this message translates to:
+  /// **'رابط خدمة API'**
+  String get startup_devServer_label;
+
+  /// Button that applies the typed development server URL and retries.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام هذا الخادم'**
+  String get startup_devServer_action;
+
+  /// Validation message for a development server URL that cannot be parsed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل عنواناً صالحاً مثل http://192.168.1.10:8081'**
+  String get startup_devServer_invalid;
+
+  /// Button that drops the saved development server URL.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى عنوان البناء'**
+  String get startup_devServer_reset;
+
   /// Headline of the hard update gate.
   ///
   /// In ar, this message translates to:

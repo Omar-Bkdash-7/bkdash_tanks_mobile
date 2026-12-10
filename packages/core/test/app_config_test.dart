@@ -74,5 +74,22 @@ void main() {
       expect(build(env: 'dev'), isNot(build(env: 'prod')));
       expect(build().toString(), 'AppConfig(DEV, https://api.bkdash.example)');
     });
+
+    test('keeps the compiled environment when only the origin changes', () {
+      final staging = build(env: 'staging');
+      final overridden = staging.withApiBaseUrl(Uri.parse('http://192.168.1.105:8081'));
+
+      expect(overridden.environment, AppEnvironment.staging);
+      expect(overridden.apiBaseUrl, Uri.parse('http://192.168.1.105:8081'));
+      expect(overridden.endpoint('/v1/config'), Uri.parse('http://192.168.1.105:8081/v1/config'));
+      expect(staging.apiBaseUrl, Uri.parse('https://api.bkdash.example'));
+    });
+
+    test('rejects an origin that is not an absolute http(s) URL', () {
+      final config = build();
+
+      expect(() => config.withApiBaseUrl(Uri.parse('ftp://host')), throwsArgumentError);
+      expect(() => config.withApiBaseUrl(Uri.parse('/v1')), throwsArgumentError);
+    });
   });
 }

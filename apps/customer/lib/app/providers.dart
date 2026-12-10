@@ -7,12 +7,25 @@ import 'package:bkdash_observability/bkdash_observability.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'dev_server.dart';
+
 /// The build-time configuration, injected once at the root.
 ///
 /// A default is deliberately absent: a scope that forgot the override fails
 /// here, at startup, instead of inventing an origin.
 final appConfigProvider = Provider<AppConfig>((ref) {
   throw UnimplementedError('appConfigProvider must be overridden with the build configuration');
+});
+
+/// The configuration the app actually talks through.
+///
+/// In a dev build this can differ from [appConfigProvider] by the origin a
+/// developer saved on the startup-error screen; the environment itself is
+/// always the compiled one.
+final effectiveAppConfigProvider = Provider<AppConfig>((ref) {
+  final config = ref.watch(appConfigProvider);
+  final override = ref.watch(devServerOverrideProvider);
+  return override == null ? config : config.withApiBaseUrl(override);
 });
 
 /// The only way the app reads the current time (P1.4).
@@ -23,12 +36,12 @@ final clockProvider = Provider<Clock>((ref) => const SystemClock());
 final loggerProvider = Provider<BkdashLogger>((ref) => ConsoleLogSink());
 
 /// The wired auth stack: one HTTP client, its repository and the session state
-/// machine, built from the compiled configuration.
+/// machine, built from the effective configuration.
 ///
 /// The session record is keyed by environment, so a staging build never reads
 /// a production session on the same device.
 final authStackProvider = Provider<AuthModule>((ref) {
-  final config = ref.watch(appConfigProvider);
+  final config = ref.watch(effectiveAppConfigProvider);
   final module = AuthModule(
     baseUrl: config.apiBaseUrl,
     logger: ref.watch(loggerProvider),

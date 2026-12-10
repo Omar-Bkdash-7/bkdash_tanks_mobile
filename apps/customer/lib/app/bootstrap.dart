@@ -4,6 +4,7 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/preferences/application/preferences_controller.dart';
+import 'dev_server.dart';
 import 'diagnostics.dart';
 import 'providers.dart';
 
@@ -34,6 +35,12 @@ final systemConfigProvider = FutureProvider<SystemConfig>((ref) {
 /// for nothing.
 final bootstrapProvider = FutureProvider<Bootstrap>((ref) async {
   await ref.read(preferencesProvider.notifier).load();
+
+  // A dev build may have a saved server address from a previous failure. Load
+  // it before the first config read, so a stale compiled origin never costs a
+  // timeout; every other environment ignores the stored value.
+  final environment = ref.read(appConfigProvider).environment;
+  await ref.read(devServerOverrideProvider.notifier).load(environment);
 
   final config = await ref.watch(systemConfigProvider.future);
 
