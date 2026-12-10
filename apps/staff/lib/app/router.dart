@@ -26,6 +26,9 @@ import '../features/sales/domain/customer.dart';
 import '../features/sales/presentation/customer_detail_screen.dart';
 import '../features/sales/presentation/customer_form_screen.dart';
 import '../features/sales/presentation/customers_screen.dart';
+import '../features/sales/presentation/invoice_detail_screen.dart';
+import '../features/sales/presentation/invoice_form_screen.dart';
+import '../features/sales/presentation/invoices_screen.dart';
 import '../features/sales/presentation/order_detail_screen.dart';
 import '../features/sales/presentation/order_form_screen.dart';
 import '../features/sales/presentation/orders_screen.dart';
@@ -127,6 +130,26 @@ final routerProvider = Provider<GoRouter>((ref) {
                         path: ':orderId',
                         builder: (context, state) =>
                             OrderDetailScreen(orderId: state.pathParameters['orderId']!),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'invoices',
+                    builder: (context, state) => InvoicesScreen(
+                      customerId: state.uri.queryParameters['customerId'],
+                      orderId: state.uri.queryParameters['orderId'],
+                    ),
+                    routes: <RouteBase>[
+                      GoRoute(
+                        path: 'new',
+                        builder: (context, state) => InvoiceFormScreen(
+                          orderId: state.uri.queryParameters['orderId'],
+                        ),
+                      ),
+                      GoRoute(
+                        path: ':invoiceId',
+                        builder: (context, state) =>
+                            InvoiceDetailScreen(invoiceId: state.pathParameters['invoiceId']!),
                       ),
                     ],
                   ),
