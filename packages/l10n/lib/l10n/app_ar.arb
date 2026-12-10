@@ -298,6 +298,30 @@
   "@startup_failed_body": {
     "description": "Explanation under the startup failure headline."
   },
+  "startup_devServer_title": "عنوان الخادم",
+  "@startup_devServer_title": {
+    "description": "Headline of the development-only server address field."
+  },
+  "startup_devServer_body": "هذا إصدار تطويري. إن لم يستطع الهاتف الوصول إلى عنوان الخدمة المضبوط في البناء، فأدخل عنوان جهاز التطوير على نفس شبكة Wi-Fi ثم أعد المحاولة.",
+  "@startup_devServer_body": {
+    "description": "Explanation of why a development build may need another server address."
+  },
+  "startup_devServer_label": "رابط خدمة API",
+  "@startup_devServer_label": {
+    "description": "Label of the development server URL field."
+  },
+  "startup_devServer_action": "استخدام هذا الخادم",
+  "@startup_devServer_action": {
+    "description": "Button that applies the typed development server URL and retries."
+  },
+  "startup_devServer_invalid": "أدخل عنواناً صالحاً مثل http://192.168.1.10:8081",
+  "@startup_devServer_invalid": {
+    "description": "Validation message for a development server URL that cannot be parsed."
+  },
+  "startup_devServer_reset": "العودة إلى عنوان البناء",
+  "@startup_devServer_reset": {
+    "description": "Button that drops the saved development server URL."
+  },
   "update_required_title": "التحديث مطلوب",
   "@update_required_title": {
     "description": "Headline of the hard update gate."

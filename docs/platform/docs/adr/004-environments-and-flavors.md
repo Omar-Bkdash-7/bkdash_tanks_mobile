@@ -28,8 +28,8 @@ No secret can live in these files: a `--dart-define` value is readable in the
 binary, and they are committed.
 
 `dev` points at `http://10.0.2.2:8081` (the Android emulator's alias for the
-host); pass `--dart-define=API_BASE_URL=http://localhost:8081`, or the host's LAN
-address for a physical device. `8081` is the local compose gateway
+host); a physical phone uses the host's LAN address or `adb reverse` plus
+`127.0.0.1` (see the amendment below). `8081` is the local compose gateway
 (`GATEWAY_PORT` in `deploy/compose/.env`); the kind cluster keeps `8080`, so both
 can run at once. `staging` and `prod`
 use `https://api.{staging.,}bkdash.example` **placeholders** until the real
@@ -84,6 +84,27 @@ in-memory: a fresh launch revalidates. Persisting it is `data_cache`'s job (P3).
 pins `test_api 0.7.12`, so `test` is pinned to **1.31.1** — the last release
 whose `test_api` is that version. Bumping Flutter means bumping this pin.
 
+### Amendment (2026-12-10): dev-only API origin override
+A physical phone can reach neither `10.0.2.2` (the emulator alias) nor the
+host's `localhost` without an `adb reverse` tunnel. A dev APK built with either
+address then strands the tester on the startup error screen, and rebuilding is
+the only way out. `dev` builds therefore persist one optional API origin:
+
+- `DevServerOverrideController` reads `bkdash.dev.apiBaseUrl` only when the
+  compiled `APP_ENV` is `dev`; staging and production ignore and never write it.
+- The startup error screen shows a **Server address** field in dev builds only.
+  It validates an absolute http(s) URL, applies it immediately and retries; the
+  value survives a restart.
+- `APP_ENV` is still compiled and cannot be changed at runtime, so this path
+  can never point a build at another environment's backend.
+- The origin lives in `shared_preferences`, not the keystore: it is not a
+  secret, and losing it only returns the dev build to its compiled address.
+
+`tool/run_dev.ps1` also detects the host's LAN address for a phone and passes it
+as `API_BASE_URL`; `-Transport adb-reverse` keeps the tunnel path. The runtime
+override is the safety net for launches the script does not own (IDE, a stale
+installed APK).
+
 ## Consequences
 - Every artefact is flavored: `flutter build apk --flavor dev …` is the only
   supported build; there is no unflavored output to accidentally ship.
@@ -97,7 +118,9 @@ whose `test_api` is that version. Bumping Flutter means bumping this pin.
 
 ## Alternatives considered
 - **Runtime environment switch** (a hidden screen): rejected — a tester can
-  then point a store build at staging.
+  then point a store build at staging. The dev-only API origin override in the
+  amendment is deliberately narrower: the environment stays compiled, and only
+  a `dev` build can change its origin.
 - **One bundle id, environment from the binary name**: rejected — the OS would
   treat them as one app.
 - **Full `flutter_flavorizr` generation**: rejected — it rewrites the native

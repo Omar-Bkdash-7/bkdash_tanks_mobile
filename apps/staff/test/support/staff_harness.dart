@@ -6,6 +6,7 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_staff/app/app.dart';
 import 'package:bkdash_staff/app/bootstrap.dart';
+import 'package:bkdash_staff/app/dev_server.dart';
 import 'package:bkdash_staff/app/providers.dart';
 import 'package:bkdash_staff/features/app_lock/application/app_lock_controller.dart';
 import 'package:bkdash_staff/features/app_lock/data/device_authenticator.dart';
@@ -18,6 +19,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'memory_dev_server_store.dart';
 
 /// A compiled staff configuration for a test scope.
 AppConfig staffConfig([String environment = 'dev']) =>
@@ -201,8 +204,10 @@ Future<AuthModule> pumpStaff(
   AppPreferences? storedPreferences = const AppPreferences.chosen(language: AppLanguage.en),
   List<BkdPendingSubmission> storedPending = const <BkdPendingSubmission>[],
   bool failConfig = false,
+  Future<SystemConfig> Function()? systemConfigLoader,
   StaffBackend? backend,
   SessionStore? sessionStore,
+  DevServerStore? devServerStore,
   DioResponder? responder,
   BkdashLogger? logger,
   Clock? clock,
@@ -235,9 +240,11 @@ Future<AuthModule> pumpStaff(
         ...staffAppOverrides(appConfig),
         authStackProvider.overrideWithValue(module),
         systemConfigProvider.overrideWith((ref) async {
+          if (systemConfigLoader != null) return systemConfigLoader();
           if (failConfig) throw const NetworkFailure(message: 'offline');
           return systemConfig ?? staffTestConfig();
         }),
+        devServerStoreProvider.overrideWithValue(devServerStore ?? MemoryDevServerStore()),
         if (clock != null) clockProvider.overrideWithValue(clock),
         // A widget test never owns a real device credential. The default is a
         // phone without one, so the lock cannot cover the shell; a lock test

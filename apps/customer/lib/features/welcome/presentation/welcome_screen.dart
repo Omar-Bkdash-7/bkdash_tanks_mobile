@@ -18,7 +18,7 @@ class WelcomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final config = ref.watch(appConfigProvider);
+    final config = ref.watch(effectiveAppConfigProvider);
     // Only the bootstrap-gated screens read the system config; Welcome is one,
     // so the legal row appears as soon as the config does and stays hidden when
     // the deployment publishes no pages.

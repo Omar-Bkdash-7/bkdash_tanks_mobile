@@ -51,6 +51,21 @@ final class AppConfig {
     rawApiBaseUrl: const String.fromEnvironment('API_BASE_URL'),
   );
 
+  /// The same build configuration pointed at another origin.
+  ///
+  /// Only the development shell uses this (a phone cannot reach the host's
+  /// `localhost` or the emulator's `10.0.2.2`); the environment stays compiled
+  /// in, so a staging or production build can never be redirected this way.
+  AppConfig withApiBaseUrl(Uri baseUrl) {
+    if (baseUrl.scheme != 'http' && baseUrl.scheme != 'https') {
+      throw ArgumentError.value(baseUrl, 'baseUrl', 'must be http or https');
+    }
+    if (baseUrl.host.isEmpty) {
+      throw ArgumentError.value(baseUrl, 'baseUrl', 'must have a host');
+    }
+    return AppConfig(environment: environment, apiBaseUrl: baseUrl);
+  }
+
   final AppEnvironment environment;
 
   /// The `/v1` origin, without a trailing slash.

@@ -68,7 +68,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final AppConfig config = ref.watch(appConfigProvider);
+    final AppConfig config = ref.watch(effectiveAppConfigProvider);
     final Permissions? permissions = ref.watch(permissionsProvider);
     final List<StaffModule> modules = visibleModules(permissions)
         .where((module) => module.id != StaffModuleId.home)
