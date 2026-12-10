@@ -331,6 +331,11 @@ void main() {
       await tester.tap(
         find.descendant(of: find.byType(ActionQueueSection), matching: find.text('Retry')),
       );
+      await tester.pump();
+      // A 5xx GET is retried twice with jittered backoff (at most 900 ms), so
+      // walk past both retries; a frame-only settle leaves their timers
+      // pending on a fast machine and fails the test teardown.
+      await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
 
       expect(attempts, greaterThan(before));
