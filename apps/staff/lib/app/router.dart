@@ -22,6 +22,9 @@ import '../features/permissions/application/permissions_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
 import '../features/preferences/presentation/settings_screen.dart';
 import '../features/privacy/presentation/sensitive_screen.dart';
+import '../features/sales/domain/customer.dart';
+import '../features/sales/presentation/customer_detail_screen.dart';
+import '../features/sales/presentation/customers_screen.dart';
 import '../features/startup/presentation/splash_screen.dart';
 import '../features/startup/presentation/startup_error_screen.dart';
 import '../features/startup/presentation/update_required_screen.dart';
@@ -87,8 +90,17 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: <RouteBase>[
               GoRoute(
                 path: AppRoutes.sales,
-                builder: (context, state) =>
-                    const ModulePlaceholderScreen(module: StaffModuleId.sales),
+                builder: (context, state) => CustomersScreen(
+                  initialStatus: CustomerStatus.tryParse(state.uri.queryParameters['status']),
+                  initialType: CustomerType.tryParse(state.uri.queryParameters['type']),
+                ),
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: 'customers/:customerId',
+                    builder: (context, state) =>
+                        CustomerDetailScreen(customerId: state.pathParameters['customerId']!),
+                  ),
+                ],
               ),
             ],
           ),

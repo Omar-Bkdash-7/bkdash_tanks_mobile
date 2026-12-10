@@ -606,6 +606,92 @@ class AppLocalizationsAr extends AppLocalizations {
   String get staff_home_origin => 'الخادم';
 
   @override
+  String get customers_title => 'العملاء';
+
+  @override
+  String get customers_searchHint => 'ابحث بالاسم أو الرمز أو الهاتف';
+
+  @override
+  String get customers_empty => 'لا يوجد عملاء';
+
+  @override
+  String get customers_emptyBody => 'غيّر البحث أو الفلاتر، أو أضف عميلاً جديداً.';
+
+  @override
+  String get customers_detailTitle => 'بطاقة العميل';
+
+  @override
+  String get customers_code => 'الرمز';
+
+  @override
+  String get customers_type => 'النوع';
+
+  @override
+  String get customers_contact => 'جهة الاتصال';
+
+  @override
+  String get customers_phone => 'الهاتف';
+
+  @override
+  String get customers_email => 'البريد';
+
+  @override
+  String get customers_city => 'المدينة';
+
+  @override
+  String get customers_creditLimit => 'سقف الدين';
+
+  @override
+  String get customers_paymentTerms => 'مهلة السداد';
+
+  @override
+  String customers_paymentTermsDays(int days) {
+    return '$days يوم';
+  }
+
+  @override
+  String get customers_taxNumber => 'الرقم الضريبي';
+
+  @override
+  String get customers_notes => 'ملاحظات';
+
+  @override
+  String get customers_quickLinks => 'روابط سريعة';
+
+  @override
+  String get customers_openOrders => 'الطلبات';
+
+  @override
+  String get customers_openInvoices => 'الفواتير';
+
+  @override
+  String get customers_openStatement => 'كشف الحساب';
+
+  @override
+  String get customers_mergedNote => 'هذا الحساب مدموج في حساب آخر.';
+
+  @override
+  String get customers_typeWholesale => 'جملة';
+
+  @override
+  String get customers_typeRetail => 'مفرق';
+
+  @override
+  String get customers_typeWalkIn => 'زائر';
+
+  @override
+  String get customers_statusPending => 'بانتظار الموافقة';
+
+  @override
+  String get customers_statusActive => 'نشط';
+
+  @override
+  String get customers_statusBlocked => 'موقوف';
+
+  @override
+  String get customers_statusMerged => 'مدموج';
+
+  @override
   String get dashboard_title => 'لوحة المتابعة';
 
   @override
@@ -674,6 +760,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get home_queue_allClear => 'لا شيء ينتظرك الآن.';
+
+  @override
+  String get home_queue_unavailable => 'تعذر قراءة قائمة المهام.';
 
   @override
   String get home_quick_title => 'إجراءات سريعة';

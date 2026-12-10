@@ -50,6 +50,7 @@ class BkdPagedList<T> extends StatefulWidget {
     this.loadingFirstPage = false,
     this.skeletonRows = 6,
     this.errorMessage,
+    this.errorSupportCode,
     this.onRetryError,
     this.forbidden = false,
     this.forbiddenMessage,
@@ -84,6 +85,7 @@ class BkdPagedList<T> extends StatefulWidget {
 
   /// A failed first page, rendered with the shared error state.
   final String? errorMessage;
+  final String? errorSupportCode;
   final VoidCallback? onRetryError;
 
   /// A 403 on the list, rendered with the shared forbidden state.
@@ -138,7 +140,11 @@ class _BkdPagedListState<T> extends State<BkdPagedList<T>> {
     } else if (widget.errorMessage != null) {
       body = SingleChildScrollView(
         padding: widget.padding,
-        child: BkdErrorState(message: widget.errorMessage, onRetry: widget.onRetryError),
+        child: BkdErrorState(
+          message: widget.errorMessage,
+          supportCode: widget.errorSupportCode,
+          onRetry: widget.onRetryError,
+        ),
       );
     } else if (widget.items.isEmpty) {
       body =
