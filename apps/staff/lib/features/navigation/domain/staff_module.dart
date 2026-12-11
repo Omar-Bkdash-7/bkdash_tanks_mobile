@@ -118,10 +118,15 @@ List<StaffModule> primaryModules(Permissions? permissions) =>
 List<StaffModule> moreModules(Permissions? permissions) =>
     visibleModules(permissions).where((module) => !module.primary).toList(growable: false);
 
-/// The module at [route], or null for the shell's own More and Settings pages.
+/// The module [route] belongs to, or null for the shell's own More and
+/// Settings pages.
+///
+/// Nested routes inherit their module (`/sales/orders/:id` is Sales), so a deep
+/// link to a detail screen is gated and labelled like its list.
 StaffModule? moduleForRoute(String route) {
+  final String path = Uri.tryParse(route)?.path ?? route;
   for (final module in staffModules) {
-    if (module.route == route) return module;
+    if (path == module.route || path.startsWith('${module.route}/')) return module;
   }
   return null;
 }

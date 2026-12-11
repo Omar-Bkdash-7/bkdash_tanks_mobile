@@ -21,6 +21,32 @@ abstract final class AppRoutes {
 
   /// One customer's snapshot (S2.1).
   static String customer(String customerId) => '$customerDetail/$customerId';
+
+  /// The create form and the edit form of S2.2.
+  static const customerNew = '$customerDetail/new';
+  static String customerEdit(String customerId) => '$customerDetail/$customerId/edit';
+
+  /// One customer's ledger in one currency (S2.7); `currency` picks the
+  /// secondary one.
+  static String customerStatement(String customerId, {String? currency}) => Uri(
+    path: '${customer(customerId)}/statement',
+    queryParameters: <String, String>{'currency': ?currency},
+  ).toString();
+
+  /// The price lists of S2.3.
+  static const priceLists = '/sales/price-lists';
+  static String priceList(String priceListId) => '$priceLists/$priceListId';
+
+  /// The orders of S2.4, and the staff create form.
+  static const orders = '/sales/orders';
+  static const orderNew = '$orders/new';
+  static String order(String orderId) => '$orders/$orderId';
+
+  /// The invoices of S2.5, the create form and the from-order form.
+  static const invoices = '/sales/invoices';
+  static const invoiceNew = '$invoices/new';
+  static String invoice(String invoiceId) => '$invoices/$invoiceId';
+  static String invoiceFromOrder(String orderId) => '$invoiceNew?orderId=$orderId';
   static const inventory = '/inventory';
   static const production = '/production';
   static const more = '/more';
@@ -50,11 +76,18 @@ abstract final class AppRoutes {
   /// Bootstrap locations that are shown before the session decides anything.
   static const Set<String> startup = {splash, startupError, update};
 
-  /// The signed-in shell, its routes and the two signed-in explanations.
+  /// The signed-in shell, its static routes and the two signed-in
+  /// explanations. Dynamic detail routes are matched by prefix instead.
   static const Set<String> signedInOnly = {
     home,
     sales,
     customerDetail,
+    customerNew,
+    priceLists,
+    orders,
+    orderNew,
+    invoices,
+    invoiceNew,
     inventory,
     production,
     more,
@@ -75,6 +108,13 @@ abstract final class AppRoutes {
   static const Set<String> intendedOnly = {
     home,
     sales,
+    customerDetail,
+    customerNew,
+    priceLists,
+    orders,
+    orderNew,
+    invoices,
+    invoiceNew,
     inventory,
     production,
     more,
@@ -87,9 +127,32 @@ abstract final class AppRoutes {
     settings,
   };
 
-  /// Every route this app defines, used to tell an unknown deep link from a
-  /// destination a redirect may compute.
+  /// The dynamic detail routes a deep link may carry, by route prefix.
+  ///
+  /// Notifications point at one order or invoice (`design/02`), so a `from`
+  /// cannot be limited to the list routes above. Only routes under a signed-in
+  /// module are listed; auth and explanation screens stay unreachable.
+  static const Set<String> intendedPrefixes = {
+    '$customerDetail/',
+    '$priceLists/',
+    '$orders/',
+    '$invoices/',
+  };
+
+  /// Every static route this app defines, used to tell an unknown deep link
+  /// from a destination a redirect may compute.
   static const Set<String> known = {...startup, ...public, onboarding, ...signedInOnly};
+
+  /// Whether [path] is a signed-in destination a deep link may carry.
+  ///
+  /// Segment `..` (including its percent-encoded form, which [Uri.path]
+  /// decodes) is rejected so a crafted link cannot climb out of a permitted
+  /// prefix and land on sign-in or the explanation screens.
+  static bool isIntendedPath(String path) {
+    final List<String> segments = path.split('/');
+    if (segments.contains('.') || segments.contains('..')) return false;
+    return intendedOnly.contains(path) || intendedPrefixes.any((prefix) => path.startsWith(prefix));
+  }
 
   /// A target a redirect may carry through login or onboarding, or null.
   ///
@@ -102,7 +165,7 @@ abstract final class AppRoutes {
 
     final Uri? uri = Uri.tryParse(raw);
     if (uri == null || uri.hasScheme || uri.hasAuthority) return null;
-    if (!intendedOnly.contains(uri.path)) return null;
+    if (!isIntendedPath(uri.path)) return null;
     return uri.toString();
   }
 

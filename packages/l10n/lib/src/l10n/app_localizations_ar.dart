@@ -689,7 +689,620 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customers_statusBlocked => 'موقوف';
 
   @override
+  String get customers_statementTitle => 'كشف الحساب';
+
+  @override
+  String get customers_statementCurrency => 'العملة';
+
+  @override
+  String get customers_statementThisMonth => 'هذا الشهر';
+
+  @override
+  String get customers_statementLastMonth => 'الشهر الماضي';
+
+  @override
+  String get customers_statementLastThirtyDays => '30 يوماً';
+
+  @override
+  String get customers_statementThisYear => 'هذه السنة';
+
+  @override
+  String get customers_statementAllTime => 'الكل';
+
+  @override
+  String get customers_statementCustom => 'مخصص';
+
+  @override
+  String get customers_statementOpening => 'الرصيد الافتتاحي';
+
+  @override
+  String get customers_statementClosing => 'الرصيد الختامي';
+
+  @override
+  String get customers_statementEntries => 'الحركات';
+
+  @override
+  String get customers_statementEmpty => 'لا حركات في هذه الفترة.';
+
+  @override
+  String get customers_statementShareCsv => 'مشاركة CSV';
+
+  @override
+  String get customers_statementCsvCopied => 'تم نسخ CSV إلى الحافظة.';
+
+  @override
+  String get customers_statementCsvFailed => 'لم يُحمّل CSV. حاول مرة أخرى.';
+
+  @override
+  String get customers_entryOpening => 'رصيد افتتاحي';
+
+  @override
+  String get customers_entryInvoice => 'فاتورة';
+
+  @override
+  String get customers_entryInvoiceCancel => 'فاتورة ملغاة';
+
+  @override
+  String get customers_entryPayment => 'دفعة';
+
+  @override
+  String get customers_entryPaymentVoid => 'دفعة ملغاة';
+
+  @override
+  String get customers_entryReturnCredit => 'رصيد مرتجع';
+
+  @override
+  String get customers_entryAdjustment => 'تسوية';
+
+  @override
+  String get customers_entryWriteOff => 'شطب';
+
+  @override
   String get customers_statusMerged => 'مدموج';
+
+  @override
+  String get customers_name => 'الاسم';
+
+  @override
+  String get customers_address => 'العنوان';
+
+  @override
+  String get customers_new => 'عميل جديد';
+
+  @override
+  String get customers_edit => 'تعديل العميل';
+
+  @override
+  String get customers_save => 'حفظ';
+
+  @override
+  String get customers_created => 'تم إنشاء العميل';
+
+  @override
+  String get customers_updated => 'تم حفظ العميل';
+
+  @override
+  String get customers_fieldRequired => 'مطلوب';
+
+  @override
+  String get customers_fieldCode => 'من 1 إلى 20 حرفاً أو رقماً أو نقطة أو شرطة';
+
+  @override
+  String get customers_fieldPhone => 'يحتاج الهاتف 6 أرقام على الأقل';
+
+  @override
+  String get customers_fieldEmail => 'أدخل بريداً إلكترونياً صالحاً';
+
+  @override
+  String get customers_fieldAmount => 'حتى 16 رقماً ومنزلتين عشريتين';
+
+  @override
+  String get customers_fieldTerms => 'أدخل من 0 إلى 365 يوماً';
+
+  @override
+  String get customers_approve => 'موافقة';
+
+  @override
+  String get customers_approveTitle => 'الموافقة على العميل';
+
+  @override
+  String get customers_approveBody => 'الموافقة تفتح حساب العميل في تطبيق العملاء.';
+
+  @override
+  String get customers_approveLocale => 'لغة الحساب';
+
+  @override
+  String get customers_localeArabic => 'العربية';
+
+  @override
+  String get customers_localeEnglish => 'الإنجليزية';
+
+  @override
+  String get customers_approved => 'تمت الموافقة على العميل';
+
+  @override
+  String get customers_merge => 'دمج';
+
+  @override
+  String get customers_mergeTitle => 'دمج هذا العميل';
+
+  @override
+  String get customers_mergeBody =>
+      'تنتقل المستندات والرصيد إلى العميل الباقي. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get customers_mergeSearch => 'العميل الباقي';
+
+  @override
+  String get customers_mergeSearchHint => 'الاسم أو الرمز أو الهاتف';
+
+  @override
+  String get customers_mergeNoMatch => 'لا يوجد عميل للدمج فيه. ابحث مرة أخرى.';
+
+  @override
+  String customers_mergeConfirm(String code) {
+    return 'اكتب الرمز $code للتأكيد';
+  }
+
+  @override
+  String get customers_mergeCodeMismatch => 'الرمز غير مطابق';
+
+  @override
+  String get customers_mergeAction => 'دمج الحسابين';
+
+  @override
+  String get customers_merged => 'تم دمج العميلين';
+
+  @override
+  String get customers_openingBalance => 'الرصيد الافتتاحي';
+
+  @override
+  String get customers_openingBalanceTitle => 'الرصيد الافتتاحي';
+
+  @override
+  String get customers_openingBalanceBody =>
+      'قيد افتتاحي واحد لكل عملة. المبلغ موقّع: الرقم الموجب هو ما على العميل.';
+
+  @override
+  String get customers_openingAmount => 'المبلغ';
+
+  @override
+  String get customers_openingCurrency => 'العملة';
+
+  @override
+  String get customers_openingDate => 'تاريخ العمل';
+
+  @override
+  String get customers_openingNote => 'السبب';
+
+  @override
+  String get customers_openingAllowNonEmpty => 'الدفتر تحرك؛ أضف القيد مع ذلك';
+
+  @override
+  String get customers_openingAction => 'تسجيل الرصيد الافتتاحي';
+
+  @override
+  String get customers_openingPosted => 'تم تسجيل الرصيد الافتتاحي';
+
+  @override
+  String get invoices_title => 'الفواتير';
+
+  @override
+  String get invoices_searchHint => 'ابحث بالرقم أو العميل';
+
+  @override
+  String get invoices_empty => 'لا توجد فواتير';
+
+  @override
+  String get invoices_emptyBody => 'غيّر البحث أو الفلاتر، أو أضف فاتورة.';
+
+  @override
+  String get invoices_new => 'فاتورة جديدة';
+
+  @override
+  String get invoices_create => 'إنشاء الفاتورة';
+
+  @override
+  String get invoices_created => 'تم إنشاء الفاتورة كمسودة';
+
+  @override
+  String get invoices_fromOrder => 'من الطلب';
+
+  @override
+  String get invoices_customer => 'العميل';
+
+  @override
+  String get invoices_currency => 'العملة';
+
+  @override
+  String get invoices_rate => 'سعر الصرف';
+
+  @override
+  String get invoices_rateHint => 'وحدات العملة الأساسية لوحدة واحدة من هذه العملة';
+
+  @override
+  String invoices_officialRate(String rate) {
+    return 'السعر الرسمي: $rate';
+  }
+
+  @override
+  String get invoices_deliveryMethod => 'التسليم';
+
+  @override
+  String get invoices_lines => 'البنود';
+
+  @override
+  String get invoices_manualPrice => 'سعر يدوي';
+
+  @override
+  String get invoices_manualPriceHint => 'اتركه فارغاً لاستخدام قائمة أسعار العميل';
+
+  @override
+  String get invoices_manualPriceReason => 'سبب السعر اليدوي';
+
+  @override
+  String get invoices_manualPriceReasonRequired => 'اكتب سبب السعر اليدوي';
+
+  @override
+  String get invoices_totals => 'الإجماليات';
+
+  @override
+  String get invoices_subtotal => 'المجموع';
+
+  @override
+  String get invoices_discount => 'الخصم';
+
+  @override
+  String get invoices_tax => 'الضريبة';
+
+  @override
+  String get invoices_deliveryFee => 'أجرة التوصيل';
+
+  @override
+  String get invoices_total => 'الإجمالي';
+
+  @override
+  String get invoices_totalBase => 'الإجمالي بالعملة الأساسية';
+
+  @override
+  String get invoices_paid => 'المدفوع';
+
+  @override
+  String get invoices_note => 'ملاحظة';
+
+  @override
+  String get invoices_dueDate => 'تاريخ الاستحقاق';
+
+  @override
+  String get invoices_order => 'الطلب';
+
+  @override
+  String get invoices_openOrder => 'فتح الطلب';
+
+  @override
+  String get invoices_statusDraft => 'مسودة';
+
+  @override
+  String get invoices_statusConfirming => 'قيد التأكيد';
+
+  @override
+  String get invoices_statusConfirmed => 'مؤكدة';
+
+  @override
+  String get invoices_statusRejected => 'مرفوضة';
+
+  @override
+  String get invoices_statusCancelled => 'ملغاة';
+
+  @override
+  String get invoices_paymentUnpaid => 'غير مدفوعة';
+
+  @override
+  String get invoices_paymentPartial => 'مدفوعة جزئياً';
+
+  @override
+  String get invoices_paymentPaid => 'مدفوعة';
+
+  @override
+  String get invoices_deliveryNotRequired => 'بلا توصيل';
+
+  @override
+  String get invoices_deliveryPending => 'التوصيل معلّق';
+
+  @override
+  String get invoices_deliveryDelivered => 'تم التسليم';
+
+  @override
+  String get invoices_draftNote => 'المسودة ليست ديناً بعد. التأكيد هو الخطوة التالية.';
+
+  @override
+  String get invoices_confirm => 'تأكيد الفاتورة';
+
+  @override
+  String get invoices_confirming => 'جارٍ التأكيد. فحص المخزون يعمل.';
+
+  @override
+  String get invoices_cancel => 'إلغاء الفاتورة';
+
+  @override
+  String get invoices_cancelBody => 'الإلغاء يعكس الدين ويعيد المخزون، ويُحفظ السبب.';
+
+  @override
+  String get invoices_cancelled => 'تم إلغاء الفاتورة';
+
+  @override
+  String get invoices_creditOverride => 'تجاوز حد الائتمان';
+
+  @override
+  String get invoices_creditOverrideHint => 'فقط عندما يوافق مدير على البيع.';
+
+  @override
+  String get invoices_rejectedHint => 'رفض فحص المخزون هذه الفاتورة.';
+
+  @override
+  String get invoices_rejectedFix => 'افحص المخزون أو سجّل دفعة أولاً، ثم أكّد مرة أخرى.';
+
+  @override
+  String get orders_title => 'الطلبات';
+
+  @override
+  String get orders_searchHint => 'ابحث بالرقم أو العميل';
+
+  @override
+  String get orders_empty => 'لا توجد طلبات';
+
+  @override
+  String get orders_emptyBody => 'غيّر البحث أو الفلاتر، أو أضف طلباً.';
+
+  @override
+  String get orders_new => 'طلب جديد';
+
+  @override
+  String get orders_customer => 'العميل';
+
+  @override
+  String get orders_statusDraft => 'مسودة';
+
+  @override
+  String get orders_statusRequested => 'مطلوب';
+
+  @override
+  String get orders_statusConfirmed => 'مؤكد';
+
+  @override
+  String get orders_statusPartiallyInvoiced => 'مفوتر جزئياً';
+
+  @override
+  String get orders_statusInvoiced => 'مفوتر';
+
+  @override
+  String get orders_statusCancelled => 'ملغى';
+
+  @override
+  String get orders_statusRejected => 'مرفوض';
+
+  @override
+  String get orders_sourceStaff => 'الموظفون';
+
+  @override
+  String get orders_sourceCustomerApp => 'تطبيق العملاء';
+
+  @override
+  String get orders_customerAppFlag => 'من تطبيق العملاء';
+
+  @override
+  String get orders_reservation => 'المخزون';
+
+  @override
+  String get orders_reservationNotRequired => 'لا حاجة لفحص المخزون';
+
+  @override
+  String get orders_reservationPending => 'جارٍ فحص المخزون';
+
+  @override
+  String get orders_reservationApplied => 'تم حجز المخزون';
+
+  @override
+  String get orders_reservationFailed => 'فشل فحص المخزون';
+
+  @override
+  String get orders_reservationFailedHint => 'تواصل مع العميل وأعد المحاولة لاحقاً.';
+
+  @override
+  String get orders_lines => 'البنود';
+
+  @override
+  String get orders_item => 'المادة';
+
+  @override
+  String get orders_quantity => 'الكمية';
+
+  @override
+  String get orders_addLine => 'إضافة بند';
+
+  @override
+  String get orders_currency => 'العملة';
+
+  @override
+  String get orders_deliveryMethod => 'التسليم';
+
+  @override
+  String get orders_pickup => 'استلام';
+
+  @override
+  String get orders_deliver => 'توصيل';
+
+  @override
+  String get orders_requestedFor => 'تاريخ التسليم المطلوب';
+
+  @override
+  String get orders_orderDate => 'تاريخ الطلب';
+
+  @override
+  String get orders_subtotal => 'المجموع';
+
+  @override
+  String get orders_discount => 'الخصم';
+
+  @override
+  String get orders_tax => 'الضريبة';
+
+  @override
+  String get orders_deliveryFee => 'أجرة التوصيل';
+
+  @override
+  String get orders_total => 'الإجمالي';
+
+  @override
+  String get orders_totalBase => 'الإجمالي بالعملة الأساسية';
+
+  @override
+  String get orders_notes => 'ملاحظة العميل';
+
+  @override
+  String get orders_internalNote => 'ملاحظة داخلية';
+
+  @override
+  String get orders_confirm => 'تأكيد';
+
+  @override
+  String get orders_reject => 'رفض';
+
+  @override
+  String get orders_cancel => 'إلغاء الطلب';
+
+  @override
+  String get orders_rejectBody => 'يرى العميل هذا السبب ويبقى على الطلب.';
+
+  @override
+  String get orders_cancelBody => 'الإلغاء يحرر حجز المخزون ويُحفظ السبب.';
+
+  @override
+  String get orders_confirmed => 'تم تأكيد الطلب';
+
+  @override
+  String get orders_rejected => 'تم رفض الطلب';
+
+  @override
+  String get orders_cancelled => 'تم إلغاء الطلب';
+
+  @override
+  String get orders_create => 'إنشاء الطلب';
+
+  @override
+  String get orders_created => 'تم إنشاء الطلب كمسودة';
+
+  @override
+  String get orders_customerHint => 'الاسم أو الرمز أو الهاتف';
+
+  @override
+  String get orders_noCustomer => 'اختر عميلاً';
+
+  @override
+  String get orders_noLines => 'أضف بنداً واحداً على الأقل';
+
+  @override
+  String get orders_fieldQty => 'أدخل كمية حتى 15 رقماً و3 منازل عشرية';
+
+  @override
+  String get priceLists_title => 'قوائم الأسعار';
+
+  @override
+  String get priceLists_searchHint => 'ابحث بالرمز أو الاسم';
+
+  @override
+  String get priceLists_empty => 'لا توجد قوائم أسعار';
+
+  @override
+  String get priceLists_emptyBody => 'غيّر البحث، أو أضف قائمة أسعار.';
+
+  @override
+  String get priceLists_new => 'قائمة أسعار جديدة';
+
+  @override
+  String get priceLists_editList => 'تعديل قائمة الأسعار';
+
+  @override
+  String get priceLists_code => 'الرمز';
+
+  @override
+  String get priceLists_name => 'الاسم';
+
+  @override
+  String get priceLists_default => 'افتراضية';
+
+  @override
+  String get priceLists_active => 'نشطة';
+
+  @override
+  String get priceLists_inactive => 'غير نشطة';
+
+  @override
+  String get priceLists_yes => 'نعم';
+
+  @override
+  String get priceLists_no => 'لا';
+
+  @override
+  String get priceLists_save => 'حفظ';
+
+  @override
+  String get priceLists_saved => 'تم حفظ قائمة الأسعار';
+
+  @override
+  String get priceLists_tiers => 'الشرائح';
+
+  @override
+  String get priceLists_noTiers => 'لا توجد شرائح بعد';
+
+  @override
+  String get priceLists_noTiersBody => 'أضف شريحة لتحديد سعر لمادة.';
+
+  @override
+  String get priceLists_addTier => 'إضافة شريحة';
+
+  @override
+  String get priceLists_item => 'المادة';
+
+  @override
+  String get priceLists_itemHint => 'الرمز أو الاسم';
+
+  @override
+  String get priceLists_noItem => 'لا توجد مادة';
+
+  @override
+  String get priceLists_minQty => 'من الكمية';
+
+  @override
+  String get priceLists_unitPrice => 'سعر الوحدة';
+
+  @override
+  String get priceLists_removeTier => 'حذف هذه الشريحة؟';
+
+  @override
+  String get priceLists_remove => 'حذف';
+
+  @override
+  String get priceLists_tierSaved => 'تم حفظ الشريحة';
+
+  @override
+  String get priceLists_tierRemoved => 'تم حذف الشريحة';
+
+  @override
+  String get priceLists_catalogueForbidden =>
+      'لا يمكنك قراءة دليل المواد، فالبحث عن المواد غير متاح.';
+
+  @override
+  String get priceLists_fieldRequired => 'مطلوب';
+
+  @override
+  String get priceLists_fieldCode => 'من 1 إلى 20 حرفاً أو رقماً أو نقطة أو شرطة';
+
+  @override
+  String get priceLists_fieldQty => 'حتى 15 رقماً و3 منازل عشرية';
+
+  @override
+  String get priceLists_fieldPrice => 'حتى 12 رقماً و6 منازل عشرية';
 
   @override
   String get dashboard_title => 'لوحة المتابعة';

@@ -44,8 +44,7 @@ String? redirectFor({
         return AppRoutes.withFrom(AppRoutes.login, intended);
       }
       if (AppRoutes.public.contains(location)) return null;
-      final String? target =
-          intended ?? (AppRoutes.intendedOnly.contains(location) ? location : null);
+      final String? target = intended ?? (AppRoutes.isIntendedPath(location) ? location : null);
       return AppRoutes.withFrom(AppRoutes.login, target);
     case StaffRouteStage.wrongRole:
       if (location == AppRoutes.wrongApp) return null;
@@ -77,7 +76,7 @@ String? redirectFor({
         return AppRoutes.withFrom(AppRoutes.notAllowed, intended ?? location);
       }
 
-      if (AppRoutes.intendedOnly.contains(location)) return null;
+      if (AppRoutes.isIntendedPath(location)) return null;
       // An unknown deep link keeps the router's error screen instead of being
       // silently replaced by Home.
       if (!AppRoutes.known.contains(location)) return null;

@@ -1305,11 +1305,1223 @@ abstract class AppLocalizations {
   /// **'موقوف'**
   String get customers_statusBlocked;
 
+  /// No description provided for @customers_statementTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الحساب'**
+  String get customers_statementTitle;
+
+  /// No description provided for @customers_statementCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get customers_statementCurrency;
+
+  /// No description provided for @customers_statementThisMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الشهر'**
+  String get customers_statementThisMonth;
+
+  /// No description provided for @customers_statementLastMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر الماضي'**
+  String get customers_statementLastMonth;
+
+  /// No description provided for @customers_statementLastThirtyDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'30 يوماً'**
+  String get customers_statementLastThirtyDays;
+
+  /// No description provided for @customers_statementThisYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه السنة'**
+  String get customers_statementThisYear;
+
+  /// No description provided for @customers_statementAllTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get customers_statementAllTime;
+
+  /// No description provided for @customers_statementCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخصص'**
+  String get customers_statementCustom;
+
+  /// No description provided for @customers_statementOpening.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الافتتاحي'**
+  String get customers_statementOpening;
+
+  /// No description provided for @customers_statementClosing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الختامي'**
+  String get customers_statementClosing;
+
+  /// No description provided for @customers_statementEntries.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحركات'**
+  String get customers_statementEntries;
+
+  /// No description provided for @customers_statementEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حركات في هذه الفترة.'**
+  String get customers_statementEmpty;
+
+  /// No description provided for @customers_statementShareCsv.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة CSV'**
+  String get customers_statementShareCsv;
+
+  /// No description provided for @customers_statementCsvCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ CSV إلى الحافظة.'**
+  String get customers_statementCsvCopied;
+
+  /// No description provided for @customers_statementCsvFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحمّل CSV. حاول مرة أخرى.'**
+  String get customers_statementCsvFailed;
+
+  /// No description provided for @customers_entryOpening.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد افتتاحي'**
+  String get customers_entryOpening;
+
+  /// No description provided for @customers_entryInvoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة'**
+  String get customers_entryInvoice;
+
+  /// No description provided for @customers_entryInvoiceCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة ملغاة'**
+  String get customers_entryInvoiceCancel;
+
+  /// No description provided for @customers_entryPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة'**
+  String get customers_entryPayment;
+
+  /// No description provided for @customers_entryPaymentVoid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة ملغاة'**
+  String get customers_entryPaymentVoid;
+
+  /// No description provided for @customers_entryReturnCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد مرتجع'**
+  String get customers_entryReturnCredit;
+
+  /// No description provided for @customers_entryAdjustment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوية'**
+  String get customers_entryAdjustment;
+
+  /// No description provided for @customers_entryWriteOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'شطب'**
+  String get customers_entryWriteOff;
+
   /// Customer status: merged into another record.
   ///
   /// In ar, this message translates to:
   /// **'مدموج'**
   String get customers_statusMerged;
+
+  /// No description provided for @customers_name.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get customers_name;
+
+  /// No description provided for @customers_address.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get customers_address;
+
+  /// No description provided for @customers_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'عميل جديد'**
+  String get customers_new;
+
+  /// No description provided for @customers_edit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل العميل'**
+  String get customers_edit;
+
+  /// No description provided for @customers_save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get customers_save;
+
+  /// No description provided for @customers_created.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء العميل'**
+  String get customers_created;
+
+  /// No description provided for @customers_updated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ العميل'**
+  String get customers_updated;
+
+  /// No description provided for @customers_fieldRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get customers_fieldRequired;
+
+  /// No description provided for @customers_fieldCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'من 1 إلى 20 حرفاً أو رقماً أو نقطة أو شرطة'**
+  String get customers_fieldCode;
+
+  /// No description provided for @customers_fieldPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج الهاتف 6 أرقام على الأقل'**
+  String get customers_fieldPhone;
+
+  /// No description provided for @customers_fieldEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل بريداً إلكترونياً صالحاً'**
+  String get customers_fieldEmail;
+
+  /// No description provided for @customers_fieldAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى 16 رقماً ومنزلتين عشريتين'**
+  String get customers_fieldAmount;
+
+  /// No description provided for @customers_fieldTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل من 0 إلى 365 يوماً'**
+  String get customers_fieldTerms;
+
+  /// No description provided for @customers_approve.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافقة'**
+  String get customers_approve;
+
+  /// No description provided for @customers_approveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموافقة على العميل'**
+  String get customers_approveTitle;
+
+  /// No description provided for @customers_approveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموافقة تفتح حساب العميل في تطبيق العملاء.'**
+  String get customers_approveBody;
+
+  /// No description provided for @customers_approveLocale.
+  ///
+  /// In ar, this message translates to:
+  /// **'لغة الحساب'**
+  String get customers_approveLocale;
+
+  /// No description provided for @customers_localeArabic.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get customers_localeArabic;
+
+  /// No description provided for @customers_localeEnglish.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإنجليزية'**
+  String get customers_localeEnglish;
+
+  /// No description provided for @customers_approved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت الموافقة على العميل'**
+  String get customers_approved;
+
+  /// No description provided for @customers_merge.
+  ///
+  /// In ar, this message translates to:
+  /// **'دمج'**
+  String get customers_merge;
+
+  /// No description provided for @customers_mergeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دمج هذا العميل'**
+  String get customers_mergeTitle;
+
+  /// No description provided for @customers_mergeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتقل المستندات والرصيد إلى العميل الباقي. لا يمكن التراجع عن ذلك.'**
+  String get customers_mergeBody;
+
+  /// No description provided for @customers_mergeSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل الباقي'**
+  String get customers_mergeSearch;
+
+  /// No description provided for @customers_mergeSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم أو الرمز أو الهاتف'**
+  String get customers_mergeSearchHint;
+
+  /// No description provided for @customers_mergeNoMatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد عميل للدمج فيه. ابحث مرة أخرى.'**
+  String get customers_mergeNoMatch;
+
+  /// No description provided for @customers_mergeConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الرمز {code} للتأكيد'**
+  String customers_mergeConfirm(String code);
+
+  /// No description provided for @customers_mergeCodeMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز غير مطابق'**
+  String get customers_mergeCodeMismatch;
+
+  /// No description provided for @customers_mergeAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'دمج الحسابين'**
+  String get customers_mergeAction;
+
+  /// No description provided for @customers_merged.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم دمج العميلين'**
+  String get customers_merged;
+
+  /// No description provided for @customers_openingBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الافتتاحي'**
+  String get customers_openingBalance;
+
+  /// No description provided for @customers_openingBalanceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الافتتاحي'**
+  String get customers_openingBalanceTitle;
+
+  /// No description provided for @customers_openingBalanceBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد افتتاحي واحد لكل عملة. المبلغ موقّع: الرقم الموجب هو ما على العميل.'**
+  String get customers_openingBalanceBody;
+
+  /// No description provided for @customers_openingAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get customers_openingAmount;
+
+  /// No description provided for @customers_openingCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get customers_openingCurrency;
+
+  /// No description provided for @customers_openingDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ العمل'**
+  String get customers_openingDate;
+
+  /// No description provided for @customers_openingNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب'**
+  String get customers_openingNote;
+
+  /// No description provided for @customers_openingAllowNonEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفتر تحرك؛ أضف القيد مع ذلك'**
+  String get customers_openingAllowNonEmpty;
+
+  /// No description provided for @customers_openingAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الرصيد الافتتاحي'**
+  String get customers_openingAction;
+
+  /// No description provided for @customers_openingPosted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل الرصيد الافتتاحي'**
+  String get customers_openingPosted;
+
+  /// No description provided for @invoices_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير'**
+  String get invoices_title;
+
+  /// No description provided for @invoices_searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالرقم أو العميل'**
+  String get invoices_searchHint;
+
+  /// No description provided for @invoices_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فواتير'**
+  String get invoices_empty;
+
+  /// No description provided for @invoices_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر البحث أو الفلاتر، أو أضف فاتورة.'**
+  String get invoices_emptyBody;
+
+  /// No description provided for @invoices_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة جديدة'**
+  String get invoices_new;
+
+  /// No description provided for @invoices_create.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الفاتورة'**
+  String get invoices_create;
+
+  /// No description provided for @invoices_created.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الفاتورة كمسودة'**
+  String get invoices_created;
+
+  /// No description provided for @invoices_fromOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الطلب'**
+  String get invoices_fromOrder;
+
+  /// No description provided for @invoices_customer.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل'**
+  String get invoices_customer;
+
+  /// No description provided for @invoices_currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get invoices_currency;
+
+  /// No description provided for @invoices_rate.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الصرف'**
+  String get invoices_rate;
+
+  /// No description provided for @invoices_rateHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'وحدات العملة الأساسية لوحدة واحدة من هذه العملة'**
+  String get invoices_rateHint;
+
+  /// No description provided for @invoices_officialRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الرسمي: {rate}'**
+  String invoices_officialRate(String rate);
+
+  /// No description provided for @invoices_deliveryMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم'**
+  String get invoices_deliveryMethod;
+
+  /// No description provided for @invoices_lines.
+  ///
+  /// In ar, this message translates to:
+  /// **'البنود'**
+  String get invoices_lines;
+
+  /// No description provided for @invoices_manualPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر يدوي'**
+  String get invoices_manualPrice;
+
+  /// No description provided for @invoices_manualPriceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتركه فارغاً لاستخدام قائمة أسعار العميل'**
+  String get invoices_manualPriceHint;
+
+  /// No description provided for @invoices_manualPriceReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب السعر اليدوي'**
+  String get invoices_manualPriceReason;
+
+  /// No description provided for @invoices_manualPriceReasonRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب سبب السعر اليدوي'**
+  String get invoices_manualPriceReasonRequired;
+
+  /// No description provided for @invoices_totals.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجماليات'**
+  String get invoices_totals;
+
+  /// No description provided for @invoices_subtotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع'**
+  String get invoices_subtotal;
+
+  /// No description provided for @invoices_discount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم'**
+  String get invoices_discount;
+
+  /// No description provided for @invoices_tax.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضريبة'**
+  String get invoices_tax;
+
+  /// No description provided for @invoices_deliveryFee.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجرة التوصيل'**
+  String get invoices_deliveryFee;
+
+  /// No description provided for @invoices_total.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get invoices_total;
+
+  /// No description provided for @invoices_totalBase.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي بالعملة الأساسية'**
+  String get invoices_totalBase;
+
+  /// No description provided for @invoices_paid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع'**
+  String get invoices_paid;
+
+  /// No description provided for @invoices_note.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get invoices_note;
+
+  /// No description provided for @invoices_dueDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الاستحقاق'**
+  String get invoices_dueDate;
+
+  /// No description provided for @invoices_order.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب'**
+  String get invoices_order;
+
+  /// No description provided for @invoices_openOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الطلب'**
+  String get invoices_openOrder;
+
+  /// No description provided for @invoices_statusDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودة'**
+  String get invoices_statusDraft;
+
+  /// No description provided for @invoices_statusConfirming.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التأكيد'**
+  String get invoices_statusConfirming;
+
+  /// No description provided for @invoices_statusConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكدة'**
+  String get invoices_statusConfirmed;
+
+  /// No description provided for @invoices_statusRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوضة'**
+  String get invoices_statusRejected;
+
+  /// No description provided for @invoices_statusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get invoices_statusCancelled;
+
+  /// No description provided for @invoices_paymentUnpaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مدفوعة'**
+  String get invoices_paymentUnpaid;
+
+  /// No description provided for @invoices_paymentPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعة جزئياً'**
+  String get invoices_paymentPartial;
+
+  /// No description provided for @invoices_paymentPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعة'**
+  String get invoices_paymentPaid;
+
+  /// No description provided for @invoices_deliveryNotRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا توصيل'**
+  String get invoices_deliveryNotRequired;
+
+  /// No description provided for @invoices_deliveryPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل معلّق'**
+  String get invoices_deliveryPending;
+
+  /// No description provided for @invoices_deliveryDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التسليم'**
+  String get invoices_deliveryDelivered;
+
+  /// No description provided for @invoices_draftNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسودة ليست ديناً بعد. التأكيد هو الخطوة التالية.'**
+  String get invoices_draftNote;
+
+  /// No description provided for @invoices_confirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الفاتورة'**
+  String get invoices_confirm;
+
+  /// No description provided for @invoices_confirming.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التأكيد. فحص المخزون يعمل.'**
+  String get invoices_confirming;
+
+  /// No description provided for @invoices_cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الفاتورة'**
+  String get invoices_cancel;
+
+  /// No description provided for @invoices_cancelBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإلغاء يعكس الدين ويعيد المخزون، ويُحفظ السبب.'**
+  String get invoices_cancelBody;
+
+  /// No description provided for @invoices_cancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الفاتورة'**
+  String get invoices_cancelled;
+
+  /// No description provided for @invoices_creditOverride.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاوز حد الائتمان'**
+  String get invoices_creditOverride;
+
+  /// No description provided for @invoices_creditOverrideHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'فقط عندما يوافق مدير على البيع.'**
+  String get invoices_creditOverrideHint;
+
+  /// No description provided for @invoices_rejectedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض فحص المخزون هذه الفاتورة.'**
+  String get invoices_rejectedHint;
+
+  /// No description provided for @invoices_rejectedFix.
+  ///
+  /// In ar, this message translates to:
+  /// **'افحص المخزون أو سجّل دفعة أولاً، ثم أكّد مرة أخرى.'**
+  String get invoices_rejectedFix;
+
+  /// No description provided for @orders_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get orders_title;
+
+  /// No description provided for @orders_searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالرقم أو العميل'**
+  String get orders_searchHint;
+
+  /// No description provided for @orders_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات'**
+  String get orders_empty;
+
+  /// No description provided for @orders_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر البحث أو الفلاتر، أو أضف طلباً.'**
+  String get orders_emptyBody;
+
+  /// No description provided for @orders_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب جديد'**
+  String get orders_new;
+
+  /// No description provided for @orders_customer.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل'**
+  String get orders_customer;
+
+  /// No description provided for @orders_statusDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودة'**
+  String get orders_statusDraft;
+
+  /// No description provided for @orders_statusRequested.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get orders_statusRequested;
+
+  /// No description provided for @orders_statusConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكد'**
+  String get orders_statusConfirmed;
+
+  /// No description provided for @orders_statusPartiallyInvoiced.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفوتر جزئياً'**
+  String get orders_statusPartiallyInvoiced;
+
+  /// No description provided for @orders_statusInvoiced.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفوتر'**
+  String get orders_statusInvoiced;
+
+  /// No description provided for @orders_statusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغى'**
+  String get orders_statusCancelled;
+
+  /// No description provided for @orders_statusRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get orders_statusRejected;
+
+  /// No description provided for @orders_sourceStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموظفون'**
+  String get orders_sourceStaff;
+
+  /// No description provided for @orders_sourceCustomerApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق العملاء'**
+  String get orders_sourceCustomerApp;
+
+  /// No description provided for @orders_customerAppFlag.
+  ///
+  /// In ar, this message translates to:
+  /// **'من تطبيق العملاء'**
+  String get orders_customerAppFlag;
+
+  /// No description provided for @orders_reservation.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون'**
+  String get orders_reservation;
+
+  /// No description provided for @orders_reservationNotRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حاجة لفحص المخزون'**
+  String get orders_reservationNotRequired;
+
+  /// No description provided for @orders_reservationPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ فحص المخزون'**
+  String get orders_reservationPending;
+
+  /// No description provided for @orders_reservationApplied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حجز المخزون'**
+  String get orders_reservationApplied;
+
+  /// No description provided for @orders_reservationFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل فحص المخزون'**
+  String get orders_reservationFailed;
+
+  /// No description provided for @orders_reservationFailedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل مع العميل وأعد المحاولة لاحقاً.'**
+  String get orders_reservationFailedHint;
+
+  /// No description provided for @orders_lines.
+  ///
+  /// In ar, this message translates to:
+  /// **'البنود'**
+  String get orders_lines;
+
+  /// No description provided for @orders_item.
+  ///
+  /// In ar, this message translates to:
+  /// **'المادة'**
+  String get orders_item;
+
+  /// No description provided for @orders_quantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get orders_quantity;
+
+  /// No description provided for @orders_addLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة بند'**
+  String get orders_addLine;
+
+  /// No description provided for @orders_currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get orders_currency;
+
+  /// No description provided for @orders_deliveryMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم'**
+  String get orders_deliveryMethod;
+
+  /// No description provided for @orders_pickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام'**
+  String get orders_pickup;
+
+  /// No description provided for @orders_deliver.
+  ///
+  /// In ar, this message translates to:
+  /// **'توصيل'**
+  String get orders_deliver;
+
+  /// No description provided for @orders_requestedFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ التسليم المطلوب'**
+  String get orders_requestedFor;
+
+  /// No description provided for @orders_orderDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الطلب'**
+  String get orders_orderDate;
+
+  /// No description provided for @orders_subtotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع'**
+  String get orders_subtotal;
+
+  /// No description provided for @orders_discount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم'**
+  String get orders_discount;
+
+  /// No description provided for @orders_tax.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضريبة'**
+  String get orders_tax;
+
+  /// No description provided for @orders_deliveryFee.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجرة التوصيل'**
+  String get orders_deliveryFee;
+
+  /// No description provided for @orders_total.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get orders_total;
+
+  /// No description provided for @orders_totalBase.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي بالعملة الأساسية'**
+  String get orders_totalBase;
+
+  /// No description provided for @orders_notes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة العميل'**
+  String get orders_notes;
+
+  /// No description provided for @orders_internalNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة داخلية'**
+  String get orders_internalNote;
+
+  /// No description provided for @orders_confirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get orders_confirm;
+
+  /// No description provided for @orders_reject.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض'**
+  String get orders_reject;
+
+  /// No description provided for @orders_cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الطلب'**
+  String get orders_cancel;
+
+  /// No description provided for @orders_rejectBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرى العميل هذا السبب ويبقى على الطلب.'**
+  String get orders_rejectBody;
+
+  /// No description provided for @orders_cancelBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإلغاء يحرر حجز المخزون ويُحفظ السبب.'**
+  String get orders_cancelBody;
+
+  /// No description provided for @orders_confirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد الطلب'**
+  String get orders_confirmed;
+
+  /// No description provided for @orders_rejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفض الطلب'**
+  String get orders_rejected;
+
+  /// No description provided for @orders_cancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الطلب'**
+  String get orders_cancelled;
+
+  /// No description provided for @orders_create.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الطلب'**
+  String get orders_create;
+
+  /// No description provided for @orders_created.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الطلب كمسودة'**
+  String get orders_created;
+
+  /// No description provided for @orders_customerHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم أو الرمز أو الهاتف'**
+  String get orders_customerHint;
+
+  /// No description provided for @orders_noCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر عميلاً'**
+  String get orders_noCustomer;
+
+  /// No description provided for @orders_noLines.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف بنداً واحداً على الأقل'**
+  String get orders_noLines;
+
+  /// No description provided for @orders_fieldQty.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كمية حتى 15 رقماً و3 منازل عشرية'**
+  String get orders_fieldQty;
+
+  /// No description provided for @priceLists_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوائم الأسعار'**
+  String get priceLists_title;
+
+  /// No description provided for @priceLists_searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالرمز أو الاسم'**
+  String get priceLists_searchHint;
+
+  /// No description provided for @priceLists_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد قوائم أسعار'**
+  String get priceLists_empty;
+
+  /// No description provided for @priceLists_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر البحث، أو أضف قائمة أسعار.'**
+  String get priceLists_emptyBody;
+
+  /// No description provided for @priceLists_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة أسعار جديدة'**
+  String get priceLists_new;
+
+  /// No description provided for @priceLists_editList.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل قائمة الأسعار'**
+  String get priceLists_editList;
+
+  /// No description provided for @priceLists_code.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز'**
+  String get priceLists_code;
+
+  /// No description provided for @priceLists_name.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get priceLists_name;
+
+  /// No description provided for @priceLists_default.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتراضية'**
+  String get priceLists_default;
+
+  /// No description provided for @priceLists_active.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشطة'**
+  String get priceLists_active;
+
+  /// No description provided for @priceLists_inactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير نشطة'**
+  String get priceLists_inactive;
+
+  /// No description provided for @priceLists_yes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم'**
+  String get priceLists_yes;
+
+  /// No description provided for @priceLists_no.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا'**
+  String get priceLists_no;
+
+  /// No description provided for @priceLists_save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get priceLists_save;
+
+  /// No description provided for @priceLists_saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ قائمة الأسعار'**
+  String get priceLists_saved;
+
+  /// No description provided for @priceLists_tiers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشرائح'**
+  String get priceLists_tiers;
+
+  /// No description provided for @priceLists_noTiers.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد شرائح بعد'**
+  String get priceLists_noTiers;
+
+  /// No description provided for @priceLists_noTiersBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف شريحة لتحديد سعر لمادة.'**
+  String get priceLists_noTiersBody;
+
+  /// No description provided for @priceLists_addTier.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة شريحة'**
+  String get priceLists_addTier;
+
+  /// No description provided for @priceLists_item.
+  ///
+  /// In ar, this message translates to:
+  /// **'المادة'**
+  String get priceLists_item;
+
+  /// No description provided for @priceLists_itemHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز أو الاسم'**
+  String get priceLists_itemHint;
+
+  /// No description provided for @priceLists_noItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مادة'**
+  String get priceLists_noItem;
+
+  /// No description provided for @priceLists_minQty.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الكمية'**
+  String get priceLists_minQty;
+
+  /// No description provided for @priceLists_unitPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الوحدة'**
+  String get priceLists_unitPrice;
+
+  /// No description provided for @priceLists_removeTier.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذه الشريحة؟'**
+  String get priceLists_removeTier;
+
+  /// No description provided for @priceLists_remove.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get priceLists_remove;
+
+  /// No description provided for @priceLists_tierSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الشريحة'**
+  String get priceLists_tierSaved;
+
+  /// No description provided for @priceLists_tierRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف الشريحة'**
+  String get priceLists_tierRemoved;
+
+  /// No description provided for @priceLists_catalogueForbidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكنك قراءة دليل المواد، فالبحث عن المواد غير متاح.'**
+  String get priceLists_catalogueForbidden;
+
+  /// No description provided for @priceLists_fieldRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get priceLists_fieldRequired;
+
+  /// No description provided for @priceLists_fieldCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'من 1 إلى 20 حرفاً أو رقماً أو نقطة أو شرطة'**
+  String get priceLists_fieldCode;
+
+  /// No description provided for @priceLists_fieldQty.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى 15 رقماً و3 منازل عشرية'**
+  String get priceLists_fieldQty;
+
+  /// No description provided for @priceLists_fieldPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى 12 رقماً و6 منازل عشرية'**
+  String get priceLists_fieldPrice;
 
   /// Heading of the live dashboard section on the staff home.
   ///

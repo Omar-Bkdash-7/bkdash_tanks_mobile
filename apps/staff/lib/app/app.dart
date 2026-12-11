@@ -13,6 +13,7 @@ import '../features/app_lock/presentation/app_lock_screen.dart';
 import '../features/permissions/application/permissions_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
 import '../features/preferences/domain/app_preferences.dart';
+import '../features/sales/application/invoice_transitions.dart';
 import 'providers.dart';
 import 'router.dart';
 
@@ -79,6 +80,10 @@ class _BkdashStaffAppState extends ConsumerState<BkdashStaffApp> with WidgetsBin
     final config = ref.watch(appConfigProvider);
     final router = ref.watch(routerProvider);
     final preferences = ref.watch(preferencesProvider);
+    // The invoice confirm supplies the pending-submission tray's two seams
+    // (design/08); watching it here registers them at startup, before any
+    // invoice screen exists.
+    ref.watch(invoicePendingHandlersProvider);
 
     return MaterialApp.router(
       // The environment badge already marks every non-production build; the

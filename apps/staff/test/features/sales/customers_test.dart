@@ -6,7 +6,9 @@ import 'package:bkdash_staff/app/bootstrap.dart';
 import 'package:bkdash_staff/features/sales/application/customers_controller.dart';
 import 'package:bkdash_staff/features/sales/data/customers_repository.dart';
 import 'package:bkdash_staff/features/sales/domain/customer.dart';
+import 'package:bkdash_staff/features/sales/domain/statement.dart';
 import 'package:bkdash_staff/features/sales/presentation/customer_detail_screen.dart';
+import 'package:bkdash_staff/features/sales/presentation/customer_form_screen.dart';
 import 'package:bkdash_staff/features/sales/presentation/customers_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,6 +61,7 @@ final class _FakeCustomers implements CustomersSource {
 
   int calls = 0;
   String? lastSearch;
+
   CustomerStatus? lastStatus;
   CustomerType? lastType;
   bool? lastIncludeMerged;
@@ -95,6 +98,114 @@ final class _FakeCustomers implements CustomersSource {
   Future<Customer> get(String customerId) async {
     return Customer.fromJson(rows.first);
   }
+
+  /// The writes of S2.2: they answer the row the test set up and record what
+  /// the screen asked for.
+  CustomerWrite? lastCreate;
+  CustomerWrite? lastUpdate;
+  final List<String> keys = <String>[];
+  CustomerType? lastApproveType;
+  String? lastApproveLocale;
+  String? lastMergeInto;
+  OpeningBalanceWrite? lastOpening;
+
+  Map<String, Object?> _with(Map<String, Object?> body, Map<String, Object?> changes) =>
+      <String, Object?>{...body, ...changes};
+
+  @override
+  Future<Customer> create(CustomerWrite write, {required String idempotencyKey}) async {
+    lastCreate = write;
+    keys.add(idempotencyKey);
+    return Customer.fromJson(
+      _with(rows.first, <String, Object?>{'code': write.code, 'name': write.name}),
+    );
+  }
+
+  @override
+  Future<Customer> update(
+    String customerId,
+    CustomerWrite write, {
+    required String idempotencyKey,
+  }) async {
+    lastUpdate = write;
+    keys.add(idempotencyKey);
+    return Customer.fromJson(_with(rows.first, <String, Object?>{'name': write.name}));
+  }
+
+  @override
+  Future<Customer> approve(
+    String customerId, {
+    required CustomerType type,
+    String? priceListId,
+    String locale = 'ar',
+    required String idempotencyKey,
+  }) async {
+    lastApproveType = type;
+    lastApproveLocale = locale;
+    keys.add(idempotencyKey);
+    return Customer.fromJson(
+      _with(rows.first, <String, Object?>{'status': 'ACTIVE', 'type': type.wireName}),
+    );
+  }
+
+  @override
+  Future<CustomerMergeResult> merge(
+    String customerId, {
+    required String intoCustomerId,
+    required String idempotencyKey,
+  }) async {
+    lastMergeInto = intoCustomerId;
+    keys.add(idempotencyKey);
+    return CustomerMergeResult(
+      customer: Customer.fromJson(
+        _with(rows.first, <String, Object?>{'customerId': intoCustomerId}),
+      ),
+      merged: Customer.fromJson(
+        _with(rows.first, <String, Object?>{'status': 'MERGED', 'mergedIntoId': intoCustomerId}),
+      ),
+    );
+  }
+
+  @override
+  Future<StatementEntry> openingBalance(
+    String customerId,
+    OpeningBalanceWrite write, {
+    required String idempotencyKey,
+  }) async {
+    lastOpening = write;
+    keys.add(idempotencyKey);
+    return StatementEntry.fromJson(<String, Object?>{
+      'entryId': 'e-1',
+      'entryType': 'OPENING_BALANCE',
+      'amount': write.amount,
+      'fxRate': '1',
+      'baseAmount': write.amount,
+      'sourceType': 'MANUAL',
+      'sourceId': null,
+      'reversalOfId': null,
+      'businessDate': write.businessDate.iso8601,
+      'occurredAt': '2026-01-01T00:00:00.000Z',
+      'note': write.note,
+    });
+  }
+
+  @override
+  Future<CustomerStatement> statement(
+    String customerId, {
+    required String currency,
+    String? from,
+    String? to,
+    StatementFormat format = StatementFormat.json,
+  }) async {
+    return CustomerStatement.fromJson(<String, Object?>{
+      'customerId': customerId,
+      'customerName': 'ACME Trading',
+      'currency': currency,
+      'openingBalance': '0',
+      'entries': <Object?>[],
+      'closingBalance': '0',
+    });
+  }
 }
 
 ProviderContainer _container(_FakeCustomers source) {
@@ -127,10 +238,16 @@ Future<GoRouter> _pumpCustomers(
           initialType: CustomerType.tryParse(state.uri.queryParameters['type']),
         ),
         routes: <RouteBase>[
+          GoRoute(path: 'customers/new', builder: (context, state) => const CustomerFormScreen()),
           GoRoute(
             path: 'customers/:customerId',
             builder: (context, state) =>
                 CustomerDetailScreen(customerId: state.pathParameters['customerId']!),
+          ),
+          GoRoute(
+            path: 'customers/:customerId/edit',
+            builder: (context, state) =>
+                CustomerFormScreen(customerId: state.pathParameters['customerId']!),
           ),
         ],
       ),
@@ -322,6 +439,144 @@ void main() {
       await _pumpCustomers(tester, _FakeCustomers(), permissions: const <String>['inventory:read']);
 
       expect(find.text('ACME Trading'), findsNothing);
+    });
+  });
+
+  group('S2.2 customer writes', () {
+    test('a create omits an empty field and an update sends null to clear it', () {
+      const CustomerWrite write = CustomerWrite(
+        code: 'C-9',
+        type: CustomerType.retail,
+        name: 'Nour',
+      );
+
+      expect(write.toJson(includeNulls: false), isNot(contains('phone')));
+      expect(write.toJson(includeNulls: true)['phone'], isNull);
+    });
+
+    testWidgets('the detail offers the writes only with sales:write', (tester) async {
+      final _FakeCustomers source = _FakeCustomers();
+      await _pumpCustomers(tester, source, initialLocation: '/sales/customers/c-1');
+      expect(find.byKey(const Key('customer_actions')), findsNothing);
+
+      await _pumpCustomers(
+        tester,
+        source,
+        initialLocation: '/sales/customers/c-1',
+        permissions: const <String>['sales:read', 'sales:write'],
+      );
+
+      expect(find.byKey(const Key('customer_actions')), findsOneWidget);
+    });
+
+    testWidgets('an invalid code stops the create before the request', (tester) async {
+      final _FakeCustomers source = _FakeCustomers();
+      await _pumpCustomers(
+        tester,
+        source,
+        permissions: const <String>['sales:read', 'sales:write'],
+      );
+
+      await tester.tap(find.byKey(const Key('customer_new')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('customer_code')), 'bad code!');
+      await tester.enterText(find.byKey(const Key('customer_name')), 'Nour Trading');
+      await tester.dragUntilVisible(
+        find.byKey(const Key('customer_save')),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('customer_save')));
+      await tester.pumpAndSettle();
+
+      expect(source.lastCreate, isNull);
+      expect(find.text('1 to 20 letters, digits, dot, dash or underscore'), findsOneWidget);
+    });
+
+    testWidgets('a valid create posts once and carries an idempotency key', (tester) async {
+      final _FakeCustomers source = _FakeCustomers();
+      await _pumpCustomers(
+        tester,
+        source,
+        permissions: const <String>['sales:read', 'sales:write'],
+      );
+
+      await tester.tap(find.byKey(const Key('customer_new')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('customer_code')), 'C-77');
+      await tester.enterText(find.byKey(const Key('customer_name')), 'Nour Trading');
+      await tester.dragUntilVisible(
+        find.byKey(const Key('customer_save')),
+        find.byType(ListView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('customer_save')));
+      await tester.pumpAndSettle();
+
+      expect(source.lastCreate?.code, 'C-77');
+      expect(source.lastCreate?.name, 'Nour Trading');
+      expect(source.keys, hasLength(1));
+      expect(source.keys.single, isNotEmpty);
+    });
+
+    testWidgets('approve sends the type and the locale', (tester) async {
+      final _FakeCustomers source = _FakeCustomers(
+        rows: <Map<String, Object?>>[customerBody(status: 'PENDING_APPROVAL')],
+      );
+      await _pumpCustomers(
+        tester,
+        source,
+        initialLocation: '/sales/customers/c-1',
+        permissions: const <String>['sales:read', 'sales:write'],
+      );
+
+      await tester.tap(find.byKey(const Key('customer_actions')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Approve'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('customer_approve_confirm')));
+      await tester.pumpAndSettle();
+
+      expect(source.lastApproveType, CustomerType.wholesale);
+      expect(source.lastApproveLocale, 'ar');
+      expect(source.keys, hasLength(1));
+    });
+
+    testWidgets('merge needs the survivor and its typed code', (tester) async {
+      final _FakeCustomers source = _FakeCustomers(
+        rows: <Map<String, Object?>>[
+          customerBody(id: 'c-1', code: 'C-1', name: 'ACME Trading'),
+          customerBody(id: 'c-2', code: 'C-2', name: 'Baraka Market'),
+        ],
+      );
+      await _pumpCustomers(
+        tester,
+        source,
+        initialLocation: '/sales/customers/c-1',
+        permissions: const <String>['sales:read', 'sales:write'],
+      );
+
+      await tester.tap(find.byKey(const Key('customer_actions')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Merge'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('customer_merge_search')), 'Baraka');
+      await tester.tap(find.text('Search'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Baraka Market'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('customer_merge_confirm')), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('customer_merge_code')), 'C-2');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('customer_merge_confirm')));
+      await tester.tap(find.byKey(const Key('customer_merge_confirm')));
+      await tester.pumpAndSettle();
+
+      expect(source.lastMergeInto, 'c-2');
     });
   });
 }

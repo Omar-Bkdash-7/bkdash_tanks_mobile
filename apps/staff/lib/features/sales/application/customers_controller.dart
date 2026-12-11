@@ -21,15 +21,6 @@ final class CustomersQuery {
   CustomersQuery withSearch(String value) =>
       CustomersQuery(search: value, status: status, type: type, includeMerged: includeMerged);
 
-  CustomersQuery withStatus(CustomerStatus? value) =>
-      CustomersQuery(search: search, status: value, type: type, includeMerged: includeMerged);
-
-  CustomersQuery withType(CustomerType? value) =>
-      CustomersQuery(search: search, status: status, type: value, includeMerged: includeMerged);
-
-  CustomersQuery withMerged(bool value) =>
-      CustomersQuery(search: search, status: status, type: type, includeMerged: value);
-
   @override
   bool operator ==(Object other) =>
       other is CustomersQuery &&
@@ -98,6 +89,7 @@ final class CustomersController extends Notifier<CustomersState> {
     _bootPending = true;
     Future<void>.microtask(() async {
       _bootPending = false;
+      if (!ref.mounted) return;
       await refresh();
     });
     return const CustomersState(loading: true);
@@ -147,16 +139,16 @@ final class CustomersController extends Notifier<CustomersState> {
             includeMerged: effective.includeMerged,
             limit: pageSize,
           );
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = CustomersState(items: page.customers, total: page.total, query: effective);
     } on ForbiddenFailure {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = CustomersState(query: effective, forbidden: true);
     } on AppFailure catch (failure) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = CustomersState(query: effective, failure: failure);
     } on Object catch (error, stackTrace) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       _logFailure('read the customers list', error, stackTrace);
       state = CustomersState(
         query: effective,
@@ -185,14 +177,14 @@ final class CustomersController extends Notifier<CustomersState> {
             limit: pageSize,
             offset: state.items.length,
           );
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = CustomersState(
         items: <Customer>[...state.items, ...page.customers],
         total: page.total,
         query: query,
       );
     } on AppFailure catch (failure) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = CustomersState(
         items: state.items,
         total: state.total,
@@ -200,7 +192,7 @@ final class CustomersController extends Notifier<CustomersState> {
         moreFailure: failure,
       );
     } on Object catch (error, stackTrace) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       _logFailure('read the next page of customers', error, stackTrace);
       state = CustomersState(
         items: state.items,
@@ -239,15 +231,7 @@ final class CustomersController extends Notifier<CustomersState> {
     );
   }
 
-  /// The selected status, from the chip ids the list reports.
-  void setStatus(CustomerStatus? status) => refresh(query: state.query.withStatus(status));
-
-  /// The selected type, from the chip ids the list reports.
-  void setType(CustomerType? type) => refresh(query: state.query.withType(type));
-
-  void setIncludeMerged(bool includeMerged) =>
-      refresh(query: state.query.withMerged(includeMerged));
-
+  /// The search field, trimmed before it reaches the contract.
   void search(String text) => refresh(query: state.query.withSearch(text.trim()));
 }
 
