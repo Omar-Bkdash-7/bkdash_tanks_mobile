@@ -228,10 +228,14 @@ void main() {
     return jsonResponse(<String, Object?>{'code': 'not_found'}, statusCode: 404);
   }
 
+  // The fetch stamp is drawn from the clock; pinning it keeps the minute from
+  // drifting between the update job and the comparison job.
+  final fixedClock = FixedClock(DateTime.utc(2026, 1, 1, 9));
   _golden(
     'catalogue_ar_rtl',
     storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),
     session: signedInSession(),
+    clock: fixedClock,
     route: AppRoutes.catalogue,
     responder: catalogueResponder,
   );
@@ -239,6 +243,7 @@ void main() {
     'catalogue_en_ltr',
     storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
     session: signedInSession(),
+    clock: fixedClock,
     route: AppRoutes.catalogue,
     responder: catalogueResponder,
   );
