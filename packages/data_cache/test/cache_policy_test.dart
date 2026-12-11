@@ -14,9 +14,9 @@ void main() {
       expect(a.toString(), 'ReferenceKind(items)');
     });
 
-    test('the catalog keeps its own TTL and the rest follow the policy', () {
+    test('the catalog follows the policy default like every other kind', () {
       const policy = CachePolicy();
-      expect(policy.timeToLiveFor(ReferenceKind.catalog), const Duration(minutes: 30));
+      expect(policy.timeToLiveFor(ReferenceKind.catalog), const Duration(minutes: 10));
       expect(policy.timeToLiveFor(ReferenceKind.items), const Duration(minutes: 10));
     });
 
@@ -72,19 +72,12 @@ void main() {
     });
 
     test('the kind override wins over the policy default', () {
-      // The catalog is 30 minutes plus the policy's 5-minute window.
-      expect(
-        policy.freshnessOf(ReferenceKind.catalog, const Duration(minutes: 29)),
-        CacheFreshness.fresh,
-      );
-      expect(
-        policy.freshnessOf(ReferenceKind.catalog, const Duration(minutes: 34)),
-        CacheFreshness.stale,
-      );
-      expect(
-        policy.freshnessOf(ReferenceKind.catalog, const Duration(minutes: 35)),
-        CacheFreshness.expired,
-      );
+      // A kind may need a longer life than the ten-minute default; the
+      // policy's five-minute stale window still applies on top.
+      const slow = ReferenceKind('slow', timeToLive: Duration(minutes: 30));
+      expect(policy.freshnessOf(slow, const Duration(minutes: 29)), CacheFreshness.fresh);
+      expect(policy.freshnessOf(slow, const Duration(minutes: 34)), CacheFreshness.stale);
+      expect(policy.freshnessOf(slow, const Duration(minutes: 35)), CacheFreshness.expired);
     });
 
     test('a zero stale window makes the TTL the only boundary', () {

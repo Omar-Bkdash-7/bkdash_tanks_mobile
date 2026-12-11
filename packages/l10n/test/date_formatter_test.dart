@@ -46,6 +46,7 @@ void main() {
       final wallClock = zone.toFactory(DateTime.utc(2026, 11, 30, 21, 5, 9));
 
       expect(plain.dateTime(wallClock), '01/12/2026 00:05');
+      expect(plain.hourMinute(wallClock), '00:05');
       expect(plain.time(wallClock), '00:05:09');
     });
 
@@ -53,6 +54,7 @@ void main() {
       const isolated = DateFormatter();
 
       expect(isolated.businessDate(BusinessDate(2026, 1, 5)), '\u206605/01/2026\u2069');
+      expect(isolated.hourMinute(DateTime.utc(2026, 1, 5, 9, 7)), '\u206609:07\u2069');
     });
 
     group('relative time', () {

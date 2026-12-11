@@ -158,6 +158,9 @@ void main() {
     await tester.tap(find.text('Check again'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+    // Entering the shell mounts the catalogue tab, whose first request must
+    // complete before the test tears the tree down.
+    await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
   });

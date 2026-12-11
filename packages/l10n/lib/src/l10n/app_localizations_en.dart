@@ -450,6 +450,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogue_placeholder => 'Products and your prices will appear here.';
 
   @override
+  String get catalogue_searchHint => 'Search by name or SKU';
+
+  @override
+  String get catalogue_emptyTitle => 'No items yet';
+
+  @override
+  String get catalogue_emptyBody => 'Your price list has no items yet. Pull to refresh.';
+
+  @override
+  String get catalogue_noResultsTitle => 'No matches';
+
+  @override
+  String catalogue_noResultsBody(String query) {
+    return 'No item matches \"$query\".';
+  }
+
+  @override
+  String catalogue_available(String quantity) {
+    return 'Available: $quantity';
+  }
+
+  @override
+  String get catalogue_outOfStock => 'Out of stock';
+
+  @override
+  String get catalogue_availabilityUnknown => 'Availability unknown';
+
+  @override
+  String catalogue_fromPrice(String price) {
+    return 'From $price';
+  }
+
+  @override
+  String catalogue_updatedAt(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get catalogue_refreshFailed => 'Could not refresh. Showing saved prices.';
+
+  @override
+  String get catalogue_tierTitle => 'Quantity pricing';
+
+  @override
+  String catalogue_tierFrom(String quantity) {
+    return 'From $quantity';
+  }
+
+  @override
+  String get catalogue_quantity => 'Quantity';
+
+  @override
+  String get catalogue_quantityInvalid => 'Enter a quantity with up to 3 decimal places.';
+
+  @override
+  String get catalogue_decreaseQuantity => 'Decrease quantity';
+
+  @override
+  String get catalogue_increaseQuantity => 'Increase quantity';
+
+  @override
+  String get catalogue_estimate => 'Estimated total';
+
+  @override
+  String get catalogue_estimateNote =>
+      'The factory confirms the final price when the order is placed.';
+
+  @override
+  String get catalogue_addToCart => 'Add to cart';
+
+  @override
+  String get catalogue_addedToCart => 'Added to cart';
+
+  @override
+  String get catalogue_cartFull => 'The cart is full.';
+
+  @override
+  String get catalogue_unitPrice => 'Unit price';
+
+  @override
+  String get catalogue_itemUnavailable => 'This item is no longer in your price list.';
+
+  @override
+  String get catalogue_sku => 'SKU';
+
+  @override
+  String catalogue_priceList(String code) {
+    return 'Price list: $code';
+  }
+
+  @override
   String get orders_placeholder => 'Your orders will appear here.';
 
   @override

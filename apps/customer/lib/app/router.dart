@@ -17,6 +17,8 @@ import '../features/account_gate/presentation/preparing_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/otp_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
+import '../features/catalogue/domain/catalog_item.dart';
+import '../features/catalogue/presentation/catalogue_item_screen.dart';
 import '../features/catalogue/presentation/catalogue_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/orders/presentation/orders_screen.dart';
@@ -87,6 +89,17 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.catalogue,
                 builder: (context, state) => const CatalogueScreen(),
+                routes: <RouteBase>[
+                  // Inside the catalogue branch, so the bottom navigation stays
+                  // and a tab switch restores both the list and the detail.
+                  GoRoute(
+                    path: 'item/:sku',
+                    builder: (context, state) => CatalogueItemScreen(
+                      sku: state.pathParameters['sku'] ?? '',
+                      initial: state.extra is CatalogItem ? state.extra! as CatalogItem : null,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
