@@ -1,4 +1,5 @@
 import 'package:bkdash_auth/bkdash_auth.dart';
+import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:bkdash_staff/app/bootstrap.dart';
@@ -90,6 +91,7 @@ final class _FakeInvoices implements InvoicesSource {
   final List<String> keys = <String>[];
   InvoiceStatus? lastStatus;
   InvoicePaymentStatus? lastPayment;
+  String? lastCustomerId;
   String? lastOrderId;
   int calls = 0;
 
@@ -106,6 +108,7 @@ final class _FakeInvoices implements InvoicesSource {
     calls++;
     lastStatus = status;
     lastPayment = paymentStatus;
+    lastCustomerId = customerId;
     lastOrderId = orderId;
     return InvoicePage.fromJson(<String, Object?>{
       'invoices': rows.skip(offset).take(limit).toList(),
@@ -129,6 +132,7 @@ final class _FakeInvoices implements InvoicesSource {
   int? lastExpectedVersion;
   String? lastCancelReason;
   InvoiceStatus nextStatus = InvoiceStatus.confirming;
+  AppFailure? confirmFailure;
 
   @override
   Future<Invoice> confirm(
@@ -140,6 +144,8 @@ final class _FakeInvoices implements InvoicesSource {
     lastOverrideCredit = overrideCredit;
     lastExpectedVersion = expectedVersion;
     keys.add(idempotencyKey);
+    final AppFailure? failure = confirmFailure;
+    if (failure != null) throw failure;
     final Map<String, Object?> confirmed = <String, Object?>{
       ...rows.first,
       'status': nextStatus.wireName,
@@ -407,6 +413,29 @@ void main() {
 
       expect(source.lastOrderId, 'o-9');
     });
+
+    test('entering without a link clears the scope a previous visit left', () async {
+      final _FakeInvoices source = _FakeInvoices();
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[invoicesRepositoryProvider.overrideWithValue(source)],
+      );
+      addTearDown(container.dispose);
+      container.listen(invoicesControllerProvider, (_, _) {});
+      await Future<void>.delayed(Duration.zero);
+
+      container
+          .read(invoicesControllerProvider.notifier)
+          .applyScope(customerId: 'c-7', orderId: 'o-9');
+      await Future<void>.delayed(Duration.zero);
+      expect(source.lastCustomerId, 'c-7');
+      expect(source.lastOrderId, 'o-9');
+
+      container.read(invoicesControllerProvider.notifier).applyScope();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(source.lastCustomerId, isNull);
+      expect(source.lastOrderId, isNull);
+    });
   });
 
   group('InvoicesScreen', () {
@@ -419,7 +448,7 @@ void main() {
       await tester.tap(find.text('INV-1'));
       await tester.pumpAndSettle();
 
-      expect(find.text('SYP 72000'), findsWidgets);
+      expect(find.textContaining('72,000.00'), findsWidgets);
       expect(find.text('Draft'), findsWidgets);
     });
   });
@@ -519,7 +548,7 @@ void main() {
           (submission) => invoicePendingRetry(ref, submission),
     );
 
-    test('the status check resolves once the saga left CONFIRMING', () async {
+    test('the status check waits for a terminal state', () async {
       final _FakeInvoices source = _FakeInvoices(
         rows: <Map<String, Object?>>[invoiceBody(status: 'CONFIRMING')],
       );
@@ -536,14 +565,26 @@ void main() {
 
       expect(await container.read(statusCheck)(submission), isFalse);
 
+      // A posting that never reached the server stays a draft; the tray must
+      // keep its retry instead of claiming the confirm was verified.
+      source.rows[0] = <String, Object?>{...source.rows.first, 'status': 'DRAFT'};
+      expect(await container.read(statusCheck)(submission), isFalse);
+
       source.rows[0] = <String, Object?>{...source.rows.first, 'status': 'CONFIRMED'};
+      expect(await container.read(statusCheck)(submission), isTrue);
+
+      source.rows[0] = <String, Object?>{...source.rows.first, 'status': 'REJECTED'};
       expect(await container.read(statusCheck)(submission), isTrue);
     });
 
     test('the retry replays the confirm with the stored key', () async {
       final _FakeInvoices source = _FakeInvoices();
+      final _MemoryPendingStore store = _MemoryPendingStore();
       final ProviderContainer container = ProviderContainer(
-        overrides: <Override>[invoicesRepositoryProvider.overrideWithValue(source)],
+        overrides: <Override>[
+          invoicesRepositoryProvider.overrideWithValue(source),
+          pendingSubmissionStoreProvider.overrideWithValue(store),
+        ],
       );
       addTearDown(container.dispose);
 
@@ -557,6 +598,50 @@ void main() {
       );
 
       expect(source.keys, <String>['key-9']);
+      expect(store.items, isEmpty, reason: 'the replay answered, so the tray record goes');
+    });
+
+    test('a timeout keeps the tray record for a later check', () async {
+      final _FakeInvoices source = _FakeInvoices()..confirmFailure = const TimeoutFailure();
+      final _MemoryPendingStore store = _MemoryPendingStore();
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          invoicesRepositoryProvider.overrideWithValue(source),
+          pendingSubmissionStoreProvider.overrideWithValue(store),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await expectLater(
+        container
+            .read(invoiceTransitionsProvider)
+            .confirm('inv-1', title: 'Invoice INV-1', idempotencyKey: 'key-2'),
+        throwsA(isA<TimeoutFailure>()),
+      );
+
+      expect(store.items, hasLength(1));
+    });
+
+    test('a definitive refusal drops the tray record', () async {
+      final _FakeInvoices source = _FakeInvoices()
+        ..confirmFailure = const ValidationFailure(<String, List<String>>{});
+      final _MemoryPendingStore store = _MemoryPendingStore();
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          invoicesRepositoryProvider.overrideWithValue(source),
+          pendingSubmissionStoreProvider.overrideWithValue(store),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await expectLater(
+        container
+            .read(invoiceTransitionsProvider)
+            .confirm('inv-1', title: 'Invoice INV-1', idempotencyKey: 'key-2'),
+        throwsA(isA<ValidationFailure>()),
+      );
+
+      expect(store.items, isEmpty, reason: 'the server refused, nothing can still be in flight');
     });
 
     test('a record of another document is left alone', () async {

@@ -329,7 +329,9 @@ void main() {
       final _FakeStatement source = _FakeStatement();
       await _pump(tester, source);
 
-      await tester.tap(find.byKey(const Key('statement_entry_e-2')));
+      final Finder payment = find.byKey(const Key('statement_entry_e-2'));
+      await tester.ensureVisible(payment);
+      await tester.tap(payment);
       await tester.pumpAndSettle();
 
       expect(find.textContaining('invoice '), findsNothing);

@@ -52,3 +52,20 @@ BusinessDate currentBusinessDate(DateTime now) => BusinessDate(now.year, now.mon
 
 /// The clock's current day, in the device zone the user is reading.
 BusinessDate todayFor(Clock clock) => currentBusinessDate(clock.now());
+
+/// The deployment's currencies for a picker, base first and never empty.
+///
+/// The bootstrap guarantees [salesConfigProvider] before the shell renders; the
+/// fallback only covers a screen test that pumps before the config resolves.
+/// The secondary currency is added when the server's list omits it, so a form
+/// can always offer the pair its MoneyScale can format.
+List<String> salesCurrencies(WidgetRef ref) {
+  final SalesConfig? config = ref.watch(salesConfigProvider);
+  if (config == null) return const <String>['SYP', 'USD'];
+  if (config.currencies.isNotEmpty) return config.currencies;
+  return <String>[
+    config.baseCurrency,
+    if (config.secondaryCurrency.isNotEmpty && config.secondaryCurrency != config.baseCurrency)
+      config.secondaryCurrency,
+  ];
+}

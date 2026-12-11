@@ -75,6 +75,7 @@ final class _FakeOrders implements OrdersSource {
   String? lastCancelReason;
   OrderStatus? lastStatus;
   OrderSource? lastSource;
+  String? lastCustomerId;
   int calls = 0;
 
   @override
@@ -89,6 +90,7 @@ final class _FakeOrders implements OrdersSource {
     calls++;
     lastStatus = status;
     lastSource = source;
+    lastCustomerId = customerId;
     return OrderPage.fromJson(<String, Object?>{
       'orders': rows.skip(offset).take(limit).toList(),
       'total': rows.length,
@@ -240,6 +242,22 @@ void main() {
 
       expect(source.lastStatus, OrderStatus.requested);
       expect(source.lastSource, OrderSource.customerApp);
+    });
+
+    test('entering without a customer clears the scope a previous visit left', () async {
+      final _FakeOrders source = _FakeOrders();
+      final ProviderContainer container = _container(source);
+      container.listen(ordersControllerProvider, (_, _) {});
+      await Future<void>.delayed(Duration.zero);
+
+      container.read(ordersControllerProvider.notifier).applyCustomer('c-7');
+      await Future<void>.delayed(Duration.zero);
+      expect(source.lastCustomerId, 'c-7');
+
+      container.read(ordersControllerProvider.notifier).applyCustomer(null);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(source.lastCustomerId, isNull);
     });
   });
 

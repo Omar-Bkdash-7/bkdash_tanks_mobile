@@ -10,6 +10,7 @@ import '../../../app/routes.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../application/invoices_controller.dart';
 import '../domain/invoice.dart';
+import 'amount_text.dart';
 import 'invoice_labels.dart';
 
 /// The invoices list of design/03 (S2.5): search, the status and payment chips,
@@ -132,13 +133,13 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
   };
 }
 
-final class _InvoiceRow extends StatelessWidget {
+final class _InvoiceRow extends ConsumerWidget {
   const _InvoiceRow({required this.invoice});
 
   final Invoice invoice;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: BkdSpacing.xs),
@@ -148,7 +149,7 @@ final class _InvoiceRow extends StatelessWidget {
           title: invoice.invoiceNo,
           subtitle:
               '${invoice.customerName} · ${invoice.invoiceDate.iso8601}'
-              ' · ${invoice.currency} ${invoice.total}',
+              ' · ${formatAmountWithCurrency(ref, invoice.total, invoice.currency)}',
           trailing: BkdStatusChip(
             label: invoiceStatusLabel(l10n, invoice.status),
             tone: invoiceStatusTone(invoice.status),

@@ -182,7 +182,7 @@ final class _RangeChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     Widget chip(String label, bool selected, VoidCallback onTap, {Key? key}) => Padding(
-      padding: const EdgeInsets.only(right: BkdSpacing.xxs, bottom: BkdSpacing.xxs),
+      padding: const EdgeInsetsDirectional.only(end: BkdSpacing.xxs, bottom: BkdSpacing.xxs),
       child: FilterChip(
         key: key,
         label: Text(label),

@@ -1,4 +1,5 @@
 import 'package:bkdash_auth/bkdash_auth.dart';
+import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:bkdash_money/bkdash_money.dart';
@@ -59,6 +60,9 @@ final class _FakePriceLists implements PriceListsSource {
 
   PriceListItemInput? lastTier;
   String? lastRemove;
+  String? lastCreateCode;
+  String? lastUpdateName;
+  AppFailure? failNext;
   int calls = 0;
 
   PriceListDetail _detail() =>
@@ -90,7 +94,11 @@ final class _FakePriceLists implements PriceListsSource {
     bool isDefault = false,
     bool isActive = true,
     required String idempotencyKey,
-  }) async => _detail();
+  }) async {
+    lastCreateCode = code;
+    if (failNext != null) throw failNext!;
+    return _detail();
+  }
 
   @override
   Future<PriceListDetail> update(
@@ -100,7 +108,11 @@ final class _FakePriceLists implements PriceListsSource {
     bool? isDefault,
     bool? isActive,
     required String idempotencyKey,
-  }) async => _detail();
+  }) async {
+    lastUpdateName = name;
+    if (failNext != null) throw failNext!;
+    return _detail();
+  }
 
   @override
   Future<PriceListDetail> upsertItems(
@@ -281,6 +293,67 @@ void main() {
       expect(source.lastTier?.currency, 'SYP');
       expect(source.lastTier?.minQty.toApiString(), '10');
       expect(source.lastTier?.unitPrice.toApiString(), '900.250000');
+    });
+
+    testWidgets('a new price list is created from the sheet', (tester) async {
+      final _FakePriceLists source = _FakePriceLists();
+      await _pump(tester, source, permissions: const <String>['sales:read', 'sales:write']);
+
+      await tester.tap(find.byKey(const Key('price_list_new')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('price_list_code')), 'RETAIL');
+      await tester.enterText(find.byKey(const Key('price_list_name')), 'Retail');
+      await tester.tap(find.byKey(const Key('price_list_save')));
+      await tester.pumpAndSettle();
+
+      expect(source.lastCreateCode, 'RETAIL');
+    });
+
+    testWidgets('the sheet refuses an empty code and name', (tester) async {
+      final _FakePriceLists source = _FakePriceLists();
+      await _pump(tester, source, permissions: const <String>['sales:read', 'sales:write']);
+
+      await tester.tap(find.byKey(const Key('price_list_new')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('price_list_save')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Required'), findsWidgets);
+      expect(source.lastCreateCode, isNull);
+    });
+
+    testWidgets('the edit sheet renames the list', (tester) async {
+      final _FakePriceLists source = _FakePriceLists();
+      await _pump(
+        tester,
+        source,
+        initialLocation: '/sales/price-lists/pl-1',
+        permissions: const <String>['sales:read', 'sales:write'],
+      );
+
+      await tester.tap(find.byKey(const Key('price_list_edit')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('price_list_name')), 'Retail 2026');
+      await tester.tap(find.byKey(const Key('price_list_save')));
+      await tester.pumpAndSettle();
+
+      expect(source.lastUpdateName, 'Retail 2026');
+    });
+
+    testWidgets('a failed save keeps the sheet open and says so', (tester) async {
+      final _FakePriceLists source = _FakePriceLists()
+        ..failNext = const ServerFailure(message: 'boom');
+      await _pump(tester, source, permissions: const <String>['sales:read', 'sales:write']);
+
+      await tester.tap(find.byKey(const Key('price_list_new')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('price_list_code')), 'RETAIL');
+      await tester.enterText(find.byKey(const Key('price_list_name')), 'Retail');
+      await tester.tap(find.byKey(const Key('price_list_save')));
+      await tester.pumpAndSettle();
+
+      expect(source.lastCreateCode, 'RETAIL');
+      expect(find.byKey(const Key('price_list_save')), findsOneWidget);
     });
   });
 }

@@ -1,4 +1,3 @@
-import 'package:bkdash_api_client/bkdash_api_client.dart' show SystemConfig;
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
@@ -9,12 +8,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/bootstrap.dart';
 import '../../../app/routes.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../application/customers_controller.dart';
 import '../application/orders_controller.dart';
 import '../application/price_lists_controller.dart';
+import '../application/sales_config.dart';
 import '../domain/catalogue_item.dart';
 import '../domain/customer.dart';
 import '../domain/sales_order.dart';
@@ -70,7 +69,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
     final theme = Theme.of(context);
     final Permissions? permissions = ref.watch(permissionsProvider);
     final bool canWrite = permissions?.can(Permission.salesWrite) ?? false;
-    final List<String> currencies = _currencies(ref);
+    final List<String> currencies = salesCurrencies(ref);
     final String currency = _currency ?? currencies.first;
 
     return Scaffold(
@@ -237,15 +236,6 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
         ),
       ),
     );
-  }
-
-  List<String> _currencies(WidgetRef ref) {
-    final SystemConfig? config = switch (ref.watch(systemConfigProvider)) {
-      AsyncData<SystemConfig>(:final value) => value,
-      _ => null,
-    };
-    final List<String> currencies = config?.currencies ?? const <String>['SYP', 'USD'];
-    return currencies.isEmpty ? const <String>['SYP'] : currencies;
   }
 
   Future<void> _findCustomers() async {

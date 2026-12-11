@@ -52,22 +52,6 @@ final class InvoicesQuery {
     orderId: orderId,
   );
 
-  InvoicesQuery withStatus(InvoiceStatus? value) => InvoicesQuery(
-    search: search,
-    status: value,
-    paymentStatus: paymentStatus,
-    customerId: customerId,
-    orderId: orderId,
-  );
-
-  InvoicesQuery withPaymentStatus(InvoicePaymentStatus? value) => InvoicesQuery(
-    search: search,
-    status: status,
-    paymentStatus: value,
-    customerId: customerId,
-    orderId: orderId,
-  );
-
   @override
   bool operator ==(Object other) =>
       other is InvoicesQuery &&
@@ -125,20 +109,25 @@ final class InvoicesController extends Notifier<InvoicesState> {
     _bootPending = true;
     Future<void>.microtask(() async {
       _bootPending = false;
+      if (!ref.mounted) return;
       await refresh();
     });
     return const InvoicesState(loading: true);
   }
 
-  /// Folds a deep link's customer or order into the first read.
+  /// Folds a deep link's customer or order into the lookups.
+  ///
+  /// The route is the source of truth for the scope: entering
+  /// `/sales/invoices` without parameters clears the customer or order a
+  /// previous visit left behind, so the list never hides invoices under a
+  /// filter the URL no longer shows.
   void applyScope({String? customerId, String? orderId}) {
-    if (customerId == null && orderId == null) return;
     final InvoicesQuery next = InvoicesQuery(
       search: state.query.search,
       status: state.query.status,
       paymentStatus: state.query.paymentStatus,
-      customerId: customerId ?? state.query.customerId,
-      orderId: orderId ?? state.query.orderId,
+      customerId: customerId,
+      orderId: orderId,
     );
     if (next == state.query) return;
     if (_bootPending) {
@@ -169,16 +158,16 @@ final class InvoicesController extends Notifier<InvoicesState> {
             orderId: effective.orderId,
             limit: pageSize,
           );
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = InvoicesState(items: page.invoices, total: page.total, query: effective);
     } on ForbiddenFailure {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = InvoicesState(query: effective, forbidden: true);
     } on AppFailure catch (failure) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = InvoicesState(query: effective, failure: failure);
     } on Object catch (error, stackTrace) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       ref
           .read(loggerProvider)
           .log(LogLevel.error, 'could not read the invoices', error: error, stackTrace: stackTrace);
@@ -206,14 +195,14 @@ final class InvoicesController extends Notifier<InvoicesState> {
             limit: pageSize,
             offset: state.items.length,
           );
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = InvoicesState(
         items: <Invoice>[...state.items, ...page.invoices],
         total: page.total,
         query: query,
       );
     } on AppFailure catch (failure) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = InvoicesState(
         items: state.items,
         total: state.total,
@@ -221,7 +210,7 @@ final class InvoicesController extends Notifier<InvoicesState> {
         moreFailure: failure,
       );
     } on Object catch (error, stackTrace) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       ref
           .read(loggerProvider)
           .log(

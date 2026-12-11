@@ -364,8 +364,7 @@ class _OpeningBalanceSheetState extends ConsumerState<_OpeningBalanceSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final List<String> currencies =
-        ref.watch(salesConfigProvider)?.currencies ?? const <String>['SYP', 'USD'];
+    final List<String> currencies = salesCurrencies(ref);
     final String currency = _currency ?? currencies.first;
     final BusinessDate date = _date ?? todayFor(ref.read(clockProvider));
 
