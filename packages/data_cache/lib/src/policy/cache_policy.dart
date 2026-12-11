@@ -44,8 +44,10 @@ final class ReferenceKind {
   static const customers = ReferenceKind('customers', containsPersonalData: true);
 
   /// The public catalog is what a customer may browse offline; the server sends
-  /// prices as decimal strings.
-  static const catalog = ReferenceKind('catalog', timeToLive: Duration(minutes: 30));
+  /// prices as decimal strings. It follows the policy's ten-minute default: a
+  /// price list can change during a working day, and C2.3 shows the fetch stamp
+  /// whenever a stale page is on screen.
+  static const catalog = ReferenceKind('catalog');
 
   @override
   bool operator ==(Object other) => other is ReferenceKind && other.name == name;

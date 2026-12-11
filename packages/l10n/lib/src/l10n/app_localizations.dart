@@ -867,6 +867,162 @@ abstract class AppLocalizations {
   /// **'ستظهر المنتجات وأسعارك هنا.'**
   String get catalogue_placeholder;
 
+  /// Search field hint on the catalogue list.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو رمز الصنف'**
+  String get catalogue_searchHint;
+
+  /// Title when the customer's price list has no rows.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أصناف بعد'**
+  String get catalogue_emptyTitle;
+
+  /// Body under the empty catalogue list.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة أسعارك فارغة حالياً. اسحب للتحديث.'**
+  String get catalogue_emptyBody;
+
+  /// Title when a catalogue search matches nothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نتائج'**
+  String get catalogue_noResultsTitle;
+
+  /// Body when a catalogue search matches nothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد صنف يطابق «{query}».'**
+  String catalogue_noResultsBody(String query);
+
+  /// Availability badge with the quantity on hand.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح: {quantity}'**
+  String catalogue_available(String quantity);
+
+  /// Availability badge when nothing is available.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متوفر'**
+  String get catalogue_outOfStock;
+
+  /// Availability badge when inventory does not know the item.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوفر غير معروف'**
+  String get catalogue_availabilityUnknown;
+
+  /// Tier hint under a catalogue row's price.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ من {price}'**
+  String catalogue_fromPrice(String price);
+
+  /// Stamp showing when the catalogue rows were fetched.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر تحديث {time}'**
+  String catalogue_updatedAt(String time);
+
+  /// One-line notice when a cached list could not revalidate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحديث. تُعرض الأسعار المحفوظة.'**
+  String get catalogue_refreshFailed;
+
+  /// Heading of the item detail's tier table.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسعار الكمية'**
+  String get catalogue_tierTitle;
+
+  /// One tier row: the minimum quantity of the break.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {quantity}'**
+  String catalogue_tierFrom(String quantity);
+
+  /// Label of the quantity field on item detail.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get catalogue_quantity;
+
+  /// Validation error for a quantity with more than three decimals.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كمية بحد أقصى 3 منازل عشرية.'**
+  String get catalogue_quantityInvalid;
+
+  /// Tooltip of the item detail's minus button.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص الكمية'**
+  String get catalogue_decreaseQuantity;
+
+  /// Tooltip of the item detail's plus button.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة الكمية'**
+  String get catalogue_increaseQuantity;
+
+  /// Label of the item detail's estimated line total.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي التقديري'**
+  String get catalogue_estimate;
+
+  /// Disclaimer under the estimated line total.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُثبّت المعمل السعر النهائي عند تنفيذ الطلب.'**
+  String get catalogue_estimateNote;
+
+  /// Primary action on item detail.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف إلى السلة'**
+  String get catalogue_addToCart;
+
+  /// Confirmation after adding an item.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف إلى السلة'**
+  String get catalogue_addedToCart;
+
+  /// Refusal when the cart already holds its 100-line cap.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة ممتلئة.'**
+  String get catalogue_cartFull;
+
+  /// Label of the current unit price on item detail.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الوحدة'**
+  String get catalogue_unitPrice;
+
+  /// Shown when a detail deep link names an item the list cannot find.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الصنف لم يعد في قائمة أسعارك.'**
+  String get catalogue_itemUnavailable;
+
+  /// Label of the item's stock-keeping code.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الصنف'**
+  String get catalogue_sku;
+
+  /// Caption naming the price list the catalogue rows came from.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة الأسعار: {code}'**
+  String catalogue_priceList(String code);
+
   /// Placeholder body on the orders tab until C2.
   ///
   /// In ar, this message translates to:

@@ -600,6 +600,140 @@
   "@catalogue_placeholder": {
     "description": "Placeholder body on the catalogue tab until C1."
   },
+  "catalogue_searchHint": "ابحث بالاسم أو رمز الصنف",
+  "@catalogue_searchHint": {
+    "description": "Search field hint on the catalogue list."
+  },
+  "catalogue_emptyTitle": "لا توجد أصناف بعد",
+  "@catalogue_emptyTitle": {
+    "description": "Title when the customer's price list has no rows."
+  },
+  "catalogue_emptyBody": "قائمة أسعارك فارغة حالياً. اسحب للتحديث.",
+  "@catalogue_emptyBody": {
+    "description": "Body under the empty catalogue list."
+  },
+  "catalogue_noResultsTitle": "لا نتائج",
+  "@catalogue_noResultsTitle": {
+    "description": "Title when a catalogue search matches nothing."
+  },
+  "catalogue_noResultsBody": "لا يوجد صنف يطابق «{query}».",
+  "@catalogue_noResultsBody": {
+    "description": "Body when a catalogue search matches nothing.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogue_available": "المتاح: {quantity}",
+  "@catalogue_available": {
+    "description": "Availability badge with the quantity on hand.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogue_outOfStock": "غير متوفر",
+  "@catalogue_outOfStock": {
+    "description": "Availability badge when nothing is available."
+  },
+  "catalogue_availabilityUnknown": "التوفر غير معروف",
+  "@catalogue_availabilityUnknown": {
+    "description": "Availability badge when inventory does not know the item."
+  },
+  "catalogue_fromPrice": "يبدأ من {price}",
+  "@catalogue_fromPrice": {
+    "description": "Tier hint under a catalogue row's price.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogue_updatedAt": "آخر تحديث {time}",
+  "@catalogue_updatedAt": {
+    "description": "Stamp showing when the catalogue rows were fetched.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogue_refreshFailed": "تعذّر التحديث. تُعرض الأسعار المحفوظة.",
+  "@catalogue_refreshFailed": {
+    "description": "One-line notice when a cached list could not revalidate."
+  },
+  "catalogue_tierTitle": "أسعار الكمية",
+  "@catalogue_tierTitle": {
+    "description": "Heading of the item detail's tier table."
+  },
+  "catalogue_tierFrom": "من {quantity}",
+  "@catalogue_tierFrom": {
+    "description": "One tier row: the minimum quantity of the break.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogue_quantity": "الكمية",
+  "@catalogue_quantity": {
+    "description": "Label of the quantity field on item detail."
+  },
+  "catalogue_quantityInvalid": "أدخل كمية بحد أقصى 3 منازل عشرية.",
+  "@catalogue_quantityInvalid": {
+    "description": "Validation error for a quantity with more than three decimals."
+  },
+  "catalogue_decreaseQuantity": "إنقاص الكمية",
+  "@catalogue_decreaseQuantity": {
+    "description": "Tooltip of the item detail's minus button."
+  },
+  "catalogue_increaseQuantity": "زيادة الكمية",
+  "@catalogue_increaseQuantity": {
+    "description": "Tooltip of the item detail's plus button."
+  },
+  "catalogue_estimate": "الإجمالي التقديري",
+  "@catalogue_estimate": {
+    "description": "Label of the item detail's estimated line total."
+  },
+  "catalogue_estimateNote": "يُثبّت المعمل السعر النهائي عند تنفيذ الطلب.",
+  "@catalogue_estimateNote": {
+    "description": "Disclaimer under the estimated line total."
+  },
+  "catalogue_addToCart": "أضف إلى السلة",
+  "@catalogue_addToCart": {
+    "description": "Primary action on item detail."
+  },
+  "catalogue_addedToCart": "أُضيف إلى السلة",
+  "@catalogue_addedToCart": {
+    "description": "Confirmation after adding an item."
+  },
+  "catalogue_cartFull": "السلة ممتلئة.",
+  "@catalogue_cartFull": {
+    "description": "Refusal when the cart already holds its 100-line cap."
+  },
+  "catalogue_unitPrice": "سعر الوحدة",
+  "@catalogue_unitPrice": {
+    "description": "Label of the current unit price on item detail."
+  },
+  "catalogue_itemUnavailable": "هذا الصنف لم يعد في قائمة أسعارك.",
+  "@catalogue_itemUnavailable": {
+    "description": "Shown when a detail deep link names an item the list cannot find."
+  },
+  "catalogue_sku": "رمز الصنف",
+  "@catalogue_sku": {
+    "description": "Label of the item's stock-keeping code."
+  },
+  "catalogue_priceList": "قائمة الأسعار: {code}",
+  "@catalogue_priceList": {
+    "description": "Caption naming the price list the catalogue rows came from.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "orders_placeholder": "ستظهر طلباتك هنا.",
   "@orders_placeholder": {
     "description": "Placeholder body on the orders tab until C2."

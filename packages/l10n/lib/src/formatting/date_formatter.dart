@@ -36,6 +36,15 @@ final class DateFormatter {
     return _wrap(text);
   }
 
+  /// `hh:mm` — for a stamp that says when data was fetched, where the date is
+  /// either today or carried by a separate caption.
+  String hourMinute(DateTime factoryWallClock) {
+    final text =
+        '${_two(factoryWallClock.hour)}$timeSeparator'
+        '${_two(factoryWallClock.minute)}';
+    return _wrap(text);
+  }
+
   /// `hh:mm:ss` — for logs and audit rows, where the date is already known.
   String time(DateTime factoryWallClock) {
     final text =

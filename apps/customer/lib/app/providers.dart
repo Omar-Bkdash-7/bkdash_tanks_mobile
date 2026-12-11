@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_data_cache/bkdash_data_cache.dart';
 import 'package:bkdash_observability/bkdash_observability.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'dev_server.dart';
@@ -30,6 +33,20 @@ final effectiveAppConfigProvider = Provider<AppConfig>((ref) {
 
 /// The only way the app reads the current time (P1.4).
 final clockProvider = Provider<Clock>((ref) => const SystemClock());
+
+/// The one on-device cache database, shared by every reference-data feature.
+///
+/// One file per environment, under the application-support directory, so a
+/// staging build never reads a production cache. The schema and its migrations
+/// belong to `bkdash_data_cache`; the app only chooses the file.
+final cacheDatabaseProvider = FutureProvider<BkdCacheDatabase>((ref) async {
+  final config = ref.watch(appConfigProvider);
+  final directory = await getApplicationSupportDirectory();
+  final file = File('${directory.path}/bkdash-cache-${config.environment.name}.sqlite');
+  final database = openBkdCacheFile(file);
+  ref.onDispose(database.close);
+  return database;
+});
 
 /// The app's log sink. The console sink is silent outside a debug build; the
 /// crash-reporter sink joins it when the app composes P2.7's fan-out.

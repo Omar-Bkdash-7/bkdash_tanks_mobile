@@ -524,6 +524,140 @@
   "@catalogue_placeholder": {
     "description": "Placeholder body on the catalogue tab until C1."
   },
+  "catalogue_searchHint": "Search by name or SKU",
+  "@catalogue_searchHint": {
+    "description": "Search field hint on the catalogue list."
+  },
+  "catalogue_emptyTitle": "No items yet",
+  "@catalogue_emptyTitle": {
+    "description": "Title when the customer's price list has no rows."
+  },
+  "catalogue_emptyBody": "Your price list has no items yet. Pull to refresh.",
+  "@catalogue_emptyBody": {
+    "description": "Body under the empty catalogue list."
+  },
+  "catalogue_noResultsTitle": "No matches",
+  "@catalogue_noResultsTitle": {
+    "description": "Title when a catalogue search matches nothing."
+  },
+  "catalogue_noResultsBody": "No item matches \"{query}\".",
+  "@catalogue_noResultsBody": {
+    "description": "Body when a catalogue search matches nothing.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogue_available": "Available: {quantity}",
+  "@catalogue_available": {
+    "description": "Availability badge with the quantity on hand.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogue_outOfStock": "Out of stock",
+  "@catalogue_outOfStock": {
+    "description": "Availability badge when nothing is available."
+  },
+  "catalogue_availabilityUnknown": "Availability unknown",
+  "@catalogue_availabilityUnknown": {
+    "description": "Availability badge when inventory does not know the item."
+  },
+  "catalogue_fromPrice": "From {price}",
+  "@catalogue_fromPrice": {
+    "description": "Tier hint under a catalogue row's price.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogue_updatedAt": "Updated {time}",
+  "@catalogue_updatedAt": {
+    "description": "Stamp showing when the catalogue rows were fetched.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogue_refreshFailed": "Could not refresh. Showing saved prices.",
+  "@catalogue_refreshFailed": {
+    "description": "One-line notice when a cached list could not revalidate."
+  },
+  "catalogue_tierTitle": "Quantity pricing",
+  "@catalogue_tierTitle": {
+    "description": "Heading of the item detail's tier table."
+  },
+  "catalogue_tierFrom": "From {quantity}",
+  "@catalogue_tierFrom": {
+    "description": "One tier row: the minimum quantity of the break.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogue_quantity": "Quantity",
+  "@catalogue_quantity": {
+    "description": "Label of the quantity field on item detail."
+  },
+  "catalogue_quantityInvalid": "Enter a quantity with up to 3 decimal places.",
+  "@catalogue_quantityInvalid": {
+    "description": "Validation error for a quantity with more than three decimals."
+  },
+  "catalogue_decreaseQuantity": "Decrease quantity",
+  "@catalogue_decreaseQuantity": {
+    "description": "Tooltip of the item detail's minus button."
+  },
+  "catalogue_increaseQuantity": "Increase quantity",
+  "@catalogue_increaseQuantity": {
+    "description": "Tooltip of the item detail's plus button."
+  },
+  "catalogue_estimate": "Estimated total",
+  "@catalogue_estimate": {
+    "description": "Label of the item detail's estimated line total."
+  },
+  "catalogue_estimateNote": "The factory confirms the final price when the order is placed.",
+  "@catalogue_estimateNote": {
+    "description": "Disclaimer under the estimated line total."
+  },
+  "catalogue_addToCart": "Add to cart",
+  "@catalogue_addToCart": {
+    "description": "Primary action on item detail."
+  },
+  "catalogue_addedToCart": "Added to cart",
+  "@catalogue_addedToCart": {
+    "description": "Confirmation after adding an item."
+  },
+  "catalogue_cartFull": "The cart is full.",
+  "@catalogue_cartFull": {
+    "description": "Refusal when the cart already holds its 100-line cap."
+  },
+  "catalogue_unitPrice": "Unit price",
+  "@catalogue_unitPrice": {
+    "description": "Label of the current unit price on item detail."
+  },
+  "catalogue_itemUnavailable": "This item is no longer in your price list.",
+  "@catalogue_itemUnavailable": {
+    "description": "Shown when a detail deep link names an item the list cannot find."
+  },
+  "catalogue_sku": "SKU",
+  "@catalogue_sku": {
+    "description": "Label of the item's stock-keeping code."
+  },
+  "catalogue_priceList": "Price list: {code}",
+  "@catalogue_priceList": {
+    "description": "Caption naming the price list the catalogue rows came from.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "orders_placeholder": "Your orders will appear here.",
   "@orders_placeholder": {
     "description": "Placeholder body on the orders tab until C2."

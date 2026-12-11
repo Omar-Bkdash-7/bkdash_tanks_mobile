@@ -4,16 +4,21 @@ import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_customer/app/app.dart';
+import 'package:bkdash_customer/app/routes.dart';
 import 'package:bkdash_customer/features/account/application/account_providers.dart';
 import 'package:bkdash_customer/features/auth/domain/otp_cooldown.dart';
+import 'package:bkdash_customer/features/catalogue/domain/catalog_item.dart';
 import 'package:bkdash_customer/features/preferences/domain/app_preferences.dart';
+import 'package:bkdash_money/bkdash_money.dart';
 import 'package:bkdash_testing/bkdash_testing.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/catalogue/catalogue_fixture.dart';
 import 'support/app_harness.dart';
 import 'support/fake_me_backend.dart';
 import 'support/memory_otp_cooldown_store.dart';
@@ -172,6 +177,76 @@ void main() {
     backend: FakeMeBackend(status: null),
     overrides: <Override>[accountPollDelaysProvider.overrideWithValue(const <Duration>[])],
   );
+
+  // C2.1: the price list with the three availability states and a tier hint.
+  Future<ResponseBody> catalogueResponder(RequestOptions request) async {
+    if (request.path == '/v1/me') return jsonResponse(meJson(status: 'ACTIVE'));
+    if (request.path == '/v1/me/catalog') {
+      return jsonResponse(
+        catalogPageJson(
+          catalogPage(
+            items: <CatalogItem>[
+              catalogItem(
+                id: 'item-1',
+                sku: 'CEM-50',
+                name: 'Cement 50 kg',
+                availability: CatalogAvailability(
+                  onHand: Quantity.parse('60'),
+                  reserved: Quantity.parse('10'),
+                  available: Quantity.parse('50'),
+                ),
+              ),
+              catalogItem(
+                id: 'item-2',
+                sku: 'STL-12',
+                name: 'Steel rebar 12 mm',
+                unitPrice: '2.50',
+              ),
+              catalogItem(
+                id: 'item-3',
+                sku: 'PNT-20',
+                name: 'Paint 20 L',
+                unitPrice: '240.00',
+                availability: CatalogAvailability(
+                  onHand: Quantity.parse('4'),
+                  reserved: Quantity.parse('4'),
+                  available: Quantity.parse('0'),
+                ),
+              ),
+              catalogItem(
+                id: 'item-4',
+                sku: 'GLV-L',
+                name: 'Work gloves, large',
+                unitPrice: '15.00',
+              ),
+            ],
+            total: 4,
+          ),
+        ),
+      );
+    }
+    return jsonResponse(<String, Object?>{'code': 'not_found'}, statusCode: 404);
+  }
+
+  // The fetch stamp is drawn from the clock; pinning it keeps the minute from
+  // drifting between the update job and the comparison job.
+  final fixedClock = FixedClock(DateTime.utc(2026, 1, 1, 9));
+  _golden(
+    'catalogue_ar_rtl',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),
+    session: signedInSession(),
+    clock: fixedClock,
+    route: AppRoutes.catalogue,
+    responder: catalogueResponder,
+  );
+  _golden(
+    'catalogue_en_ltr',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
+    session: signedInSession(),
+    clock: fixedClock,
+    route: AppRoutes.catalogue,
+    responder: catalogueResponder,
+  );
 }
 
 void _golden(
@@ -182,6 +257,7 @@ void _golden(
   MemoryOtpCooldownStore? cooldownStore,
   Session? session,
   FakeMeBackend? backend,
+  DioResponder? responder,
   SystemConfig? config,
   List<Override> overrides = const <Override>[],
   bool settle = true,
@@ -195,6 +271,7 @@ void _golden(
       tester,
       session: session,
       backend: backend,
+      responder: responder,
       config: config,
       storedPreferences: storedPreferences,
       appConfig: configFor('prod'),
