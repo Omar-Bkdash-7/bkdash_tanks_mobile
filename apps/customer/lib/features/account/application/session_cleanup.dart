@@ -1,5 +1,6 @@
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_data_cache/bkdash_data_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
@@ -8,20 +9,27 @@ import '../../auth/application/otp_service.dart';
 
 /// Wipes one customer's local data as the session ends.
 ///
-/// The cache and the cart are not in this build yet (C2/C3 own them); they
-/// register here when they exist instead of each screen remembering to purge
-/// them. Keeping the seam now means the sign-out path already runs on one
-/// ordered list, and its test proves the list is executed.
+/// Every store holding signed-in customer data belongs here instead of each
+/// screen remembering to purge it: the reference cache (catalog prices), the
+/// remembered address and the resend wait. Keeping the sign-out path on one
+/// ordered list means a new store has one obvious place to register, and the
+/// test proves the list is executed.
 typedef SessionDataPurger = Future<void> Function(String userId);
 
 /// The stores holding signed-in customer data.
 ///
-/// The two auth records that carry the address belong here too: design/04 says
-/// PII is purged on logout, and after the session ends the remembered address
-/// and the resend wait are the only places it still appears. The cooldown is
+/// The auth records that carry the address belong here too: design/04 says PII
+/// is purged on logout, and after the session ends the remembered address and
+/// the resend wait are the only places it still appears. The cooldown is
 /// cleared with the address so the next person starts from nothing.
 final sessionDataPurgersProvider = Provider<List<SessionDataPurger>>((ref) {
   return <SessionDataPurger>[
+    // C2.3: the catalogue cache is owner-scoped, so the id is all the purge
+    // needs; the catalogue provider may already be gone by the time this runs.
+    (userId) async {
+      final database = await ref.read(cacheDatabaseProvider.future);
+      await purgeCachedReferences(database, ownerId: userId);
+    },
     (_) => ref.read(lastEmailStoreProvider).clear(),
     (_) => ref.read(otpCooldownStoreProvider).write(null),
   ];

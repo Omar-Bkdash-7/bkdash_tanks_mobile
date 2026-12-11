@@ -453,6 +453,96 @@ class AppLocalizationsAr extends AppLocalizations {
   String get catalogue_placeholder => 'ستظهر المنتجات وأسعارك هنا.';
 
   @override
+  String get catalogue_searchHint => 'ابحث بالاسم أو رمز الصنف';
+
+  @override
+  String get catalogue_emptyTitle => 'لا توجد أصناف بعد';
+
+  @override
+  String get catalogue_emptyBody => 'قائمة أسعارك فارغة حالياً. اسحب للتحديث.';
+
+  @override
+  String get catalogue_noResultsTitle => 'لا نتائج';
+
+  @override
+  String catalogue_noResultsBody(String query) {
+    return 'لا يوجد صنف يطابق «$query».';
+  }
+
+  @override
+  String catalogue_available(String quantity) {
+    return 'المتاح: $quantity';
+  }
+
+  @override
+  String get catalogue_outOfStock => 'غير متوفر';
+
+  @override
+  String get catalogue_availabilityUnknown => 'التوفر غير معروف';
+
+  @override
+  String catalogue_fromPrice(String price) {
+    return 'يبدأ من $price';
+  }
+
+  @override
+  String catalogue_updatedAt(String time) {
+    return 'آخر تحديث $time';
+  }
+
+  @override
+  String get catalogue_refreshFailed => 'تعذّر التحديث. تُعرض الأسعار المحفوظة.';
+
+  @override
+  String get catalogue_tierTitle => 'أسعار الكمية';
+
+  @override
+  String catalogue_tierFrom(String quantity) {
+    return 'من $quantity';
+  }
+
+  @override
+  String get catalogue_quantity => 'الكمية';
+
+  @override
+  String get catalogue_quantityInvalid => 'أدخل كمية بحد أقصى 3 منازل عشرية.';
+
+  @override
+  String get catalogue_decreaseQuantity => 'إنقاص الكمية';
+
+  @override
+  String get catalogue_increaseQuantity => 'زيادة الكمية';
+
+  @override
+  String get catalogue_estimate => 'الإجمالي التقديري';
+
+  @override
+  String get catalogue_estimateNote => 'يُثبّت المعمل السعر النهائي عند تنفيذ الطلب.';
+
+  @override
+  String get catalogue_addToCart => 'أضف إلى السلة';
+
+  @override
+  String get catalogue_addedToCart => 'أُضيف إلى السلة';
+
+  @override
+  String get catalogue_cartFull => 'السلة ممتلئة.';
+
+  @override
+  String get catalogue_unitPrice => 'سعر الوحدة';
+
+  @override
+  String get catalogue_itemUnavailable => 'هذا الصنف لم يعد في قائمة أسعارك.';
+
+  @override
+  String get catalogue_sku => 'رمز الصنف';
+
+  @override
+  String catalogue_priceList(String code) {
+    return 'قائمة الأسعار: $code';
+  }
+
+  @override
   String get orders_placeholder => 'ستظهر طلباتك هنا.';
 
   @override

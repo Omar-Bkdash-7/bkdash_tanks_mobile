@@ -14,6 +14,7 @@ import 'package:bkdash_customer/features/auth/data/otp_cooldown_store.dart';
 import 'package:bkdash_customer/features/preferences/application/preferences_controller.dart';
 import 'package:bkdash_customer/features/preferences/data/preferences_store.dart';
 import 'package:bkdash_customer/features/preferences/domain/app_preferences.dart';
+import 'package:bkdash_data_cache/bkdash_data_cache.dart';
 import 'package:bkdash_testing/bkdash_testing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -153,6 +154,7 @@ Future<TestApp> pumpCustomer(
   bool failConfig = false,
   Future<SystemConfig> Function()? systemConfigLoader,
   FakeMeBackend? backend,
+  BkdCacheDatabase? cacheDatabase,
   AppPreferences? storedPreferences = const AppPreferences.chosen(language: AppLanguage.en),
   PreferencesStore? preferencesStore,
   DevServerStore? devServerStore,
@@ -185,6 +187,13 @@ Future<TestApp> pumpCustomer(
       overrides: <Override>[
         ...customerAppOverrides(appConfig ?? configFor('dev')),
         authStackProvider.overrideWithValue(module),
+        // Tests never read the real application-support directory. A seeded
+        // database can be supplied by a test that needs offline rows.
+        cacheDatabaseProvider.overrideWith((ref) async {
+          final database = cacheDatabase ?? openBkdCacheInMemory();
+          ref.onDispose(database.close);
+          return database;
+        }),
         systemConfigProvider.overrideWith((ref) async {
           if (systemConfigLoader != null) return systemConfigLoader();
           if (failConfig) throw const NetworkFailure(message: 'offline');

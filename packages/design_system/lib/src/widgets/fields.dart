@@ -186,7 +186,7 @@ class BkdNumericField extends StatelessWidget {
       onTap: onTap,
       keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
       textInputAction: TextInputAction.next,
-      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]'))],
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,،٫\-]'))],
       textAlign: TextAlign.end,
       style: BkdTypography.numeric(theme.textTheme.bodyLarge!),
       onChanged: onChanged,

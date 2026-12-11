@@ -25,6 +25,10 @@ abstract final class AppRoutes {
   static const accountError = '/account-error';
 
   static const catalogue = '/catalogue';
+
+  /// One catalogue row, opened from the list or by a deep link with its SKU.
+  static const catalogueItem = '$catalogue/item';
+
   static const orders = '/orders';
   static const statement = '/statement';
   static const account = '/account';
@@ -45,9 +49,19 @@ abstract final class AppRoutes {
   /// login or a gate transition.
   static const Set<String> signedInOnly = {catalogue, orders, statement, account, settings};
 
+  /// Whether [path] belongs to the signed-in area, including a catalogue item's
+  /// deeper link.
+  static bool isSignedInLocation(String path) =>
+      signedInOnly.contains(path) || path.startsWith('$catalogueItem/');
+
   /// Every route this app defines, used to tell an unknown deep link from a
   /// destination a redirect may compute.
   static const Set<String> known = {...startup, ...public, onboarding, ...gate, ...signedInOnly};
+
+  /// One item's location. The SKU is encoded once, so a code with a slash or a
+  /// space stays one path segment.
+  static String catalogueItemFor(String sku) =>
+      Uri(path: '$catalogueItem/${Uri.encodeComponent(sku)}').toString();
 
   /// A target a redirect may carry through Welcome or a gate, or null.
   ///
@@ -59,7 +73,7 @@ abstract final class AppRoutes {
 
     final Uri? uri = Uri.tryParse(raw);
     if (uri == null || uri.hasScheme || uri.hasAuthority) return null;
-    if (!signedInOnly.contains(uri.path)) return null;
+    if (!isSignedInLocation(uri.path)) return null;
     return uri.toString();
   }
 

@@ -49,16 +49,14 @@ String? redirectFor({
         return AppRoutes.withFrom(AppRoutes.welcome, intended);
       }
       if (AppRoutes.public.contains(location)) return null;
-      final String? target =
-          intended ?? (AppRoutes.signedInOnly.contains(location) ? location : null);
+      final String? target = intended ?? (AppRoutes.isSignedInLocation(location) ? location : null);
       return AppRoutes.withFrom(AppRoutes.welcome, target);
     case RouteStage.sessionLost:
       // The session ended under the user: the login form says why and already
       // knows the address. The auth routes stay reachable (a new account, a
       // different address), and Login itself is a no-op.
       if (AppRoutes.public.contains(location)) return null;
-      final String? target =
-          intended ?? (AppRoutes.signedInOnly.contains(location) ? location : null);
+      final String? target = intended ?? (AppRoutes.isSignedInLocation(location) ? location : null);
       return AppRoutes.withFrom(AppRoutes.login, target);
     case RouteStage.accountLoading:
       return _carry(AppRoutes.splash, location, intended, carried);
@@ -71,7 +69,7 @@ String? redirectFor({
     case RouteStage.blocked:
       return _carry(AppRoutes.blocked, location, intended, carried);
     case RouteStage.active:
-      if (AppRoutes.signedInOnly.contains(location)) return null;
+      if (AppRoutes.isSignedInLocation(location)) return null;
       // An unknown deep link keeps the router's error screen instead of being
       // silently replaced by the catalogue.
       if (!AppRoutes.known.contains(location)) return null;
