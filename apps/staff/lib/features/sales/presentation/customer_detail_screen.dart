@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
@@ -6,10 +9,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../../permissions/application/permissions_controller.dart';
 import '../application/customers_controller.dart';
 import '../domain/customer.dart';
 import 'amount_text.dart';
+import 'customer_actions.dart';
 import 'customer_labels.dart';
+
+/// The writes the detail page offers with `sales:write` (S2.2).
+enum _DetailAction { edit, approve, merge, openingBalance }
 
 /// One customer's snapshot (S2.1): identity, contact, credit and the three
 /// quick links of design/03.
@@ -25,6 +33,12 @@ class CustomerDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final AsyncValue<Customer> customer = ref.watch(customerProvider(customerId));
+    final Permissions? permissions = ref.watch(permissionsProvider);
+    final Customer? value = switch (customer) {
+      AsyncData<Customer>(:final value) => value,
+      _ => null,
+    };
+    final bool canWrite = permissions?.can(Permission.salesWrite) ?? false;
 
     return Scaffold(
       appBar: AppBar(
@@ -32,6 +46,35 @@ class CustomerDetailScreen extends ConsumerWidget {
           AsyncData<Customer>(:final value) => value.name,
           _ => l10n.customers_detailTitle,
         }),
+        actions: <Widget>[
+          if (value != null && canWrite)
+            PopupMenuButton<_DetailAction>(
+              key: const Key('customer_actions'),
+              icon: const Icon(Icons.more_vert),
+              onSelected: (action) => _run(context, ref, value, action),
+              itemBuilder: (context) => <PopupMenuEntry<_DetailAction>>[
+                PopupMenuItem<_DetailAction>(
+                  value: _DetailAction.edit,
+                  child: Text(l10n.customers_edit),
+                ),
+                if (value.status == CustomerStatus.pendingApproval)
+                  PopupMenuItem<_DetailAction>(
+                    value: _DetailAction.approve,
+                    child: Text(l10n.customers_approve),
+                  ),
+                if (value.status != CustomerStatus.merged)
+                  PopupMenuItem<_DetailAction>(
+                    value: _DetailAction.merge,
+                    child: Text(l10n.customers_merge),
+                  ),
+                if (value.status != CustomerStatus.merged)
+                  PopupMenuItem<_DetailAction>(
+                    value: _DetailAction.openingBalance,
+                    child: Text(l10n.customers_openingBalance),
+                  ),
+              ],
+            ),
+        ],
       ),
       body: SafeArea(
         child: Align(
@@ -55,6 +98,25 @@ class CustomerDetailScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// Runs the action the menu chose; every sheet reports its own outcome.
+  Future<void> _run(
+    BuildContext context,
+    WidgetRef ref,
+    Customer customer,
+    _DetailAction action,
+  ) async {
+    switch (action) {
+      case _DetailAction.edit:
+        unawaited(context.push(AppRoutes.customerEdit(customer.customerId)));
+      case _DetailAction.approve:
+        await showCustomerApproveSheet(context, customer: customer);
+      case _DetailAction.merge:
+        await showCustomerMergeSheet(context, customer: customer);
+      case _DetailAction.openingBalance:
+        await showOpeningBalanceSheet(context, customer: customer);
+    }
   }
 }
 
@@ -126,8 +188,7 @@ final class _Body extends ConsumerWidget {
               label: l10n.customers_openOrders,
               icon: Icons.receipt_long_outlined,
               variant: BkdButtonVariant.secondary,
-              onPressed: () =>
-                  context.go('${AppRoutes.sales}?customerId=${customer.customerId}&view=orders'),
+              onPressed: () => context.go('${AppRoutes.orders}?customerId=${customer.customerId}'),
             ),
             BkdButton(
               key: const Key('customer_invoices'),
@@ -135,15 +196,14 @@ final class _Body extends ConsumerWidget {
               icon: Icons.description_outlined,
               variant: BkdButtonVariant.secondary,
               onPressed: () =>
-                  context.go('${AppRoutes.sales}?customerId=${customer.customerId}&view=invoices'),
+                  context.go('${AppRoutes.invoices}?customerId=${customer.customerId}'),
             ),
             BkdButton(
               key: const Key('customer_statement'),
               label: l10n.customers_openStatement,
               icon: Icons.table_chart_outlined,
               variant: BkdButtonVariant.secondary,
-              onPressed: () =>
-                  context.go('${AppRoutes.sales}?customerId=${customer.customerId}&view=statement'),
+              onPressed: () => context.go(AppRoutes.customerStatement(customer.customerId)),
             ),
           ],
         ),

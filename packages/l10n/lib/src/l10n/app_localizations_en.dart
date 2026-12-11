@@ -687,7 +687,623 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customers_statusBlocked => 'Blocked';
 
   @override
+  String get customers_statementTitle => 'Statement';
+
+  @override
+  String get customers_statementCurrency => 'Currency';
+
+  @override
+  String get customers_statementThisMonth => 'This month';
+
+  @override
+  String get customers_statementLastMonth => 'Last month';
+
+  @override
+  String get customers_statementLastThirtyDays => '30 days';
+
+  @override
+  String get customers_statementThisYear => 'This year';
+
+  @override
+  String get customers_statementAllTime => 'All';
+
+  @override
+  String get customers_statementCustom => 'Custom';
+
+  @override
+  String get customers_statementOpening => 'Opening balance';
+
+  @override
+  String get customers_statementClosing => 'Closing balance';
+
+  @override
+  String get customers_statementEntries => 'Entries';
+
+  @override
+  String get customers_statementEmpty => 'No entries in this period.';
+
+  @override
+  String get customers_statementShareCsv => 'Share CSV';
+
+  @override
+  String get customers_statementCsvCopied => 'The CSV is on the clipboard.';
+
+  @override
+  String get customers_statementCsvFailed => 'The CSV did not load. Try again.';
+
+  @override
+  String get customers_entryOpening => 'Opening balance';
+
+  @override
+  String get customers_entryInvoice => 'Invoice';
+
+  @override
+  String get customers_entryInvoiceCancel => 'Invoice cancelled';
+
+  @override
+  String get customers_entryPayment => 'Payment';
+
+  @override
+  String get customers_entryPaymentVoid => 'Payment voided';
+
+  @override
+  String get customers_entryReturnCredit => 'Return credit';
+
+  @override
+  String get customers_entryAdjustment => 'Adjustment';
+
+  @override
+  String get customers_entryWriteOff => 'Write-off';
+
+  @override
   String get customers_statusMerged => 'Merged';
+
+  @override
+  String get customers_name => 'Name';
+
+  @override
+  String get customers_address => 'Address';
+
+  @override
+  String get customers_new => 'New customer';
+
+  @override
+  String get customers_edit => 'Edit customer';
+
+  @override
+  String get customers_save => 'Save';
+
+  @override
+  String get customers_created => 'Customer created';
+
+  @override
+  String get customers_updated => 'Customer saved';
+
+  @override
+  String get customers_fieldRequired => 'Required';
+
+  @override
+  String get customers_fieldCode => '1 to 20 letters, digits, dot, dash or underscore';
+
+  @override
+  String get customers_fieldPhone => 'The phone needs at least 6 digits';
+
+  @override
+  String get customers_fieldEmail => 'Enter a valid email';
+
+  @override
+  String get customers_fieldAmount => 'Up to 16 digits and 2 decimals';
+
+  @override
+  String get customers_fieldTerms => 'Enter 0 to 365 days';
+
+  @override
+  String get customers_approve => 'Approve';
+
+  @override
+  String get customers_approveTitle => 'Approve the customer';
+
+  @override
+  String get customers_approveBody =>
+      'Approval unlocks the customer app account for this customer.';
+
+  @override
+  String get customers_approveLocale => 'Account language';
+
+  @override
+  String get customers_localeArabic => 'Arabic';
+
+  @override
+  String get customers_localeEnglish => 'English';
+
+  @override
+  String get customers_approved => 'Customer approved';
+
+  @override
+  String get customers_merge => 'Merge';
+
+  @override
+  String get customers_mergeTitle => 'Merge this customer';
+
+  @override
+  String get customers_mergeBody =>
+      'The documents and the balance move to the survivor. This cannot be undone.';
+
+  @override
+  String get customers_mergeSearch => 'Survivor';
+
+  @override
+  String get customers_mergeSearchHint => 'Name, code or phone';
+
+  @override
+  String get customers_mergeNoMatch => 'No customer to merge into. Search again.';
+
+  @override
+  String customers_mergeConfirm(String code) {
+    return 'Type the code $code to confirm';
+  }
+
+  @override
+  String get customers_mergeCodeMismatch => 'The code does not match';
+
+  @override
+  String get customers_mergeAction => 'Merge accounts';
+
+  @override
+  String get customers_merged => 'The two customers are merged';
+
+  @override
+  String get customers_openingBalance => 'Opening balance';
+
+  @override
+  String get customers_openingBalanceTitle => 'Opening balance';
+
+  @override
+  String get customers_openingBalanceBody =>
+      'One opening entry per currency. The amount is signed: a positive number is what the customer owes.';
+
+  @override
+  String get customers_openingAmount => 'Amount';
+
+  @override
+  String get customers_openingCurrency => 'Currency';
+
+  @override
+  String get customers_openingDate => 'Business date';
+
+  @override
+  String get customers_openingNote => 'Reason';
+
+  @override
+  String get customers_openingAllowNonEmpty => 'The ledger already moved; post it anyway';
+
+  @override
+  String get customers_openingAction => 'Post the opening balance';
+
+  @override
+  String get customers_openingPosted => 'Opening balance posted';
+
+  @override
+  String get invoices_title => 'Invoices';
+
+  @override
+  String get invoices_searchHint => 'Search by number or customer';
+
+  @override
+  String get invoices_empty => 'No invoices';
+
+  @override
+  String get invoices_emptyBody => 'Change the search or the filters, or add an invoice.';
+
+  @override
+  String get invoices_new => 'New invoice';
+
+  @override
+  String get invoices_create => 'Create the invoice';
+
+  @override
+  String get invoices_created => 'Invoice created as a draft';
+
+  @override
+  String get invoices_fromOrder => 'From order';
+
+  @override
+  String get invoices_customer => 'Customer';
+
+  @override
+  String get invoices_currency => 'Currency';
+
+  @override
+  String get invoices_rate => 'Exchange rate';
+
+  @override
+  String get invoices_rateHint => 'Base units for one unit of this currency';
+
+  @override
+  String invoices_officialRate(String rate) {
+    return 'Official rate: $rate';
+  }
+
+  @override
+  String get invoices_deliveryMethod => 'Delivery';
+
+  @override
+  String get invoices_lines => 'Lines';
+
+  @override
+  String get invoices_manualPrice => 'Manual price';
+
+  @override
+  String get invoices_manualPriceHint => 'Leave empty to use the customer\'s price list';
+
+  @override
+  String get invoices_manualPriceReason => 'Reason for the manual price';
+
+  @override
+  String get invoices_manualPriceReasonRequired => 'Write the reason for the manual price';
+
+  @override
+  String get invoices_totals => 'Totals';
+
+  @override
+  String get invoices_subtotal => 'Subtotal';
+
+  @override
+  String get invoices_discount => 'Discount';
+
+  @override
+  String get invoices_tax => 'Tax';
+
+  @override
+  String get invoices_deliveryFee => 'Delivery fee';
+
+  @override
+  String get invoices_total => 'Total';
+
+  @override
+  String get invoices_totalBase => 'Total in base currency';
+
+  @override
+  String get invoices_paid => 'Paid';
+
+  @override
+  String get invoices_note => 'Note';
+
+  @override
+  String get invoices_dueDate => 'Due date';
+
+  @override
+  String get invoices_order => 'Order';
+
+  @override
+  String get invoices_openOrder => 'Open the order';
+
+  @override
+  String get invoices_statusDraft => 'Draft';
+
+  @override
+  String get invoices_statusConfirming => 'Confirming';
+
+  @override
+  String get invoices_statusConfirmed => 'Confirmed';
+
+  @override
+  String get invoices_statusRejected => 'Rejected';
+
+  @override
+  String get invoices_statusCancelled => 'Cancelled';
+
+  @override
+  String get invoices_paymentUnpaid => 'Unpaid';
+
+  @override
+  String get invoices_paymentPartial => 'Partly paid';
+
+  @override
+  String get invoices_paymentPaid => 'Paid';
+
+  @override
+  String get invoices_deliveryNotRequired => 'No delivery';
+
+  @override
+  String get invoices_deliveryPending => 'Delivery pending';
+
+  @override
+  String get invoices_deliveryDelivered => 'Delivered';
+
+  @override
+  String get invoices_draftNote => 'A draft is not a debt yet. Confirming it is the next step.';
+
+  @override
+  String get invoices_confirm => 'Confirm the invoice';
+
+  @override
+  String get invoices_confirming => 'Confirming. The stock check is running.';
+
+  @override
+  String get invoices_cancel => 'Cancel the invoice';
+
+  @override
+  String get invoices_cancelBody =>
+      'Cancelling reverses the debt and returns the stock. The reason is kept.';
+
+  @override
+  String get invoices_cancelled => 'Invoice cancelled';
+
+  @override
+  String get invoices_creditOverride => 'Override the credit limit';
+
+  @override
+  String get invoices_creditOverrideHint => 'Only when a manager approved the sale.';
+
+  @override
+  String get invoices_rejectedHint => 'The stock check refused this invoice.';
+
+  @override
+  String get invoices_rejectedFix =>
+      'Check the stock, or take a payment first, then confirm again.';
+
+  @override
+  String get orders_title => 'Orders';
+
+  @override
+  String get orders_searchHint => 'Search by number or customer';
+
+  @override
+  String get orders_empty => 'No orders';
+
+  @override
+  String get orders_emptyBody => 'Change the search or the filters, or add an order.';
+
+  @override
+  String get orders_new => 'New order';
+
+  @override
+  String get orders_customer => 'Customer';
+
+  @override
+  String get orders_statusDraft => 'Draft';
+
+  @override
+  String get orders_statusRequested => 'Requested';
+
+  @override
+  String get orders_statusConfirmed => 'Confirmed';
+
+  @override
+  String get orders_statusPartiallyInvoiced => 'Partly invoiced';
+
+  @override
+  String get orders_statusInvoiced => 'Invoiced';
+
+  @override
+  String get orders_statusCancelled => 'Cancelled';
+
+  @override
+  String get orders_statusRejected => 'Rejected';
+
+  @override
+  String get orders_sourceStaff => 'Staff';
+
+  @override
+  String get orders_sourceCustomerApp => 'Customer app';
+
+  @override
+  String get orders_customerAppFlag => 'From the customer app';
+
+  @override
+  String get orders_reservation => 'Stock';
+
+  @override
+  String get orders_reservationNotRequired => 'No stock check';
+
+  @override
+  String get orders_reservationPending => 'Checking the stock';
+
+  @override
+  String get orders_reservationApplied => 'Stock reserved';
+
+  @override
+  String get orders_reservationFailed => 'The stock check failed';
+
+  @override
+  String get orders_reservationFailedHint => 'Contact the customer and retry later.';
+
+  @override
+  String get orders_lines => 'Lines';
+
+  @override
+  String get orders_item => 'Item';
+
+  @override
+  String get orders_quantity => 'Quantity';
+
+  @override
+  String get orders_addLine => 'Add a line';
+
+  @override
+  String get orders_currency => 'Currency';
+
+  @override
+  String get orders_deliveryMethod => 'Delivery';
+
+  @override
+  String get orders_pickup => 'Pickup';
+
+  @override
+  String get orders_deliver => 'Delivery';
+
+  @override
+  String get orders_requestedFor => 'Requested delivery';
+
+  @override
+  String get orders_orderDate => 'Order date';
+
+  @override
+  String get orders_subtotal => 'Subtotal';
+
+  @override
+  String get orders_discount => 'Discount';
+
+  @override
+  String get orders_tax => 'Tax';
+
+  @override
+  String get orders_deliveryFee => 'Delivery fee';
+
+  @override
+  String get orders_total => 'Total';
+
+  @override
+  String get orders_totalBase => 'Total in base currency';
+
+  @override
+  String get orders_notes => 'Customer note';
+
+  @override
+  String get orders_internalNote => 'Internal note';
+
+  @override
+  String get orders_confirm => 'Confirm';
+
+  @override
+  String get orders_reject => 'Reject';
+
+  @override
+  String get orders_cancel => 'Cancel order';
+
+  @override
+  String get orders_rejectBody => 'The customer sees this reason. It stays on the order.';
+
+  @override
+  String get orders_cancelBody => 'Cancelling releases the stock hold. The reason is kept.';
+
+  @override
+  String get orders_confirmed => 'Order confirmed';
+
+  @override
+  String get orders_rejected => 'Order rejected';
+
+  @override
+  String get orders_cancelled => 'Order cancelled';
+
+  @override
+  String get orders_create => 'Create the order';
+
+  @override
+  String get orders_created => 'Order created as a draft';
+
+  @override
+  String get orders_customerHint => 'Name, code or phone';
+
+  @override
+  String get orders_noCustomer => 'Choose a customer';
+
+  @override
+  String get orders_noLines => 'Add at least one line';
+
+  @override
+  String get orders_fieldQty => 'Enter a quantity with up to 15 digits and 3 decimals';
+
+  @override
+  String get priceLists_title => 'Price lists';
+
+  @override
+  String get priceLists_searchHint => 'Search by code or name';
+
+  @override
+  String get priceLists_empty => 'No price lists';
+
+  @override
+  String get priceLists_emptyBody => 'Change the search, or add a price list.';
+
+  @override
+  String get priceLists_new => 'New price list';
+
+  @override
+  String get priceLists_editList => 'Edit price list';
+
+  @override
+  String get priceLists_code => 'Code';
+
+  @override
+  String get priceLists_name => 'Name';
+
+  @override
+  String get priceLists_default => 'Default';
+
+  @override
+  String get priceLists_active => 'Active';
+
+  @override
+  String get priceLists_inactive => 'Inactive';
+
+  @override
+  String get priceLists_yes => 'Yes';
+
+  @override
+  String get priceLists_no => 'No';
+
+  @override
+  String get priceLists_save => 'Save';
+
+  @override
+  String get priceLists_saved => 'Price list saved';
+
+  @override
+  String get priceLists_tiers => 'Tiers';
+
+  @override
+  String get priceLists_noTiers => 'No tier yet';
+
+  @override
+  String get priceLists_noTiersBody => 'Add a tier to set a price for an item.';
+
+  @override
+  String get priceLists_addTier => 'Add tier';
+
+  @override
+  String get priceLists_item => 'Item';
+
+  @override
+  String get priceLists_itemHint => 'SKU or name';
+
+  @override
+  String get priceLists_noItem => 'No item found';
+
+  @override
+  String get priceLists_minQty => 'From quantity';
+
+  @override
+  String get priceLists_unitPrice => 'Unit price';
+
+  @override
+  String get priceLists_removeTier => 'Remove this tier?';
+
+  @override
+  String get priceLists_remove => 'Remove';
+
+  @override
+  String get priceLists_tierSaved => 'Tier saved';
+
+  @override
+  String get priceLists_tierRemoved => 'Tier removed';
+
+  @override
+  String get priceLists_catalogueForbidden =>
+      'You cannot read the catalogue, so item search is not available.';
+
+  @override
+  String get priceLists_fieldRequired => 'Required';
+
+  @override
+  String get priceLists_fieldCode => '1 to 20 letters, digits, dot, dash or underscore';
+
+  @override
+  String get priceLists_fieldQty => 'Up to 15 digits and 3 decimals';
+
+  @override
+  String get priceLists_fieldPrice => 'Up to 12 digits and 6 decimals';
 
   @override
   String get dashboard_title => 'Dashboard';

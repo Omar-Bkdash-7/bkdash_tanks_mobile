@@ -2,6 +2,8 @@
 /// (design/03).
 library;
 
+import 'package:bkdash_core/bkdash_core.dart';
+
 /// What a customer buys under: the contract's three account kinds.
 enum CustomerType {
   wholesale('WHOLESALE'),
@@ -63,7 +65,9 @@ final class Customer {
     this.contactName,
     this.phone,
     this.email,
+    this.address,
     this.city,
+    this.userId,
     this.priceListId,
     this.creditLimitBase,
     this.paymentTermsDays,
@@ -82,7 +86,9 @@ final class Customer {
       contactName: _optionalString(json, 'contactName'),
       phone: _optionalString(json, 'phone'),
       email: _optionalString(json, 'email'),
+      address: _optionalString(json, 'address'),
       city: _optionalString(json, 'city'),
+      userId: _optionalString(json, 'userId'),
       priceListId: _optionalString(json, 'priceListId'),
       creditLimitBase: _optionalString(json, 'creditLimitBase'),
       paymentTermsDays: _optionalInt(json, 'paymentTermsDays'),
@@ -100,7 +106,11 @@ final class Customer {
   final String? contactName;
   final String? phone;
   final String? email;
+  final String? address;
   final String? city;
+
+  /// The customer-app account behind a self-registration, when there is one.
+  final String? userId;
   final String? priceListId;
 
   /// The credit limit in the base currency, as the contract sends it.
@@ -174,4 +184,134 @@ int _int(Map<String, Object?> map, String key) {
   final Object? value = map[key];
   if (value is int) return value;
   throw FormatException('customer.$key must be an integer, got $value');
+}
+
+/// The master data a staff member writes on the create and edit forms.
+///
+/// The contract's create route omits absent optional fields, while the update
+/// route treats a present `null` as "clear" — [toJson] takes the difference so a
+/// form cannot accidentally clear a field it never showed.
+final class CustomerWrite {
+  const CustomerWrite({
+    required this.code,
+    required this.type,
+    required this.name,
+    this.contactName,
+    this.phone,
+    this.email,
+    this.address,
+    this.city,
+    this.priceListId,
+    this.creditLimitBase,
+    this.paymentTermsDays,
+    this.taxNumber,
+    this.notes,
+  });
+
+  factory CustomerWrite.of(Customer customer) => CustomerWrite(
+    code: customer.code,
+    type: customer.type,
+    name: customer.name,
+    contactName: customer.contactName,
+    phone: customer.phone,
+    email: customer.email,
+    address: customer.address,
+    city: customer.city,
+    priceListId: customer.priceListId,
+    creditLimitBase: customer.creditLimitBase,
+    paymentTermsDays: customer.paymentTermsDays,
+    taxNumber: customer.taxNumber,
+    notes: customer.notes,
+  );
+
+  /// The contract's code shape: 1..20 of letters, digits, dot, dash,
+  /// underscore.
+  static final RegExp codePattern = RegExp(r'^[A-Za-z0-9._-]{1,20}$');
+
+  /// The contract's amount shape for the credit limit: ≤ 2 decimals.
+  static final RegExp amountPattern = RegExp(r'^\d{1,16}(\.\d{1,2})?$');
+
+  final String code;
+  final CustomerType type;
+  final String name;
+  final String? contactName;
+  final String? phone;
+  final String? email;
+  final String? address;
+  final String? city;
+  final String? priceListId;
+  final String? creditLimitBase;
+  final int? paymentTermsDays;
+  final String? taxNumber;
+  final String? notes;
+
+  Map<String, Object?> toJson({required bool includeNulls}) {
+    final map = <String, Object?>{
+      'code': code,
+      'type': type.wireName,
+      'name': name,
+      if (includeNulls || contactName != null) 'contactName': contactName,
+      if (includeNulls || phone != null) 'phone': phone,
+      if (includeNulls || email != null) 'email': email,
+      if (includeNulls || address != null) 'address': address,
+      if (includeNulls || city != null) 'city': city,
+      if (includeNulls || priceListId != null) 'priceListId': priceListId,
+      if (includeNulls || creditLimitBase != null) 'creditLimitBase': creditLimitBase,
+      if (includeNulls || paymentTermsDays != null) 'paymentTermsDays': paymentTermsDays,
+      if (includeNulls || taxNumber != null) 'taxNumber': taxNumber,
+      if (includeNulls || notes != null) 'notes': notes,
+    };
+    return map;
+  }
+}
+
+/// The two records a merge answers: the survivor and the tombstone.
+final class CustomerMergeResult {
+  const CustomerMergeResult({required this.customer, required this.merged});
+
+  factory CustomerMergeResult.fromJson(Map<String, Object?> json) {
+    final Object? customer = json['customer'];
+    final Object? merged = json['merged'];
+    if (customer is! Map<String, Object?> || merged is! Map<String, Object?>) {
+      throw const FormatException('a merge must answer both customers');
+    }
+    return CustomerMergeResult(
+      customer: Customer.fromJson(customer),
+      merged: Customer.fromJson(merged),
+    );
+  }
+
+  /// The customer the account now belongs to.
+  final Customer customer;
+
+  /// The source record, now `MERGED`.
+  final Customer merged;
+}
+
+/// One opening-balance intent; the amount is signed (positive = owes us).
+final class OpeningBalanceWrite {
+  const OpeningBalanceWrite({
+    required this.currency,
+    required this.amount,
+    required this.businessDate,
+    this.fxRate,
+    this.note,
+    this.allowNonEmpty = false,
+  });
+
+  final String currency;
+  final String amount;
+  final BusinessDate businessDate;
+  final String? fxRate;
+  final String? note;
+  final bool allowNonEmpty;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'currency': currency,
+    'amount': amount,
+    'businessDate': businessDate.iso8601,
+    if (fxRate != null) 'fxRate': fxRate,
+    if (note != null && note!.isNotEmpty) 'note': note,
+    if (allowNonEmpty) 'allowNonEmpty': true,
+  };
 }
