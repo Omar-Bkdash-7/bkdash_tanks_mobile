@@ -171,6 +171,8 @@ void main() {
     }
     expect(moduleForRoute(AppRoutes.more), isNull);
     expect(moduleForRoute(AppRoutes.home), isNotNull);
+    expect(moduleForRoute(AppRoutes.order('o-1')), same(moduleForRoute(AppRoutes.sales)));
+    expect(moduleForRoute('/salesman'), isNull);
   });
 
   test('the bottom bar and More together are the visible registry', () {

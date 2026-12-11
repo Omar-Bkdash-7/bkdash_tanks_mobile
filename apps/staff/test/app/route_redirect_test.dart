@@ -80,6 +80,13 @@ void main() {
     test('an unknown deep link is not carried through login', () {
       expect(redirectFor(stage: StaffRouteStage.signedOut, location: '/crafted'), AppRoutes.login);
     });
+
+    test('an order deep link keeps its detail target through login', () {
+      expect(
+        redirectFor(stage: StaffRouteStage.signedOut, location: AppRoutes.order('o-1')),
+        AppRoutes.withFrom(AppRoutes.login, AppRoutes.order('o-1')),
+      );
+    });
   });
 
   group('role gate', () {
@@ -160,6 +167,25 @@ void main() {
         isNull,
       );
     });
+
+    test('a nested sales route inherits the Sales permission', () {
+      expect(
+        redirectFor(
+          stage: StaffRouteStage.active,
+          location: AppRoutes.order('o-1'),
+          permissions: inventoryOnly,
+        ),
+        AppRoutes.withFrom(AppRoutes.notAllowed, AppRoutes.order('o-1')),
+      );
+      expect(
+        redirectFor(
+          stage: StaffRouteStage.active,
+          location: AppRoutes.order('o-1'),
+          permissions: admin,
+        ),
+        isNull,
+      );
+    });
   });
 
   group('intended targets', () {
@@ -172,6 +198,28 @@ void main() {
       expect(AppRoutes.intendedTarget('//evil.example/sales'), isNull);
       expect(AppRoutes.intendedTarget('/crafted'), isNull);
       expect(AppRoutes.intendedTarget(null), isNull);
+    });
+
+    test('the S2 list and detail routes are carried', () {
+      for (final String target in <String>[
+        AppRoutes.priceLists,
+        AppRoutes.orders,
+        AppRoutes.invoices,
+        AppRoutes.orderNew,
+        AppRoutes.invoiceNew,
+        AppRoutes.order('o-1'),
+        AppRoutes.invoice('i-1'),
+        AppRoutes.priceList('p-1'),
+        AppRoutes.customerStatement('c-1', currency: 'USD'),
+      ]) {
+        expect(AppRoutes.intendedTarget(target), target, reason: target);
+      }
+    });
+
+    test('a dot segment cannot climb out of a permitted prefix', () {
+      expect(AppRoutes.intendedTarget('/sales/orders/../../login'), isNull);
+      expect(AppRoutes.intendedTarget('/sales/orders/%2e%2e/%2e%2e/login'), isNull);
+      expect(AppRoutes.intendedTarget('/salesman'), isNull);
     });
   });
 }

@@ -23,12 +23,6 @@ final class OrdersQuery {
   OrdersQuery withSearch(String value) =>
       OrdersQuery(search: value, status: status, source: source, customerId: customerId);
 
-  OrdersQuery withStatus(OrderStatus? value) =>
-      OrdersQuery(search: search, status: value, source: source, customerId: customerId);
-
-  OrdersQuery withSource(OrderSource? value) =>
-      OrdersQuery(search: search, status: status, source: value, customerId: customerId);
-
   @override
   bool operator ==(Object other) =>
       other is OrdersQuery &&
@@ -85,16 +79,26 @@ final class OrdersController extends Notifier<OrdersState> {
     _bootPending = true;
     Future<void>.microtask(() async {
       _bootPending = false;
+      if (!ref.mounted) return;
       await refresh();
     });
     return const OrdersState(loading: true);
   }
 
-  /// Folds a deep link's customer into the first read, as the customers list
-  /// does with its status.
+  /// Folds a deep link's customer into the lookups, as the customers list does
+  /// with its status.
+  ///
+  /// Entering `/sales/orders` without a `customerId` clears the scope a previous
+  /// visit left behind, so the list never hides orders under a filter the URL
+  /// no longer shows.
   void applyCustomer(String? customerId) {
-    if (customerId == null || customerId == state.query.customerId) return;
-    final OrdersQuery next = OrdersQuery(search: state.query.search, customerId: customerId);
+    if (customerId == state.query.customerId) return;
+    final OrdersQuery next = OrdersQuery(
+      search: state.query.search,
+      status: state.query.status,
+      source: state.query.source,
+      customerId: customerId,
+    );
     if (_bootPending) {
       state = OrdersState(query: next, loading: true);
       return;
@@ -122,16 +126,16 @@ final class OrdersController extends Notifier<OrdersState> {
             customerId: effective.customerId,
             limit: pageSize,
           );
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = OrdersState(items: page.orders, total: page.total, query: effective);
     } on ForbiddenFailure {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = OrdersState(query: effective, forbidden: true);
     } on AppFailure catch (failure) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = OrdersState(query: effective, failure: failure);
     } on Object catch (error, stackTrace) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       ref
           .read(loggerProvider)
           .log(LogLevel.error, 'could not read the orders', error: error, stackTrace: stackTrace);
@@ -158,14 +162,14 @@ final class OrdersController extends Notifier<OrdersState> {
             limit: pageSize,
             offset: state.items.length,
           );
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = OrdersState(
         items: <SalesOrder>[...state.items, ...page.orders],
         total: page.total,
         query: query,
       );
     } on AppFailure catch (failure) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = OrdersState(
         items: state.items,
         total: state.total,
@@ -173,7 +177,7 @@ final class OrdersController extends Notifier<OrdersState> {
         moreFailure: failure,
       );
     } on Object catch (error, stackTrace) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       ref
           .read(loggerProvider)
           .log(

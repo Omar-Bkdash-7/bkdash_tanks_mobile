@@ -32,6 +32,18 @@ String formatCurrencyAmount(WidgetRef ref, String? raw, String? currency) {
   }
 }
 
+/// Formats an amount with the currency code that heads it, e.g.
+/// `SYP 72,000.00`.
+///
+/// A list row or a line item has no separate currency column, so the code stays
+/// visible next to the grouped number. In an RTL flow the two LTR runs may read
+/// amount-first, which is the usual Arabic convention.
+String formatAmountWithCurrency(WidgetRef ref, String? raw, String? currency) {
+  if (raw == null || raw.isEmpty) return '—';
+  final String amount = formatCurrencyAmount(ref, raw, currency);
+  return currency == null ? amount : '$currency $amount';
+}
+
 /// The deployment's currency pair and exponents, or null before the config is
 /// read. A screen that adds amounts itself needs the same scale the formatter
 /// uses.

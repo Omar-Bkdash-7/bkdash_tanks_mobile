@@ -248,7 +248,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 /// A deep link's own location, when it is a signed-in destination worth
 /// carrying through login and onboarding.
 String? _requestedTarget(GoRouterState state, String location) {
-  if (!AppRoutes.intendedOnly.contains(location)) return null;
+  if (!AppRoutes.isIntendedPath(location)) return null;
   return AppRoutes.intendedTarget(state.uri.toString());
 }
 

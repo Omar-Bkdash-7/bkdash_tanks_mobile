@@ -79,7 +79,10 @@ final class PriceListsController extends Notifier<PriceListsState> {
 
   @override
   PriceListsState build() {
-    Future<void>.microtask(refresh);
+    Future<void>.microtask(() async {
+      if (!ref.mounted) return;
+      await refresh();
+    });
     return const PriceListsState(loading: true);
   }
 
@@ -101,16 +104,16 @@ final class PriceListsController extends Notifier<PriceListsState> {
             includeInactive: effective.includeInactive,
             limit: pageSize,
           );
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = PriceListsState(items: page.priceLists, total: page.total, query: effective);
     } on ForbiddenFailure {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = PriceListsState(query: effective, forbidden: true);
     } on AppFailure catch (failure) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = PriceListsState(query: effective, failure: failure);
     } on Object catch (error, stackTrace) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       ref
           .read(loggerProvider)
           .log(
@@ -145,14 +148,14 @@ final class PriceListsController extends Notifier<PriceListsState> {
             limit: pageSize,
             offset: state.items.length,
           );
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = PriceListsState(
         items: <PriceList>[...state.items, ...page.priceLists],
         total: page.total,
         query: query,
       );
     } on AppFailure catch (failure) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       state = PriceListsState(
         items: state.items,
         total: state.total,
@@ -160,7 +163,7 @@ final class PriceListsController extends Notifier<PriceListsState> {
         moreFailure: failure,
       );
     } on Object catch (error, stackTrace) {
-      if (generation != _generation) return;
+      if (!ref.mounted || generation != _generation) return;
       ref
           .read(loggerProvider)
           .log(

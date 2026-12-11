@@ -163,7 +163,7 @@ class _BodyState extends ConsumerState<_Body> {
                       ],
                     ),
                   ),
-                  Text('${_order.currency} ${line.lineTotal}'),
+                  Text(formatAmountWithCurrency(ref, line.lineTotal, _order.currency)),
                 ],
               ),
             ),
@@ -174,21 +174,24 @@ class _BodyState extends ConsumerState<_Body> {
             children: <Widget>[
               BkdKeyValueRow(
                 label: l10n.orders_subtotal,
-                value: '${_order.currency} ${_order.subtotal}',
+                value: formatAmountWithCurrency(ref, _order.subtotal, _order.currency),
               ),
               BkdKeyValueRow(
                 label: l10n.orders_discount,
-                value: '${_order.currency} ${_order.discountAmount}',
+                value: formatAmountWithCurrency(ref, _order.discountAmount, _order.currency),
               ),
               BkdKeyValueRow(
                 label: l10n.orders_tax,
-                value: '${_order.currency} ${_order.taxAmount}',
+                value: formatAmountWithCurrency(ref, _order.taxAmount, _order.currency),
               ),
               BkdKeyValueRow(
                 label: l10n.orders_deliveryFee,
-                value: '${_order.currency} ${_order.deliveryFee}',
+                value: formatAmountWithCurrency(ref, _order.deliveryFee, _order.currency),
               ),
-              BkdKeyValueRow(label: l10n.orders_total, value: '${_order.currency} ${_order.total}'),
+              BkdKeyValueRow(
+                label: l10n.orders_total,
+                value: formatAmountWithCurrency(ref, _order.total, _order.currency),
+              ),
               BkdKeyValueRow(
                 label: l10n.orders_totalBase,
                 value: formatBaseAmount(ref, _order.totalBase),

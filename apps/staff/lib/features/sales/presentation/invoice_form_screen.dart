@@ -1,4 +1,3 @@
-import 'package:bkdash_api_client/bkdash_api_client.dart' show SystemConfig;
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
@@ -9,12 +8,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/bootstrap.dart';
 import '../../../app/routes.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../application/customers_controller.dart';
 import '../application/invoices_controller.dart';
 import '../application/orders_controller.dart';
+import '../application/sales_config.dart';
 import '../data/exchange_rates_repository.dart';
 import '../domain/catalogue_item.dart';
 import '../domain/customer.dart';
@@ -106,7 +105,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
     final Permissions? permissions = ref.watch(permissionsProvider);
     final bool canWrite = permissions?.can(Permission.salesWrite) ?? false;
     final bool canOverridePrice = permissions?.can(Permission.salesOverridePrice) ?? false;
-    final List<String> currencies = _currencies(ref);
+    final List<String> currencies = salesCurrencies(ref);
     final String currency = _currency ?? currencies.first;
 
     if (_fromOrder) _prefillFromOrder();
@@ -385,15 +384,6 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
   }
 
   bool get _hasManualPrice => _lines.any((line) => line.price.text.trim().isNotEmpty);
-
-  List<String> _currencies(WidgetRef ref) {
-    final SystemConfig? config = switch (ref.watch(systemConfigProvider)) {
-      AsyncData<SystemConfig>(:final value) => value,
-      _ => null,
-    };
-    final List<String> currencies = config?.currencies ?? const <String>['SYP', 'USD'];
-    return currencies.isEmpty ? const <String>['SYP'] : currencies;
-  }
 
   /// Fills the form from the order once: its customer, currency, delivery and
   /// lines. The prices stay the server's job.

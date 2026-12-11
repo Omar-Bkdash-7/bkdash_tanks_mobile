@@ -10,6 +10,7 @@ import '../../../app/routes.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../application/orders_controller.dart';
 import '../domain/sales_order.dart';
+import 'amount_text.dart';
 import 'order_labels.dart';
 
 /// The orders list of design/03 (S2.4): search, the status and source chips,
@@ -124,13 +125,13 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   };
 }
 
-final class _OrderRow extends StatelessWidget {
+final class _OrderRow extends ConsumerWidget {
   const _OrderRow({required this.order});
 
   final SalesOrder order;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: BkdSpacing.xs),
@@ -139,7 +140,8 @@ final class _OrderRow extends StatelessWidget {
         child: BkdListTile(
           title: order.orderNo,
           subtitle:
-              '${order.orderDate.iso8601} · ${order.currency} ${order.total}'
+              '${order.orderDate.iso8601} · '
+              '${formatAmountWithCurrency(ref, order.total, order.currency)}'
               '${order.isCustomerApp ? ' · ${l10n.orders_customerAppFlag}' : ''}',
           trailing: BkdStatusChip(
             label: orderStatusLabel(l10n, order.status),

@@ -1,4 +1,3 @@
-import 'package:bkdash_api_client/bkdash_api_client.dart' show SystemConfig;
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
@@ -8,9 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/bootstrap.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../application/price_lists_controller.dart';
+import '../application/sales_config.dart';
 import '../domain/catalogue_item.dart';
 import '../domain/price_list.dart';
 import 'price_list_form_sheet.dart';
@@ -265,7 +264,7 @@ class _TierSheetState extends ConsumerState<_TierSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final List<String> currencies = _currencies(ref);
+    final List<String> currencies = salesCurrencies(ref);
     final String currency = _currency ?? currencies.first;
 
     return SingleChildScrollView(
@@ -370,16 +369,6 @@ class _TierSheetState extends ConsumerState<_TierSheet> {
     );
   }
 
-  /// The deployment's currencies; the base first.
-  List<String> _currencies(WidgetRef ref) {
-    final SystemConfig? config = switch (ref.watch(systemConfigProvider)) {
-      AsyncData<SystemConfig>(:final value) => value,
-      _ => null,
-    };
-    final List<String> currencies = config?.currencies ?? const <String>['SYP', 'USD'];
-    return currencies.isEmpty ? const <String>['SYP'] : currencies;
-  }
-
   Future<void> _find() async {
     final String term = _search.text.trim();
     if (term.isEmpty) return;
@@ -419,6 +408,7 @@ class _TierSheetState extends ConsumerState<_TierSheet> {
     final l10n = AppLocalizations.of(context);
     final CatalogueItem? item = _item;
     if (item == null) return;
+    final String currency = _currency ?? salesCurrencies(ref).first;
     final String minQty = _minQty.text.trim().isEmpty ? '1' : _minQty.text.trim();
     final String price = _unitPrice.text.trim();
     final bool validQty = RegExp(r'^\d{1,15}(\.\d{1,3})?$').hasMatch(minQty);
@@ -438,9 +428,9 @@ class _TierSheetState extends ConsumerState<_TierSheet> {
         <PriceListItemInput>[
           PriceListItemInput(
             itemId: item.itemId,
-            currency: _currency ?? _currencies(ref).first,
+            currency: currency,
             minQty: Quantity.parse(minQty),
-            unitPrice: UnitPrice.parse(price, _currency ?? _currencies(ref).first),
+            unitPrice: UnitPrice.parse(price, currency),
           ),
         ],
         idempotencyKey: _keys.newKey(),

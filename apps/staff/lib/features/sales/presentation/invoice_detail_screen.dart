@@ -15,10 +15,12 @@ import 'amount_text.dart';
 import 'invoice_labels.dart';
 import 'order_labels.dart';
 
-/// One invoice with its lines and totals (S2.5).
+/// One invoice with its lines, totals and the S2.6 transitions.
 ///
-/// The screen is read-only: confirm and cancel are S2.6, and a `DRAFT` says so
-/// instead of offering a button that would not finish the saga.
+/// Confirm and cancel are offered only from the states the contract allows; a
+/// `CONFIRMING` invoice shows the saga banner instead of a second confirm, and
+/// a `DRAFT` says what the next step is instead of offering a button that would
+/// not finish the saga.
 class InvoiceDetailScreen extends ConsumerWidget {
   const InvoiceDetailScreen({super.key, required this.invoiceId});
 
@@ -165,7 +167,7 @@ final class _Body extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  Text('${invoice.currency} ${line.lineTotal}'),
+                  Text(formatAmountWithCurrency(ref, line.lineTotal, invoice.currency)),
                 ],
               ),
             ),
@@ -176,23 +178,23 @@ final class _Body extends ConsumerWidget {
             children: <Widget>[
               BkdKeyValueRow(
                 label: l10n.invoices_subtotal,
-                value: '${invoice.currency} ${invoice.subtotal}',
+                value: formatAmountWithCurrency(ref, invoice.subtotal, invoice.currency),
               ),
               BkdKeyValueRow(
                 label: l10n.invoices_discount,
-                value: '${invoice.currency} ${invoice.discountAmount}',
+                value: formatAmountWithCurrency(ref, invoice.discountAmount, invoice.currency),
               ),
               BkdKeyValueRow(
                 label: l10n.invoices_tax,
-                value: '${invoice.currency} ${invoice.taxAmount}',
+                value: formatAmountWithCurrency(ref, invoice.taxAmount, invoice.currency),
               ),
               BkdKeyValueRow(
                 label: l10n.invoices_deliveryFee,
-                value: '${invoice.currency} ${invoice.deliveryFee}',
+                value: formatAmountWithCurrency(ref, invoice.deliveryFee, invoice.currency),
               ),
               BkdKeyValueRow(
                 label: l10n.invoices_total,
-                value: '${invoice.currency} ${invoice.total}',
+                value: formatAmountWithCurrency(ref, invoice.total, invoice.currency),
               ),
               BkdKeyValueRow(
                 label: l10n.invoices_totalBase,
@@ -200,7 +202,7 @@ final class _Body extends ConsumerWidget {
               ),
               BkdKeyValueRow(
                 label: l10n.invoices_paid,
-                value: '${invoice.currency} ${invoice.paidAmount}',
+                value: formatAmountWithCurrency(ref, invoice.paidAmount, invoice.currency),
               ),
             ],
           ),
@@ -350,7 +352,7 @@ class _ActionsState extends ConsumerState<_Actions> {
           .confirm(
             _invoice.invoiceId,
             title: '${l10n.invoices_title} ${_invoice.invoiceNo}',
-            amountLabel: '${_invoice.currency} ${_invoice.total}',
+            amountLabel: formatAmountWithCurrency(ref, _invoice.total, _invoice.currency),
             overrideCredit: _overrideCredit,
             expectedVersion: _invoice.version,
             idempotencyKey: idempotencyKey,

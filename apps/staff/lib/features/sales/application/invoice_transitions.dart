@@ -1,3 +1,4 @@
+import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,17 +38,27 @@ final class InvoiceTransitions {
     required String idempotencyKey,
   }) async {
     await _track(invoiceId, idempotencyKey, title, amountLabel);
-    final Invoice invoice = await _ref
-        .read(invoicesRepositoryProvider)
-        .confirm(
-          invoiceId,
-          overrideCredit: overrideCredit,
-          expectedVersion: expectedVersion,
-          idempotencyKey: idempotencyKey,
-        );
-    await _resolve(invoiceId);
-    _after(invoiceId);
-    return invoice;
+    try {
+      final Invoice invoice = await _ref
+          .read(invoicesRepositoryProvider)
+          .confirm(
+            invoiceId,
+            overrideCredit: overrideCredit,
+            expectedVersion: expectedVersion,
+            idempotencyKey: idempotencyKey,
+          );
+      await _resolve(invoiceId);
+      _after(invoiceId);
+      return invoice;
+    } on AppFailure catch (failure) {
+      if (_serverRefused(failure)) {
+        // The server answered and the posting never left the queue, so there is
+        // nothing for the tray to check or retry.
+        await _resolve(invoiceId);
+        _after(invoiceId);
+      }
+      rethrow;
+    }
   }
 
   Future<Invoice> cancel(
@@ -92,6 +103,22 @@ final class InvoiceTransitions {
   }
 }
 
+/// Whether the server refused the exact posting, so no confirm can still be in
+/// flight for this key.
+///
+/// A timeout, a lost network, a 5xx, an expired session, a rate limit or an
+/// already-processing saga leave the question open: the request may have been
+/// applied before the client saw the failure. Those failures keep the tray
+/// record for the status check or a keyed retry.
+bool _serverRefused(AppFailure failure) => switch (failure) {
+  ForbiddenFailure() ||
+  NotFoundFailure() ||
+  ValidationFailure() ||
+  BusinessFailure() ||
+  ConflictFailure(reason: ConflictReason.versionConflict) => true,
+  _ => false,
+};
+
 final invoiceTransitionsProvider = Provider<InvoiceTransitions>(InvoiceTransitions.new);
 
 /// Registers the invoice seams in the tray's registry; the app root watches it,
@@ -106,20 +133,36 @@ final invoicePendingHandlersProvider = Provider<void>((ref) {
   });
 });
 
-/// The tray's status check for an invoice confirm: resolved once the saga left
-/// `CONFIRMING`.
+/// The tray's status check for an invoice confirm: resolved once the saga
+/// reached a terminal state.
+///
+/// `DRAFT` is not terminal: a timed-out request may simply not have arrived,
+/// and the tray keeps its retry. `CONFIRMING` is the saga still running, so the
+/// check is worth repeating later.
 Future<bool> invoicePendingStatusCheck(Ref ref, BkdPendingSubmission submission) async {
   final String? invoiceId = InvoiceTransitions.invoiceIdOf(submission.id);
   if (invoiceId == null) return false;
   final Invoice invoice = await ref.read(invoicesRepositoryProvider).get(invoiceId);
-  return invoice.status != InvoiceStatus.confirming;
+  return switch (invoice.status) {
+    InvoiceStatus.confirmed || InvoiceStatus.rejected || InvoiceStatus.cancelled => true,
+    InvoiceStatus.draft || InvoiceStatus.confirming => false,
+  };
 }
 
 /// The tray's retry: the same confirm with the stored key.
+///
+/// The transition stores the posting again before the replay leaves the
+/// device, so a second timeout keeps the record, and a success refreshes the
+/// invoice and the list exactly like the original tap.
 Future<void> invoicePendingRetry(Ref ref, BkdPendingSubmission submission) async {
   final String? invoiceId = InvoiceTransitions.invoiceIdOf(submission.id);
   if (invoiceId == null) return;
   await ref
-      .read(invoicesRepositoryProvider)
-      .confirm(invoiceId, idempotencyKey: submission.idempotencyKey);
+      .read(invoiceTransitionsProvider)
+      .confirm(
+        invoiceId,
+        title: submission.title,
+        amountLabel: submission.amountLabel,
+        idempotencyKey: submission.idempotencyKey,
+      );
 }
