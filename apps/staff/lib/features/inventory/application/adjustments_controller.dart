@@ -20,19 +20,13 @@ final class AdjustmentsQuery {
 }
 
 final adjustmentsControllerProvider =
-    NotifierProvider<AdjustmentsController, PagedState<StockAdjustment>>(AdjustmentsController.new);
+    NotifierProvider<AdjustmentsController, PagedState<StockAdjustment, AdjustmentsQuery>>(
+      AdjustmentsController.new,
+    );
 
 /// The adjustment documents (S4.5), newest first as the server pages them.
-final class AdjustmentsController extends PagedController<StockAdjustment> {
-  AdjustmentsQuery _query = const AdjustmentsQuery();
-
-  // The screen reads the current filter back to render its chips. The query is
-  // a request detail, so it stays here rather than in the rendered row state.
-  // ignore: avoid_public_notifier_properties
-  AdjustmentsQuery get query => _query;
-
-  @override
-  Object get queryKey => _query;
+final class AdjustmentsController extends PagedController<StockAdjustment, AdjustmentsQuery> {
+  AdjustmentsController() : super(const AdjustmentsQuery());
 
   @override
   String get listLabel => 'the stock adjustments';
@@ -41,19 +35,22 @@ final class AdjustmentsController extends PagedController<StockAdjustment> {
   Object keyOf(StockAdjustment adjustment) => adjustment.adjustmentId;
 
   @override
-  Future<PagedPage<StockAdjustment>> fetchPage({required int limit, required int offset}) async {
+  Future<PagedPage<StockAdjustment>> fetchPage({
+    required AdjustmentsQuery query,
+    required int limit,
+    required int offset,
+  }) async {
     final AdjustmentPage page = await ref
         .read(adjustmentsRepositoryProvider)
-        .list(status: _query.status, limit: limit, offset: offset);
+        .list(status: query.status, limit: limit, offset: offset);
     return PagedPage<StockAdjustment>(items: page.adjustments, total: page.total);
   }
 
   /// The status chip; `null` clears it.
   void setStatus(AdjustmentStatus? status) {
     final next = AdjustmentsQuery(status: status);
-    if (next == _query) return;
-    _query = next;
-    state = PagedState<StockAdjustment>(loading: true);
+    if (next == state.query) return;
+    state = PagedState<StockAdjustment, AdjustmentsQuery>(query: next, loading: true);
     if (bootPending) return;
     unawaited(refresh());
   }

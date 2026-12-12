@@ -55,21 +55,14 @@ final class BalancesQuery {
   int get hashCode => lowStockOnly.hashCode;
 }
 
-final balancesControllerProvider = NotifierProvider<BalancesController, PagedState<StockBalance>>(
-  BalancesController.new,
-);
+final balancesControllerProvider =
+    NotifierProvider<BalancesController, PagedState<StockBalance, BalancesQuery>>(
+      BalancesController.new,
+    );
 
 /// Every item's on-hand, reserved and available quantity.
-final class BalancesController extends PagedController<StockBalance> {
-  BalancesQuery _query = const BalancesQuery();
-
-  // The screen reads the current filter back to render its chips. The query is
-  // a request detail, so it stays here rather than in the rendered row state.
-  // ignore: avoid_public_notifier_properties
-  BalancesQuery get query => _query;
-
-  @override
-  Object get queryKey => _query;
+final class BalancesController extends PagedController<StockBalance, BalancesQuery> {
+  BalancesController() : super(const BalancesQuery());
 
   @override
   String get listLabel => 'the stock balances';
@@ -78,10 +71,14 @@ final class BalancesController extends PagedController<StockBalance> {
   Object keyOf(StockBalance balance) => balance.itemId;
 
   @override
-  Future<PagedPage<StockBalance>> fetchPage({required int limit, required int offset}) async {
+  Future<PagedPage<StockBalance>> fetchPage({
+    required BalancesQuery query,
+    required int limit,
+    required int offset,
+  }) async {
     final StockBalancePage page = await ref
         .read(stockRepositoryProvider)
-        .balances(lowStockOnly: _query.lowStockOnly, limit: limit, offset: offset);
+        .balances(lowStockOnly: query.lowStockOnly, limit: limit, offset: offset);
     return PagedPage<StockBalance>(
       items: page.balances,
       total: page.total,
@@ -92,19 +89,10 @@ final class BalancesController extends PagedController<StockBalance> {
   /// The low-stock chip.
   void setLowStockOnly(bool lowStockOnly) {
     final BalancesQuery next = BalancesQuery(lowStockOnly: lowStockOnly);
-    if (next == _query) return;
-    _query = next;
-    if (bootPending) {
-      state = state.copyWith(loading: true);
-      return;
-    }
-    unawaited(refreshWithQuery());
-  }
-
-  /// Re-reads the first page after a filter change, dropping the old rows.
-  Future<void> refreshWithQuery() async {
-    state = PagedState<StockBalance>(loading: true);
-    await refresh();
+    if (next == state.query) return;
+    state = PagedState<StockBalance, BalancesQuery>(query: next, loading: true);
+    if (bootPending) return;
+    unawaited(refresh());
   }
 }
 
@@ -146,24 +134,17 @@ final class LedgerQuery {
   int get hashCode => Object.hash(itemId, type, from, to);
 }
 
-final ledgerControllerProvider = NotifierProvider<LedgerController, PagedState<StockMovement>>(
-  LedgerController.new,
-);
+final ledgerControllerProvider =
+    NotifierProvider<LedgerController, PagedState<StockMovement, LedgerQuery>>(
+      LedgerController.new,
+    );
 
 /// The append-only stock history.
 ///
 /// The quantities keep their sign: a sale is negative. The screen decides how
 /// to show that sign, so the controller never rewrites a value.
-final class LedgerController extends PagedController<StockMovement> {
-  LedgerQuery _query = const LedgerQuery();
-
-  // The screen reads the current filter back to render its chips. The query is
-  // a request detail, so it stays here rather than in the rendered row state.
-  // ignore: avoid_public_notifier_properties
-  LedgerQuery get query => _query;
-
-  @override
-  Object get queryKey => _query;
+final class LedgerController extends PagedController<StockMovement, LedgerQuery> {
+  LedgerController() : super(const LedgerQuery());
 
   @override
   String get listLabel => 'the stock ledger';
@@ -172,14 +153,18 @@ final class LedgerController extends PagedController<StockMovement> {
   Object keyOf(StockMovement movement) => movement.movementId;
 
   @override
-  Future<PagedPage<StockMovement>> fetchPage({required int limit, required int offset}) async {
+  Future<PagedPage<StockMovement>> fetchPage({
+    required LedgerQuery query,
+    required int limit,
+    required int offset,
+  }) async {
     final MovementPage page = await ref
         .read(stockRepositoryProvider)
         .ledger(
-          itemId: _query.itemId,
-          type: _query.type,
-          from: _query.from,
-          to: _query.to,
+          itemId: query.itemId,
+          type: query.type,
+          from: query.from,
+          to: query.to,
           limit: limit,
           offset: offset,
         );
@@ -192,16 +177,13 @@ final class LedgerController extends PagedController<StockMovement> {
 
   /// Applies a filter; a new window drops the rows of the old one.
   void apply(LedgerQuery next) {
-    if (next == _query) return;
-    _query = next;
-    if (bootPending) {
-      state = state.copyWith(loading: true);
-      return;
-    }
-    state = PagedState<StockMovement>(loading: true);
+    if (next == state.query) return;
+    state = PagedState<StockMovement, LedgerQuery>(query: next, loading: true);
+    if (bootPending) return;
     unawaited(refresh());
   }
 
   /// The kind chip; `null` clears it.
-  void setType(MovementType? type) => apply(_query.copyWith(type: type, clearType: type == null));
+  void setType(MovementType? type) =>
+      apply(state.query.copyWith(type: type, clearType: type == null));
 }

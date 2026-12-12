@@ -38,7 +38,7 @@ final class ItemsQuery {
   int get hashCode => Object.hash(search, type, categoryId);
 }
 
-final itemsControllerProvider = NotifierProvider<ItemsController, PagedState<Item>>(
+final itemsControllerProvider = NotifierProvider<ItemsController, PagedState<Item, ItemsQuery>>(
   ItemsController.new,
 );
 
@@ -47,16 +47,8 @@ final itemsControllerProvider = NotifierProvider<ItemsController, PagedState<Ite
 ///
 /// The search is debounced by the list widget, not here: a controller that also
 /// waited would double every pause.
-final class ItemsController extends PagedController<Item> {
-  ItemsQuery _query = const ItemsQuery();
-
-  // The screen reads the current filter back to render its chips. The query is
-  // a request detail, so it stays here rather than in the rendered row state.
-  // ignore: avoid_public_notifier_properties
-  ItemsQuery get query => _query;
-
-  @override
-  Object get queryKey => _query;
+final class ItemsController extends PagedController<Item, ItemsQuery> {
+  ItemsController() : super(const ItemsQuery());
 
   @override
   String get listLabel => 'the items list';
@@ -65,13 +57,17 @@ final class ItemsController extends PagedController<Item> {
   Object keyOf(Item item) => item.itemId;
 
   @override
-  Future<PagedPage<Item>> fetchPage({required int limit, required int offset}) async {
+  Future<PagedPage<Item>> fetchPage({
+    required ItemsQuery query,
+    required int limit,
+    required int offset,
+  }) async {
     final ItemPage page = await ref
         .read(itemsRepositoryProvider)
         .list(
-          search: _query.search,
-          type: _query.type,
-          categoryId: _query.categoryId,
+          search: query.search,
+          type: query.type,
+          categoryId: query.categoryId,
           limit: limit,
           offset: offset,
         );
@@ -84,20 +80,19 @@ final class ItemsController extends PagedController<Item> {
   /// route's filters instead of reading an unfiltered page the user would see
   /// for a moment.
   void applyRouteFilters({ItemType? type, String? categoryId}) {
-    final ItemsQuery next = ItemsQuery(search: _query.search, type: type, categoryId: categoryId);
-    if (next == _query) return;
-    _query = next;
-    if (bootPending) {
-      state = state.copyWith(loading: true);
-      return;
-    }
-    unawaited(_reread());
+    final ItemsQuery next = ItemsQuery(
+      search: state.query.search,
+      type: type,
+      categoryId: categoryId,
+    );
+    if (next == state.query) return;
+    unawaited(_apply(next));
   }
 
   /// The search field, trimmed before it reaches the contract.
   void search(String text) {
-    final next = _query.copyWith(search: text.trim());
-    if (next == _query) return;
+    final ItemsQuery next = state.query.copyWith(search: text.trim());
+    if (next == state.query) return;
     unawaited(_apply(next));
   }
 
@@ -112,24 +107,23 @@ final class ItemsController extends PagedController<Item> {
         categoryId = id.substring('category:'.length);
       }
     }
-    final next = ItemsQuery(search: _query.search, type: type, categoryId: categoryId);
-    if (next == _query) return;
+    final ItemsQuery next = ItemsQuery(
+      search: state.query.search,
+      type: type,
+      categoryId: categoryId,
+    );
+    if (next == state.query) return;
     unawaited(_apply(next));
   }
 
   /// A changed query drops the rows of the old one: a list that does not match
   /// the field is worse than a skeleton.
   Future<void> _apply(ItemsQuery next) async {
-    _query = next;
     if (bootPending) {
-      state = state.copyWith(loading: true);
+      state = state.copyWith(query: next, loading: true);
       return;
     }
-    await _reread();
-  }
-
-  Future<void> _reread() async {
-    state = PagedState<Item>(loading: true);
+    state = PagedState<Item, ItemsQuery>(query: next, loading: true);
     await refresh();
   }
 }

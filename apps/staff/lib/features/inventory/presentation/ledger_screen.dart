@@ -45,11 +45,10 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       if (!mounted) return;
       final LedgerController controller = ref.read(ledgerControllerProvider.notifier);
       controller.apply(
-        controller.query.copyWith(
-          itemId: widget.initialItemId ?? '',
-          clearFrom: true,
-          clearTo: true,
-        ),
+        ref
+            .read(ledgerControllerProvider)
+            .query
+            .copyWith(itemId: widget.initialItemId ?? '', clearFrom: true, clearTo: true),
       );
     });
   }
@@ -57,10 +56,10 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final PagedState<StockMovement> state = ref.watch(ledgerControllerProvider);
+    final PagedState<StockMovement, LedgerQuery> state = ref.watch(ledgerControllerProvider);
     final LedgerController controller = ref.read(ledgerControllerProvider.notifier);
     final bool canRead = ref.watch(permissionsProvider)?.can(Permission.inventoryRead) ?? false;
-    final LedgerQuery query = controller.query;
+    final LedgerQuery query = state.query;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.inventory_ledgerTitle)),

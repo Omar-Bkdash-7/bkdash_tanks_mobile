@@ -37,7 +37,7 @@ class ItemsScreen extends ConsumerStatefulWidget {
 
 class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   late final TextEditingController _search = TextEditingController(
-    text: ref.read(itemsControllerProvider.notifier).query.search,
+    text: ref.read(itemsControllerProvider).query.search,
   );
 
   @override
@@ -76,7 +76,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final Permissions? permissions = ref.watch(permissionsProvider);
-    final PagedState<Item> state = ref.watch(itemsControllerProvider);
+    final PagedState<Item, ItemsQuery> state = ref.watch(itemsControllerProvider);
     final ItemsController controller = ref.read(itemsControllerProvider.notifier);
     final List<ItemCategory> categories =
         ref.watch(itemCategoriesProvider).asData?.value ?? const <ItemCategory>[];
@@ -152,7 +152,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
               searchHint: l10n.inventory_searchHint,
               onSearchChanged: controller.search,
               filters: _filters(l10n, categories),
-              selectedFilters: _selected(controller.query),
+              selectedFilters: _selected(state.query),
               onFiltersChanged: controller.applyFilters,
               onRefresh: controller.refresh,
               onLoadMore: controller.loadMore,

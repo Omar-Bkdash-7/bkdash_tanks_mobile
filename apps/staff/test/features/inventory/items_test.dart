@@ -146,7 +146,7 @@ void main() {
       container.listen(itemsControllerProvider, (_, _) {});
       await Future<void>.delayed(Duration.zero);
 
-      final PagedState<Item> before = container.read(itemsControllerProvider);
+      final PagedState<Item, ItemsQuery> before = container.read(itemsControllerProvider);
       container.read(itemsControllerProvider.notifier).applyFilters(<String>{
         'type:RAW_MATERIAL',
         'category:cat-1',

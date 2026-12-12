@@ -26,7 +26,7 @@ class BalancesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final PagedState<StockBalance> state = ref.watch(balancesControllerProvider);
+    final PagedState<StockBalance, BalancesQuery> state = ref.watch(balancesControllerProvider);
     final BalancesController controller = ref.read(balancesControllerProvider.notifier);
     final bool canRead = ref.watch(permissionsProvider)?.can(Permission.inventoryRead) ?? false;
 
@@ -49,7 +49,7 @@ class BalancesScreen extends ConsumerWidget {
               filters: <BkdFilterOption>[
                 BkdFilterOption(id: 'low', label: l10n.inventory_lowStockOnly),
               ],
-              selectedFilters: <String>{if (controller.query.lowStockOnly) 'low'},
+              selectedFilters: <String>{if (state.query.lowStockOnly) 'low'},
               onFiltersChanged: (ids) => controller.setLowStockOnly(ids.contains('low')),
               onRefresh: controller.refresh,
               onLoadMore: controller.loadMore,

@@ -19,7 +19,9 @@ class AdjustmentsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final PagedState<StockAdjustment> state = ref.watch(adjustmentsControllerProvider);
+    final PagedState<StockAdjustment, AdjustmentsQuery> state = ref.watch(
+      adjustmentsControllerProvider,
+    );
     final AdjustmentsController controller = ref.read(adjustmentsControllerProvider.notifier);
     final bool canAdjust = ref.watch(permissionsProvider)?.can(Permission.inventoryAdjust) ?? false;
 
@@ -52,7 +54,7 @@ class AdjustmentsScreen extends ConsumerWidget {
                   BkdFilterOption(id: status.wireName, label: adjustmentStatusLabel(l10n, status)),
               ],
               selectedFilters: <String>{
-                if (controller.query.status != null) controller.query.status!.wireName,
+                if (state.query.status != null) state.query.status!.wireName,
               },
               onFiltersChanged: (ids) =>
                   controller.setStatus(ids.isEmpty ? null : AdjustmentStatus.tryParse(ids.first)),
