@@ -47,6 +47,20 @@ abstract final class AppRoutes {
   static const invoiceNew = '$invoices/new';
   static String invoice(String invoiceId) => '$invoices/$invoiceId';
   static String invoiceFromOrder(String orderId) => '$invoiceNew?orderId=$orderId';
+
+  /// The receipts of S3.1/S3.2, the record form and one receipt.
+  static const payments = '/sales/payments';
+  static const paymentNew = '$payments/new';
+  static String payment(String paymentId) => '$payments/$paymentId';
+
+  /// The counter flow of S3.3.
+  static const cashSale = '/sales/cash-sale';
+
+  /// The returns of S3.4, the create form and one return.
+  static const returns = '/sales/returns';
+  static const returnNew = '$returns/new';
+  static String salesReturn(String returnId) => '$returns/$returnId';
+  static String returnFromInvoice(String invoiceId) => '$returnNew?invoiceId=$invoiceId';
   static const inventory = '/inventory';
   static const production = '/production';
   static const more = '/more';
@@ -88,6 +102,11 @@ abstract final class AppRoutes {
     orderNew,
     invoices,
     invoiceNew,
+    payments,
+    paymentNew,
+    cashSale,
+    returns,
+    returnNew,
     inventory,
     production,
     more,
@@ -115,6 +134,11 @@ abstract final class AppRoutes {
     orderNew,
     invoices,
     invoiceNew,
+    payments,
+    paymentNew,
+    cashSale,
+    returns,
+    returnNew,
     inventory,
     production,
     more,
@@ -137,6 +161,8 @@ abstract final class AppRoutes {
     '$priceLists/',
     '$orders/',
     '$invoices/',
+    '$payments/',
+    '$returns/',
   };
 
   /// Every static route this app defines, used to tell an unknown deep link

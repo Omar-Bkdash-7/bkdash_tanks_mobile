@@ -319,7 +319,10 @@ void main() {
       final _FakeStatement source = _FakeStatement();
       await _pump(tester, source);
 
-      await tester.tap(find.byKey(const Key('statement_entry_e-1')));
+      final Finder entry = find.byKey(const Key('statement_entry_e-1'));
+      await tester.ensureVisible(entry);
+      await tester.pumpAndSettle();
+      await tester.tap(entry);
       await tester.pumpAndSettle();
 
       expect(find.text('invoice inv-1'), findsOneWidget);
@@ -331,6 +334,7 @@ void main() {
 
       final Finder payment = find.byKey(const Key('statement_entry_e-2'));
       await tester.ensureVisible(payment);
+      await tester.pumpAndSettle();
       await tester.tap(payment);
       await tester.pumpAndSettle();
 
@@ -367,6 +371,17 @@ void main() {
       expect(source.lastFormat, StatementFormat.csv);
       expect(shared, startsWith('date,type,amount'));
       expect(find.text('The CSV is on the clipboard.'), findsOneWidget);
+    });
+
+    testWidgets('the PDF action opens the printed statement', (tester) async {
+      final _FakeStatement source = _FakeStatement();
+      await _pump(tester, source);
+
+      await tester.tap(find.byKey(const Key('statement_share_pdf')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Account statement'), findsWidgets);
+      expect(find.text('Share the PDF'), findsOneWidget);
     });
 
     testWidgets('an empty window says so', (tester) async {
