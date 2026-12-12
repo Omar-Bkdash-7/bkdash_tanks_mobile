@@ -1,0 +1,473 @@
+import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_design_system/bkdash_design_system.dart';
+import 'package:bkdash_l10n/bkdash_l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/routes.dart';
+import '../../permissions/application/permissions_controller.dart';
+import '../application/item_writes.dart';
+import '../application/reference_controller.dart';
+import '../application/stock_controllers.dart';
+import '../domain/item.dart';
+import '../domain/item_write.dart';
+import '../domain/stock.dart';
+import 'inventory_labels.dart';
+
+/// The create and edit form of S4.4.
+///
+/// A write needs `inventory:adjust`; without it the screen is the forbidden
+/// state, and the server would refuse the call anyway. The contract has no
+/// `GET /v1/items/:id`, so an edit pre-fills the fields the balance row carries
+/// and leaves the rest empty: the `PATCH` omits an empty field, so an untouched
+/// form never clears data the app could not read.
+class ItemFormScreen extends ConsumerStatefulWidget {
+  const ItemFormScreen({super.key, this.itemId, this.initialRow});
+
+  /// Null for a create.
+  final String? itemId;
+
+  /// The balance row the caller opened; it is the only snapshot of the item the
+  /// contract can give, so an edit without it cannot start.
+  final StockBalance? initialRow;
+
+  @override
+  ConsumerState<ItemFormScreen> createState() => _ItemFormScreenState();
+}
+
+class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
+  final TextEditingController _sku = TextEditingController();
+  final TextEditingController _name = TextEditingController();
+  final TextEditingController _nameEn = TextEditingController();
+  final TextEditingController _barcode = TextEditingController();
+  final TextEditingController _groupCode = TextEditingController();
+  final TextEditingController _minStockLevel = TextEditingController();
+  final TextEditingController _description = TextEditingController();
+
+  ItemType _type = ItemType.finishedGood;
+  String? _unitCode;
+  String? _categoryId;
+
+  /// The identity the form opened with, so a `PATCH` sends only the changes.
+  ItemIdentity? _baseline;
+  StockBalance? _seed;
+  bool _loading = true;
+
+  /// Field path → the message under that field.
+  final Map<String, String> _fieldErrors = <String, String>{};
+  String? _formError;
+
+  bool get _editing => widget.itemId != null;
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(_load);
+  }
+
+  @override
+  void dispose() {
+    _sku.dispose();
+    _name.dispose();
+    _nameEn.dispose();
+    _barcode.dispose();
+    _groupCode.dispose();
+    _minStockLevel.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final StockBalance? balance = widget.initialRow;
+    if (widget.itemId == null) {
+      setState(() => _loading = false);
+      return;
+    }
+    if (balance == null) {
+      // The contract cannot read one item by id, so an edit needs the row the
+      // caller opened; a cold link has nothing to pre-fill.
+      setState(() {
+        _loading = false;
+        _formError = AppLocalizations.of(context).inventory_itemOpenFromList;
+      });
+      return;
+    }
+    try {
+      _seed = balance;
+      _baseline = ItemIdentity.ofBalance(balance);
+      _sku.text = balance.sku;
+      _name.text = balance.name;
+      _nameEn.text = balance.nameEn ?? '';
+      _minStockLevel.text = balance.minStockLevel ?? '';
+      _type = balance.type;
+      _unitCode = balance.unitCode;
+      setState(() => _loading = false);
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _formError = error is AppFailure
+            ? ErrorMessageResolver(AppLocalizations.of(context)).forFailure(error)
+            : null;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bool canAdjust = ref.watch(permissionsProvider)?.can(Permission.inventoryAdjust) ?? false;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(_editing ? l10n.inventory_itemEdit : l10n.inventory_itemNew)),
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: !canAdjust
+                ? const BkdForbiddenState()
+                : _loading
+                ? const BkdSkeletonList(itemCount: 6)
+                : _form(l10n),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _form(AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final List<MeasurementUnit> units =
+        ref.watch(measurementUnitsProvider).asData?.value ?? const <MeasurementUnit>[];
+    final List<ItemCategory> categories =
+        ref.watch(itemCategoriesProvider).asData?.value ?? const <ItemCategory>[];
+
+    return ListView(
+      padding: const EdgeInsets.all(BkdSpacing.md),
+      children: <Widget>[
+        BkdTextField(
+          key: const Key('inventory_sku'),
+          controller: _sku,
+          label: l10n.inventory_sku,
+          helperText: l10n.inventory_skuHint,
+          errorText: _fieldErrors['sku'],
+          textInputAction: TextInputAction.next,
+          inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(40)],
+        ),
+        const SizedBox(height: BkdSpacing.sm),
+        BkdTextField(
+          key: const Key('inventory_name'),
+          controller: _name,
+          label: l10n.inventory_name,
+          errorText: _fieldErrors['name'],
+          textInputAction: TextInputAction.next,
+          inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(160)],
+        ),
+        const SizedBox(height: BkdSpacing.sm),
+        BkdTextField(
+          key: const Key('inventory_name_en'),
+          controller: _nameEn,
+          label: l10n.inventory_nameEn,
+          errorText: _fieldErrors['nameEn'],
+          textInputAction: TextInputAction.next,
+          inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(160)],
+        ),
+        const SizedBox(height: BkdSpacing.sm),
+        BkdTextField(
+          key: const Key('inventory_barcode'),
+          controller: _barcode,
+          label: l10n.inventory_barcode,
+          helperText: _editing ? l10n.inventory_barcodeEditHint : l10n.inventory_barcodeHint,
+          errorText: _fieldErrors['barcode'],
+          textInputAction: TextInputAction.next,
+          inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(64)],
+        ),
+        const SizedBox(height: BkdSpacing.md),
+        BkdSectionHeader(title: l10n.inventory_itemType),
+        Wrap(
+          spacing: BkdSpacing.xs,
+          runSpacing: BkdSpacing.xxs,
+          children: <Widget>[
+            for (final type in ItemType.values)
+              ChoiceChip(
+                key: Key('inventory_type_${type.wireName}'),
+                label: Text(itemTypeLabel(l10n, type)),
+                selected: _type == type,
+                onSelected: (_) => setState(() => _type = type),
+              ),
+          ],
+        ),
+        const SizedBox(height: BkdSpacing.md),
+        _UnitField(
+          units: units,
+          unitCode: _unitCode,
+          errorText: _fieldErrors['unitCode'],
+          onChanged: (code) => setState(() => _unitCode = code),
+        ),
+        const SizedBox(height: BkdSpacing.sm),
+        _CategoryField(
+          categories: categories,
+          categoryId: _categoryId,
+          onChanged: (id) => setState(() => _categoryId = id),
+        ),
+        const SizedBox(height: BkdSpacing.sm),
+        BkdTextField(
+          key: const Key('inventory_group'),
+          controller: _groupCode,
+          label: l10n.inventory_groupCode,
+          errorText: _fieldErrors['groupCode'],
+          textInputAction: TextInputAction.next,
+          inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(40)],
+        ),
+        const SizedBox(height: BkdSpacing.sm),
+        BkdNumericField(
+          key: const Key('inventory_min_stock'),
+          controller: _minStockLevel,
+          label: l10n.inventory_minStockLevel,
+          errorText: _fieldErrors['minStockLevel'],
+          kind: BkdNumericKind.quantity,
+          suffixText: _unitCode,
+        ),
+        const SizedBox(height: BkdSpacing.sm),
+        BkdTextField(
+          key: const Key('inventory_description'),
+          controller: _description,
+          label: l10n.inventory_description,
+          maxLines: 3,
+          minLines: 2,
+          inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(4000)],
+        ),
+        if (_formError != null) ...<Widget>[
+          const SizedBox(height: BkdSpacing.sm),
+          Text(_formError!, style: TextStyle(color: theme.colorScheme.error)),
+        ],
+        const SizedBox(height: BkdSpacing.lg),
+        BkdIdempotentButton(
+          key: const Key('inventory_save'),
+          label: _editing ? l10n.common_actionSave : l10n.inventory_itemCreate,
+          icon: Icons.save_outlined,
+          expand: true,
+          onPressed: _save,
+        ),
+        const SizedBox(height: BkdSpacing.md),
+      ],
+    );
+  }
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
+    final String sku = _sku.text.trim();
+    final String name = _name.text.trim();
+    final String unitCode = _unitCode ?? '';
+    final String minStockLevel = _minStockLevel.text.trim();
+
+    final Map<String, String> errors = <String, String>{
+      if (!RegExp(r'^[A-Za-z0-9._-]{1,40}$').hasMatch(sku)) 'sku': l10n.inventory_skuInvalid,
+      if (name.isEmpty) 'name': l10n.inventory_nameRequired,
+      if (unitCode.isEmpty) 'unitCode': l10n.inventory_unitRequired,
+      if (minStockLevel.isNotEmpty && !RegExp(r'^\d{1,15}(\.\d{1,3})?$').hasMatch(minStockLevel))
+        'minStockLevel': l10n.inventory_quantityInvalid,
+    };
+    setState(() {
+      _fieldErrors
+        ..clear()
+        ..addAll(errors);
+      _formError = null;
+    });
+    if (errors.isNotEmpty) {
+      // A local refusal must not look like a completed save.
+      throw StateError('the form is not valid');
+    }
+
+    final ItemWrite write = ItemWrite(
+      sku: sku,
+      type: _type,
+      name: name,
+      unitCode: unitCode,
+      barcode: _barcode.text,
+      nameEn: _nameEn.text,
+      description: _description.text,
+      categoryId: _categoryId,
+      groupCode: _groupCode.text,
+      minStockLevel: minStockLevel,
+    );
+
+    final BkdIdempotentIntent intent = BkdIdempotentIntent();
+    try {
+      if (_editing) {
+        await ref
+            .read(itemWritesProvider)
+            .update(
+              widget.itemId!,
+              write,
+              baseline: _baseline ?? ItemIdentity.ofBalance(_seed!),
+              idempotencyKey: intent.key,
+            );
+      } else {
+        await ref.read(itemWritesProvider).create(write, idempotencyKey: intent.key);
+      }
+      if (!mounted) return;
+      BkdSnackBars.success(
+        context,
+        _editing ? l10n.inventory_itemSaved : l10n.inventory_itemCreated,
+      );
+      context.go(AppRoutes.inventory);
+    } on ValidationFailure catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        _fieldErrors
+          ..clear()
+          ..addAll(<String, String>{
+            for (final path in failure.fieldErrors.keys)
+              path: failure.fieldErrors[path]!.join('\n'),
+          });
+      });
+      rethrow;
+    } on BusinessFailure catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        if (failure.businessCode == 'duplicate_barcode') {
+          _fieldErrors['barcode'] = l10n.inventory_barcodeDuplicate;
+        } else {
+          _formError = ErrorMessageResolver(l10n).forFailure(failure);
+        }
+      });
+      rethrow;
+    } on ConflictFailure catch (failure) {
+      if (!mounted) return;
+      await _handleConflict(failure, l10n);
+      rethrow;
+    } on AppFailure catch (failure) {
+      if (!mounted) return;
+      setState(() => _formError = ErrorMessageResolver(l10n).forFailure(failure));
+      rethrow;
+    }
+  }
+
+  /// A lost race: show what the server holds and let the clerk reload it.
+  Future<void> _handleConflict(ConflictFailure failure, AppLocalizations l10n) async {
+    if (failure.reason != ConflictReason.versionConflict) return;
+    final BkdConflictChoice? choice = await showBkdVersionConflictSheet(
+      context: context,
+      conflict: BkdVersionConflict(message: l10n.inventory_itemConflict),
+    );
+    if (choice == null || !mounted) return;
+    ref.invalidate(itemAvailabilityProvider(widget.itemId!));
+    context.go(AppRoutes.inventory);
+  }
+}
+
+/// The unit picker: units are read-only, so this is a sheet, not a form field.
+class _UnitField extends StatelessWidget {
+  const _UnitField({
+    required this.units,
+    required this.unitCode,
+    required this.onChanged,
+    this.errorText,
+  });
+
+  final List<MeasurementUnit> units;
+  final String? unitCode;
+  final ValueChanged<String?> onChanged;
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final MeasurementUnit? selected = _find(units, unitCode);
+
+    return InkWell(
+      key: const Key('inventory_unit'),
+      onTap: units.isEmpty
+          ? null
+          : () async {
+              final MeasurementUnit? picked = await showModalBottomSheet<MeasurementUnit>(
+                context: context,
+                showDragHandle: true,
+                builder: (context) => ListView(
+                  children: <Widget>[
+                    for (final unit in units)
+                      ListTile(
+                        key: Key('inventory_unit_${unit.code}'),
+                        title: Text(unit.label),
+                        selected: unit.code == unitCode,
+                        onTap: () => Navigator.of(context).pop(unit),
+                      ),
+                  ],
+                ),
+              );
+              if (picked != null) onChanged(picked.code);
+            },
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: l10n.inventory_unit,
+          errorText: errorText,
+          suffixIcon: const Icon(Icons.arrow_drop_down),
+        ),
+        child: Text(selected?.label ?? (units.isEmpty ? l10n.inventory_unitsUnavailable : '')),
+      ),
+    );
+  }
+}
+
+/// The category picker: only active categories, so an archived one is never
+/// attached to a new item (S4.4).
+class _CategoryField extends StatelessWidget {
+  const _CategoryField({
+    required this.categories,
+    required this.categoryId,
+    required this.onChanged,
+  });
+
+  final List<ItemCategory> categories;
+  final String? categoryId;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ItemCategory? selected = categoryId == null
+        ? null
+        : categoryById(categories, categoryId!);
+
+    return InkWell(
+      key: const Key('inventory_category'),
+      onTap: () async {
+        final ItemCategory? picked = await showModalBottomSheet<ItemCategory>(
+          context: context,
+          showDragHandle: true,
+          builder: (context) => ListView(
+            children: <Widget>[
+              for (final category in categories)
+                ListTile(
+                  key: Key('inventory_category_${category.categoryId}'),
+                  title: Text(category.label),
+                  selected: category.categoryId == categoryId,
+                  onTap: () => Navigator.of(context).pop(category),
+                ),
+            ],
+          ),
+        );
+        if (picked != null) onChanged(picked.categoryId);
+      },
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: l10n.inventory_category,
+          suffixIcon: const Icon(Icons.arrow_drop_down),
+        ),
+        child: Text(selected?.label ?? l10n.inventory_categoryNone),
+      ),
+    );
+  }
+}
+
+MeasurementUnit? _find(List<MeasurementUnit> units, String? code) {
+  if (code == null) return null;
+  for (final unit in units) {
+    if (unit.code == code) return unit;
+  }
+  return null;
+}

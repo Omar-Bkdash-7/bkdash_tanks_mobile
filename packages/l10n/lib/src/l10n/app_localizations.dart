@@ -4838,6 +4838,840 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المجاميع'**
   String get checkout_totals;
+
+  /// No description provided for @businessDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ العمل'**
+  String get businessDate;
+
+  /// No description provided for @common_actionAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get common_actionAdd;
+
+  /// No description provided for @common_actionClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get common_actionClose;
+
+  /// No description provided for @common_actionContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get common_actionContinue;
+
+  /// No description provided for @common_actionEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get common_actionEdit;
+
+  /// No description provided for @common_actionRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة'**
+  String get common_actionRemove;
+
+  /// No description provided for @common_actionSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get common_actionSave;
+
+  /// No description provided for @common_more.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get common_more;
+
+  /// No description provided for @inventory_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون'**
+  String get inventory_title;
+
+  /// No description provided for @inventory_searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو برمز الصنف'**
+  String get inventory_searchHint;
+
+  /// No description provided for @inventory_itemsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أصناف'**
+  String get inventory_itemsEmpty;
+
+  /// No description provided for @inventory_itemsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر البحث أو المرشحات، أو أنشئ صنفاً.'**
+  String get inventory_itemsEmptyBody;
+
+  /// No description provided for @inventory_itemTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صنف'**
+  String get inventory_itemTitle;
+
+  /// No description provided for @inventory_itemNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'صنف جديد'**
+  String get inventory_itemNew;
+
+  /// No description provided for @inventory_itemCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الصنف'**
+  String get inventory_itemCreate;
+
+  /// No description provided for @inventory_itemCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الصنف'**
+  String get inventory_itemCreated;
+
+  /// No description provided for @inventory_itemEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الصنف'**
+  String get inventory_itemEdit;
+
+  /// No description provided for @inventory_itemSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الصنف'**
+  String get inventory_itemSaved;
+
+  /// No description provided for @inventory_itemArchived.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم أرشفة الصنف'**
+  String get inventory_itemArchived;
+
+  /// No description provided for @inventory_itemArchive.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشفة الصنف'**
+  String get inventory_itemArchive;
+
+  /// No description provided for @inventory_itemArchiveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يختفي الصنف من كل القوائم، ويبقى سجله في دفتر الحركة.'**
+  String get inventory_itemArchiveBody;
+
+  /// No description provided for @inventory_itemArchiveConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشفة {name}؟'**
+  String inventory_itemArchiveConfirm(String name);
+
+  /// No description provided for @inventory_itemConflict.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّر هذا الصنف على الخادم. أعد تحميله وحاول مرة أخرى.'**
+  String get inventory_itemConflict;
+
+  /// No description provided for @inventory_itemType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الصنف'**
+  String get inventory_itemType;
+
+  /// No description provided for @inventory_typeRawMaterial.
+  ///
+  /// In ar, this message translates to:
+  /// **'مادة أولية'**
+  String get inventory_typeRawMaterial;
+
+  /// No description provided for @inventory_typeConsumable.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستهلك'**
+  String get inventory_typeConsumable;
+
+  /// No description provided for @inventory_typeFinishedGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتج نهائي'**
+  String get inventory_typeFinishedGood;
+
+  /// No description provided for @inventory_typeTradedGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'بضاعة متاجرة'**
+  String get inventory_typeTradedGood;
+
+  /// No description provided for @inventory_sku.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الصنف'**
+  String get inventory_sku;
+
+  /// No description provided for @inventory_skuHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حروف أو أرقام أو نقطة أو شرطة أو شرطة سفلية'**
+  String get inventory_skuHint;
+
+  /// No description provided for @inventory_skuInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'من 1 إلى 40 حرفاً أو رقماً أو نقطة أو شرطة'**
+  String get inventory_skuInvalid;
+
+  /// No description provided for @inventory_name.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get inventory_name;
+
+  /// No description provided for @inventory_nameEn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم بالإنجليزية'**
+  String get inventory_nameEn;
+
+  /// No description provided for @inventory_nameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم مطلوب.'**
+  String get inventory_nameRequired;
+
+  /// No description provided for @inventory_barcode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباركود'**
+  String get inventory_barcode;
+
+  /// No description provided for @inventory_barcodeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح الباركود أو اكتبه'**
+  String get inventory_barcodeHint;
+
+  /// No description provided for @inventory_barcodeEditHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتركه فارغاً للإبقاء على الباركود الحالي.'**
+  String get inventory_barcodeEditHint;
+
+  /// No description provided for @inventory_barcodeDuplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الباركود مستخدم لصنف آخر.'**
+  String get inventory_barcodeDuplicate;
+
+  /// No description provided for @inventory_groupCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز المجموعة'**
+  String get inventory_groupCode;
+
+  /// No description provided for @inventory_description.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف'**
+  String get inventory_description;
+
+  /// No description provided for @inventory_minStockLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأدنى للمخزون'**
+  String get inventory_minStockLevel;
+
+  /// No description provided for @inventory_unit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدة'**
+  String get inventory_unit;
+
+  /// No description provided for @inventory_unitRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وحدة.'**
+  String get inventory_unitRequired;
+
+  /// No description provided for @inventory_unitsUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدات غير متاحة. تحقق من صلاحيتك.'**
+  String get inventory_unitsUnavailable;
+
+  /// No description provided for @inventory_category.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفئة'**
+  String get inventory_category;
+
+  /// No description provided for @inventory_categoryNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا فئة'**
+  String get inventory_categoryNone;
+
+  /// No description provided for @inventory_categoryName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الفئة'**
+  String get inventory_categoryName;
+
+  /// No description provided for @inventory_categoryNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'فئة جديدة'**
+  String get inventory_categoryNew;
+
+  /// No description provided for @inventory_categoryCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الفئة'**
+  String get inventory_categoryCreated;
+
+  /// No description provided for @inventory_categoriesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفئات'**
+  String get inventory_categoriesTitle;
+
+  /// No description provided for @inventory_categoriesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فئات'**
+  String get inventory_categoriesEmpty;
+
+  /// No description provided for @inventory_categoriesNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'العقد يسمح بإنشاء فئة فقط. التعديل والأرشفة يحتاجان تغييراً في الخادم.'**
+  String get inventory_categoriesNote;
+
+  /// No description provided for @inventory_sortOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيب العرض'**
+  String get inventory_sortOrder;
+
+  /// No description provided for @inventory_quantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get inventory_quantity;
+
+  /// No description provided for @inventory_quantityInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم بثلاث خانات عشرية كحد أقصى'**
+  String get inventory_quantityInvalid;
+
+  /// No description provided for @inventory_onHand.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموجود'**
+  String get inventory_onHand;
+
+  /// No description provided for @inventory_reserved.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحجوز'**
+  String get inventory_reserved;
+
+  /// No description provided for @inventory_available.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح'**
+  String get inventory_available;
+
+  /// No description provided for @inventory_itemOpenFromList.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الصنف من قائمة المخزون لعرضه وتعديله كاملاً.'**
+  String get inventory_itemOpenFromList;
+
+  /// No description provided for @inventory_lowStockOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون المنخفض فقط'**
+  String get inventory_lowStockOnly;
+
+  /// No description provided for @inventory_lowStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخزون منخفض'**
+  String get inventory_lowStock;
+
+  /// No description provided for @inventory_avgCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط الكلفة'**
+  String get inventory_avgCost;
+
+  /// No description provided for @inventory_stockValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة المخزون'**
+  String get inventory_stockValue;
+
+  /// No description provided for @inventory_value.
+  ///
+  /// In ar, this message translates to:
+  /// **'القيمة'**
+  String get inventory_value;
+
+  /// No description provided for @inventory_lastMovement.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر حركة: {date}'**
+  String inventory_lastMovement(String date);
+
+  /// No description provided for @inventory_balancesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرصدة المخزون'**
+  String get inventory_balancesTitle;
+
+  /// No description provided for @inventory_balancesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أرصدة'**
+  String get inventory_balancesEmpty;
+
+  /// No description provided for @inventory_balancesEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر المرشح، أو افتح قائمة الأصناف.'**
+  String get inventory_balancesEmptyBody;
+
+  /// No description provided for @inventory_ledgerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفتر حركة المخزون'**
+  String get inventory_ledgerTitle;
+
+  /// No description provided for @inventory_ledgerForItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح دفتر حركة هذا الصنف'**
+  String get inventory_ledgerForItem;
+
+  /// No description provided for @inventory_ledgerEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد حركات'**
+  String get inventory_ledgerEmpty;
+
+  /// No description provided for @inventory_ledgerEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر المرشحات أو الفترة الزمنية.'**
+  String get inventory_ledgerEmptyBody;
+
+  /// No description provided for @inventory_balanceAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد بعد الحركة'**
+  String get inventory_balanceAfter;
+
+  /// No description provided for @inventory_oneItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'صنف واحد'**
+  String get inventory_oneItem;
+
+  /// No description provided for @inventory_anyDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي تاريخ'**
+  String get inventory_anyDate;
+
+  /// No description provided for @inventory_movementOpening.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد افتتاحي'**
+  String get inventory_movementOpening;
+
+  /// No description provided for @inventory_movementPurchase.
+  ///
+  /// In ar, this message translates to:
+  /// **'شراء'**
+  String get inventory_movementPurchase;
+
+  /// No description provided for @inventory_movementProductionConsume.
+  ///
+  /// In ar, this message translates to:
+  /// **'استهلاك إنتاج'**
+  String get inventory_movementProductionConsume;
+
+  /// No description provided for @inventory_movementProductionOutput.
+  ///
+  /// In ar, this message translates to:
+  /// **'ناتج إنتاج'**
+  String get inventory_movementProductionOutput;
+
+  /// No description provided for @inventory_movementFuel.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقود'**
+  String get inventory_movementFuel;
+
+  /// No description provided for @inventory_movementSale.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيع'**
+  String get inventory_movementSale;
+
+  /// No description provided for @inventory_movementSaleReturn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتجع بيع'**
+  String get inventory_movementSaleReturn;
+
+  /// No description provided for @inventory_movementAdjustment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوية'**
+  String get inventory_movementAdjustment;
+
+  /// No description provided for @inventory_availabilityTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص الإتاحة'**
+  String get inventory_availabilityTitle;
+
+  /// No description provided for @inventory_availabilityLines.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصناف للفحص'**
+  String get inventory_availabilityLines;
+
+  /// No description provided for @inventory_availabilityEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أصناف بعد'**
+  String get inventory_availabilityEmpty;
+
+  /// No description provided for @inventory_availabilityEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح باركوداً أو ابحث باسم لإضافة أول صنف.'**
+  String get inventory_availabilityEmptyBody;
+
+  /// No description provided for @inventory_availabilityCheck.
+  ///
+  /// In ar, this message translates to:
+  /// **'افحص الإتاحة'**
+  String get inventory_availabilityCheck;
+
+  /// No description provided for @inventory_availabilityResult.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتيجة'**
+  String get inventory_availabilityResult;
+
+  /// No description provided for @inventory_availabilitySufficient.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل متاح'**
+  String get inventory_availabilitySufficient;
+
+  /// No description provided for @inventory_availabilityShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعض الأصناف ناقصة'**
+  String get inventory_availabilityShort;
+
+  /// No description provided for @inventory_requested.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب'**
+  String get inventory_requested;
+
+  /// No description provided for @inventory_shortage.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقص'**
+  String get inventory_shortage;
+
+  /// No description provided for @inventory_scanHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح أو ابحث عن صنف'**
+  String get inventory_scanHint;
+
+  /// No description provided for @inventory_scanUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء يطابق \"{term}\".'**
+  String inventory_scanUnknown(String term);
+
+  /// No description provided for @inventory_scanUnknownTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'باركود غير معروف'**
+  String get inventory_scanUnknownTitle;
+
+  /// No description provided for @inventory_scanNoStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد سجل مخزون لهذا الصنف بعد.'**
+  String get inventory_scanNoStock;
+
+  /// No description provided for @inventory_stocktakeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجرد'**
+  String get inventory_stocktakeTitle;
+
+  /// No description provided for @inventory_stocktakeNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرد جديد'**
+  String get inventory_stocktakeNew;
+
+  /// No description provided for @inventory_stocktakeSaveDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المسودة'**
+  String get inventory_stocktakeSaveDraft;
+
+  /// No description provided for @inventory_stocktakeSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ المسودة {docNo}'**
+  String inventory_stocktakeSaved(String docNo);
+
+  /// No description provided for @inventory_stocktakeConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الجرد'**
+  String get inventory_stocktakeConfirm;
+
+  /// No description provided for @inventory_stocktakeConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع الجرد'**
+  String get inventory_stocktakeConfirmTitle;
+
+  /// No description provided for @inventory_stocktakeConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'التأكيد يكتب الجرد في دفتر الحركة ولا يمكن التراجع عنه.'**
+  String get inventory_stocktakeConfirmBody;
+
+  /// No description provided for @inventory_stocktakeConfirmFinalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد تطبيق هذا الجرد؟'**
+  String get inventory_stocktakeConfirmFinalTitle;
+
+  /// No description provided for @inventory_stocktakeConfirmFinalBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتغير الكميات الآن. لا يمكن التراجع عن هذا.'**
+  String get inventory_stocktakeConfirmFinalBody;
+
+  /// No description provided for @inventory_stocktakeConfirmFinalBodyFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'{lines} سطراً تتغير، وبإجمالي {increase} إضافة. لا يمكن التراجع عن هذا.'**
+  String inventory_stocktakeConfirmFinalBodyFor(int lines, String increase);
+
+  /// No description provided for @inventory_stocktakeConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تطبيق الجرد {docNo}'**
+  String inventory_stocktakeConfirmed(String docNo);
+
+  /// No description provided for @inventory_stocktakeCancelDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء المسودة'**
+  String get inventory_stocktakeCancelDraft;
+
+  /// No description provided for @inventory_stocktakeCancelBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُلغى المسودة وتبقى في السجل. اكتب السبب.'**
+  String get inventory_stocktakeCancelBody;
+
+  /// No description provided for @inventory_stocktakeCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغي المستند {docNo}'**
+  String inventory_stocktakeCancelled(String docNo);
+
+  /// No description provided for @inventory_stocktakeDiscard.
+  ///
+  /// In ar, this message translates to:
+  /// **'إسقاط العد المحلي'**
+  String get inventory_stocktakeDiscard;
+
+  /// No description provided for @inventory_stocktakeDiscardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحذف العد من هذا الجهاز. تبقى المسودة المحفوظة على الخادم.'**
+  String get inventory_stocktakeDiscardBody;
+
+  /// No description provided for @inventory_stocktakeResumed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استئناف جرد من هذا الجهاز.'**
+  String get inventory_stocktakeResumed;
+
+  /// No description provided for @inventory_stocktakeEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحسب شيء بعد'**
+  String get inventory_stocktakeEmpty;
+
+  /// No description provided for @inventory_stocktakeEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح صنفاً لإضافة أول سطر.'**
+  String get inventory_stocktakeEmptyBody;
+
+  /// No description provided for @inventory_systemQty.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمية النظام'**
+  String get inventory_systemQty;
+
+  /// No description provided for @inventory_countedQty.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحسوب'**
+  String get inventory_countedQty;
+
+  /// No description provided for @inventory_difference.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق'**
+  String get inventory_difference;
+
+  /// No description provided for @inventory_notCounted.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحسب'**
+  String get inventory_notCounted;
+
+  /// No description provided for @inventory_lineNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة السطر'**
+  String get inventory_lineNote;
+
+  /// No description provided for @inventory_reason.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب'**
+  String get inventory_reason;
+
+  /// No description provided for @inventory_cancelReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الإلغاء'**
+  String get inventory_cancelReason;
+
+  /// No description provided for @inventory_increases.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} زيادة'**
+  String inventory_increases(int count);
+
+  /// No description provided for @inventory_decreases.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} نقص'**
+  String inventory_decreases(int count);
+
+  /// No description provided for @inventory_draftVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة المسودة'**
+  String get inventory_draftVersion;
+
+  /// No description provided for @inventory_adjustmentsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسويات المخزون'**
+  String get inventory_adjustmentsTitle;
+
+  /// No description provided for @inventory_adjustmentsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تسويات'**
+  String get inventory_adjustmentsEmpty;
+
+  /// No description provided for @inventory_adjustmentsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ جرداً لحساب الأصناف.'**
+  String get inventory_adjustmentsEmptyBody;
+
+  /// No description provided for @inventory_adjustmentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوية'**
+  String get inventory_adjustmentTitle;
+
+  /// No description provided for @inventory_adjustmentType.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get inventory_adjustmentType;
+
+  /// No description provided for @inventory_adjustmentTypeOpening.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرد افتتاحي'**
+  String get inventory_adjustmentTypeOpening;
+
+  /// No description provided for @inventory_adjustmentTypeStocktake.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرد'**
+  String get inventory_adjustmentTypeStocktake;
+
+  /// No description provided for @inventory_adjustmentTypeManual.
+  ///
+  /// In ar, this message translates to:
+  /// **'يدوي'**
+  String get inventory_adjustmentTypeManual;
+
+  /// No description provided for @inventory_adjustmentStatusDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودة'**
+  String get inventory_adjustmentStatusDraft;
+
+  /// No description provided for @inventory_adjustmentStatusConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكد'**
+  String get inventory_adjustmentStatusConfirmed;
+
+  /// No description provided for @inventory_adjustmentStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغى'**
+  String get inventory_adjustmentStatusCancelled;
+
+  /// No description provided for @inventory_adjustmentLines.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسطر'**
+  String get inventory_adjustmentLines;
+
+  /// No description provided for @inventory_adjustmentLineCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} سطر'**
+  String inventory_adjustmentLineCount(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

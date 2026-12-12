@@ -18,25 +18,14 @@ const GenerationConfig _config = GenerationConfig(
   pageWidth: 100,
 );
 
-const List<({String method, String path, String name, String? format})> _queryParameterOverrides = [
-  (method: 'GET', path: '/v1/exchange-rates/history', name: 'cursor', format: null),
-  (method: 'GET', path: '/v1/exchange-rates/history', name: 'to', format: 'date-time'),
-  (method: 'GET', path: '/v1/exchange-rates/history', name: 'from', format: 'date-time'),
-  (method: 'GET', path: '/v1/exchange-rates/history', name: 'currency', format: null),
-  (method: 'GET', path: '/v1/me/catalog', name: 'search', format: null),
-  (method: 'GET', path: '/v1/me/catalog', name: 'currency', format: null),
-  (method: 'GET', path: '/v1/me/orders', name: 'search', format: null),
-  (method: 'GET', path: '/v1/me/statement', name: 'to', format: 'date'),
-  (method: 'GET', path: '/v1/me/statement', name: 'from', format: 'date'),
-  (method: 'GET', path: '/v1/me/statement', name: 'currency', format: null),
-  (method: 'GET', path: '/v1/reports/receivables-aging', name: 'customerId', format: 'uuid'),
-  (method: 'GET', path: '/v1/reports/receivables-aging', name: 'currency', format: null),
-  (method: 'GET', path: '/v1/reports/receivables-aging', name: 'asOf', format: 'date'),
-  (method: 'GET', path: '/v1/returns', name: 'to', format: 'date'),
-  (method: 'GET', path: '/v1/returns', name: 'from', format: 'date'),
-  (method: 'GET', path: '/v1/returns', name: 'invoiceId', format: 'uuid'),
-  (method: 'GET', path: '/v1/returns', name: 'customerId', format: 'uuid'),
-];
+/// Query parameters the contract once left untyped.
+///
+/// The contract pinned from backend `dd23607` types every one of them, so the
+/// list is empty: an entry that no longer applies stops the generator on
+/// purpose. Add one here only for a parameter the backend sends without a
+/// `type`, and let the check tell you when it goes obsolete.
+const List<({String method, String path, String name, String? format})> _queryParameterOverrides =
+    <({String method, String path, String name, String? format})>[];
 
 Future<void> main(List<String> args) async {
   final bool check = args.contains('--check');

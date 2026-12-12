@@ -2536,4 +2536,444 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get checkout_totals => 'المجاميع';
+
+  @override
+  String get businessDate => 'تاريخ العمل';
+
+  @override
+  String get common_actionAdd => 'إضافة';
+
+  @override
+  String get common_actionClose => 'إغلاق';
+
+  @override
+  String get common_actionContinue => 'متابعة';
+
+  @override
+  String get common_actionEdit => 'تعديل';
+
+  @override
+  String get common_actionRemove => 'إزالة';
+
+  @override
+  String get common_actionSave => 'حفظ';
+
+  @override
+  String get common_more => 'المزيد';
+
+  @override
+  String get inventory_title => 'المخزون';
+
+  @override
+  String get inventory_searchHint => 'ابحث بالاسم أو برمز الصنف';
+
+  @override
+  String get inventory_itemsEmpty => 'لا توجد أصناف';
+
+  @override
+  String get inventory_itemsEmptyBody => 'غيّر البحث أو المرشحات، أو أنشئ صنفاً.';
+
+  @override
+  String get inventory_itemTitle => 'صنف';
+
+  @override
+  String get inventory_itemNew => 'صنف جديد';
+
+  @override
+  String get inventory_itemCreate => 'إنشاء الصنف';
+
+  @override
+  String get inventory_itemCreated => 'تم إنشاء الصنف';
+
+  @override
+  String get inventory_itemEdit => 'تعديل الصنف';
+
+  @override
+  String get inventory_itemSaved => 'تم حفظ الصنف';
+
+  @override
+  String get inventory_itemArchived => 'تم أرشفة الصنف';
+
+  @override
+  String get inventory_itemArchive => 'أرشفة الصنف';
+
+  @override
+  String get inventory_itemArchiveBody => 'يختفي الصنف من كل القوائم، ويبقى سجله في دفتر الحركة.';
+
+  @override
+  String inventory_itemArchiveConfirm(String name) {
+    return 'أرشفة $name؟';
+  }
+
+  @override
+  String get inventory_itemConflict => 'تغيّر هذا الصنف على الخادم. أعد تحميله وحاول مرة أخرى.';
+
+  @override
+  String get inventory_itemType => 'نوع الصنف';
+
+  @override
+  String get inventory_typeRawMaterial => 'مادة أولية';
+
+  @override
+  String get inventory_typeConsumable => 'مستهلك';
+
+  @override
+  String get inventory_typeFinishedGood => 'منتج نهائي';
+
+  @override
+  String get inventory_typeTradedGood => 'بضاعة متاجرة';
+
+  @override
+  String get inventory_sku => 'رمز الصنف';
+
+  @override
+  String get inventory_skuHint => 'حروف أو أرقام أو نقطة أو شرطة أو شرطة سفلية';
+
+  @override
+  String get inventory_skuInvalid => 'من 1 إلى 40 حرفاً أو رقماً أو نقطة أو شرطة';
+
+  @override
+  String get inventory_name => 'الاسم';
+
+  @override
+  String get inventory_nameEn => 'الاسم بالإنجليزية';
+
+  @override
+  String get inventory_nameRequired => 'الاسم مطلوب.';
+
+  @override
+  String get inventory_barcode => 'الباركود';
+
+  @override
+  String get inventory_barcodeHint => 'امسح الباركود أو اكتبه';
+
+  @override
+  String get inventory_barcodeEditHint => 'اتركه فارغاً للإبقاء على الباركود الحالي.';
+
+  @override
+  String get inventory_barcodeDuplicate => 'هذا الباركود مستخدم لصنف آخر.';
+
+  @override
+  String get inventory_groupCode => 'رمز المجموعة';
+
+  @override
+  String get inventory_description => 'الوصف';
+
+  @override
+  String get inventory_minStockLevel => 'الحد الأدنى للمخزون';
+
+  @override
+  String get inventory_unit => 'الوحدة';
+
+  @override
+  String get inventory_unitRequired => 'اختر وحدة.';
+
+  @override
+  String get inventory_unitsUnavailable => 'الوحدات غير متاحة. تحقق من صلاحيتك.';
+
+  @override
+  String get inventory_category => 'الفئة';
+
+  @override
+  String get inventory_categoryNone => 'بلا فئة';
+
+  @override
+  String get inventory_categoryName => 'اسم الفئة';
+
+  @override
+  String get inventory_categoryNew => 'فئة جديدة';
+
+  @override
+  String get inventory_categoryCreated => 'تم إنشاء الفئة';
+
+  @override
+  String get inventory_categoriesTitle => 'الفئات';
+
+  @override
+  String get inventory_categoriesEmpty => 'لا توجد فئات';
+
+  @override
+  String get inventory_categoriesNote =>
+      'العقد يسمح بإنشاء فئة فقط. التعديل والأرشفة يحتاجان تغييراً في الخادم.';
+
+  @override
+  String get inventory_sortOrder => 'ترتيب العرض';
+
+  @override
+  String get inventory_quantity => 'الكمية';
+
+  @override
+  String get inventory_quantityInvalid => 'رقم بثلاث خانات عشرية كحد أقصى';
+
+  @override
+  String get inventory_onHand => 'الموجود';
+
+  @override
+  String get inventory_reserved => 'المحجوز';
+
+  @override
+  String get inventory_available => 'المتاح';
+
+  @override
+  String get inventory_itemOpenFromList => 'افتح الصنف من قائمة المخزون لعرضه وتعديله كاملاً.';
+
+  @override
+  String get inventory_lowStockOnly => 'المخزون المنخفض فقط';
+
+  @override
+  String get inventory_lowStock => 'مخزون منخفض';
+
+  @override
+  String get inventory_avgCost => 'متوسط الكلفة';
+
+  @override
+  String get inventory_stockValue => 'قيمة المخزون';
+
+  @override
+  String get inventory_value => 'القيمة';
+
+  @override
+  String inventory_lastMovement(String date) {
+    return 'آخر حركة: $date';
+  }
+
+  @override
+  String get inventory_balancesTitle => 'أرصدة المخزون';
+
+  @override
+  String get inventory_balancesEmpty => 'لا توجد أرصدة';
+
+  @override
+  String get inventory_balancesEmptyBody => 'غيّر المرشح، أو افتح قائمة الأصناف.';
+
+  @override
+  String get inventory_ledgerTitle => 'دفتر حركة المخزون';
+
+  @override
+  String get inventory_ledgerForItem => 'افتح دفتر حركة هذا الصنف';
+
+  @override
+  String get inventory_ledgerEmpty => 'لا توجد حركات';
+
+  @override
+  String get inventory_ledgerEmptyBody => 'غيّر المرشحات أو الفترة الزمنية.';
+
+  @override
+  String get inventory_balanceAfter => 'الرصيد بعد الحركة';
+
+  @override
+  String get inventory_oneItem => 'صنف واحد';
+
+  @override
+  String get inventory_anyDate => 'أي تاريخ';
+
+  @override
+  String get inventory_movementOpening => 'رصيد افتتاحي';
+
+  @override
+  String get inventory_movementPurchase => 'شراء';
+
+  @override
+  String get inventory_movementProductionConsume => 'استهلاك إنتاج';
+
+  @override
+  String get inventory_movementProductionOutput => 'ناتج إنتاج';
+
+  @override
+  String get inventory_movementFuel => 'وقود';
+
+  @override
+  String get inventory_movementSale => 'بيع';
+
+  @override
+  String get inventory_movementSaleReturn => 'مرتجع بيع';
+
+  @override
+  String get inventory_movementAdjustment => 'تسوية';
+
+  @override
+  String get inventory_availabilityTitle => 'فحص الإتاحة';
+
+  @override
+  String get inventory_availabilityLines => 'أصناف للفحص';
+
+  @override
+  String get inventory_availabilityEmpty => 'لا أصناف بعد';
+
+  @override
+  String get inventory_availabilityEmptyBody => 'امسح باركوداً أو ابحث باسم لإضافة أول صنف.';
+
+  @override
+  String get inventory_availabilityCheck => 'افحص الإتاحة';
+
+  @override
+  String get inventory_availabilityResult => 'النتيجة';
+
+  @override
+  String get inventory_availabilitySufficient => 'الكل متاح';
+
+  @override
+  String get inventory_availabilityShort => 'بعض الأصناف ناقصة';
+
+  @override
+  String get inventory_requested => 'المطلوب';
+
+  @override
+  String get inventory_shortage => 'النقص';
+
+  @override
+  String get inventory_scanHint => 'امسح أو ابحث عن صنف';
+
+  @override
+  String inventory_scanUnknown(String term) {
+    return 'لا شيء يطابق \"$term\".';
+  }
+
+  @override
+  String get inventory_scanUnknownTitle => 'باركود غير معروف';
+
+  @override
+  String get inventory_scanNoStock => 'لا يوجد سجل مخزون لهذا الصنف بعد.';
+
+  @override
+  String get inventory_stocktakeTitle => 'الجرد';
+
+  @override
+  String get inventory_stocktakeNew => 'جرد جديد';
+
+  @override
+  String get inventory_stocktakeSaveDraft => 'حفظ المسودة';
+
+  @override
+  String inventory_stocktakeSaved(String docNo) {
+    return 'تم حفظ المسودة $docNo';
+  }
+
+  @override
+  String get inventory_stocktakeConfirm => 'تأكيد الجرد';
+
+  @override
+  String get inventory_stocktakeConfirmTitle => 'راجع الجرد';
+
+  @override
+  String get inventory_stocktakeConfirmBody =>
+      'التأكيد يكتب الجرد في دفتر الحركة ولا يمكن التراجع عنه.';
+
+  @override
+  String get inventory_stocktakeConfirmFinalTitle => 'هل تريد تطبيق هذا الجرد؟';
+
+  @override
+  String get inventory_stocktakeConfirmFinalBody => 'تتغير الكميات الآن. لا يمكن التراجع عن هذا.';
+
+  @override
+  String inventory_stocktakeConfirmFinalBodyFor(int lines, String increase) {
+    return '$lines سطراً تتغير، وبإجمالي $increase إضافة. لا يمكن التراجع عن هذا.';
+  }
+
+  @override
+  String inventory_stocktakeConfirmed(String docNo) {
+    return 'تم تطبيق الجرد $docNo';
+  }
+
+  @override
+  String get inventory_stocktakeCancelDraft => 'إلغاء المسودة';
+
+  @override
+  String get inventory_stocktakeCancelBody => 'تُلغى المسودة وتبقى في السجل. اكتب السبب.';
+
+  @override
+  String inventory_stocktakeCancelled(String docNo) {
+    return 'أُلغي المستند $docNo';
+  }
+
+  @override
+  String get inventory_stocktakeDiscard => 'إسقاط العد المحلي';
+
+  @override
+  String get inventory_stocktakeDiscardBody =>
+      'يُحذف العد من هذا الجهاز. تبقى المسودة المحفوظة على الخادم.';
+
+  @override
+  String get inventory_stocktakeResumed => 'تم استئناف جرد من هذا الجهاز.';
+
+  @override
+  String get inventory_stocktakeEmpty => 'لم يُحسب شيء بعد';
+
+  @override
+  String get inventory_stocktakeEmptyBody => 'امسح صنفاً لإضافة أول سطر.';
+
+  @override
+  String get inventory_systemQty => 'كمية النظام';
+
+  @override
+  String get inventory_countedQty => 'المحسوب';
+
+  @override
+  String get inventory_difference => 'الفرق';
+
+  @override
+  String get inventory_notCounted => 'لم يُحسب';
+
+  @override
+  String get inventory_lineNote => 'ملاحظة السطر';
+
+  @override
+  String get inventory_reason => 'السبب';
+
+  @override
+  String get inventory_cancelReason => 'سبب الإلغاء';
+
+  @override
+  String inventory_increases(int count) {
+    return '$count زيادة';
+  }
+
+  @override
+  String inventory_decreases(int count) {
+    return '$count نقص';
+  }
+
+  @override
+  String get inventory_draftVersion => 'نسخة المسودة';
+
+  @override
+  String get inventory_adjustmentsTitle => 'تسويات المخزون';
+
+  @override
+  String get inventory_adjustmentsEmpty => 'لا توجد تسويات';
+
+  @override
+  String get inventory_adjustmentsEmptyBody => 'ابدأ جرداً لحساب الأصناف.';
+
+  @override
+  String get inventory_adjustmentTitle => 'تسوية';
+
+  @override
+  String get inventory_adjustmentType => 'النوع';
+
+  @override
+  String get inventory_adjustmentTypeOpening => 'جرد افتتاحي';
+
+  @override
+  String get inventory_adjustmentTypeStocktake => 'جرد';
+
+  @override
+  String get inventory_adjustmentTypeManual => 'يدوي';
+
+  @override
+  String get inventory_adjustmentStatusDraft => 'مسودة';
+
+  @override
+  String get inventory_adjustmentStatusConfirmed => 'مؤكد';
+
+  @override
+  String get inventory_adjustmentStatusCancelled => 'ملغى';
+
+  @override
+  String get inventory_adjustmentLines => 'الأسطر';
+
+  @override
+  String inventory_adjustmentLineCount(int count) {
+    return '$count سطر';
+  }
 }

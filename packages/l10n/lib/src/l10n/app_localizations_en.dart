@@ -2545,4 +2545,449 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkout_totals => 'Totals';
+
+  @override
+  String get businessDate => 'Business date';
+
+  @override
+  String get common_actionAdd => 'Add';
+
+  @override
+  String get common_actionClose => 'Close';
+
+  @override
+  String get common_actionContinue => 'Continue';
+
+  @override
+  String get common_actionEdit => 'Edit';
+
+  @override
+  String get common_actionRemove => 'Remove';
+
+  @override
+  String get common_actionSave => 'Save';
+
+  @override
+  String get common_more => 'More';
+
+  @override
+  String get inventory_title => 'Inventory';
+
+  @override
+  String get inventory_searchHint => 'Search by name or SKU';
+
+  @override
+  String get inventory_itemsEmpty => 'No items';
+
+  @override
+  String get inventory_itemsEmptyBody => 'Change the search or the filters, or create an item.';
+
+  @override
+  String get inventory_itemTitle => 'Item';
+
+  @override
+  String get inventory_itemNew => 'New item';
+
+  @override
+  String get inventory_itemCreate => 'Create the item';
+
+  @override
+  String get inventory_itemCreated => 'Item created';
+
+  @override
+  String get inventory_itemEdit => 'Edit item';
+
+  @override
+  String get inventory_itemSaved => 'Item saved';
+
+  @override
+  String get inventory_itemArchived => 'Item archived';
+
+  @override
+  String get inventory_itemArchive => 'Archive the item';
+
+  @override
+  String get inventory_itemArchiveBody =>
+      'The item leaves every picker. Its history stays in the ledger.';
+
+  @override
+  String inventory_itemArchiveConfirm(String name) {
+    return 'Archive $name?';
+  }
+
+  @override
+  String get inventory_itemConflict => 'This item changed on the server. Reload it and try again.';
+
+  @override
+  String get inventory_itemType => 'Item type';
+
+  @override
+  String get inventory_typeRawMaterial => 'Raw material';
+
+  @override
+  String get inventory_typeConsumable => 'Consumable';
+
+  @override
+  String get inventory_typeFinishedGood => 'Finished good';
+
+  @override
+  String get inventory_typeTradedGood => 'Traded good';
+
+  @override
+  String get inventory_sku => 'SKU';
+
+  @override
+  String get inventory_skuHint => 'Letters, digits, dot, dash or underscore';
+
+  @override
+  String get inventory_skuInvalid => '1 to 40 letters, digits, dot, dash or underscore';
+
+  @override
+  String get inventory_name => 'Name';
+
+  @override
+  String get inventory_nameEn => 'Name (English)';
+
+  @override
+  String get inventory_nameRequired => 'The name is required.';
+
+  @override
+  String get inventory_barcode => 'Barcode';
+
+  @override
+  String get inventory_barcodeHint => 'Scan or type the barcode';
+
+  @override
+  String get inventory_barcodeEditHint => 'Leave it empty to keep the current barcode.';
+
+  @override
+  String get inventory_barcodeDuplicate => 'This barcode is already used by another item.';
+
+  @override
+  String get inventory_groupCode => 'Group code';
+
+  @override
+  String get inventory_description => 'Description';
+
+  @override
+  String get inventory_minStockLevel => 'Minimum stock';
+
+  @override
+  String get inventory_unit => 'Unit';
+
+  @override
+  String get inventory_unitRequired => 'Choose a unit.';
+
+  @override
+  String get inventory_unitsUnavailable => 'Units are unavailable. Check your permission.';
+
+  @override
+  String get inventory_category => 'Category';
+
+  @override
+  String get inventory_categoryNone => 'No category';
+
+  @override
+  String get inventory_categoryName => 'Category name';
+
+  @override
+  String get inventory_categoryNew => 'New category';
+
+  @override
+  String get inventory_categoryCreated => 'Category created';
+
+  @override
+  String get inventory_categoriesTitle => 'Categories';
+
+  @override
+  String get inventory_categoriesEmpty => 'No categories';
+
+  @override
+  String get inventory_categoriesNote =>
+      'The contract allows creating a category only. Editing and archiving need a server change.';
+
+  @override
+  String get inventory_sortOrder => 'Sort order';
+
+  @override
+  String get inventory_quantity => 'Quantity';
+
+  @override
+  String get inventory_quantityInvalid => 'A number with up to three decimals';
+
+  @override
+  String get inventory_onHand => 'On hand';
+
+  @override
+  String get inventory_reserved => 'Reserved';
+
+  @override
+  String get inventory_available => 'Available';
+
+  @override
+  String get inventory_itemOpenFromList =>
+      'Open the item from the inventory list to see and edit all of it.';
+
+  @override
+  String get inventory_lowStockOnly => 'Low stock only';
+
+  @override
+  String get inventory_lowStock => 'Low stock';
+
+  @override
+  String get inventory_avgCost => 'Average cost';
+
+  @override
+  String get inventory_stockValue => 'Stock value';
+
+  @override
+  String get inventory_value => 'Value';
+
+  @override
+  String inventory_lastMovement(String date) {
+    return 'Last movement: $date';
+  }
+
+  @override
+  String get inventory_balancesTitle => 'Stock balances';
+
+  @override
+  String get inventory_balancesEmpty => 'No balances';
+
+  @override
+  String get inventory_balancesEmptyBody => 'Change the filter, or read the items list.';
+
+  @override
+  String get inventory_ledgerTitle => 'Stock ledger';
+
+  @override
+  String get inventory_ledgerForItem => 'Open the ledger of this item';
+
+  @override
+  String get inventory_ledgerEmpty => 'No movements';
+
+  @override
+  String get inventory_ledgerEmptyBody => 'Change the filters or the date window.';
+
+  @override
+  String get inventory_balanceAfter => 'Balance after';
+
+  @override
+  String get inventory_oneItem => 'One item';
+
+  @override
+  String get inventory_anyDate => 'Any date';
+
+  @override
+  String get inventory_movementOpening => 'Opening';
+
+  @override
+  String get inventory_movementPurchase => 'Purchase';
+
+  @override
+  String get inventory_movementProductionConsume => 'Production use';
+
+  @override
+  String get inventory_movementProductionOutput => 'Production output';
+
+  @override
+  String get inventory_movementFuel => 'Fuel';
+
+  @override
+  String get inventory_movementSale => 'Sale';
+
+  @override
+  String get inventory_movementSaleReturn => 'Sale return';
+
+  @override
+  String get inventory_movementAdjustment => 'Adjustment';
+
+  @override
+  String get inventory_availabilityTitle => 'Availability check';
+
+  @override
+  String get inventory_availabilityLines => 'Items to check';
+
+  @override
+  String get inventory_availabilityEmpty => 'No items yet';
+
+  @override
+  String get inventory_availabilityEmptyBody =>
+      'Scan a barcode or search a name to add the first item.';
+
+  @override
+  String get inventory_availabilityCheck => 'Check availability';
+
+  @override
+  String get inventory_availabilityResult => 'Result';
+
+  @override
+  String get inventory_availabilitySufficient => 'All available';
+
+  @override
+  String get inventory_availabilityShort => 'Some items are short';
+
+  @override
+  String get inventory_requested => 'Requested';
+
+  @override
+  String get inventory_shortage => 'Short by';
+
+  @override
+  String get inventory_scanHint => 'Scan or search an item';
+
+  @override
+  String inventory_scanUnknown(String term) {
+    return 'Nothing matches \"$term\".';
+  }
+
+  @override
+  String get inventory_scanUnknownTitle => 'Unknown barcode';
+
+  @override
+  String get inventory_scanNoStock => 'This item has no stock record yet.';
+
+  @override
+  String get inventory_stocktakeTitle => 'Stocktake';
+
+  @override
+  String get inventory_stocktakeNew => 'New stocktake';
+
+  @override
+  String get inventory_stocktakeSaveDraft => 'Save draft';
+
+  @override
+  String inventory_stocktakeSaved(String docNo) {
+    return 'Draft $docNo saved';
+  }
+
+  @override
+  String get inventory_stocktakeConfirm => 'Confirm the count';
+
+  @override
+  String get inventory_stocktakeConfirmTitle => 'Review the count';
+
+  @override
+  String get inventory_stocktakeConfirmBody =>
+      'Confirming writes the count to the ledger and cannot be undone.';
+
+  @override
+  String get inventory_stocktakeConfirmFinalTitle => 'Apply this count?';
+
+  @override
+  String get inventory_stocktakeConfirmFinalBody =>
+      'The quantities change now. This cannot be undone.';
+
+  @override
+  String inventory_stocktakeConfirmFinalBodyFor(int lines, String increase) {
+    return '$lines lines change, $increase added in total. This cannot be undone.';
+  }
+
+  @override
+  String inventory_stocktakeConfirmed(String docNo) {
+    return 'Count $docNo applied';
+  }
+
+  @override
+  String get inventory_stocktakeCancelDraft => 'Cancel the draft';
+
+  @override
+  String get inventory_stocktakeCancelBody =>
+      'The draft is cancelled and kept for the record. Write why.';
+
+  @override
+  String inventory_stocktakeCancelled(String docNo) {
+    return 'Document $docNo cancelled';
+  }
+
+  @override
+  String get inventory_stocktakeDiscard => 'Discard the local count';
+
+  @override
+  String get inventory_stocktakeDiscardBody =>
+      'The counts on this device are removed. A saved draft stays on the server.';
+
+  @override
+  String get inventory_stocktakeResumed => 'A count was resumed from this device.';
+
+  @override
+  String get inventory_stocktakeEmpty => 'Nothing counted yet';
+
+  @override
+  String get inventory_stocktakeEmptyBody => 'Scan an item to add the first line.';
+
+  @override
+  String get inventory_systemQty => 'System quantity';
+
+  @override
+  String get inventory_countedQty => 'Counted';
+
+  @override
+  String get inventory_difference => 'Difference';
+
+  @override
+  String get inventory_notCounted => 'Not counted';
+
+  @override
+  String get inventory_lineNote => 'Line note';
+
+  @override
+  String get inventory_reason => 'Reason';
+
+  @override
+  String get inventory_cancelReason => 'Cancel reason';
+
+  @override
+  String inventory_increases(int count) {
+    return '$count increases';
+  }
+
+  @override
+  String inventory_decreases(int count) {
+    return '$count decreases';
+  }
+
+  @override
+  String get inventory_draftVersion => 'Draft version';
+
+  @override
+  String get inventory_adjustmentsTitle => 'Stock adjustments';
+
+  @override
+  String get inventory_adjustmentsEmpty => 'No adjustments';
+
+  @override
+  String get inventory_adjustmentsEmptyBody => 'Start a stocktake to count items.';
+
+  @override
+  String get inventory_adjustmentTitle => 'Adjustment';
+
+  @override
+  String get inventory_adjustmentType => 'Kind';
+
+  @override
+  String get inventory_adjustmentTypeOpening => 'Opening count';
+
+  @override
+  String get inventory_adjustmentTypeStocktake => 'Stocktake';
+
+  @override
+  String get inventory_adjustmentTypeManual => 'Manual';
+
+  @override
+  String get inventory_adjustmentStatusDraft => 'Draft';
+
+  @override
+  String get inventory_adjustmentStatusConfirmed => 'Confirmed';
+
+  @override
+  String get inventory_adjustmentStatusCancelled => 'Cancelled';
+
+  @override
+  String get inventory_adjustmentLines => 'Lines';
+
+  @override
+  String inventory_adjustmentLineCount(int count) {
+    return '$count lines';
+  }
 }

@@ -934,7 +934,11 @@
   "customers_mergeNoMatch": "No customer to merge into. Search again.",
   "customers_mergeConfirm": "Type the code {code} to confirm",
   "@customers_mergeConfirm": {
-    "placeholders": {"code": {"type": "String"}}
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
   },
   "customers_mergeCodeMismatch": "The code does not match",
   "customers_mergeAction": "Merge accounts",
@@ -963,7 +967,11 @@
   "invoices_rateHint": "Base units for one unit of this currency",
   "invoices_officialRate": "Official rate: {rate}",
   "@invoices_officialRate": {
-    "placeholders": {"rate": {"type": "String"}}
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
   },
   "invoices_deliveryMethod": "Delivery",
   "invoices_lines": "Lines",
@@ -1736,7 +1744,13 @@
   "payments_unallocated": "Unallocated",
   "payments_allocations": "Allocations",
   "payments_allocationTo": "Invoice {invoiceNo}",
-  "@payments_allocationTo": {"placeholders": {"invoiceNo": {"type": "String"}}},
+  "@payments_allocationTo": {
+    "placeholders": {
+      "invoiceNo": {
+        "type": "String"
+      }
+    }
+  },
   "payments_openInvoice": "Open the invoice",
   "payments_receivedBy": "Received by",
   "payments_reference": "Reference",
@@ -1787,7 +1801,13 @@
   "returns_lines": "Lines to return",
   "returns_quantity": "Quantity",
   "returns_remaining": "Returnable: {qty}",
-  "@returns_remaining": {"placeholders": {"qty": {"type": "String"}}},
+  "@returns_remaining": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
   "returns_condition": "Condition",
   "returns_conditionRestock": "Back to stock",
   "returns_conditionScrap": "Scrap",
@@ -1918,5 +1938,217 @@
   "reorder_nothing": "No item can be added.",
   "reorder_summary": "{added} added, {changed} with a new price, {unavailable} unavailable.",
   "cart_priceChanged": "The price changed from {from} to {to}.",
-  "checkout_totals": "Totals"
+  "checkout_totals": "Totals",
+  "businessDate": "Business date",
+  "common_actionAdd": "Add",
+  "common_actionClose": "Close",
+  "common_actionContinue": "Continue",
+  "common_actionEdit": "Edit",
+  "common_actionRemove": "Remove",
+  "common_actionSave": "Save",
+  "common_more": "More",
+  "inventory_title": "Inventory",
+  "inventory_searchHint": "Search by name or SKU",
+  "inventory_itemsEmpty": "No items",
+  "inventory_itemsEmptyBody": "Change the search or the filters, or create an item.",
+  "inventory_itemTitle": "Item",
+  "inventory_itemNew": "New item",
+  "inventory_itemCreate": "Create the item",
+  "inventory_itemCreated": "Item created",
+  "inventory_itemEdit": "Edit item",
+  "inventory_itemSaved": "Item saved",
+  "inventory_itemArchived": "Item archived",
+  "inventory_itemArchive": "Archive the item",
+  "inventory_itemArchiveBody": "The item leaves every picker. Its history stays in the ledger.",
+  "inventory_itemArchiveConfirm": "Archive {name}?",
+  "@inventory_itemArchiveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_itemConflict": "This item changed on the server. Reload it and try again.",
+  "inventory_itemType": "Item type",
+  "inventory_typeRawMaterial": "Raw material",
+  "inventory_typeConsumable": "Consumable",
+  "inventory_typeFinishedGood": "Finished good",
+  "inventory_typeTradedGood": "Traded good",
+  "inventory_sku": "SKU",
+  "inventory_skuHint": "Letters, digits, dot, dash or underscore",
+  "inventory_skuInvalid": "1 to 40 letters, digits, dot, dash or underscore",
+  "inventory_name": "Name",
+  "inventory_nameEn": "Name (English)",
+  "inventory_nameRequired": "The name is required.",
+  "inventory_barcode": "Barcode",
+  "inventory_barcodeHint": "Scan or type the barcode",
+  "inventory_barcodeEditHint": "Leave it empty to keep the current barcode.",
+  "inventory_barcodeDuplicate": "This barcode is already used by another item.",
+  "inventory_groupCode": "Group code",
+  "inventory_description": "Description",
+  "inventory_minStockLevel": "Minimum stock",
+  "inventory_unit": "Unit",
+  "inventory_unitRequired": "Choose a unit.",
+  "inventory_unitsUnavailable": "Units are unavailable. Check your permission.",
+  "inventory_category": "Category",
+  "inventory_categoryNone": "No category",
+  "inventory_categoryName": "Category name",
+  "inventory_categoryNew": "New category",
+  "inventory_categoryCreated": "Category created",
+  "inventory_categoriesTitle": "Categories",
+  "inventory_categoriesEmpty": "No categories",
+  "inventory_categoriesNote": "The contract allows creating a category only. Editing and archiving need a server change.",
+  "inventory_sortOrder": "Sort order",
+  "inventory_quantity": "Quantity",
+  "inventory_quantityInvalid": "A number with up to three decimals",
+  "inventory_onHand": "On hand",
+  "inventory_reserved": "Reserved",
+  "inventory_available": "Available",
+  "inventory_itemOpenFromList": "Open the item from the inventory list to see and edit all of it.",
+  "inventory_lowStockOnly": "Low stock only",
+  "inventory_lowStock": "Low stock",
+  "inventory_avgCost": "Average cost",
+  "inventory_stockValue": "Stock value",
+  "inventory_value": "Value",
+  "inventory_lastMovement": "Last movement: {date}",
+  "@inventory_lastMovement": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_balancesTitle": "Stock balances",
+  "inventory_balancesEmpty": "No balances",
+  "inventory_balancesEmptyBody": "Change the filter, or read the items list.",
+  "inventory_ledgerTitle": "Stock ledger",
+  "inventory_ledgerForItem": "Open the ledger of this item",
+  "inventory_ledgerEmpty": "No movements",
+  "inventory_ledgerEmptyBody": "Change the filters or the date window.",
+  "inventory_balanceAfter": "Balance after",
+  "inventory_oneItem": "One item",
+  "inventory_anyDate": "Any date",
+  "inventory_movementOpening": "Opening",
+  "inventory_movementPurchase": "Purchase",
+  "inventory_movementProductionConsume": "Production use",
+  "inventory_movementProductionOutput": "Production output",
+  "inventory_movementFuel": "Fuel",
+  "inventory_movementSale": "Sale",
+  "inventory_movementSaleReturn": "Sale return",
+  "inventory_movementAdjustment": "Adjustment",
+  "inventory_availabilityTitle": "Availability check",
+  "inventory_availabilityLines": "Items to check",
+  "inventory_availabilityEmpty": "No items yet",
+  "inventory_availabilityEmptyBody": "Scan a barcode or search a name to add the first item.",
+  "inventory_availabilityCheck": "Check availability",
+  "inventory_availabilityResult": "Result",
+  "inventory_availabilitySufficient": "All available",
+  "inventory_availabilityShort": "Some items are short",
+  "inventory_requested": "Requested",
+  "inventory_shortage": "Short by",
+  "inventory_scanHint": "Scan or search an item",
+  "inventory_scanUnknown": "Nothing matches \"{term}\".",
+  "@inventory_scanUnknown": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_scanUnknownTitle": "Unknown barcode",
+  "inventory_scanNoStock": "This item has no stock record yet.",
+  "inventory_stocktakeTitle": "Stocktake",
+  "inventory_stocktakeNew": "New stocktake",
+  "inventory_stocktakeSaveDraft": "Save draft",
+  "inventory_stocktakeSaved": "Draft {docNo} saved",
+  "@inventory_stocktakeSaved": {
+    "placeholders": {
+      "docNo": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_stocktakeConfirm": "Confirm the count",
+  "inventory_stocktakeConfirmTitle": "Review the count",
+  "inventory_stocktakeConfirmBody": "Confirming writes the count to the ledger and cannot be undone.",
+  "inventory_stocktakeConfirmFinalTitle": "Apply this count?",
+  "inventory_stocktakeConfirmFinalBody": "The quantities change now. This cannot be undone.",
+  "inventory_stocktakeConfirmFinalBodyFor": "{lines} lines change, {increase} added in total. This cannot be undone.",
+  "@inventory_stocktakeConfirmFinalBodyFor": {
+    "placeholders": {
+      "lines": {
+        "type": "int"
+      },
+      "increase": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_stocktakeConfirmed": "Count {docNo} applied",
+  "@inventory_stocktakeConfirmed": {
+    "placeholders": {
+      "docNo": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_stocktakeCancelDraft": "Cancel the draft",
+  "inventory_stocktakeCancelBody": "The draft is cancelled and kept for the record. Write why.",
+  "inventory_stocktakeCancelled": "Document {docNo} cancelled",
+  "@inventory_stocktakeCancelled": {
+    "placeholders": {
+      "docNo": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_stocktakeDiscard": "Discard the local count",
+  "inventory_stocktakeDiscardBody": "The counts on this device are removed. A saved draft stays on the server.",
+  "inventory_stocktakeResumed": "A count was resumed from this device.",
+  "inventory_stocktakeEmpty": "Nothing counted yet",
+  "inventory_stocktakeEmptyBody": "Scan an item to add the first line.",
+  "inventory_systemQty": "System quantity",
+  "inventory_countedQty": "Counted",
+  "inventory_difference": "Difference",
+  "inventory_notCounted": "Not counted",
+  "inventory_lineNote": "Line note",
+  "inventory_reason": "Reason",
+  "inventory_cancelReason": "Cancel reason",
+  "inventory_increases": "{count} increases",
+  "@inventory_increases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inventory_decreases": "{count} decreases",
+  "@inventory_decreases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inventory_draftVersion": "Draft version",
+  "inventory_adjustmentsTitle": "Stock adjustments",
+  "inventory_adjustmentsEmpty": "No adjustments",
+  "inventory_adjustmentsEmptyBody": "Start a stocktake to count items.",
+  "inventory_adjustmentTitle": "Adjustment",
+  "inventory_adjustmentType": "Kind",
+  "inventory_adjustmentTypeOpening": "Opening count",
+  "inventory_adjustmentTypeStocktake": "Stocktake",
+  "inventory_adjustmentTypeManual": "Manual",
+  "inventory_adjustmentStatusDraft": "Draft",
+  "inventory_adjustmentStatusConfirmed": "Confirmed",
+  "inventory_adjustmentStatusCancelled": "Cancelled",
+  "inventory_adjustmentLines": "Lines",
+  "inventory_adjustmentLineCount": "{count} lines",
+  "@inventory_adjustmentLineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
