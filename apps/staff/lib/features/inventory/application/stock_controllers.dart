@@ -63,6 +63,9 @@ final balancesControllerProvider = NotifierProvider<BalancesController, PagedSta
 final class BalancesController extends PagedController<StockBalance> {
   BalancesQuery _query = const BalancesQuery();
 
+  // The screen reads the current filter back to render its chips. The query is
+  // a request detail, so it stays here rather than in the rendered row state.
+  // ignore: avoid_public_notifier_properties
   BalancesQuery get query => _query;
 
   @override
@@ -154,6 +157,9 @@ final ledgerControllerProvider = NotifierProvider<LedgerController, PagedState<S
 final class LedgerController extends PagedController<StockMovement> {
   LedgerQuery _query = const LedgerQuery();
 
+  // The screen reads the current filter back to render its chips. The query is
+  // a request detail, so it stays here rather than in the rendered row state.
+  // ignore: avoid_public_notifier_properties
   LedgerQuery get query => _query;
 
   @override

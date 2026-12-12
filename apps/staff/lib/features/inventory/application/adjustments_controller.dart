@@ -26,6 +26,9 @@ final adjustmentsControllerProvider =
 final class AdjustmentsController extends PagedController<StockAdjustment> {
   AdjustmentsQuery _query = const AdjustmentsQuery();
 
+  // The screen reads the current filter back to render its chips. The query is
+  // a request detail, so it stays here rather than in the rendered row state.
+  // ignore: avoid_public_notifier_properties
   AdjustmentsQuery get query => _query;
 
   @override

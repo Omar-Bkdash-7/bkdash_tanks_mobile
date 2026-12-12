@@ -95,6 +95,9 @@ abstract class PagedController<T> extends Notifier<PagedState<T>> {
   bool _bootPending = false;
 
   /// The query the current list shows, for the screens that read it back.
+  // The query is a request detail, not something a row list renders: exposing
+  // it as a getter is deliberate, so Riverpod's state-only rule is relaxed.
+  // ignore: avoid_public_notifier_properties
   Object get queryKey;
 
   @protected

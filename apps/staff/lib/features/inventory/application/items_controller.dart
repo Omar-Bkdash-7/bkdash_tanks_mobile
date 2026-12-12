@@ -50,6 +50,9 @@ final itemsControllerProvider = NotifierProvider<ItemsController, PagedState<Ite
 final class ItemsController extends PagedController<Item> {
   ItemsQuery _query = const ItemsQuery();
 
+  // The screen reads the current filter back to render its chips. The query is
+  // a request detail, so it stays here rather than in the rendered row state.
+  // ignore: avoid_public_notifier_properties
   ItemsQuery get query => _query;
 
   @override
