@@ -30,6 +30,14 @@ abstract final class AppRoutes {
   static const catalogueItem = '$catalogue/item';
 
   static const orders = '/orders';
+
+  /// One order's detail, reached from the list and after checkout.
+  static const order = '/order';
+
+  /// The local cart and its checkout.
+  static const cart = '/cart';
+  static const checkout = '/checkout';
+
   static const statement = '/statement';
   static const account = '/account';
 
@@ -47,12 +55,23 @@ abstract final class AppRoutes {
 
   /// The signed-in shell and its branches; the only deep links that survive a
   /// login or a gate transition.
-  static const Set<String> signedInOnly = {catalogue, orders, statement, account, settings};
+  static const Set<String> signedInOnly = {
+    catalogue,
+    orders,
+    order,
+    cart,
+    checkout,
+    statement,
+    account,
+    settings,
+  };
 
   /// Whether [path] belongs to the signed-in area, including a catalogue item's
-  /// deeper link.
+  /// and an order's deeper link.
   static bool isSignedInLocation(String path) =>
-      signedInOnly.contains(path) || path.startsWith('$catalogueItem/');
+      signedInOnly.contains(path) ||
+      path.startsWith('$catalogueItem/') ||
+      path.startsWith('$order/');
 
   /// Every route this app defines, used to tell an unknown deep link from a
   /// destination a redirect may compute.
@@ -62,6 +81,10 @@ abstract final class AppRoutes {
   /// space stays one path segment.
   static String catalogueItemFor(String sku) =>
       Uri(path: '$catalogueItem/${Uri.encodeComponent(sku)}').toString();
+
+  /// One order's location; the id is one path segment.
+  static String orderFor(String orderId) =>
+      Uri(path: '$order/${Uri.encodeComponent(orderId)}').toString();
 
   /// A target a redirect may carry through Welcome or a gate, or null.
   ///

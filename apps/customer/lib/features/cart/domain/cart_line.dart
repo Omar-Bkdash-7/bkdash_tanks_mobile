@@ -2,53 +2,91 @@ import 'package:bkdash_money/bkdash_money.dart';
 
 import '../../catalogue/domain/catalog_item.dart';
 
-/// One line of the in-memory cart.
+/// What a revalidation found wrong with a line.
 ///
-/// The unit price is a snapshot of the tier that applied when the line was
-/// added; C3 revalidates it when the cart opens, because the factory may have
-/// changed the list since. The line total is always recomputed from the
-/// [Money] types, never stored as a double.
+/// A line is never dropped silently: an item that left the price list, a line
+/// the factory has no stock for and a price that moved are all shown with the
+/// copy that explains them (design/02).
+enum CartLineNotice {
+  /// The item is no longer in this customer's price list.
+  unavailable,
+
+  /// The item is priced but the factory reports no available stock.
+  outOfStock,
+
+  /// The catalogue now prices this quantity differently.
+  priceChanged,
+}
+
+/// One line of the cart.
+///
+/// It holds the catalogue row as it was when the line was added, so the tier
+/// and the price are always recomputed through `bkdash_money` instead of being
+/// stored as a double. C3 revalidates that snapshot against the catalogue when
+/// the cart opens, because the factory may have changed the list since.
 final class CartLine {
-  const CartLine({
-    required this.itemId,
-    required this.sku,
-    required this.name,
-    required this.currency,
-    required this.quantity,
-    required this.unitPrice,
-  });
+  const CartLine({required this.item, required this.quantity, this.notice, this.previousUnitPrice});
 
   factory CartLine.of(CatalogItem item, Quantity quantity) {
+    return CartLine(item: item, quantity: quantity);
+  }
+
+  /// Reads a line back from the device.
+  ///
+  /// The notice is not stored: it is the result of a revalidation that belongs
+  /// to this session, and a stale warning on the next launch would be wrong.
+  factory CartLine.fromJson(Map<String, Object?> json) {
     return CartLine(
-      itemId: item.id,
-      sku: item.sku,
-      name: item.name,
-      currency: item.currency,
-      quantity: quantity,
-      unitPrice: item.priceFor(quantity),
+      item: CatalogItem.fromJson(json['item'] as Map<String, Object?>),
+      quantity: Quantity.fromJson(json['quantity']),
     );
   }
 
-  final String itemId;
-  final String sku;
-  final String name;
-  final String currency;
+  final CatalogItem item;
   final Quantity quantity;
-  final UnitPrice unitPrice;
 
+  /// The last revalidation's finding, or null when the line is fine.
+  final CartLineNotice? notice;
+
+  /// The price the line had before revalidation changed it.
+  final UnitPrice? previousUnitPrice;
+
+  String get itemId => item.id;
+  String get sku => item.sku;
+  String get name => item.name;
+  String get currency => item.currency;
+
+  /// The tier price of [quantity] from the line's snapshot.
+  UnitPrice get unitPrice => item.priceFor(quantity);
+
+  /// The rounded line total; the scale comes from `/v1/config`.
   Money estimatedTotal(MoneyScale scale) => lineTotal(quantity, unitPrice, scale);
 
-  CartLine copyWith({Quantity? quantity, UnitPrice? unitPrice}) {
+  bool get isUnavailable => notice == CartLineNotice.unavailable;
+
+  CartLine copyWith({
+    CatalogItem? item,
+    Quantity? quantity,
+    Object? notice = _unset,
+    Object? previousUnitPrice = _unset,
+  }) {
     return CartLine(
-      itemId: itemId,
-      sku: sku,
-      name: name,
-      currency: currency,
+      item: item ?? this.item,
       quantity: quantity ?? this.quantity,
-      unitPrice: unitPrice ?? this.unitPrice,
+      notice: identical(notice, _unset) ? this.notice : notice as CartLineNotice?,
+      previousUnitPrice: identical(previousUnitPrice, _unset)
+          ? this.previousUnitPrice
+          : previousUnitPrice as UnitPrice?,
     );
   }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'item': item.toJson(),
+    'quantity': quantity.toApiString(),
+  };
 
   @override
   String toString() => 'CartLine($sku, $quantity)';
+
+  static const Object _unset = Object();
 }

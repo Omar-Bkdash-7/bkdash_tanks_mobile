@@ -2295,6 +2295,12 @@ abstract class AppLocalizations {
   /// **'البنود'**
   String get orders_lines;
 
+  /// No description provided for @orders_lineCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا بنود} =1{بند واحد} =2{بندان} few{{count} بنود} many{{count} بنداً} other{{count} بند}}'**
+  String orders_lineCount(int count);
+
   /// No description provided for @orders_item.
   ///
   /// In ar, this message translates to:
@@ -4328,6 +4334,510 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سبب الإلغاء'**
   String get payments_voidReason;
+
+  /// No description provided for @cart_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة'**
+  String get cart_title;
+
+  /// No description provided for @cart_emptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلتك فارغة'**
+  String get cart_emptyTitle;
+
+  /// No description provided for @cart_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف أصنافاً من قائمة الأسعار لتبدأ طلباً.'**
+  String get cart_emptyBody;
+
+  /// No description provided for @cart_browseCatalogue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفّح قائمة الأسعار'**
+  String get cart_browseCatalogue;
+
+  /// No description provided for @cart_subtotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع التقديري'**
+  String get cart_subtotal;
+
+  /// No description provided for @cart_estimateNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا تقدير. يؤكد المعمل السعر النهائي عند قبول الطلب.'**
+  String get cart_estimateNote;
+
+  /// No description provided for @cart_checkout.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الطلب'**
+  String get cart_checkout;
+
+  /// No description provided for @cart_cartFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة ممتلئة (100 صنف كحد أقصى).'**
+  String get cart_cartFull;
+
+  /// No description provided for @cart_quantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get cart_quantity;
+
+  /// No description provided for @cart_unitPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الوحدة'**
+  String get cart_unitPrice;
+
+  /// No description provided for @cart_lineTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي السطر'**
+  String get cart_lineTotal;
+
+  /// No description provided for @cart_remove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة'**
+  String get cart_remove;
+
+  /// No description provided for @cart_unavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد هذا الصنف في قائمة الأسعار.'**
+  String get cart_unavailable;
+
+  /// No description provided for @cart_outOfStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد رصيد متاح الآن.'**
+  String get cart_outOfStock;
+
+  /// No description provided for @cart_unavailableHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع هذه السطور قبل الإرسال.'**
+  String get cart_unavailableHint;
+
+  /// No description provided for @cart_checkingPrices.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحقق من الأسعار…'**
+  String get cart_checkingPrices;
+
+  /// No description provided for @cart_checkFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحقق من الأسعار. الأسعار المعروضة هي آخر ما وصل.'**
+  String get cart_checkFailed;
+
+  /// No description provided for @cart_viewCart.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض السلة'**
+  String get cart_viewCart;
+
+  /// No description provided for @cart_quantityInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كمية صحيحة.'**
+  String get cart_quantityInvalid;
+
+  /// No description provided for @cart_noLinesInCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أصناف بهذه العملة.'**
+  String get cart_noLinesInCurrency;
+
+  /// No description provided for @cart_openCart.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح السلة'**
+  String get cart_openCart;
+
+  /// No description provided for @cart_lineCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صنف'**
+  String cart_lineCount(int count);
+
+  /// No description provided for @checkout_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'إتمام الطلب'**
+  String get checkout_title;
+
+  /// No description provided for @checkout_reviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة الطلب'**
+  String get checkout_reviewTitle;
+
+  /// No description provided for @checkout_method.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الاستلام'**
+  String get checkout_method;
+
+  /// No description provided for @checkout_pickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام من المعمل'**
+  String get checkout_pickup;
+
+  /// No description provided for @checkout_delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'توصيل'**
+  String get checkout_delivery;
+
+  /// No description provided for @checkout_address.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان التوصيل'**
+  String get checkout_address;
+
+  /// No description provided for @checkout_contactName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستلم'**
+  String get checkout_contactName;
+
+  /// No description provided for @checkout_contactPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'هاتف المستلم'**
+  String get checkout_contactPhone;
+
+  /// No description provided for @checkout_requestedDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ المطلوب'**
+  String get checkout_requestedDate;
+
+  /// No description provided for @checkout_dateHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتوقيت المعمل. لا يمكن اختيار يوم ماضٍ.'**
+  String get checkout_dateHint;
+
+  /// No description provided for @checkout_note.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get checkout_note;
+
+  /// No description provided for @checkout_noteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليمات اختيارية للمعمل'**
+  String get checkout_noteHint;
+
+  /// No description provided for @checkout_continue.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة'**
+  String get checkout_continue;
+
+  /// No description provided for @checkout_back.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get checkout_back;
+
+  /// No description provided for @checkout_submit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الطلب'**
+  String get checkout_submit;
+
+  /// No description provided for @checkout_estimateNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجاميع تقديرية. السعر النهائي يحدده المعمل عند القبول.'**
+  String get checkout_estimateNote;
+
+  /// No description provided for @checkout_deliveryFeeNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجرة التوصيل يحددها المعمل.'**
+  String get checkout_deliveryFeeNote;
+
+  /// No description provided for @checkout_required.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحقل مطلوب.'**
+  String get checkout_required;
+
+  /// No description provided for @checkout_phoneInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقماً دولياً صحيحاً مثل ‎+963…'**
+  String get checkout_phoneInvalid;
+
+  /// No description provided for @checkout_dateInPast.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر اليوم أو يوماً بعده.'**
+  String get checkout_dateInPast;
+
+  /// No description provided for @checkout_tooLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص طويل جداً.'**
+  String get checkout_tooLong;
+
+  /// No description provided for @checkout_currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get checkout_currency;
+
+  /// No description provided for @checkout_errorInactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك غير مفعّل للطلب الآن.'**
+  String get checkout_errorInactive;
+
+  /// No description provided for @checkout_errorItemChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّرت قائمة الأسعار. راجع السلة ثم أعد المحاولة.'**
+  String get checkout_errorItemChanged;
+
+  /// No description provided for @checkout_errorInProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك السابق قيد المعالجة. انتظر قليلاً.'**
+  String get checkout_errorInProgress;
+
+  /// No description provided for @checkout_placed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسل الطلب.'**
+  String get checkout_placed;
+
+  /// No description provided for @checkout_kept.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقيت أصناف سلتك كما هي.'**
+  String get checkout_kept;
+
+  /// No description provided for @orders_allStatuses.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get orders_allStatuses;
+
+  /// No description provided for @orders_refreshFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحديث.'**
+  String get orders_refreshFailed;
+
+  /// No description provided for @orderDetail_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب'**
+  String get orderDetail_title;
+
+  /// No description provided for @orderDetail_notFoundTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب غير موجود'**
+  String get orderDetail_notFoundTitle;
+
+  /// No description provided for @orderDetail_notFoundBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد يكون الرابط قديماً أو لا يخص حسابك.'**
+  String get orderDetail_notFoundBody;
+
+  /// No description provided for @orderDetail_timeline.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسار'**
+  String get orderDetail_timeline;
+
+  /// No description provided for @orderDetail_rejectReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الرفض'**
+  String get orderDetail_rejectReason;
+
+  /// No description provided for @orderDetail_reservation.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون'**
+  String get orderDetail_reservation;
+
+  /// No description provided for @orderDetail_reservationPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحقق من المخزون…'**
+  String get orderDetail_reservationPending;
+
+  /// No description provided for @orderDetail_reservationApplied.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُجز المخزون.'**
+  String get orderDetail_reservationApplied;
+
+  /// No description provided for @orderDetail_reservationFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنراجع معك التوفر.'**
+  String get orderDetail_reservationFailed;
+
+  /// No description provided for @orderDetail_reservationNotRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يلزم حجز مخزون.'**
+  String get orderDetail_reservationNotRequired;
+
+  /// No description provided for @orderDetail_deliveryTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل إلى'**
+  String get orderDetail_deliveryTo;
+
+  /// No description provided for @orderDetail_pickupAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستلام من المعمل'**
+  String get orderDetail_pickupAt;
+
+  /// No description provided for @orderDetail_orderAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب مرة أخرى'**
+  String get orderDetail_orderAgain;
+
+  /// No description provided for @orderDetail_note.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظتك'**
+  String get orderDetail_note;
+
+  /// No description provided for @orderDetail_placedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الطلب'**
+  String get orderDetail_placedAt;
+
+  /// No description provided for @orderDetail_requestedFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب في'**
+  String get orderDetail_requestedFor;
+
+  /// No description provided for @orderDetail_timelineRequested.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسل'**
+  String get orderDetail_timelineRequested;
+
+  /// No description provided for @orderDetail_timelineConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكد'**
+  String get orderDetail_timelineConfirmed;
+
+  /// No description provided for @orderDetail_timelinePartiallyInvoiced.
+  ///
+  /// In ar, this message translates to:
+  /// **'فُوترة جزئية'**
+  String get orderDetail_timelinePartiallyInvoiced;
+
+  /// No description provided for @orderDetail_timelineInvoiced.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفوتر'**
+  String get orderDetail_timelineInvoiced;
+
+  /// No description provided for @orderDetail_timelineRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get orderDetail_timelineRejected;
+
+  /// No description provided for @orderDetail_timelineCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغى'**
+  String get orderDetail_timelineCancelled;
+
+  /// No description provided for @orderDetail_updatedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر تحديث {time}'**
+  String orderDetail_updatedAt(String time);
+
+  /// No description provided for @reorder_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب مرة أخرى'**
+  String get reorder_title;
+
+  /// No description provided for @reorder_unavailableTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متوفر في قائمة الأسعار'**
+  String get reorder_unavailableTitle;
+
+  /// No description provided for @reorder_priceChangesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسعار تغيّرت'**
+  String get reorder_priceChangesTitle;
+
+  /// No description provided for @reorder_add.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف إلى السلة'**
+  String get reorder_add;
+
+  /// No description provided for @reorder_cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get reorder_cancel;
+
+  /// No description provided for @reorder_added.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيفت الأصناف إلى السلة.'**
+  String get reorder_added;
+
+  /// No description provided for @reorder_nothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد صنف يمكن إضافته.'**
+  String get reorder_nothing;
+
+  /// No description provided for @reorder_summary.
+  ///
+  /// In ar, this message translates to:
+  /// **'{added} إلى السلة، {changed} سعر تغيّر، {unavailable} غير متوفر.'**
+  String reorder_summary(int added, int changed, int unavailable);
+
+  /// No description provided for @cart_priceChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّر السعر من {from} إلى {to}.'**
+  String cart_priceChanged(String from, String to);
+
+  /// No description provided for @checkout_totals.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجاميع'**
+  String get checkout_totals;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

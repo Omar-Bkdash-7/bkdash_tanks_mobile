@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/memory_cart_store.dart';
 import 'catalogue_fixture.dart';
 
 void main() {
@@ -25,6 +26,8 @@ void main() {
       ProviderScope(
         overrides: <Override>[
           moneyScaleProvider.overrideWithValue(testMoneyScale()),
+          cartOwnerProvider.overrideWithValue('user-1'),
+          cartStoreProvider.overrideWithValue(MemoryCartStore()),
           // The production formatter wraps numbers in bidi isolates, which are
           // right on screen but would make every exact-string expectation here
           // compare invisible characters too.
@@ -116,7 +119,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Added to cart'), findsOneWidget);
-    final CartLine line = container.read(cartControllerProvider).single;
+    final CartLine line = container.read(cartControllerProvider).lines.single;
     expect(line.quantity.toApiString(), '12');
     expect(line.unitPrice.toApiString(), '90.000000');
   });

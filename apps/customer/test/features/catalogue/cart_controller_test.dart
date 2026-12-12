@@ -3,20 +3,30 @@ import 'package:bkdash_customer/features/cart/domain/cart_line.dart';
 import 'package:bkdash_customer/features/catalogue/domain/catalog_item.dart';
 import 'package:bkdash_money/bkdash_money.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/memory_cart_store.dart';
 import 'catalogue_fixture.dart';
 
 void main() {
   late ProviderContainer container;
+  late MemoryCartStore store;
 
   setUp(() {
-    container = ProviderContainer();
+    store = MemoryCartStore();
+    container = ProviderContainer(
+      overrides: <Override>[
+        // The cart reads the owner from the session; a cart test pins one.
+        cartOwnerProvider.overrideWithValue('user-1'),
+        cartStoreProvider.overrideWithValue(store),
+      ],
+    );
     addTearDown(container.dispose);
   });
 
   CartController cart() => container.read(cartControllerProvider.notifier);
-  List<CartLine> lines() => container.read(cartControllerProvider);
+  List<CartLine> lines() => container.read(cartControllerProvider).lines;
 
   test('merging the same item recalculates the tier for the new quantity', () {
     final CatalogItem item = catalogItem();
@@ -54,6 +64,24 @@ void main() {
     );
   });
 
+  test('the estimate leaves out a line the revalidation marked unavailable', () {
+    cart().add(catalogItem(id: 'kept', sku: 'KEEP'), Quantity.parse('1'));
+    cart().add(catalogItem(id: 'gone', sku: 'GONE'), Quantity.parse('2'));
+    final CartLine kept = lines().firstWhere((line) => line.itemId == 'kept');
+    final CartLine gone = lines().firstWhere((line) => line.itemId == 'gone');
+
+    cart().applyRevalidation('SYP', <CartLine>[
+      kept,
+      gone.copyWith(notice: CartLineNotice.unavailable),
+    ]);
+
+    expect(
+      cart().estimatedTotal('SYP', testMoneyScale()),
+      Money.parse('100.00', 'SYP', testMoneyScale()),
+      reason: 'an item that left the list cannot be ordered, so it is not in the estimate',
+    );
+  });
+
   test('the 100-line cap refuses a new line but still merges an existing one', () {
     for (var index = 0; index < CartController.maxLines; index++) {
       expect(
@@ -79,5 +107,56 @@ void main() {
 
     cart().clear();
     expect(lines(), isEmpty);
+  });
+
+  test('the cart is written to the store and read back after a restart', () async {
+    cart().add(catalogItem(), Quantity.parse('12'));
+
+    // The in-memory write is behind the state, like the real one.
+    await Future<void>.delayed(Duration.zero);
+    expect(store.stored('user-1'), hasLength(1));
+
+    final ProviderContainer restarted = ProviderContainer(
+      overrides: <Override>[
+        cartOwnerProvider.overrideWithValue('user-1'),
+        cartStoreProvider.overrideWithValue(store),
+      ],
+    );
+    addTearDown(restarted.dispose);
+
+    // The first read of the new scope is asynchronous.
+    restarted.read(cartControllerProvider);
+    await Future<void>.delayed(Duration.zero);
+    final CartState restored = restarted.read(cartControllerProvider);
+    expect(restored.lines, hasLength(1));
+    expect(restored.lines.single.quantity.toApiString(), '12');
+    expect(restored.loading, isFalse);
+  });
+
+  test('an empty cart removes the stored record', () async {
+    cart().add(catalogItem(), Quantity.parse('1'));
+    await Future<void>.delayed(Duration.zero);
+    expect(store.stored('user-1'), isNotEmpty);
+
+    cart().clear();
+    await Future<void>.delayed(Duration.zero);
+    expect(store.stored('user-1'), isEmpty);
+  });
+
+  test('a cleared currency keeps the other one', () {
+    cart().add(catalogItem(currency: 'SYP'), Quantity.parse('1'));
+    cart().add(
+      catalogItem(
+        currency: 'USD',
+        unitPrice: '1.00',
+        tiers: <CatalogTier>[
+          CatalogTier(minQty: Quantity.parse('1'), unitPrice: UnitPrice.parse('1.00', 'USD')),
+        ],
+      ),
+      Quantity.parse('1'),
+    );
+
+    cart().clearCurrency('SYP');
+    expect(lines().map((line) => line.currency), <String>['USD']);
   });
 }

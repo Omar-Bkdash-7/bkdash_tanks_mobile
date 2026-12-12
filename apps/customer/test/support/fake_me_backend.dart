@@ -65,6 +65,15 @@ final class FakeMeBackend {
   final List<String?> _statuses;
 
   DioResponder get responder => (request) async {
+    // C3: the shell's orders branch reads its list as soon as it opens.
+    if (request.path == '/v1/me/orders' && request.method == 'GET') {
+      return jsonResponse(<String, Object?>{
+        'orders': <Object?>[],
+        'total': 0,
+        'limit': 20,
+        'offset': 0,
+      });
+    }
     if (request.path != '/v1/me') {
       return jsonResponse(<String, Object?>{'code': 'not_found'}, statusCode: 404);
     }

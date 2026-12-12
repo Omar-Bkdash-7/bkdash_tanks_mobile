@@ -11,6 +11,8 @@ import 'package:bkdash_customer/features/auth/application/last_email.dart';
 import 'package:bkdash_customer/features/auth/application/otp_service.dart';
 import 'package:bkdash_customer/features/auth/data/last_email_store.dart';
 import 'package:bkdash_customer/features/auth/data/otp_cooldown_store.dart';
+import 'package:bkdash_customer/features/cart/application/cart_controller.dart';
+import 'package:bkdash_customer/features/cart/data/cart_store.dart';
 import 'package:bkdash_customer/features/preferences/application/preferences_controller.dart';
 import 'package:bkdash_customer/features/preferences/data/preferences_store.dart';
 import 'package:bkdash_customer/features/preferences/domain/app_preferences.dart';
@@ -21,6 +23,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_me_backend.dart';
+import 'memory_cart_store.dart';
 import 'memory_dev_server_store.dart';
 import 'memory_last_email_store.dart';
 import 'memory_otp_cooldown_store.dart';
@@ -159,6 +162,7 @@ Future<TestApp> pumpCustomer(
   PreferencesStore? preferencesStore,
   DevServerStore? devServerStore,
   OtpCooldownStore? otpCooldownStore,
+  CartStore? cartStore,
   LastEmailStore? lastEmailStore,
   SessionStore? sessionStore,
   DioResponder? responder,
@@ -181,6 +185,7 @@ Future<TestApp> pumpCustomer(
   final DevServerStore devServer = devServerStore ?? MemoryDevServerStore();
   final OtpCooldownStore cooldowns = otpCooldownStore ?? MemoryOtpCooldownStore();
   final LastEmailStore lastEmails = lastEmailStore ?? MemoryLastEmailStore();
+  final CartStore carts = cartStore ?? MemoryCartStore();
   addTearDown(module.dispose);
   await tester.pumpWidget(
     ProviderScope(
@@ -203,6 +208,7 @@ Future<TestApp> pumpCustomer(
         devServerStoreProvider.overrideWithValue(devServer),
         otpCooldownStoreProvider.overrideWithValue(cooldowns),
         lastEmailStoreProvider.overrideWithValue(lastEmails),
+        cartStoreProvider.overrideWithValue(carts),
         if (clock != null) clockProvider.overrideWithValue(clock),
         ...overrides,
       ],

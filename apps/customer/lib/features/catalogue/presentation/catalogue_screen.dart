@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/formatting.dart';
 import '../../../app/routes.dart';
+import '../../cart/presentation/cart_button.dart';
 import '../application/catalogue_controller.dart';
 import '../application/catalogue_providers.dart';
 import '../domain/catalog_item.dart';
@@ -45,7 +46,7 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
     final String? priceListCode = state.priceListCode;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.nav_catalogue)),
+      appBar: AppBar(title: Text(l10n.nav_catalogue), actions: const <Widget>[CartButton()]),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
