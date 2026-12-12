@@ -3482,6 +3482,852 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الإجمالي'**
   String get document_kit_total;
+
+  /// No description provided for @payments_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيصالات'**
+  String get payments_title;
+
+  /// No description provided for @payments_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد إيصالات'**
+  String get payments_empty;
+
+  /// No description provided for @payments_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر الدفعات المسجلة هنا.'**
+  String get payments_emptyBody;
+
+  /// No description provided for @payments_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل دفعة'**
+  String get payments_new;
+
+  /// No description provided for @payments_customer.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل'**
+  String get payments_customer;
+
+  /// No description provided for @payments_customerHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو الرمز'**
+  String get payments_customerHint;
+
+  /// No description provided for @payments_noCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد عميل مطابق'**
+  String get payments_noCustomer;
+
+  /// No description provided for @payments_method.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get payments_method;
+
+  /// No description provided for @payments_methodCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقدًا'**
+  String get payments_methodCash;
+
+  /// No description provided for @payments_methodBankTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوالة مصرفية'**
+  String get payments_methodBankTransfer;
+
+  /// No description provided for @payments_methodOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get payments_methodOther;
+
+  /// No description provided for @payments_tenderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المستلم'**
+  String get payments_tenderTitle;
+
+  /// No description provided for @payments_tenderCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'عملة المبلغ المستلم'**
+  String get payments_tenderCurrency;
+
+  /// No description provided for @payments_tenderAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المستلم'**
+  String get payments_tenderAmount;
+
+  /// No description provided for @payments_settleCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'عملة التسوية'**
+  String get payments_settleCurrency;
+
+  /// No description provided for @payments_settleAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبلغ التسوية'**
+  String get payments_settleAmount;
+
+  /// No description provided for @payments_settleAmountHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتركه فارغًا لتسوية مبلغ الاستلام'**
+  String get payments_settleAmountHint;
+
+  /// No description provided for @payments_rate.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الصرف'**
+  String get payments_rate;
+
+  /// No description provided for @payments_rateHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'وحدات العملة الأساسية لوحدة من عملة التسوية'**
+  String get payments_rateHint;
+
+  /// No description provided for @payments_allocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخصيص'**
+  String get payments_allocation;
+
+  /// No description provided for @payments_allocationAuto.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي'**
+  String get payments_allocationAuto;
+
+  /// No description provided for @payments_allocationManual.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار الفواتير'**
+  String get payments_allocationManual;
+
+  /// No description provided for @payments_allocationAutoHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسدد الخدمة أقدم الفواتير المفتوحة أولًا.'**
+  String get payments_allocationAutoHint;
+
+  /// No description provided for @payments_invoices.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير المفتوحة'**
+  String get payments_invoices;
+
+  /// No description provided for @payments_noInvoices.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فاتورة مفتوحة لهذا العميل'**
+  String get payments_noInvoices;
+
+  /// No description provided for @payments_allocateHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المخصص لهذه الفاتورة'**
+  String get payments_allocateHint;
+
+  /// No description provided for @payments_preview.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة'**
+  String get payments_preview;
+
+  /// No description provided for @payments_previewTender.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستلم'**
+  String get payments_previewTender;
+
+  /// No description provided for @payments_previewSettle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسوية'**
+  String get payments_previewSettle;
+
+  /// No description provided for @payments_previewRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get payments_previewRate;
+
+  /// No description provided for @payments_previewUnallocated.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مخصص'**
+  String get payments_previewUnallocated;
+
+  /// No description provided for @payments_record.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدفعة'**
+  String get payments_record;
+
+  /// No description provided for @payments_recorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل الإيصال'**
+  String get payments_recorded;
+
+  /// No description provided for @payments_amountInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل مبلغًا صالحًا'**
+  String get payments_amountInvalid;
+
+  /// No description provided for @payments_rateInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سعر صرف صالحًا'**
+  String get payments_rateInvalid;
+
+  /// No description provided for @payments_detailTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيصال'**
+  String get payments_detailTitle;
+
+  /// No description provided for @payments_statusConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكد'**
+  String get payments_statusConfirmed;
+
+  /// No description provided for @payments_statusVoided.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغى'**
+  String get payments_statusVoided;
+
+  /// No description provided for @payments_receiptNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الإيصال'**
+  String get payments_receiptNo;
+
+  /// No description provided for @payments_date.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get payments_date;
+
+  /// No description provided for @payments_baseAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ بالعملة الأساسية'**
+  String get payments_baseAmount;
+
+  /// No description provided for @payments_unallocated.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مخصص'**
+  String get payments_unallocated;
+
+  /// No description provided for @payments_allocations.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخصيصات'**
+  String get payments_allocations;
+
+  /// No description provided for @payments_allocationTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة {invoiceNo}'**
+  String payments_allocationTo(String invoiceNo);
+
+  /// No description provided for @payments_openInvoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الفاتورة'**
+  String get payments_openInvoice;
+
+  /// No description provided for @payments_receivedBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمها'**
+  String get payments_receivedBy;
+
+  /// No description provided for @payments_reference.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرجع'**
+  String get payments_reference;
+
+  /// No description provided for @payments_note.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get payments_note;
+
+  /// No description provided for @payments_void.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الإيصال'**
+  String get payments_void;
+
+  /// No description provided for @payments_voidBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإلغاء يعكس الإيصال ويحرر فواتيره. يُحفظ السبب.'**
+  String get payments_voidBody;
+
+  /// No description provided for @payments_voidConsequences.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتائج'**
+  String get payments_voidConsequences;
+
+  /// No description provided for @payments_voidConsequenceReversal.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُرجع قيد عكسي المبلغ.'**
+  String get payments_voidConsequenceReversal;
+
+  /// No description provided for @payments_voidConsequenceInvoices.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعود الفواتير مفتوحة.'**
+  String get payments_voidConsequenceInvoices;
+
+  /// No description provided for @payments_voided.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الإيصال'**
+  String get payments_voided;
+
+  /// No description provided for @payments_voidNotAllowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن إلغاء هذا الإيصال.'**
+  String get payments_voidNotAllowed;
+
+  /// No description provided for @payments_shareReceipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الإيصال'**
+  String get payments_shareReceipt;
+
+  /// No description provided for @payments_amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get payments_amount;
+
+  /// No description provided for @payments_currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get payments_currency;
+
+  /// No description provided for @cashSale_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيع نقدي'**
+  String get cashSale_title;
+
+  /// No description provided for @cashSale_scanHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح أو ابحث عن صنف'**
+  String get cashSale_scanHint;
+
+  /// No description provided for @cashSale_add.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get cashSale_add;
+
+  /// No description provided for @cashSale_itemNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد صنف مطابق'**
+  String get cashSale_itemNotFound;
+
+  /// No description provided for @cashSale_items.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف'**
+  String get cashSale_items;
+
+  /// No description provided for @cashSale_emptyItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف صنفًا واحدًا على الأقل.'**
+  String get cashSale_emptyItems;
+
+  /// No description provided for @cashSale_quantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get cashSale_quantity;
+
+  /// No description provided for @cashSale_remove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة'**
+  String get cashSale_remove;
+
+  /// No description provided for @cashSale_total.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get cashSale_total;
+
+  /// No description provided for @cashSale_totalBase.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي بالعملة الأساسية'**
+  String get cashSale_totalBase;
+
+  /// No description provided for @cashSale_currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'عملة البيع'**
+  String get cashSale_currency;
+
+  /// No description provided for @cashSale_rate.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الصرف'**
+  String get cashSale_rate;
+
+  /// No description provided for @cashSale_tenderCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع بعملة'**
+  String get cashSale_tenderCurrency;
+
+  /// No description provided for @cashSale_tenderAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المستلم'**
+  String get cashSale_tenderAmount;
+
+  /// No description provided for @cashSale_change.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي'**
+  String get cashSale_change;
+
+  /// No description provided for @cashSale_changeShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ أقل من الإجمالي.'**
+  String get cashSale_changeShort;
+
+  /// No description provided for @cashSale_confirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت البيع'**
+  String get cashSale_confirm;
+
+  /// No description provided for @cashSale_posted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تثبيت البيع'**
+  String get cashSale_posted;
+
+  /// No description provided for @cashSale_newSale.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيع جديد'**
+  String get cashSale_newSale;
+
+  /// No description provided for @cashSale_receipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيصال'**
+  String get cashSale_receipt;
+
+  /// No description provided for @cashSale_customer.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل'**
+  String get cashSale_customer;
+
+  /// No description provided for @cashSale_customerRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر عميلًا'**
+  String get cashSale_customerRequired;
+
+  /// No description provided for @cashSale_quantityInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كمية صالحة'**
+  String get cashSale_quantityInvalid;
+
+  /// No description provided for @returns_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرتجعات'**
+  String get returns_title;
+
+  /// No description provided for @returns_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مرتجعات'**
+  String get returns_empty;
+
+  /// No description provided for @returns_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ مرتجعًا من فاتورة.'**
+  String get returns_emptyBody;
+
+  /// No description provided for @returns_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتجع جديد'**
+  String get returns_new;
+
+  /// No description provided for @returns_invoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة'**
+  String get returns_invoice;
+
+  /// No description provided for @returns_invoiceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن فاتورة برقمها'**
+  String get returns_invoiceHint;
+
+  /// No description provided for @returns_noInvoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فاتورة مطابقة'**
+  String get returns_noInvoice;
+
+  /// No description provided for @returns_customer.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل'**
+  String get returns_customer;
+
+  /// No description provided for @returns_reason.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب'**
+  String get returns_reason;
+
+  /// No description provided for @returns_reasonRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب سبب الإرجاع'**
+  String get returns_reasonRequired;
+
+  /// No description provided for @returns_lines.
+  ///
+  /// In ar, this message translates to:
+  /// **'البنود المرتجعة'**
+  String get returns_lines;
+
+  /// No description provided for @returns_quantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get returns_quantity;
+
+  /// No description provided for @returns_remaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'قابل للإرجاع: {qty}'**
+  String returns_remaining(String qty);
+
+  /// No description provided for @returns_condition.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get returns_condition;
+
+  /// No description provided for @returns_conditionRestock.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى المخزون'**
+  String get returns_conditionRestock;
+
+  /// No description provided for @returns_conditionScrap.
+  ///
+  /// In ar, this message translates to:
+  /// **'تالف'**
+  String get returns_conditionScrap;
+
+  /// No description provided for @returns_create.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء المرتجع'**
+  String get returns_create;
+
+  /// No description provided for @returns_created.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء المرتجع'**
+  String get returns_created;
+
+  /// No description provided for @returns_statusDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودة'**
+  String get returns_statusDraft;
+
+  /// No description provided for @returns_statusConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكد'**
+  String get returns_statusConfirmed;
+
+  /// No description provided for @returns_statusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغى'**
+  String get returns_statusCancelled;
+
+  /// No description provided for @returns_inventoryNotRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حاجة لإعادة التخزين'**
+  String get returns_inventoryNotRequired;
+
+  /// No description provided for @returns_inventoryPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة التخزين معلقة'**
+  String get returns_inventoryPending;
+
+  /// No description provided for @returns_inventoryApplied.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعيد إلى المخزون'**
+  String get returns_inventoryApplied;
+
+  /// No description provided for @returns_inventoryFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشلت إعادة التخزين'**
+  String get returns_inventoryFailed;
+
+  /// No description provided for @returns_inventoryFailedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفضت خدمة المخزون إعادة التخزين. أعد المحاولة عندما تستجيب.'**
+  String get returns_inventoryFailedBody;
+
+  /// No description provided for @returns_retry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة محاولة التخزين'**
+  String get returns_retry;
+
+  /// No description provided for @returns_retryHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُعاد استخدام المفتاح نفسه، فلا يمكن أن يتكرر التخزين.'**
+  String get returns_retryHint;
+
+  /// No description provided for @returns_retried.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعيدت محاولة التخزين'**
+  String get returns_retried;
+
+  /// No description provided for @returns_detailTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرتجع'**
+  String get returns_detailTitle;
+
+  /// No description provided for @returns_date.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get returns_date;
+
+  /// No description provided for @returns_total.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get returns_total;
+
+  /// No description provided for @returns_totalBase.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي بالعملة الأساسية'**
+  String get returns_totalBase;
+
+  /// No description provided for @returns_openInvoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الفاتورة'**
+  String get returns_openInvoice;
+
+  /// No description provided for @returns_noLines.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر بندًا واحدًا على الأقل'**
+  String get returns_noLines;
+
+  /// No description provided for @returns_quantityInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كمية صالحة'**
+  String get returns_quantityInvalid;
+
+  /// No description provided for @returns_currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get returns_currency;
+
+  /// No description provided for @receipt_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيصال'**
+  String get receipt_title;
+
+  /// No description provided for @receipt_share.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة PDF'**
+  String get receipt_share;
+
+  /// No description provided for @receipt_saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ ملف PDF ونُسخ مساره.'**
+  String get receipt_saved;
+
+  /// No description provided for @receipt_failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إنشاء ملف PDF'**
+  String get receipt_failed;
+
+  /// No description provided for @receipt_preview.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة'**
+  String get receipt_preview;
+
+  /// No description provided for @receipt_number.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم'**
+  String get receipt_number;
+
+  /// No description provided for @receipt_date.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get receipt_date;
+
+  /// No description provided for @receipt_customer.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل'**
+  String get receipt_customer;
+
+  /// No description provided for @receipt_amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get receipt_amount;
+
+  /// No description provided for @receipt_total.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get receipt_total;
+
+  /// No description provided for @receipt_preparedBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعدّه'**
+  String get receipt_preparedBy;
+
+  /// No description provided for @receipt_paymentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيصال دفع'**
+  String get receipt_paymentTitle;
+
+  /// No description provided for @receipt_cashSaleTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيصال بيع نقدي'**
+  String get receipt_cashSaleTitle;
+
+  /// No description provided for @receipt_statementTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف حساب'**
+  String get receipt_statementTitle;
+
+  /// No description provided for @receipt_statementPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة'**
+  String get receipt_statementPeriod;
+
+  /// No description provided for @receipt_opening.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الافتتاحي'**
+  String get receipt_opening;
+
+  /// No description provided for @receipt_closing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الختامي'**
+  String get receipt_closing;
+
+  /// No description provided for @receipt_footer.
+  ///
+  /// In ar, this message translates to:
+  /// **'صدر من تطبيق الموظفين'**
+  String get receipt_footer;
+
+  /// No description provided for @receipt_lineItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف'**
+  String get receipt_lineItem;
+
+  /// No description provided for @receipt_lineQuantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get receipt_lineQuantity;
+
+  /// No description provided for @receipt_lineAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get receipt_lineAmount;
+
+  /// No description provided for @cashSale_noPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد سعر لهذا الصنف بعملة البيع.'**
+  String get cashSale_noPrice;
+
+  /// No description provided for @payments_voidReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الإلغاء'**
+  String get payments_voidReason;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

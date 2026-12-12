@@ -1833,4 +1833,432 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get document_kit_total => 'الإجمالي';
+
+  @override
+  String get payments_title => 'الإيصالات';
+
+  @override
+  String get payments_empty => 'لا توجد إيصالات';
+
+  @override
+  String get payments_emptyBody => 'تظهر الدفعات المسجلة هنا.';
+
+  @override
+  String get payments_new => 'تسجيل دفعة';
+
+  @override
+  String get payments_customer => 'العميل';
+
+  @override
+  String get payments_customerHint => 'ابحث بالاسم أو الرمز';
+
+  @override
+  String get payments_noCustomer => 'لا يوجد عميل مطابق';
+
+  @override
+  String get payments_method => 'طريقة الدفع';
+
+  @override
+  String get payments_methodCash => 'نقدًا';
+
+  @override
+  String get payments_methodBankTransfer => 'حوالة مصرفية';
+
+  @override
+  String get payments_methodOther => 'أخرى';
+
+  @override
+  String get payments_tenderTitle => 'المبلغ المستلم';
+
+  @override
+  String get payments_tenderCurrency => 'عملة المبلغ المستلم';
+
+  @override
+  String get payments_tenderAmount => 'المبلغ المستلم';
+
+  @override
+  String get payments_settleCurrency => 'عملة التسوية';
+
+  @override
+  String get payments_settleAmount => 'مبلغ التسوية';
+
+  @override
+  String get payments_settleAmountHint => 'اتركه فارغًا لتسوية مبلغ الاستلام';
+
+  @override
+  String get payments_rate => 'سعر الصرف';
+
+  @override
+  String get payments_rateHint => 'وحدات العملة الأساسية لوحدة من عملة التسوية';
+
+  @override
+  String get payments_allocation => 'التخصيص';
+
+  @override
+  String get payments_allocationAuto => 'تلقائي';
+
+  @override
+  String get payments_allocationManual => 'اختيار الفواتير';
+
+  @override
+  String get payments_allocationAutoHint => 'تسدد الخدمة أقدم الفواتير المفتوحة أولًا.';
+
+  @override
+  String get payments_invoices => 'الفواتير المفتوحة';
+
+  @override
+  String get payments_noInvoices => 'لا توجد فاتورة مفتوحة لهذا العميل';
+
+  @override
+  String get payments_allocateHint => 'المبلغ المخصص لهذه الفاتورة';
+
+  @override
+  String get payments_preview => 'معاينة';
+
+  @override
+  String get payments_previewTender => 'المستلم';
+
+  @override
+  String get payments_previewSettle => 'التسوية';
+
+  @override
+  String get payments_previewRate => 'السعر';
+
+  @override
+  String get payments_previewUnallocated => 'غير مخصص';
+
+  @override
+  String get payments_record => 'تسجيل الدفعة';
+
+  @override
+  String get payments_recorded => 'تم تسجيل الإيصال';
+
+  @override
+  String get payments_amountInvalid => 'أدخل مبلغًا صالحًا';
+
+  @override
+  String get payments_rateInvalid => 'أدخل سعر صرف صالحًا';
+
+  @override
+  String get payments_detailTitle => 'الإيصال';
+
+  @override
+  String get payments_statusConfirmed => 'مؤكد';
+
+  @override
+  String get payments_statusVoided => 'ملغى';
+
+  @override
+  String get payments_receiptNo => 'رقم الإيصال';
+
+  @override
+  String get payments_date => 'التاريخ';
+
+  @override
+  String get payments_baseAmount => 'المبلغ بالعملة الأساسية';
+
+  @override
+  String get payments_unallocated => 'غير مخصص';
+
+  @override
+  String get payments_allocations => 'التخصيصات';
+
+  @override
+  String payments_allocationTo(String invoiceNo) {
+    return 'الفاتورة $invoiceNo';
+  }
+
+  @override
+  String get payments_openInvoice => 'فتح الفاتورة';
+
+  @override
+  String get payments_receivedBy => 'استلمها';
+
+  @override
+  String get payments_reference => 'المرجع';
+
+  @override
+  String get payments_note => 'ملاحظة';
+
+  @override
+  String get payments_void => 'إلغاء الإيصال';
+
+  @override
+  String get payments_voidBody => 'الإلغاء يعكس الإيصال ويحرر فواتيره. يُحفظ السبب.';
+
+  @override
+  String get payments_voidConsequences => 'النتائج';
+
+  @override
+  String get payments_voidConsequenceReversal => 'يُرجع قيد عكسي المبلغ.';
+
+  @override
+  String get payments_voidConsequenceInvoices => 'تعود الفواتير مفتوحة.';
+
+  @override
+  String get payments_voided => 'تم إلغاء الإيصال';
+
+  @override
+  String get payments_voidNotAllowed => 'لا يمكن إلغاء هذا الإيصال.';
+
+  @override
+  String get payments_shareReceipt => 'مشاركة الإيصال';
+
+  @override
+  String get payments_amount => 'المبلغ';
+
+  @override
+  String get payments_currency => 'العملة';
+
+  @override
+  String get cashSale_title => 'بيع نقدي';
+
+  @override
+  String get cashSale_scanHint => 'امسح أو ابحث عن صنف';
+
+  @override
+  String get cashSale_add => 'إضافة';
+
+  @override
+  String get cashSale_itemNotFound => 'لا يوجد صنف مطابق';
+
+  @override
+  String get cashSale_items => 'الأصناف';
+
+  @override
+  String get cashSale_emptyItems => 'أضف صنفًا واحدًا على الأقل.';
+
+  @override
+  String get cashSale_quantity => 'الكمية';
+
+  @override
+  String get cashSale_remove => 'إزالة';
+
+  @override
+  String get cashSale_total => 'الإجمالي';
+
+  @override
+  String get cashSale_totalBase => 'الإجمالي بالعملة الأساسية';
+
+  @override
+  String get cashSale_currency => 'عملة البيع';
+
+  @override
+  String get cashSale_rate => 'سعر الصرف';
+
+  @override
+  String get cashSale_tenderCurrency => 'الدفع بعملة';
+
+  @override
+  String get cashSale_tenderAmount => 'المبلغ المستلم';
+
+  @override
+  String get cashSale_change => 'الباقي';
+
+  @override
+  String get cashSale_changeShort => 'المبلغ أقل من الإجمالي.';
+
+  @override
+  String get cashSale_confirm => 'تثبيت البيع';
+
+  @override
+  String get cashSale_posted => 'تم تثبيت البيع';
+
+  @override
+  String get cashSale_newSale => 'بيع جديد';
+
+  @override
+  String get cashSale_receipt => 'الإيصال';
+
+  @override
+  String get cashSale_customer => 'العميل';
+
+  @override
+  String get cashSale_customerRequired => 'اختر عميلًا';
+
+  @override
+  String get cashSale_quantityInvalid => 'أدخل كمية صالحة';
+
+  @override
+  String get returns_title => 'المرتجعات';
+
+  @override
+  String get returns_empty => 'لا توجد مرتجعات';
+
+  @override
+  String get returns_emptyBody => 'أنشئ مرتجعًا من فاتورة.';
+
+  @override
+  String get returns_new => 'مرتجع جديد';
+
+  @override
+  String get returns_invoice => 'الفاتورة';
+
+  @override
+  String get returns_invoiceHint => 'ابحث عن فاتورة برقمها';
+
+  @override
+  String get returns_noInvoice => 'لا توجد فاتورة مطابقة';
+
+  @override
+  String get returns_customer => 'العميل';
+
+  @override
+  String get returns_reason => 'السبب';
+
+  @override
+  String get returns_reasonRequired => 'اكتب سبب الإرجاع';
+
+  @override
+  String get returns_lines => 'البنود المرتجعة';
+
+  @override
+  String get returns_quantity => 'الكمية';
+
+  @override
+  String returns_remaining(String qty) {
+    return 'قابل للإرجاع: $qty';
+  }
+
+  @override
+  String get returns_condition => 'الحالة';
+
+  @override
+  String get returns_conditionRestock => 'إلى المخزون';
+
+  @override
+  String get returns_conditionScrap => 'تالف';
+
+  @override
+  String get returns_create => 'إنشاء المرتجع';
+
+  @override
+  String get returns_created => 'تم إنشاء المرتجع';
+
+  @override
+  String get returns_statusDraft => 'مسودة';
+
+  @override
+  String get returns_statusConfirmed => 'مؤكد';
+
+  @override
+  String get returns_statusCancelled => 'ملغى';
+
+  @override
+  String get returns_inventoryNotRequired => 'لا حاجة لإعادة التخزين';
+
+  @override
+  String get returns_inventoryPending => 'إعادة التخزين معلقة';
+
+  @override
+  String get returns_inventoryApplied => 'أعيد إلى المخزون';
+
+  @override
+  String get returns_inventoryFailed => 'فشلت إعادة التخزين';
+
+  @override
+  String get returns_inventoryFailedBody =>
+      'رفضت خدمة المخزون إعادة التخزين. أعد المحاولة عندما تستجيب.';
+
+  @override
+  String get returns_retry => 'إعادة محاولة التخزين';
+
+  @override
+  String get returns_retryHint => 'يُعاد استخدام المفتاح نفسه، فلا يمكن أن يتكرر التخزين.';
+
+  @override
+  String get returns_retried => 'أعيدت محاولة التخزين';
+
+  @override
+  String get returns_detailTitle => 'المرتجع';
+
+  @override
+  String get returns_date => 'التاريخ';
+
+  @override
+  String get returns_total => 'الإجمالي';
+
+  @override
+  String get returns_totalBase => 'الإجمالي بالعملة الأساسية';
+
+  @override
+  String get returns_openInvoice => 'فتح الفاتورة';
+
+  @override
+  String get returns_noLines => 'اختر بندًا واحدًا على الأقل';
+
+  @override
+  String get returns_quantityInvalid => 'أدخل كمية صالحة';
+
+  @override
+  String get returns_currency => 'العملة';
+
+  @override
+  String get receipt_title => 'إيصال';
+
+  @override
+  String get receipt_share => 'مشاركة PDF';
+
+  @override
+  String get receipt_saved => 'حُفظ ملف PDF ونُسخ مساره.';
+
+  @override
+  String get receipt_failed => 'تعذر إنشاء ملف PDF';
+
+  @override
+  String get receipt_preview => 'معاينة';
+
+  @override
+  String get receipt_number => 'الرقم';
+
+  @override
+  String get receipt_date => 'التاريخ';
+
+  @override
+  String get receipt_customer => 'العميل';
+
+  @override
+  String get receipt_amount => 'المبلغ';
+
+  @override
+  String get receipt_total => 'الإجمالي';
+
+  @override
+  String get receipt_preparedBy => 'أعدّه';
+
+  @override
+  String get receipt_paymentTitle => 'إيصال دفع';
+
+  @override
+  String get receipt_cashSaleTitle => 'إيصال بيع نقدي';
+
+  @override
+  String get receipt_statementTitle => 'كشف حساب';
+
+  @override
+  String get receipt_statementPeriod => 'الفترة';
+
+  @override
+  String get receipt_opening => 'الرصيد الافتتاحي';
+
+  @override
+  String get receipt_closing => 'الرصيد الختامي';
+
+  @override
+  String get receipt_footer => 'صدر من تطبيق الموظفين';
+
+  @override
+  String get receipt_lineItem => 'الصنف';
+
+  @override
+  String get receipt_lineQuantity => 'الكمية';
+
+  @override
+  String get receipt_lineAmount => 'المبلغ';
+
+  @override
+  String get cashSale_noPrice => 'لا يوجد سعر لهذا الصنف بعملة البيع.';
+
+  @override
+  String get payments_voidReason => 'سبب الإلغاء';
 }

@@ -23,6 +23,7 @@ import '../features/preferences/application/preferences_controller.dart';
 import '../features/preferences/presentation/settings_screen.dart';
 import '../features/privacy/presentation/sensitive_screen.dart';
 import '../features/sales/domain/customer.dart';
+import '../features/sales/presentation/cash_sale_screen.dart';
 import '../features/sales/presentation/customer_detail_screen.dart';
 import '../features/sales/presentation/customer_form_screen.dart';
 import '../features/sales/presentation/customer_statement_screen.dart';
@@ -33,8 +34,14 @@ import '../features/sales/presentation/invoices_screen.dart';
 import '../features/sales/presentation/order_detail_screen.dart';
 import '../features/sales/presentation/order_form_screen.dart';
 import '../features/sales/presentation/orders_screen.dart';
+import '../features/sales/presentation/payment_detail_screen.dart';
+import '../features/sales/presentation/payment_form_screen.dart';
+import '../features/sales/presentation/payments_screen.dart';
 import '../features/sales/presentation/price_list_detail_screen.dart';
 import '../features/sales/presentation/price_lists_screen.dart';
+import '../features/sales/presentation/return_detail_screen.dart';
+import '../features/sales/presentation/return_form_screen.dart';
+import '../features/sales/presentation/returns_screen.dart';
 import '../features/startup/presentation/splash_screen.dart';
 import '../features/startup/presentation/startup_error_screen.dart';
 import '../features/startup/presentation/update_required_screen.dart';
@@ -159,6 +166,38 @@ final routerProvider = Provider<GoRouter>((ref) {
                         path: ':invoiceId',
                         builder: (context, state) =>
                             InvoiceDetailScreen(invoiceId: state.pathParameters['invoiceId']!),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'payments',
+                    builder: (context, state) => const PaymentsScreen(),
+                    routes: <RouteBase>[
+                      GoRoute(path: 'new', builder: (context, state) => const PaymentFormScreen()),
+                      GoRoute(
+                        path: ':paymentId',
+                        builder: (context, state) =>
+                            PaymentDetailScreen(paymentId: state.pathParameters['paymentId']!),
+                      ),
+                    ],
+                  ),
+                  GoRoute(path: 'cash-sale', builder: (context, state) => const CashSaleScreen()),
+                  GoRoute(
+                    path: 'returns',
+                    builder: (context, state) => ReturnsScreen(
+                      invoiceId: state.uri.queryParameters['invoiceId'],
+                      customerId: state.uri.queryParameters['customerId'],
+                    ),
+                    routes: <RouteBase>[
+                      GoRoute(
+                        path: 'new',
+                        builder: (context, state) =>
+                            ReturnFormScreen(invoiceId: state.uri.queryParameters['invoiceId']),
+                      ),
+                      GoRoute(
+                        path: ':returnId',
+                        builder: (context, state) =>
+                            ReturnDetailScreen(returnId: state.pathParameters['returnId']!),
                       ),
                     ],
                   ),

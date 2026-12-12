@@ -1839,4 +1839,433 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get document_kit_total => 'Total';
+
+  @override
+  String get payments_title => 'Receipts';
+
+  @override
+  String get payments_empty => 'No receipts';
+
+  @override
+  String get payments_emptyBody => 'Recorded payments appear here.';
+
+  @override
+  String get payments_new => 'Record a payment';
+
+  @override
+  String get payments_customer => 'Customer';
+
+  @override
+  String get payments_customerHint => 'Search by name or code';
+
+  @override
+  String get payments_noCustomer => 'No customer matched';
+
+  @override
+  String get payments_method => 'Method';
+
+  @override
+  String get payments_methodCash => 'Cash';
+
+  @override
+  String get payments_methodBankTransfer => 'Bank transfer';
+
+  @override
+  String get payments_methodOther => 'Other';
+
+  @override
+  String get payments_tenderTitle => 'Tender';
+
+  @override
+  String get payments_tenderCurrency => 'Tender currency';
+
+  @override
+  String get payments_tenderAmount => 'Tender amount';
+
+  @override
+  String get payments_settleCurrency => 'Settlement currency';
+
+  @override
+  String get payments_settleAmount => 'Settlement amount';
+
+  @override
+  String get payments_settleAmountHint => 'Leave empty to settle the tender amount';
+
+  @override
+  String get payments_rate => 'Exchange rate';
+
+  @override
+  String get payments_rateHint => 'Base units for one unit of the settlement currency';
+
+  @override
+  String get payments_allocation => 'Allocation';
+
+  @override
+  String get payments_allocationAuto => 'Automatic';
+
+  @override
+  String get payments_allocationManual => 'Choose the invoices';
+
+  @override
+  String get payments_allocationAutoHint => 'The server settles the oldest open invoices first.';
+
+  @override
+  String get payments_invoices => 'Open invoices';
+
+  @override
+  String get payments_noInvoices => 'No open invoice for this customer';
+
+  @override
+  String get payments_allocateHint => 'Amount to apply to this invoice';
+
+  @override
+  String get payments_preview => 'Preview';
+
+  @override
+  String get payments_previewTender => 'Tender';
+
+  @override
+  String get payments_previewSettle => 'Settlement';
+
+  @override
+  String get payments_previewRate => 'Rate';
+
+  @override
+  String get payments_previewUnallocated => 'Unallocated';
+
+  @override
+  String get payments_record => 'Record the payment';
+
+  @override
+  String get payments_recorded => 'Receipt recorded';
+
+  @override
+  String get payments_amountInvalid => 'Enter a valid amount';
+
+  @override
+  String get payments_rateInvalid => 'Enter a valid rate';
+
+  @override
+  String get payments_detailTitle => 'Receipt';
+
+  @override
+  String get payments_statusConfirmed => 'Confirmed';
+
+  @override
+  String get payments_statusVoided => 'Voided';
+
+  @override
+  String get payments_receiptNo => 'Receipt number';
+
+  @override
+  String get payments_date => 'Date';
+
+  @override
+  String get payments_baseAmount => 'Amount in base currency';
+
+  @override
+  String get payments_unallocated => 'Unallocated';
+
+  @override
+  String get payments_allocations => 'Allocations';
+
+  @override
+  String payments_allocationTo(String invoiceNo) {
+    return 'Invoice $invoiceNo';
+  }
+
+  @override
+  String get payments_openInvoice => 'Open the invoice';
+
+  @override
+  String get payments_receivedBy => 'Received by';
+
+  @override
+  String get payments_reference => 'Reference';
+
+  @override
+  String get payments_note => 'Note';
+
+  @override
+  String get payments_void => 'Void the receipt';
+
+  @override
+  String get payments_voidBody =>
+      'Voiding reverses the receipt and frees its invoices. The reason is kept.';
+
+  @override
+  String get payments_voidConsequences => 'Consequences';
+
+  @override
+  String get payments_voidConsequenceReversal => 'A reversing entry returns the money.';
+
+  @override
+  String get payments_voidConsequenceInvoices => 'The invoices become open again.';
+
+  @override
+  String get payments_voided => 'Receipt voided';
+
+  @override
+  String get payments_voidNotAllowed => 'This receipt cannot be voided.';
+
+  @override
+  String get payments_shareReceipt => 'Share the receipt';
+
+  @override
+  String get payments_amount => 'Amount';
+
+  @override
+  String get payments_currency => 'Currency';
+
+  @override
+  String get cashSale_title => 'Cash sale';
+
+  @override
+  String get cashSale_scanHint => 'Scan or search an item';
+
+  @override
+  String get cashSale_add => 'Add';
+
+  @override
+  String get cashSale_itemNotFound => 'No item matched';
+
+  @override
+  String get cashSale_items => 'Items';
+
+  @override
+  String get cashSale_emptyItems => 'Add at least one item.';
+
+  @override
+  String get cashSale_quantity => 'Quantity';
+
+  @override
+  String get cashSale_remove => 'Remove';
+
+  @override
+  String get cashSale_total => 'Total';
+
+  @override
+  String get cashSale_totalBase => 'Total in base currency';
+
+  @override
+  String get cashSale_currency => 'Sale currency';
+
+  @override
+  String get cashSale_rate => 'Exchange rate';
+
+  @override
+  String get cashSale_tenderCurrency => 'Paid in';
+
+  @override
+  String get cashSale_tenderAmount => 'Amount received';
+
+  @override
+  String get cashSale_change => 'Change';
+
+  @override
+  String get cashSale_changeShort => 'The amount is less than the total.';
+
+  @override
+  String get cashSale_confirm => 'Post the sale';
+
+  @override
+  String get cashSale_posted => 'Sale posted';
+
+  @override
+  String get cashSale_newSale => 'New sale';
+
+  @override
+  String get cashSale_receipt => 'Receipt';
+
+  @override
+  String get cashSale_customer => 'Customer';
+
+  @override
+  String get cashSale_customerRequired => 'Choose a customer';
+
+  @override
+  String get cashSale_quantityInvalid => 'Enter a valid quantity';
+
+  @override
+  String get returns_title => 'Returns';
+
+  @override
+  String get returns_empty => 'No returns';
+
+  @override
+  String get returns_emptyBody => 'Create a return from an invoice.';
+
+  @override
+  String get returns_new => 'New return';
+
+  @override
+  String get returns_invoice => 'Invoice';
+
+  @override
+  String get returns_invoiceHint => 'Search an invoice by number';
+
+  @override
+  String get returns_noInvoice => 'No invoice matched';
+
+  @override
+  String get returns_customer => 'Customer';
+
+  @override
+  String get returns_reason => 'Reason';
+
+  @override
+  String get returns_reasonRequired => 'Write the reason for the return';
+
+  @override
+  String get returns_lines => 'Lines to return';
+
+  @override
+  String get returns_quantity => 'Quantity';
+
+  @override
+  String returns_remaining(String qty) {
+    return 'Returnable: $qty';
+  }
+
+  @override
+  String get returns_condition => 'Condition';
+
+  @override
+  String get returns_conditionRestock => 'Back to stock';
+
+  @override
+  String get returns_conditionScrap => 'Scrap';
+
+  @override
+  String get returns_create => 'Create the return';
+
+  @override
+  String get returns_created => 'Return created';
+
+  @override
+  String get returns_statusDraft => 'Draft';
+
+  @override
+  String get returns_statusConfirmed => 'Confirmed';
+
+  @override
+  String get returns_statusCancelled => 'Cancelled';
+
+  @override
+  String get returns_inventoryNotRequired => 'No restock needed';
+
+  @override
+  String get returns_inventoryPending => 'Restock pending';
+
+  @override
+  String get returns_inventoryApplied => 'Restocked';
+
+  @override
+  String get returns_inventoryFailed => 'Restock failed';
+
+  @override
+  String get returns_inventoryFailedBody =>
+      'The inventory service refused the restock. Retry when it answers.';
+
+  @override
+  String get returns_retry => 'Retry the restock';
+
+  @override
+  String get returns_retryHint => 'The same key is reused, so a retry cannot restock twice.';
+
+  @override
+  String get returns_retried => 'Restock retried';
+
+  @override
+  String get returns_detailTitle => 'Return';
+
+  @override
+  String get returns_date => 'Date';
+
+  @override
+  String get returns_total => 'Total';
+
+  @override
+  String get returns_totalBase => 'Total in base currency';
+
+  @override
+  String get returns_openInvoice => 'Open the invoice';
+
+  @override
+  String get returns_noLines => 'Choose at least one line';
+
+  @override
+  String get returns_quantityInvalid => 'Enter a valid quantity';
+
+  @override
+  String get returns_currency => 'Currency';
+
+  @override
+  String get receipt_title => 'Receipt';
+
+  @override
+  String get receipt_share => 'Share the PDF';
+
+  @override
+  String get receipt_saved => 'The PDF is saved and its path is copied.';
+
+  @override
+  String get receipt_failed => 'Could not create the PDF';
+
+  @override
+  String get receipt_preview => 'Preview';
+
+  @override
+  String get receipt_number => 'Number';
+
+  @override
+  String get receipt_date => 'Date';
+
+  @override
+  String get receipt_customer => 'Customer';
+
+  @override
+  String get receipt_amount => 'Amount';
+
+  @override
+  String get receipt_total => 'Total';
+
+  @override
+  String get receipt_preparedBy => 'Prepared by';
+
+  @override
+  String get receipt_paymentTitle => 'Payment receipt';
+
+  @override
+  String get receipt_cashSaleTitle => 'Cash sale receipt';
+
+  @override
+  String get receipt_statementTitle => 'Account statement';
+
+  @override
+  String get receipt_statementPeriod => 'Period';
+
+  @override
+  String get receipt_opening => 'Opening balance';
+
+  @override
+  String get receipt_closing => 'Closing balance';
+
+  @override
+  String get receipt_footer => 'Generated by the staff app';
+
+  @override
+  String get receipt_lineItem => 'Item';
+
+  @override
+  String get receipt_lineQuantity => 'Quantity';
+
+  @override
+  String get receipt_lineAmount => 'Amount';
+
+  @override
+  String get cashSale_noPrice => 'No price for this item in the sale currency.';
+
+  @override
+  String get payments_voidReason => 'Reason for the void';
 }

@@ -14,6 +14,8 @@ import '../application/statement_controller.dart';
 import '../domain/statement.dart';
 import 'amount_text.dart';
 import 'customer_labels.dart';
+import 'receipt_screen.dart';
+import 'sales_document.dart';
 
 /// One customer's ledger in one currency (S2.7).
 ///
@@ -105,6 +107,7 @@ final class _CustomerStatementScreenState extends ConsumerState<CustomerStatemen
                     statement: value,
                     sharing: _sharing,
                     onShare: () => _shareCsv(query),
+                    onSharePdf: () => _openPdf(value),
                   ),
                   AsyncError<CustomerStatement>(:final error) => BkdAsyncView<CustomerStatement>(
                     state: error is ForbiddenFailure
@@ -145,6 +148,20 @@ final class _CustomerStatementScreenState extends ConsumerState<CustomerStatemen
         to: BusinessDate.fromDateTime(picked.end).iso8601,
       );
     });
+  }
+
+  /// The statement as a printable PDF (S3.5): the same page the receipt uses,
+  /// so the Arabic shaping is Flutter's and not a second text engine's.
+  void _openPdf(CustomerStatement statement) {
+    final l10n = AppLocalizations.of(context);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => ReceiptScreen(
+          content: statementDocument(ref, l10n, statement),
+          fileName: receiptFileName('statement', '${widget.customerId}_${statement.currency}'),
+        ),
+      ),
+    );
   }
 
   Future<void> _shareCsv(StatementQuery query) async {
@@ -223,12 +240,14 @@ final class _StatementBody extends ConsumerWidget {
     required this.statement,
     required this.sharing,
     required this.onShare,
+    required this.onSharePdf,
   });
 
   final StatementQuery query;
   final CustomerStatement statement;
   final bool sharing;
   final VoidCallback onShare;
+  final VoidCallback onSharePdf;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -264,6 +283,14 @@ final class _StatementBody extends ConsumerWidget {
           variant: BkdButtonVariant.secondary,
           loading: sharing,
           onPressed: onShare,
+        ),
+        const SizedBox(height: BkdSpacing.xs),
+        BkdButton(
+          key: const Key('statement_share_pdf'),
+          label: l10n.receipt_share,
+          icon: Icons.picture_as_pdf_outlined,
+          variant: BkdButtonVariant.secondary,
+          onPressed: onSharePdf,
         ),
         if (statement.entries.isEmpty)
           Padding(

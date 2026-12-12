@@ -79,11 +79,30 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
     final CustomersController controller = ref.read(customersControllerProvider.notifier);
 
     final bool canWrite = permissions?.can(Permission.salesWrite) ?? false;
+    final bool canRead = permissions?.can(Permission.salesRead) ?? false;
+    final bool canSell = (permissions?.can(Permission.salesPay) ?? false) && canWrite;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.customers_title),
         actions: <Widget>[
+          if (canRead || canSell)
+            PopupMenuButton<String>(
+              key: const Key('sales_more'),
+              onSelected: (value) => context.push(switch (value) {
+                'payments' => AppRoutes.payments,
+                'cash-sale' => AppRoutes.cashSale,
+                _ => AppRoutes.returns,
+              }),
+              itemBuilder: (context) => <PopupMenuEntry<String>>[
+                if (canRead)
+                  PopupMenuItem<String>(value: 'payments', child: Text(l10n.payments_title)),
+                if (canSell)
+                  PopupMenuItem<String>(value: 'cash-sale', child: Text(l10n.cashSale_title)),
+                if (canRead)
+                  PopupMenuItem<String>(value: 'returns', child: Text(l10n.returns_title)),
+              ],
+            ),
           IconButton(
             key: const Key('invoices_button'),
             tooltip: l10n.invoices_title,
