@@ -1089,7 +1089,11 @@
   "customers_mergeNoMatch": "لا يوجد عميل للدمج فيه. ابحث مرة أخرى.",
   "customers_mergeConfirm": "اكتب الرمز {code} للتأكيد",
   "@customers_mergeConfirm": {
-    "placeholders": {"code": {"type": "String"}}
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
   },
   "customers_mergeCodeMismatch": "الرمز غير مطابق",
   "customers_mergeAction": "دمج الحسابين",
@@ -1118,7 +1122,11 @@
   "invoices_rateHint": "وحدات العملة الأساسية لوحدة واحدة من هذه العملة",
   "invoices_officialRate": "السعر الرسمي: {rate}",
   "@invoices_officialRate": {
-    "placeholders": {"rate": {"type": "String"}}
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
   },
   "invoices_deliveryMethod": "التسليم",
   "invoices_lines": "البنود",
@@ -1183,7 +1191,13 @@
   "orders_reservationFailedHint": "تواصل مع العميل وأعد المحاولة لاحقاً.",
   "orders_lines": "البنود",
   "orders_lineCount": "{count, plural, =0{لا بنود} =1{بند واحد} =2{بندان} few{{count} بنود} many{{count} بنداً} other{{count} بند}}",
-  "@orders_lineCount": {"placeholders": {"count": {"type": "int"}}},
+  "@orders_lineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "orders_item": "المادة",
   "orders_quantity": "الكمية",
   "orders_addLine": "إضافة بند",
@@ -1895,7 +1909,13 @@
   "payments_unallocated": "غير مخصص",
   "payments_allocations": "التخصيصات",
   "payments_allocationTo": "الفاتورة {invoiceNo}",
-  "@payments_allocationTo": {"placeholders": {"invoiceNo": {"type": "String"}}},
+  "@payments_allocationTo": {
+    "placeholders": {
+      "invoiceNo": {
+        "type": "String"
+      }
+    }
+  },
   "payments_openInvoice": "فتح الفاتورة",
   "payments_receivedBy": "استلمها",
   "payments_reference": "المرجع",
@@ -1946,7 +1966,13 @@
   "returns_lines": "البنود المرتجعة",
   "returns_quantity": "الكمية",
   "returns_remaining": "قابل للإرجاع: {qty}",
-  "@returns_remaining": {"placeholders": {"qty": {"type": "String"}}},
+  "@returns_remaining": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
   "returns_condition": "الحالة",
   "returns_conditionRestock": "إلى المخزون",
   "returns_conditionScrap": "تالف",
@@ -2016,7 +2042,13 @@
   "cart_noLinesInCurrency": "لا أصناف بهذه العملة.",
   "cart_openCart": "فتح السلة",
   "cart_lineCount": "{count} صنف",
-  "@cart_lineCount": {"placeholders": {"count": {"type": "int"}}},
+  "@cart_lineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "checkout_title": "إتمام الطلب",
   "checkout_reviewTitle": "مراجعة الطلب",
   "checkout_method": "طريقة الاستلام",
@@ -2069,7 +2101,13 @@
   "orderDetail_timelineRejected": "مرفوض",
   "orderDetail_timelineCancelled": "ملغى",
   "orderDetail_updatedAt": "آخر تحديث {time}",
-  "@orderDetail_updatedAt": {"placeholders": {"time": {"type": "String"}}},
+  "@orderDetail_updatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "reorder_title": "اطلب مرة أخرى",
   "reorder_unavailableTitle": "غير متوفر في قائمة الأسعار",
   "reorder_priceChangesTitle": "أسعار تغيّرت",
@@ -2078,8 +2116,241 @@
   "reorder_added": "أُضيفت الأصناف إلى السلة.",
   "reorder_nothing": "لا يوجد صنف يمكن إضافته.",
   "reorder_summary": "{added} إلى السلة، {changed} سعر تغيّر، {unavailable} غير متوفر.",
-  "@reorder_summary": {"placeholders": {"added": {"type": "int"}, "changed": {"type": "int"}, "unavailable": {"type": "int"}}},
+  "@reorder_summary": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "changed": {
+        "type": "int"
+      },
+      "unavailable": {
+        "type": "int"
+      }
+    }
+  },
   "cart_priceChanged": "تغيّر السعر من {from} إلى {to}.",
-  "@cart_priceChanged": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
-  "checkout_totals": "المجاميع"
+  "@cart_priceChanged": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "checkout_totals": "المجاميع",
+  "businessDate": "تاريخ العمل",
+  "common_actionAdd": "إضافة",
+  "common_actionClose": "إغلاق",
+  "common_actionContinue": "متابعة",
+  "common_actionEdit": "تعديل",
+  "common_actionRemove": "إزالة",
+  "common_actionSave": "حفظ",
+  "common_more": "المزيد",
+  "inventory_title": "المخزون",
+  "inventory_searchHint": "ابحث بالاسم أو برمز الصنف",
+  "inventory_itemsEmpty": "لا توجد أصناف",
+  "inventory_itemsEmptyBody": "غيّر البحث أو المرشحات، أو أنشئ صنفاً.",
+  "inventory_itemTitle": "صنف",
+  "inventory_itemNew": "صنف جديد",
+  "inventory_itemCreate": "إنشاء الصنف",
+  "inventory_itemCreated": "تم إنشاء الصنف",
+  "inventory_itemEdit": "تعديل الصنف",
+  "inventory_itemSaved": "تم حفظ الصنف",
+  "inventory_itemArchived": "تم أرشفة الصنف",
+  "inventory_itemArchive": "أرشفة الصنف",
+  "inventory_itemArchiveBody": "يختفي الصنف من كل القوائم، ويبقى سجله في دفتر الحركة.",
+  "inventory_itemArchiveConfirm": "أرشفة {name}؟",
+  "@inventory_itemArchiveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_itemConflict": "تغيّر هذا الصنف على الخادم. أعد تحميله وحاول مرة أخرى.",
+  "inventory_itemType": "نوع الصنف",
+  "inventory_typeRawMaterial": "مادة أولية",
+  "inventory_typeConsumable": "مستهلك",
+  "inventory_typeFinishedGood": "منتج نهائي",
+  "inventory_typeTradedGood": "بضاعة متاجرة",
+  "inventory_sku": "رمز الصنف",
+  "inventory_skuHint": "حروف أو أرقام أو نقطة أو شرطة أو شرطة سفلية",
+  "inventory_skuInvalid": "من 1 إلى 40 حرفاً أو رقماً أو نقطة أو شرطة",
+  "inventory_name": "الاسم",
+  "inventory_nameEn": "الاسم بالإنجليزية",
+  "inventory_nameRequired": "الاسم مطلوب.",
+  "inventory_barcode": "الباركود",
+  "inventory_barcodeHint": "امسح الباركود أو اكتبه",
+  "inventory_barcodeEditHint": "اتركه فارغاً للإبقاء على الباركود الحالي.",
+  "inventory_barcodeDuplicate": "هذا الباركود مستخدم لصنف آخر.",
+  "inventory_groupCode": "رمز المجموعة",
+  "inventory_description": "الوصف",
+  "inventory_minStockLevel": "الحد الأدنى للمخزون",
+  "inventory_unit": "الوحدة",
+  "inventory_unitRequired": "اختر وحدة.",
+  "inventory_unitsUnavailable": "الوحدات غير متاحة. تحقق من صلاحيتك.",
+  "inventory_category": "الفئة",
+  "inventory_categoryNone": "بلا فئة",
+  "inventory_categoryName": "اسم الفئة",
+  "inventory_categoryNew": "فئة جديدة",
+  "inventory_categoryCreated": "تم إنشاء الفئة",
+  "inventory_categoriesTitle": "الفئات",
+  "inventory_categoriesEmpty": "لا توجد فئات",
+  "inventory_categoriesNote": "العقد يسمح بإنشاء فئة فقط. التعديل والأرشفة يحتاجان تغييراً في الخادم.",
+  "inventory_sortOrder": "ترتيب العرض",
+  "inventory_quantity": "الكمية",
+  "inventory_quantityInvalid": "رقم بثلاث خانات عشرية كحد أقصى",
+  "inventory_onHand": "الموجود",
+  "inventory_reserved": "المحجوز",
+  "inventory_available": "المتاح",
+  "inventory_itemOpenFromList": "افتح الصنف من قائمة المخزون لعرضه وتعديله كاملاً.",
+  "inventory_lowStockOnly": "المخزون المنخفض فقط",
+  "inventory_lowStock": "مخزون منخفض",
+  "inventory_avgCost": "متوسط الكلفة",
+  "inventory_stockValue": "قيمة المخزون",
+  "inventory_value": "القيمة",
+  "inventory_lastMovement": "آخر حركة: {date}",
+  "@inventory_lastMovement": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_balancesTitle": "أرصدة المخزون",
+  "inventory_balancesEmpty": "لا توجد أرصدة",
+  "inventory_balancesEmptyBody": "غيّر المرشح، أو افتح قائمة الأصناف.",
+  "inventory_ledgerTitle": "دفتر حركة المخزون",
+  "inventory_ledgerForItem": "افتح دفتر حركة هذا الصنف",
+  "inventory_ledgerEmpty": "لا توجد حركات",
+  "inventory_ledgerEmptyBody": "غيّر المرشحات أو الفترة الزمنية.",
+  "inventory_balanceAfter": "الرصيد بعد الحركة",
+  "inventory_oneItem": "صنف واحد",
+  "inventory_anyDate": "أي تاريخ",
+  "inventory_movementOpening": "رصيد افتتاحي",
+  "inventory_movementPurchase": "شراء",
+  "inventory_movementProductionConsume": "استهلاك إنتاج",
+  "inventory_movementProductionOutput": "ناتج إنتاج",
+  "inventory_movementFuel": "وقود",
+  "inventory_movementSale": "بيع",
+  "inventory_movementSaleReturn": "مرتجع بيع",
+  "inventory_movementAdjustment": "تسوية",
+  "inventory_availabilityTitle": "فحص الإتاحة",
+  "inventory_availabilityLines": "أصناف للفحص",
+  "inventory_availabilityEmpty": "لا أصناف بعد",
+  "inventory_availabilityEmptyBody": "امسح باركوداً أو ابحث باسم لإضافة أول صنف.",
+  "inventory_availabilityCheck": "افحص الإتاحة",
+  "inventory_availabilityResult": "النتيجة",
+  "inventory_availabilitySufficient": "الكل متاح",
+  "inventory_availabilityShort": "بعض الأصناف ناقصة",
+  "inventory_requested": "المطلوب",
+  "inventory_shortage": "النقص",
+  "inventory_scanHint": "امسح أو ابحث عن صنف",
+  "inventory_scanUnknown": "لا شيء يطابق \"{term}\".",
+  "@inventory_scanUnknown": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_scanUnknownTitle": "باركود غير معروف",
+  "inventory_scanNoStock": "لا يوجد سجل مخزون لهذا الصنف بعد.",
+  "inventory_stocktakeTitle": "الجرد",
+  "inventory_stocktakeNew": "جرد جديد",
+  "inventory_stocktakeSaveDraft": "حفظ المسودة",
+  "inventory_stocktakeSaved": "تم حفظ المسودة {docNo}",
+  "@inventory_stocktakeSaved": {
+    "placeholders": {
+      "docNo": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_stocktakeConfirm": "تأكيد الجرد",
+  "inventory_stocktakeConfirmTitle": "راجع الجرد",
+  "inventory_stocktakeConfirmBody": "التأكيد يكتب الجرد في دفتر الحركة ولا يمكن التراجع عنه.",
+  "inventory_stocktakeConfirmFinalTitle": "هل تريد تطبيق هذا الجرد؟",
+  "inventory_stocktakeConfirmFinalBody": "تتغير الكميات الآن. لا يمكن التراجع عن هذا.",
+  "inventory_stocktakeConfirmFinalBodyFor": "{lines} سطراً تتغير، وبإجمالي {increase} إضافة. لا يمكن التراجع عن هذا.",
+  "@inventory_stocktakeConfirmFinalBodyFor": {
+    "placeholders": {
+      "lines": {
+        "type": "int"
+      },
+      "increase": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_stocktakeConfirmed": "تم تطبيق الجرد {docNo}",
+  "@inventory_stocktakeConfirmed": {
+    "placeholders": {
+      "docNo": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_stocktakeCancelDraft": "إلغاء المسودة",
+  "inventory_stocktakeCancelBody": "تُلغى المسودة وتبقى في السجل. اكتب السبب.",
+  "inventory_stocktakeCancelled": "أُلغي المستند {docNo}",
+  "@inventory_stocktakeCancelled": {
+    "placeholders": {
+      "docNo": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_stocktakeDiscard": "إسقاط العد المحلي",
+  "inventory_stocktakeDiscardBody": "يُحذف العد من هذا الجهاز. تبقى المسودة المحفوظة على الخادم.",
+  "inventory_stocktakeResumed": "تم استئناف جرد من هذا الجهاز.",
+  "inventory_stocktakeEmpty": "لم يُحسب شيء بعد",
+  "inventory_stocktakeEmptyBody": "امسح صنفاً لإضافة أول سطر.",
+  "inventory_systemQty": "كمية النظام",
+  "inventory_countedQty": "المحسوب",
+  "inventory_difference": "الفرق",
+  "inventory_notCounted": "لم يُحسب",
+  "inventory_lineNote": "ملاحظة السطر",
+  "inventory_reason": "السبب",
+  "inventory_cancelReason": "سبب الإلغاء",
+  "inventory_increases": "{count} زيادة",
+  "@inventory_increases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inventory_decreases": "{count} نقص",
+  "@inventory_decreases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inventory_draftVersion": "نسخة المسودة",
+  "inventory_adjustmentsTitle": "تسويات المخزون",
+  "inventory_adjustmentsEmpty": "لا توجد تسويات",
+  "inventory_adjustmentsEmptyBody": "ابدأ جرداً لحساب الأصناف.",
+  "inventory_adjustmentTitle": "تسوية",
+  "inventory_adjustmentType": "النوع",
+  "inventory_adjustmentTypeOpening": "جرد افتتاحي",
+  "inventory_adjustmentTypeStocktake": "جرد",
+  "inventory_adjustmentTypeManual": "يدوي",
+  "inventory_adjustmentStatusDraft": "مسودة",
+  "inventory_adjustmentStatusConfirmed": "مؤكد",
+  "inventory_adjustmentStatusCancelled": "ملغى",
+  "inventory_adjustmentLines": "الأسطر",
+  "inventory_adjustmentLineCount": "{count} سطر",
+  "@inventory_adjustmentLineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

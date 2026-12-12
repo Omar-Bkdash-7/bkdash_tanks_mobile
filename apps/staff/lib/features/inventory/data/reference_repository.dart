@@ -1,0 +1,70 @@
+import 'package:dio/dio.dart';
+
+import '../domain/item_write.dart';
+
+/// The cached reference lists of the inventory forms: categories and units.
+///
+/// Both live behind `inventory:read` and change rarely, so the app reads them
+/// once per session and reuses them for every picker.
+abstract interface class ReferenceSource {
+  Future<CategoryPage> categories({bool includeArchived, int limit});
+
+  /// `POST /v1/categories` — the contract has no edit or archive route yet.
+  Future<ItemCategory> createCategory(CategoryWrite write, {required String idempotencyKey});
+
+  Future<List<MeasurementUnit>> units();
+}
+
+/// `GET /v1/categories` and `GET /v1/units` in the app's types.
+final class ReferenceRepository implements ReferenceSource {
+  ReferenceRepository(this._dio);
+
+  final Dio _dio;
+
+  @override
+  Future<CategoryPage> categories({bool includeArchived = false, int limit = 100}) async {
+    final Response<dynamic> response = await _dio.get<dynamic>(
+      '/v1/categories',
+      queryParameters: <String, Object?>{
+        'includeArchived': includeArchived ? 'true' : 'false',
+        'limit': limit,
+        'offset': 0,
+      },
+    );
+    final Object? data = response.data;
+    if (data is! Map<String, Object?>) {
+      throw const FormatException('GET /v1/categories must answer a JSON object');
+    }
+    return CategoryPage.fromJson(data);
+  }
+
+  @override
+  Future<ItemCategory> createCategory(CategoryWrite write, {required String idempotencyKey}) async {
+    final Response<dynamic> response = await _dio.post<dynamic>(
+      '/v1/categories',
+      data: write.toJson(),
+      options: Options(headers: <String, Object?>{'Idempotency-Key': idempotencyKey}),
+    );
+    final Object? data = response.data;
+    if (data is! Map<String, Object?> || data['category'] is! Map<String, Object?>) {
+      throw const FormatException('POST /v1/categories must carry a category');
+    }
+    return ItemCategory.fromJson(data['category']! as Map<String, Object?>);
+  }
+
+  @override
+  Future<List<MeasurementUnit>> units() async {
+    final Response<dynamic> response = await _dio.get<dynamic>('/v1/units');
+    final Object? data = response.data;
+    if (data is! Map<String, Object?> || data['units'] is! List<Object?>) {
+      throw const FormatException('GET /v1/units must answer a units list');
+    }
+    return <MeasurementUnit>[
+      for (final row in data['units']! as List<Object?>)
+        if (row is Map<String, Object?>)
+          MeasurementUnit.fromJson(row)
+        else
+          throw const FormatException('a unit row must be an object'),
+    ];
+  }
+}

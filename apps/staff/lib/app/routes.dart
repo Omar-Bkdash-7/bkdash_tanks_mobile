@@ -61,7 +61,35 @@ abstract final class AppRoutes {
   static const returnNew = '$returns/new';
   static String salesReturn(String returnId) => '$returns/$returnId';
   static String returnFromInvoice(String invoiceId) => '$returnNew?invoiceId=$invoiceId';
+
+  /// The inventory branch opens on the items list (S4.1); balances, the ledger,
+  /// the availability check, categories and stocktakes hang off it.
   static const inventory = '/inventory';
+
+  /// The item list and one item.
+  static const itemNew = '$inventory/items/new';
+  static String item(String itemId) => '$inventory/items/$itemId';
+  static String itemEdit(String itemId) => '${item(itemId)}/edit';
+
+  /// The balances view (S4.2).
+  static const balances = '$inventory/balances';
+
+  /// The ledger (S4.2), whole or for one item.
+  static const ledger = '$inventory/ledger';
+  static String ledgerFor(String itemId) =>
+      Uri(path: ledger, queryParameters: <String, String>{'itemId': itemId}).toString();
+
+  /// The quick availability check (S4.3).
+  static const availability = '$inventory/availability';
+
+  /// The categories of S4.4.
+  static const categories = '$inventory/categories';
+
+  /// The adjustment documents and the counting loop (S4.5).
+  static const stocktakes = '$inventory/stocktakes';
+  static const stocktakeNew = '$stocktakes/new';
+  static String stocktake(String adjustmentId) => '$stocktakes/$adjustmentId';
+
   static const production = '/production';
   static const more = '/more';
 
@@ -108,6 +136,13 @@ abstract final class AppRoutes {
     returns,
     returnNew,
     inventory,
+    itemNew,
+    balances,
+    ledger,
+    availability,
+    categories,
+    stocktakes,
+    stocktakeNew,
     production,
     more,
     procurement,
@@ -140,6 +175,13 @@ abstract final class AppRoutes {
     returns,
     returnNew,
     inventory,
+    itemNew,
+    balances,
+    ledger,
+    availability,
+    categories,
+    stocktakes,
+    stocktakeNew,
     production,
     more,
     procurement,
@@ -163,6 +205,7 @@ abstract final class AppRoutes {
     '$invoices/',
     '$payments/',
     '$returns/',
+    '$inventory/',
   };
 
   /// Every static route this app defines, used to tell an unknown deep link

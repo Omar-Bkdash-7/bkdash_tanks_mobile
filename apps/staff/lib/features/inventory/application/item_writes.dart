@@ -1,0 +1,74 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../domain/item.dart';
+import '../domain/item_write.dart';
+import 'inventory_providers.dart';
+import 'items_controller.dart';
+import 'reference_controller.dart';
+import 'stock_controllers.dart';
+
+/// The item writes of S4.4, each with the caller's idempotency key.
+///
+/// The service re-reads what the write changed: the item's balance and the list
+/// it appears in, so a screen never shows a stale row after a save.
+final class ItemWrites {
+  ItemWrites(this._ref);
+
+  final Ref _ref;
+
+  Future<Item> create(ItemWrite write, {required String idempotencyKey}) async {
+    final Item item = await _ref
+        .read(itemsRepositoryProvider)
+        .create(write, idempotencyKey: idempotencyKey);
+    _after(item.itemId);
+    return item;
+  }
+
+  Future<Item> update(
+    String itemId,
+    ItemWrite write, {
+    required ItemIdentity baseline,
+    required String idempotencyKey,
+  }) async {
+    final Item updated = await _ref
+        .read(itemsRepositoryProvider)
+        .update(itemId, write, baseline: baseline, idempotencyKey: idempotencyKey);
+    _after(itemId);
+    return updated;
+  }
+
+  /// Archives the item: it leaves every picker and stays in the ledger.
+  Future<Item> archive(String itemId, {required String idempotencyKey}) async {
+    final Item archived = await _ref
+        .read(itemsRepositoryProvider)
+        .archive(itemId, idempotencyKey: idempotencyKey);
+    _after(itemId);
+    return archived;
+  }
+
+  void _after(String itemId) {
+    _ref.invalidate(itemAvailabilityProvider(itemId));
+    unawaited(_ref.read(itemsControllerProvider.notifier).refresh());
+  }
+}
+
+final itemWritesProvider = Provider<ItemWrites>(ItemWrites.new);
+
+/// The category write of S4.4.
+final categoryWritesProvider = Provider<CategoryWrites>(CategoryWrites.new);
+
+final class CategoryWrites {
+  CategoryWrites(this._ref);
+
+  final Ref _ref;
+
+  Future<ItemCategory> create(CategoryWrite write, {required String idempotencyKey}) async {
+    final ItemCategory category = await _ref
+        .read(referenceRepositoryProvider)
+        .createCategory(write, idempotencyKey: idempotencyKey);
+    _ref.invalidate(itemCategoriesProvider);
+    return category;
+  }
+}
