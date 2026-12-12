@@ -20,22 +20,14 @@ import '../data/payments_repository.dart';
 import '../domain/cash_sale.dart';
 import '../domain/catalogue_item.dart';
 import '../domain/customer.dart';
-import '../domain/invoice.dart';
 import '../domain/payment.dart';
 import '../domain/price_list.dart';
 import 'amount_text.dart';
-import 'receipt_screen.dart';
-import 'sales_document.dart';
-
-/// One counter line: the item and the quantity the clerk is selling.
-final class _CashLine {
-  _CashLine(this.item, {String quantity = '1'}) : quantity = TextEditingController(text: quantity);
-
-  final CatalogueItem item;
-  final TextEditingController quantity;
-
-  void dispose() => quantity.dispose();
-}
+import 'cash_sale_draft_line.dart';
+import 'cash_sale_items_section.dart';
+import 'cash_sale_result_body.dart';
+import 'cash_sale_totals_section.dart';
+import 'sales_customer_picker.dart';
 
 /// The counter flow of design/03 (S3.3): scan/search → quantities → dual total
 /// → tender → change → confirm → receipt.
@@ -57,7 +49,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
   final TextEditingController _itemSearch = TextEditingController();
   final TextEditingController _tenderAmount = TextEditingController();
 
-  final List<_CashLine> _lines = <_CashLine>[];
+  final List<CashSaleDraftLine> _lines = <CashSaleDraftLine>[];
 
   Customer? _customer;
   List<Customer> _customers = const <Customer>[];
@@ -132,7 +124,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
     if (result != null) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.cashSale_posted)),
-        body: _ResultBody(
+        body: CashSaleResultBody(
           result: result,
           change: _change,
           onNewSale: () => setState(() {
@@ -157,6 +149,16 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
         : rates.rateOf(currency);
     final Money? total = _total(currency);
     final Money? change = _changeFor(total, tenderCurrency, currency);
+    final bool showRate = saleRate != null && !PaymentRules.sameCurrency(currency, base);
+    final String totalText = total == null
+        ? '—'
+        : formatAmountWithCurrency(ref, total.toApiString(), currency);
+    final String baseTotalText = total == null || saleRate == null
+        ? '—'
+        : formatBaseAmount(ref, _baseOf(total, saleRate, base));
+    final String changeText = change == null
+        ? '—'
+        : formatAmountWithCurrency(ref, change.toApiString(), tenderCurrency);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.cashSale_title)),
@@ -168,9 +170,15 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
             child: ListView(
               padding: const EdgeInsets.all(BkdSpacing.md),
               children: <Widget>[
-                _CustomerSection(
-                  customer: _customer,
+                SalesCustomerPicker(
                   search: _customerSearch,
+                  searchKey: const Key('cash_sale_customer_search'),
+                  resultKeyPrefix: 'cash_sale_customer',
+                  label: l10n.cashSale_customer,
+                  hint: l10n.payments_customerHint,
+                  selectedLabel: _customer == null
+                      ? null
+                      : '${_customer!.name} · ${_customer!.code}',
                   results: _customers,
                   searching: _searchingCustomers,
                   error: _customerError,
@@ -178,181 +186,40 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
                   onSelect: _selectCustomer,
                 ),
                 const SizedBox(height: BkdSpacing.md),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: BkdTextField(
-                        key: const Key('cash_sale_item_search'),
-                        controller: _itemSearch,
-                        label: l10n.cashSale_scanHint,
-                        textInputAction: TextInputAction.search,
-                        autofocus: true,
-                        onSubmitted: (_) => _findItems(),
-                      ),
-                    ),
-                    const SizedBox(width: BkdSpacing.xs),
-                    BkdButton(
-                      label: l10n.cashSale_add,
-                      icon: Icons.add,
-                      variant: BkdButtonVariant.secondary,
-                      onPressed: _findItems,
-                    ),
-                  ],
+                CashSaleItemsSection(
+                  search: _itemSearch,
+                  searching: _searchingItems,
+                  error: _itemError,
+                  results: _items,
+                  onSearch: _findItems,
+                  onAdd: _addItem,
+                  lines: _lines,
+                  amountOf: (line) => _lineAmount(line, currency),
+                  onQuantityChanged: () => setState(() {}),
+                  onRemove: (line) => setState(() {
+                    _lines.remove(line);
+                    line.dispose();
+                  }),
                 ),
-                if (_searchingItems) const LinearProgressIndicator(),
-                if (_itemError != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: BkdSpacing.xs),
-                    child: Text(_itemError!, style: TextStyle(color: theme.colorScheme.error)),
-                  ),
-                for (final item in _items)
-                  Padding(
-                    padding: const EdgeInsets.only(top: BkdSpacing.xxs),
-                    child: BkdCard(
-                      key: Key('cash_sale_item_${item.itemId}'),
-                      padding: EdgeInsets.zero,
-                      child: BkdListTile(
-                        title: item.label,
-                        subtitle: item.sku,
-                        trailing: const Icon(Icons.add_circle_outline),
-                        onTap: () => _addItem(item),
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: BkdSpacing.lg),
-                BkdSectionHeader(title: l10n.cashSale_items),
-                const SizedBox(height: BkdSpacing.xs),
-                if (_lines.isEmpty)
-                  Text(
-                    l10n.cashSale_emptyItems,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                for (final line in _lines)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: BkdSpacing.xs),
-                    child: BkdCard(
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(line.item.label, style: theme.textTheme.titleSmall),
-                                Text(
-                                  line.item.sku,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(
-                            width: 88,
-                            child: BkdTextField(
-                              key: Key('cash_sale_qty_${line.item.itemId}'),
-                              controller: line.quantity,
-                              label: l10n.cashSale_quantity,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              inputFormatters: <TextInputFormatter>[
-                                FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                                LengthLimitingTextInputFormatter(19),
-                              ],
-                              onChanged: (_) => setState(() {}),
-                            ),
-                          ),
-                          const SizedBox(width: BkdSpacing.xs),
-                          Text(_lineAmount(line, currency)),
-                          IconButton(
-                            tooltip: l10n.cashSale_remove,
-                            icon: const Icon(Icons.close),
-                            onPressed: () => setState(() {
-                              _lines.remove(line);
-                              line.dispose();
-                            }),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
                 const SizedBox(height: BkdSpacing.md),
-                BkdSectionHeader(title: l10n.cashSale_currency),
-                const SizedBox(height: BkdSpacing.xs),
-                BkdSegmentedSwitch<String>(
-                  segments: <BkdSegment<String>>[
-                    for (final code in currencies) BkdSegment<String>(value: code, label: code),
-                  ],
-                  selected: currency,
-                  onChanged: (value) => setState(() {
+                CashSaleTotalsSection(
+                  currencies: currencies,
+                  currency: currency,
+                  onCurrencyChanged: (value) => setState(() {
                     _currency = value;
                     if (!_tenderCurrencyTouched) _tenderCurrency = value;
                   }),
-                ),
-                if (saleRate != null && !PaymentRules.sameCurrency(currency, base))
-                  Padding(
-                    padding: const EdgeInsets.only(top: BkdSpacing.xxs),
-                    child: Text(
-                      l10n.invoices_officialRate(saleRate),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: BkdSpacing.md),
-                BkdCard(
-                  child: Column(
-                    children: <Widget>[
-                      BkdKeyValueRow(
-                        label: l10n.cashSale_total,
-                        value: total == null
-                            ? '—'
-                            : formatAmountWithCurrency(ref, total.toApiString(), currency),
-                        emphasized: true,
-                      ),
-                      BkdKeyValueRow(
-                        label: l10n.cashSale_totalBase,
-                        value: total == null || saleRate == null
-                            ? '—'
-                            : formatBaseAmount(ref, _baseOf(total, saleRate, base)),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: BkdSpacing.md),
-                BkdSectionHeader(title: l10n.cashSale_tenderCurrency),
-                const SizedBox(height: BkdSpacing.xs),
-                BkdSegmentedSwitch<String>(
-                  segments: <BkdSegment<String>>[
-                    for (final code in currencies) BkdSegment<String>(value: code, label: code),
-                  ],
-                  selected: tenderCurrency,
-                  onChanged: (value) => setState(() {
+                  saleRate: showRate ? saleRate : null,
+                  totalText: totalText,
+                  baseTotalText: baseTotalText,
+                  tenderCurrency: tenderCurrency,
+                  onTenderCurrencyChanged: (value) => setState(() {
                     _tenderCurrency = value;
                     _tenderCurrencyTouched = true;
                   }),
-                ),
-                const SizedBox(height: BkdSpacing.sm),
-                BkdTextField(
-                  key: const Key('cash_sale_tender_amount'),
-                  controller: _tenderAmount,
-                  label: l10n.cashSale_tenderAmount,
-                  suffixText: tenderCurrency,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: <TextInputFormatter>[
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                    LengthLimitingTextInputFormatter(19),
-                  ],
-                  onChanged: (_) => setState(() {}),
-                ),
-                const SizedBox(height: BkdSpacing.sm),
-                BkdKeyValueRow(
-                  label: l10n.cashSale_change,
-                  value: change == null
-                      ? '—'
-                      : formatAmountWithCurrency(ref, change.toApiString(), tenderCurrency),
-                  emphasized: true,
+                  tender: _tenderAmount,
+                  onTenderChanged: () => setState(() {}),
+                  changeText: changeText,
                 ),
                 if (_formError != null) ...<Widget>[
                   const SizedBox(height: BkdSpacing.sm),
@@ -384,7 +251,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
 
   /// The price of one line from the customer's list, or null when the list has
   /// no tier for this item in the sale currency.
-  UnitPrice? _priceOf(_CashLine line, String currency) {
+  UnitPrice? _priceOf(CashSaleDraftLine line, String currency) {
     final PriceListDetail? prices = _prices;
     if (prices == null) return null;
     final Quantity? quantity = _quantityOf(line);
@@ -392,7 +259,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
     return prices.priceAt(line.item.itemId, currency, quantity)?.unitPrice;
   }
 
-  Quantity? _quantityOf(_CashLine line) {
+  Quantity? _quantityOf(CashSaleDraftLine line) {
     final String raw = line.quantity.text.trim();
     if (!RegExp(r'^\d{1,15}(\.\d{1,3})?$').hasMatch(raw)) return null;
     try {
@@ -402,7 +269,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
     }
   }
 
-  String _lineAmount(_CashLine line, String currency) {
+  String _lineAmount(CashSaleDraftLine line, String currency) {
     final MoneyScale? scale = moneyScaleOf(ref);
     final Quantity? quantity = _quantityOf(line);
     final UnitPrice? price = _priceOf(line, currency);
@@ -562,12 +429,12 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
     setState(() {
       final int index = _lines.indexWhere((line) => line.item.itemId == item.itemId);
       if (index >= 0) {
-        final _CashLine line = _lines[index];
+        final CashSaleDraftLine line = _lines[index];
         final Quantity? current = _quantityOf(line);
         final Quantity next = Quantity((current?.value ?? Decimal.zero) + Decimal.one);
         line.quantity.text = next.toApiString();
       } else {
-        _lines.add(_CashLine(item));
+        _lines.add(CashSaleDraftLine(item));
       }
       _items = const <CatalogueItem>[];
       _itemSearch.clear();
@@ -667,151 +534,6 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
   void _fail(String message) {
     setState(() => _formError = message);
     throw const _InvalidCashSale();
-  }
-}
-
-final class _CustomerSection extends StatelessWidget {
-  const _CustomerSection({
-    required this.customer,
-    required this.search,
-    required this.results,
-    required this.searching,
-    required this.error,
-    required this.onSearch,
-    required this.onSelect,
-  });
-
-  final Customer? customer;
-  final TextEditingController search;
-  final List<Customer> results;
-  final bool searching;
-  final String? error;
-  final VoidCallback onSearch;
-  final ValueChanged<Customer> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: BkdTextField(
-                key: const Key('cash_sale_customer_search'),
-                controller: search,
-                label: l10n.cashSale_customer,
-                hint: l10n.payments_customerHint,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (_) => onSearch(),
-              ),
-            ),
-            const SizedBox(width: BkdSpacing.xs),
-            BkdButton(
-              label: l10n.common_searchHint,
-              icon: Icons.search,
-              variant: BkdButtonVariant.secondary,
-              onPressed: onSearch,
-            ),
-          ],
-        ),
-        if (searching) const LinearProgressIndicator(),
-        if (error != null)
-          Padding(
-            padding: const EdgeInsets.only(top: BkdSpacing.xs),
-            child: Text(error!, style: TextStyle(color: theme.colorScheme.error)),
-          ),
-        if (customer != null)
-          Padding(
-            padding: const EdgeInsets.only(top: BkdSpacing.xs),
-            child: BkdCard(child: Text('${customer!.name} · ${customer!.code}')),
-          ),
-        for (final row in results)
-          Padding(
-            padding: const EdgeInsets.only(top: BkdSpacing.xxs),
-            child: BkdCard(
-              key: Key('cash_sale_customer_${row.customerId}'),
-              padding: EdgeInsets.zero,
-              child: BkdListTile(
-                title: row.name,
-                subtitle: row.subtitle,
-                onTap: () => onSelect(row),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// The posted sale: the invoice, the change and the printable receipt.
-final class _ResultBody extends ConsumerWidget {
-  const _ResultBody({required this.result, required this.change, required this.onNewSale});
-
-  final CashSaleResult result;
-  final Money? change;
-  final VoidCallback onNewSale;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final Invoice invoice = result.invoice;
-    final Payment payment = result.payment;
-    final String? warning = result.deviationWarning;
-
-    return ListView(
-      padding: const EdgeInsets.all(BkdSpacing.md),
-      children: <Widget>[
-        Text(invoice.invoiceNo, style: theme.textTheme.headlineSmall),
-        const SizedBox(height: BkdSpacing.xs),
-        BkdKeyValueRow(
-          label: l10n.cashSale_total,
-          value: formatAmountWithCurrency(ref, invoice.total, invoice.currency),
-          emphasized: true,
-        ),
-        BkdKeyValueRow(
-          label: l10n.cashSale_tenderAmount,
-          value: formatAmountWithCurrency(ref, payment.tenderAmount, payment.tenderCurrency),
-        ),
-        BkdKeyValueRow(
-          label: l10n.cashSale_change,
-          value: change == null
-              ? '—'
-              : formatAmountWithCurrency(ref, change!.toApiString(), payment.tenderCurrency),
-          emphasized: true,
-        ),
-        if (warning != null) ...<Widget>[
-          const SizedBox(height: BkdSpacing.sm),
-          BkdCard(child: Text(warning)),
-        ],
-        const SizedBox(height: BkdSpacing.lg),
-        BkdButton(
-          key: const Key('cash_sale_receipt'),
-          label: l10n.cashSale_receipt,
-          icon: Icons.picture_as_pdf_outlined,
-          expand: true,
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (context) => ReceiptScreen(
-                content: cashSaleReceipt(ref, l10n, invoice, payment),
-                fileName: receiptFileName('cash_sale', invoice.invoiceNo),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: BkdSpacing.sm),
-        BkdButton(
-          key: const Key('cash_sale_new'),
-          label: l10n.cashSale_newSale,
-          variant: BkdButtonVariant.secondary,
-          expand: true,
-          onPressed: onNewSale,
-        ),
-      ],
-    );
   }
 }
 

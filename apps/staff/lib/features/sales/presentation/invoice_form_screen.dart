@@ -4,7 +4,6 @@ import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:bkdash_money/bkdash_money.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -20,26 +19,12 @@ import '../domain/customer.dart';
 import '../domain/invoice.dart';
 import '../domain/sales_order.dart';
 import 'customer_labels.dart';
+import 'invoice_draft_line.dart';
+import 'invoice_lines_section.dart';
+import 'invoice_settings_section.dart';
+import 'invoice_totals_section.dart';
 import 'order_form_screen.dart' show showItemPickerSheet;
-import 'order_labels.dart';
-
-/// One line the user is building.
-final class _Line {
-  _Line(this.item, {String quantity = '1'})
-    : quantity = TextEditingController(text: quantity),
-      price = TextEditingController();
-
-  final CatalogueItem item;
-  final TextEditingController quantity;
-
-  /// Present only when the user typed a manual price.
-  final TextEditingController price;
-
-  void dispose() {
-    quantity.dispose();
-    price.dispose();
-  }
-}
+import 'sales_customer_picker.dart';
 
 /// The invoice create form (S2.5): direct, or from an order.
 ///
@@ -66,7 +51,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
   final TextEditingController _note = TextEditingController();
   final TextEditingController _priceReason = TextEditingController();
 
-  final List<_Line> _lines = <_Line>[];
+  final List<InvoiceDraftLine> _lines = <InvoiceDraftLine>[];
 
   Customer? _customer;
   List<Customer> _customers = const <Customer>[];
@@ -140,230 +125,57 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
                 else ...<Widget>[
                   BkdSectionHeader(title: l10n.invoices_customer),
                   const SizedBox(height: BkdSpacing.xs),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: BkdTextField(
-                          key: const Key('invoice_customer_search'),
-                          controller: _customerSearch,
-                          label: l10n.orders_customerHint,
-                          textInputAction: TextInputAction.search,
-                          onSubmitted: (_) => _findCustomers(),
-                        ),
-                      ),
-                      const SizedBox(width: BkdSpacing.xs),
-                      BkdButton(
-                        label: l10n.common_searchHint,
-                        icon: Icons.search,
-                        variant: BkdButtonVariant.secondary,
-                        onPressed: _findCustomers,
-                      ),
-                    ],
+                  SalesCustomerPicker(
+                    search: _customerSearch,
+                    searchKey: const Key('invoice_customer_search'),
+                    resultKeyPrefix: 'invoice_customer',
+                    label: l10n.orders_customerHint,
+                    selectedLabel: _customer == null
+                        ? null
+                        : '${_customer!.name} · ${_customer!.code}'
+                              ' · ${customerTypeLabel(l10n, _customer!.type)}',
+                    results: _customers,
+                    searching: _searching,
+                    error: _searchError,
+                    onSearch: _findCustomers,
+                    onSelect: (customer) => setState(() {
+                      _customer = customer;
+                      _customers = const <Customer>[];
+                    }),
                   ),
-                  if (_searching) const LinearProgressIndicator(),
-                  if (_searchError != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: BkdSpacing.xs),
-                      child: Text(_searchError!, style: TextStyle(color: theme.colorScheme.error)),
-                    ),
-                  if (_customer != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: BkdSpacing.sm),
-                      child: BkdCard(
-                        child: Text(
-                          '${_customer!.name} · ${_customer!.code}'
-                          ' · ${customerTypeLabel(l10n, _customer!.type)}',
-                        ),
-                      ),
-                    ),
-                  for (final customer in _customers)
-                    Padding(
-                      padding: const EdgeInsets.only(top: BkdSpacing.xxs),
-                      child: BkdCard(
-                        key: Key('invoice_customer_${customer.customerId}'),
-                        padding: EdgeInsets.zero,
-                        child: BkdListTile(
-                          title: customer.name,
-                          subtitle: customer.subtitle,
-                          onTap: () => setState(() {
-                            _customer = customer;
-                            _customers = const <Customer>[];
-                          }),
-                        ),
-                      ),
-                    ),
                 ],
                 const SizedBox(height: BkdSpacing.lg),
-                BkdSectionHeader(title: l10n.invoices_currency),
-                const SizedBox(height: BkdSpacing.xs),
-                BkdSegmentedSwitch<String>(
-                  segments: <BkdSegment<String>>[
-                    for (final code in currencies) BkdSegment<String>(value: code, label: code),
-                  ],
-                  selected: currency,
-                  onChanged: (value) => setState(() {
+                InvoiceSettingsSection(
+                  currencies: currencies,
+                  currency: currency,
+                  onCurrencyChanged: (value) => setState(() {
                     _currency = value;
                     _ratePrefilled = false;
                   }),
-                ),
-                const SizedBox(height: BkdSpacing.sm),
-                BkdTextField(
-                  key: const Key('invoice_fx_rate'),
-                  controller: _fxRate,
-                  label: l10n.invoices_rate,
-                  helperText: officialRate == null
-                      ? l10n.invoices_rateHint
-                      : l10n.invoices_officialRate(officialRate),
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: <TextInputFormatter>[
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                    LengthLimitingTextInputFormatter(19),
-                  ],
-                ),
-                const SizedBox(height: BkdSpacing.md),
-                BkdSectionHeader(title: l10n.invoices_deliveryMethod),
-                const SizedBox(height: BkdSpacing.xs),
-                BkdSegmentedSwitch<DeliveryMethod>(
-                  segments: <BkdSegment<DeliveryMethod>>[
-                    for (final method in DeliveryMethod.values)
-                      BkdSegment<DeliveryMethod>(
-                        value: method,
-                        label: deliveryMethodLabel(l10n, method),
-                      ),
-                  ],
-                  selected: _delivery,
-                  onChanged: (value) => setState(() => _delivery = value),
+                  fxRate: _fxRate,
+                  officialRate: officialRate,
+                  delivery: _delivery,
+                  onDeliveryChanged: (value) => setState(() => _delivery = value),
                 ),
                 const SizedBox(height: BkdSpacing.lg),
-                BkdSectionHeader(title: l10n.invoices_lines),
-                const SizedBox(height: BkdSpacing.xs),
-                for (final line in _lines)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: BkdSpacing.xs),
-                    child: BkdCard(
-                      child: Column(
-                        children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(line.item.label, style: theme.textTheme.titleSmall),
-                                    Text(
-                                      line.item.sku,
-                                      style: theme.textTheme.bodySmall?.copyWith(
-                                        color: theme.colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(
-                                width: 96,
-                                child: BkdTextField(
-                                  controller: line.quantity,
-                                  label: l10n.orders_quantity,
-                                  keyboardType: const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                                  inputFormatters: <TextInputFormatter>[
-                                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                                    LengthLimitingTextInputFormatter(19),
-                                  ],
-                                ),
-                              ),
-                              if (!_fromOrder)
-                                IconButton(
-                                  icon: const Icon(Icons.close),
-                                  onPressed: () => setState(() {
-                                    _lines.remove(line);
-                                    line.dispose();
-                                  }),
-                                ),
-                            ],
-                          ),
-                          if (canOverridePrice)
-                            Padding(
-                              padding: const EdgeInsets.only(top: BkdSpacing.xs),
-                              child: BkdTextField(
-                                key: Key('invoice_price_${line.item.itemId}'),
-                                controller: line.price,
-                                label: l10n.invoices_manualPrice,
-                                helperText: l10n.invoices_manualPriceHint,
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                inputFormatters: <TextInputFormatter>[
-                                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                                  LengthLimitingTextInputFormatter(19),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                if (!_fromOrder)
-                  BkdButton(
-                    key: const Key('invoice_add_line'),
-                    label: l10n.orders_addLine,
-                    icon: Icons.add,
-                    variant: BkdButtonVariant.secondary,
-                    onPressed: _addLine,
-                  ),
-                if (canOverridePrice && _hasManualPrice) ...<Widget>[
-                  const SizedBox(height: BkdSpacing.sm),
-                  BkdTextField(
-                    key: const Key('invoice_price_reason'),
-                    controller: _priceReason,
-                    label: l10n.invoices_manualPriceReason,
-                    maxLines: 2,
-                    minLines: 1,
-                    inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(4000)],
-                  ),
-                ],
+                InvoiceLinesSection(
+                  lines: _lines,
+                  fromOrder: _fromOrder,
+                  canOverridePrice: canOverridePrice,
+                  priceReason: _priceReason,
+                  showPriceReason: canOverridePrice && _hasManualPrice,
+                  onAdd: _addLine,
+                  onRemove: (line) => setState(() {
+                    _lines.remove(line);
+                    line.dispose();
+                  }),
+                ),
                 const SizedBox(height: BkdSpacing.lg),
-                BkdSectionHeader(title: l10n.invoices_totals),
-                const SizedBox(height: BkdSpacing.xs),
-                BkdTextField(
-                  key: const Key('invoice_discount'),
-                  controller: _discount,
-                  label: l10n.invoices_discount,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: <TextInputFormatter>[
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                    LengthLimitingTextInputFormatter(19),
-                  ],
-                ),
-                const SizedBox(height: BkdSpacing.sm),
-                BkdTextField(
-                  key: const Key('invoice_tax'),
-                  controller: _tax,
-                  label: l10n.invoices_tax,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: <TextInputFormatter>[
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                    LengthLimitingTextInputFormatter(19),
-                  ],
-                ),
-                const SizedBox(height: BkdSpacing.sm),
-                BkdTextField(
-                  key: const Key('invoice_delivery_fee'),
-                  controller: _deliveryFee,
-                  label: l10n.invoices_deliveryFee,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: <TextInputFormatter>[
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                    LengthLimitingTextInputFormatter(19),
-                  ],
-                ),
-                const SizedBox(height: BkdSpacing.md),
-                BkdTextField(
-                  key: const Key('invoice_note'),
-                  controller: _note,
-                  label: l10n.invoices_note,
-                  maxLines: 3,
-                  minLines: 2,
-                  inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(4000)],
+                InvoiceTotalsSection(
+                  discount: _discount,
+                  tax: _tax,
+                  deliveryFee: _deliveryFee,
+                  note: _note,
                 ),
                 const SizedBox(height: BkdSpacing.lg),
                 BkdIdempotentButton(
@@ -400,7 +212,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
     _delivery = value.deliveryMethod;
     for (final line in value.lines) {
       _lines.add(
-        _Line(
+        InvoiceDraftLine(
           CatalogueItem(
             itemId: line.itemId,
             sku: line.itemSku,
@@ -449,7 +261,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
   Future<void> _addLine() async {
     final CatalogueItem? item = await showItemPickerSheet(context);
     if (item == null || !mounted) return;
-    setState(() => _lines.add(_Line(item)));
+    setState(() => _lines.add(InvoiceDraftLine(item)));
   }
 
   Future<void> _save(

@@ -6,10 +6,8 @@ import 'package:bkdash_money/bkdash_money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/providers.dart';
-import '../../../app/routes.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../application/customers_controller.dart';
 import '../application/invoices_controller.dart';
@@ -21,7 +19,12 @@ import '../domain/customer.dart';
 import '../domain/invoice.dart';
 import '../domain/payment.dart';
 import 'amount_text.dart';
+import 'payment_allocation_section.dart';
 import 'payment_labels.dart';
+import 'payment_preview.dart';
+import 'payment_result_body.dart';
+import 'sales_currency_switch.dart';
+import 'sales_customer_picker.dart';
 
 /// The record-payment form of design/03 (S3.1).
 ///
@@ -99,7 +102,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
     if (result != null) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.payments_recorded)),
-        body: _ResultBody(result: result, onReopen: () => setState(() => _result = null)),
+        body: PaymentResultBody(result: result, onReopen: () => setState(() => _result = null)),
       );
     }
 
@@ -127,50 +130,20 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
               children: <Widget>[
                 BkdSectionHeader(title: l10n.payments_customer),
                 const SizedBox(height: BkdSpacing.xs),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: BkdTextField(
-                        key: const Key('payment_customer_search'),
-                        controller: _customerSearch,
-                        label: l10n.payments_customerHint,
-                        textInputAction: TextInputAction.search,
-                        onSubmitted: (_) => _findCustomers(),
-                      ),
-                    ),
-                    const SizedBox(width: BkdSpacing.xs),
-                    BkdButton(
-                      label: l10n.common_searchHint,
-                      icon: Icons.search,
-                      variant: BkdButtonVariant.secondary,
-                      onPressed: _findCustomers,
-                    ),
-                  ],
+                SalesCustomerPicker(
+                  search: _customerSearch,
+                  searchKey: const Key('payment_customer_search'),
+                  resultKeyPrefix: 'payment_customer',
+                  label: l10n.payments_customerHint,
+                  selectedLabel: _customer == null
+                      ? null
+                      : '${_customer!.name} · ${_customer!.code}',
+                  results: _customers,
+                  searching: _searching,
+                  error: _searchError,
+                  onSearch: _findCustomers,
+                  onSelect: _selectCustomer,
                 ),
-                if (_searching) const LinearProgressIndicator(),
-                if (_searchError != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: BkdSpacing.xs),
-                    child: Text(_searchError!, style: TextStyle(color: theme.colorScheme.error)),
-                  ),
-                if (_customer != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: BkdSpacing.sm),
-                    child: BkdCard(child: Text('${_customer!.name} · ${_customer!.code}')),
-                  ),
-                for (final customer in _customers)
-                  Padding(
-                    padding: const EdgeInsets.only(top: BkdSpacing.xxs),
-                    child: BkdCard(
-                      key: Key('payment_customer_${customer.customerId}'),
-                      padding: EdgeInsets.zero,
-                      child: BkdListTile(
-                        title: customer.name,
-                        subtitle: customer.subtitle,
-                        onTap: () => _selectCustomer(customer),
-                      ),
-                    ),
-                  ),
                 const SizedBox(height: BkdSpacing.lg),
                 BkdSectionHeader(title: l10n.payments_method),
                 const SizedBox(height: BkdSpacing.xs),
@@ -196,7 +169,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
                 const SizedBox(height: BkdSpacing.lg),
                 BkdSectionHeader(title: l10n.payments_tenderTitle),
                 const SizedBox(height: BkdSpacing.xs),
-                _CurrencyPicker(
+                SalesCurrencySwitch(
                   label: l10n.payments_tenderCurrency,
                   currencies: currencies,
                   selected: tenderCurrency,
@@ -218,7 +191,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
                 const SizedBox(height: BkdSpacing.md),
                 BkdSectionHeader(title: l10n.payments_settleAmount),
                 const SizedBox(height: BkdSpacing.xs),
-                _CurrencyPicker(
+                SalesCurrencySwitch(
                   label: l10n.payments_settleCurrency,
                   currencies: currencies,
                   selected: settleCurrency,
@@ -277,60 +250,16 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   )
-                else ...<Widget>[
-                  if (_loadingInvoices) const LinearProgressIndicator(),
-                  if (_invoicesError != null)
-                    Text(_invoicesError!, style: TextStyle(color: theme.colorScheme.error)),
-                  if (!_loadingInvoices && _invoicesError == null && _invoices.isEmpty)
-                    Text(
-                      l10n.payments_noInvoices,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  for (final invoice in _invoices)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: BkdSpacing.xs),
-                      child: BkdCard(
-                        child: Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Text(invoice.invoiceNo, style: theme.textTheme.titleSmall),
-                                  Text(
-                                    '${invoice.invoiceDate.iso8601} · '
-                                    '${formatAmountWithCurrency(ref, invoice.total, invoice.currency)}'
-                                    ' · ${formatAmountWithCurrency(ref, invoice.paidAmount, invoice.currency)}',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(
-                              width: 120,
-                              child: BkdTextField(
-                                key: Key('payment_allocation_${invoice.invoiceId}'),
-                                controller: _allocationAmounts[invoice.invoiceId],
-                                label: l10n.payments_amount,
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                inputFormatters: <TextInputFormatter>[
-                                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                                  LengthLimitingTextInputFormatter(19),
-                                ],
-                                onChanged: (_) => setState(() {}),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
+                else
+                  PaymentAllocationSection(
+                    invoices: _invoices,
+                    loading: _loadingInvoices,
+                    error: _invoicesError,
+                    amounts: _allocationAmounts,
+                    onChanged: () => setState(() {}),
+                  ),
                 const SizedBox(height: BkdSpacing.lg),
-                _Preview(
+                PaymentPreview(
                   tenderCurrency: tenderCurrency,
                   tenderAmount: _tenderAmount.text.trim(),
                   settleCurrency: settleCurrency,
@@ -599,227 +528,6 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
   static String? _optional(TextEditingController controller) {
     final String value = controller.text.trim();
     return value.isEmpty ? null : value;
-  }
-}
-
-/// A currency picker that wraps into a segmented switch for the pair and a
-/// menu for a deployment with more codes.
-final class _CurrencyPicker extends StatelessWidget {
-  const _CurrencyPicker({
-    required this.label,
-    required this.currencies,
-    required this.selected,
-    required this.onChanged,
-  });
-
-  final String label;
-  final List<String> currencies;
-  final String selected;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          label,
-          style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: BkdSpacing.xxs),
-        BkdSegmentedSwitch<String>(
-          segments: <BkdSegment<String>>[
-            for (final code in currencies) BkdSegment<String>(value: code, label: code),
-          ],
-          selected: selected,
-          onChanged: onChanged,
-        ),
-      ],
-    );
-  }
-}
-
-/// The tender, settlement, rate and unallocated remainder, before the write.
-final class _Preview extends ConsumerWidget {
-  const _Preview({
-    required this.tenderCurrency,
-    required this.tenderAmount,
-    required this.settleCurrency,
-    required this.settleAmount,
-    required this.rate,
-    required this.allocated,
-  });
-
-  final String tenderCurrency;
-  final String tenderAmount;
-  final String settleCurrency;
-  final String? settleAmount;
-  final String rate;
-  final Money? allocated;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final Money? remaining = _remaining(ref);
-    return BkdCard(
-      child: Column(
-        children: <Widget>[
-          BkdKeyValueRow(
-            label: l10n.payments_previewTender,
-            value: formatAmountWithCurrency(
-              ref,
-              tenderAmount.isEmpty ? null : tenderAmount,
-              tenderCurrency,
-            ),
-          ),
-          BkdKeyValueRow(
-            label: l10n.payments_previewSettle,
-            value: formatAmountWithCurrency(ref, settleAmount, settleCurrency),
-            emphasized: true,
-          ),
-          BkdKeyValueRow(label: l10n.payments_previewRate, value: rate.isEmpty ? '—' : rate),
-          BkdKeyValueRow(
-            label: l10n.payments_previewUnallocated,
-            value: remaining == null ? '—' : MoneyFormatter().format(remaining),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Settlement minus the manual allocations; null while either is unknown.
-  Money? _remaining(WidgetRef ref) {
-    final Money? settle = _settleMoney(ref);
-    if (settle == null || allocated == null) return null;
-    try {
-      return settle.subtract(allocated!);
-    } on MoneyException {
-      return null;
-    }
-  }
-
-  Money? _settleMoney(WidgetRef ref) {
-    final String? raw = settleAmount;
-    if (raw == null || raw.isEmpty) return null;
-    final MoneyScale? scale = moneyScaleOf(ref);
-    if (scale == null) return null;
-    try {
-      return Money.parse(raw, settleCurrency, scale);
-    } on MoneyException {
-      return null;
-    } on FormatException {
-      return null;
-    }
-  }
-}
-
-/// The answer of S3.1: the server's allocations and its deviation warning.
-final class _ResultBody extends ConsumerWidget {
-  const _ResultBody({required this.result, required this.onReopen});
-
-  final PaymentResult result;
-  final VoidCallback onReopen;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final Payment payment = result.payment;
-    final String? warning = result.deviationWarning;
-
-    return ListView(
-      padding: const EdgeInsets.all(BkdSpacing.md),
-      children: <Widget>[
-        Text(payment.receiptNo, style: theme.textTheme.headlineSmall),
-        const SizedBox(height: BkdSpacing.xs),
-        BkdKeyValueRow(
-          label: l10n.payments_settleAmount,
-          value: formatAmountWithCurrency(ref, payment.settleAmount, payment.settleCurrency),
-          emphasized: true,
-        ),
-        BkdKeyValueRow(
-          label: l10n.payments_unallocated,
-          value: formatAmountWithCurrency(ref, payment.unallocated, payment.settleCurrency),
-        ),
-        if (warning != null) ...<Widget>[
-          const SizedBox(height: BkdSpacing.sm),
-          _WarningBar(message: warning),
-        ],
-        const SizedBox(height: BkdSpacing.lg),
-        BkdSectionHeader(title: l10n.payments_allocations),
-        const SizedBox(height: BkdSpacing.xs),
-        if (payment.allocations.isEmpty)
-          Text(
-            l10n.payments_unallocated,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          )
-        else
-          for (final allocation in payment.allocations)
-            Padding(
-              padding: const EdgeInsets.only(bottom: BkdSpacing.xs),
-              child: BkdCard(
-                padding: EdgeInsets.zero,
-                child: BkdListTile(
-                  title: allocation.invoiceNo,
-                  trailing: Text(
-                    formatAmountWithCurrency(ref, allocation.amount, payment.settleCurrency),
-                  ),
-                  onTap: () => context.push(AppRoutes.invoice(allocation.invoiceId)),
-                ),
-              ),
-            ),
-        const SizedBox(height: BkdSpacing.lg),
-        BkdButton(
-          key: const Key('payment_open_receipt'),
-          label: l10n.payments_detailTitle,
-          icon: Icons.receipt_long_outlined,
-          expand: true,
-          onPressed: () => context.go(AppRoutes.payment(payment.paymentId)),
-        ),
-        const SizedBox(height: BkdSpacing.sm),
-        BkdButton(
-          label: l10n.payments_new,
-          variant: BkdButtonVariant.secondary,
-          expand: true,
-          onPressed: onReopen,
-        ),
-      ],
-    );
-  }
-}
-
-/// The server's own `X-Rate-Deviation-Warning` sentence.
-final class _WarningBar extends StatelessWidget {
-  const _WarningBar({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = BkdColors.of(context);
-    return Container(
-      padding: const EdgeInsets.all(BkdSpacing.sm),
-      decoration: BoxDecoration(
-        color: colors.warningContainer,
-        borderRadius: BkdRadii.mdAll,
-        border: Border.all(color: colors.warning.withValues(alpha: 0.45)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Icon(Icons.warning_amber_rounded, size: 20, color: colors.onWarningContainer),
-          const SizedBox(width: BkdSpacing.xs),
-          Expanded(
-            child: Text(
-              message,
-              style: theme.textTheme.bodyMedium?.copyWith(color: colors.onWarningContainer),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 
