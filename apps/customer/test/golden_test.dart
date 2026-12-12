@@ -7,6 +7,8 @@ import 'package:bkdash_customer/app/app.dart';
 import 'package:bkdash_customer/app/routes.dart';
 import 'package:bkdash_customer/features/account/application/account_providers.dart';
 import 'package:bkdash_customer/features/auth/domain/otp_cooldown.dart';
+import 'package:bkdash_customer/features/cart/data/cart_store.dart';
+import 'package:bkdash_customer/features/cart/domain/cart_line.dart';
 import 'package:bkdash_customer/features/catalogue/domain/catalog_item.dart';
 import 'package:bkdash_customer/features/preferences/domain/app_preferences.dart';
 import 'package:bkdash_money/bkdash_money.dart';
@@ -21,6 +23,7 @@ import 'package:go_router/go_router.dart';
 import 'features/catalogue/catalogue_fixture.dart';
 import 'support/app_harness.dart';
 import 'support/fake_me_backend.dart';
+import 'support/memory_cart_store.dart';
 import 'support/memory_otp_cooldown_store.dart';
 
 /// One screen in one language, exactly as a phone renders it.
@@ -247,6 +250,67 @@ void main() {
     route: AppRoutes.catalogue,
     responder: catalogueResponder,
   );
+
+  // C3: the cart (with a moved price and an unavailable line) and the checkout
+  // form, each in both directions.
+  CartStore seededCart() => MemoryCartStore(<String, List<CartLine>>{
+    meTestUserId: <CartLine>[
+      CartLine.of(
+        catalogItem(
+          availability: CatalogAvailability(
+            onHand: Quantity.parse('60'),
+            reserved: Quantity.parse('10'),
+            available: Quantity.parse('50'),
+          ),
+        ),
+        Quantity.parse('10'),
+      ),
+      CartLine.of(
+        catalogItem(id: 'item-4', sku: 'GLV-L', name: 'Work gloves, large', unitPrice: '15.00'),
+        Quantity.parse('2'),
+      ).copyWith(
+        notice: CartLineNotice.priceChanged,
+        previousUnitPrice: UnitPrice.parse('14.00', 'SYP'),
+      ),
+    ],
+  });
+
+  _golden(
+    'cart_ar_rtl',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),
+    session: signedInSession(),
+    clock: fixedClock,
+    route: AppRoutes.cart,
+    responder: catalogueResponder,
+    cartStore: seededCart(),
+  );
+  _golden(
+    'cart_en_ltr',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
+    session: signedInSession(),
+    clock: fixedClock,
+    route: AppRoutes.cart,
+    responder: catalogueResponder,
+    cartStore: seededCart(),
+  );
+  _golden(
+    'checkout_ar_rtl',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),
+    session: signedInSession(),
+    clock: fixedClock,
+    route: AppRoutes.checkout,
+    responder: catalogueResponder,
+    cartStore: seededCart(),
+  );
+  _golden(
+    'checkout_en_ltr',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
+    session: signedInSession(),
+    clock: fixedClock,
+    route: AppRoutes.checkout,
+    responder: catalogueResponder,
+    cartStore: seededCart(),
+  );
 }
 
 void _golden(
@@ -259,6 +323,7 @@ void _golden(
   FakeMeBackend? backend,
   DioResponder? responder,
   SystemConfig? config,
+  CartStore? cartStore,
   List<Override> overrides = const <Override>[],
   bool settle = true,
 }) {
@@ -277,6 +342,7 @@ void _golden(
       appConfig: configFor('prod'),
       clock: clock,
       otpCooldownStore: cooldownStore,
+      cartStore: cartStore,
       overrides: overrides,
       settle: settle,
     );

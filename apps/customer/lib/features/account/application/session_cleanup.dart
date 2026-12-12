@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../auth/application/last_email.dart';
 import '../../auth/application/otp_service.dart';
+import '../../cart/application/cart_controller.dart';
 
 /// Wipes one customer's local data as the session ends.
 ///
@@ -30,6 +31,9 @@ final sessionDataPurgersProvider = Provider<List<SessionDataPurger>>((ref) {
       final database = await ref.read(cacheDatabaseProvider.future);
       await purgeCachedReferences(database, ownerId: userId);
     },
+    // C3: the cart is keyed by the user id, so logout removes exactly this
+    // customer's record and the next person starts from an empty cart.
+    (userId) => ref.read(cartStoreProvider).clear(userId),
     (_) => ref.read(lastEmailStoreProvider).clear(),
     (_) => ref.read(otpCooldownStoreProvider).write(null),
   ];

@@ -1202,6 +1202,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orders_lines => 'البنود';
 
   @override
+  String orders_lineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بند',
+      many: '$count بنداً',
+      few: '$count بنود',
+      two: 'بندان',
+      one: 'بند واحد',
+      zero: 'لا بنود',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get orders_item => 'المادة';
 
   @override
@@ -2261,4 +2276,264 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get payments_voidReason => 'سبب الإلغاء';
+
+  @override
+  String get cart_title => 'السلة';
+
+  @override
+  String get cart_emptyTitle => 'سلتك فارغة';
+
+  @override
+  String get cart_emptyBody => 'أضف أصنافاً من قائمة الأسعار لتبدأ طلباً.';
+
+  @override
+  String get cart_browseCatalogue => 'تصفّح قائمة الأسعار';
+
+  @override
+  String get cart_subtotal => 'المجموع التقديري';
+
+  @override
+  String get cart_estimateNote => 'هذا تقدير. يؤكد المعمل السعر النهائي عند قبول الطلب.';
+
+  @override
+  String get cart_checkout => 'متابعة الطلب';
+
+  @override
+  String get cart_cartFull => 'السلة ممتلئة (100 صنف كحد أقصى).';
+
+  @override
+  String get cart_quantity => 'الكمية';
+
+  @override
+  String get cart_unitPrice => 'سعر الوحدة';
+
+  @override
+  String get cart_lineTotal => 'إجمالي السطر';
+
+  @override
+  String get cart_remove => 'إزالة';
+
+  @override
+  String get cart_unavailable => 'لم يعد هذا الصنف في قائمة الأسعار.';
+
+  @override
+  String get cart_outOfStock => 'لا يوجد رصيد متاح الآن.';
+
+  @override
+  String get cart_unavailableHint => 'راجع هذه السطور قبل الإرسال.';
+
+  @override
+  String get cart_checkingPrices => 'جارٍ التحقق من الأسعار…';
+
+  @override
+  String get cart_checkFailed => 'تعذّر التحقق من الأسعار. الأسعار المعروضة هي آخر ما وصل.';
+
+  @override
+  String get cart_viewCart => 'عرض السلة';
+
+  @override
+  String get cart_quantityInvalid => 'أدخل كمية صحيحة.';
+
+  @override
+  String get cart_noLinesInCurrency => 'لا أصناف بهذه العملة.';
+
+  @override
+  String get cart_openCart => 'فتح السلة';
+
+  @override
+  String cart_lineCount(int count) {
+    return '$count صنف';
+  }
+
+  @override
+  String get checkout_title => 'إتمام الطلب';
+
+  @override
+  String get checkout_reviewTitle => 'مراجعة الطلب';
+
+  @override
+  String get checkout_method => 'طريقة الاستلام';
+
+  @override
+  String get checkout_pickup => 'استلام من المعمل';
+
+  @override
+  String get checkout_delivery => 'توصيل';
+
+  @override
+  String get checkout_address => 'عنوان التوصيل';
+
+  @override
+  String get checkout_contactName => 'اسم المستلم';
+
+  @override
+  String get checkout_contactPhone => 'هاتف المستلم';
+
+  @override
+  String get checkout_requestedDate => 'التاريخ المطلوب';
+
+  @override
+  String get checkout_dateHint => 'بتوقيت المعمل. لا يمكن اختيار يوم ماضٍ.';
+
+  @override
+  String get checkout_note => 'ملاحظة';
+
+  @override
+  String get checkout_noteHint => 'تعليمات اختيارية للمعمل';
+
+  @override
+  String get checkout_continue => 'مراجعة';
+
+  @override
+  String get checkout_back => 'تعديل';
+
+  @override
+  String get checkout_submit => 'إرسال الطلب';
+
+  @override
+  String get checkout_estimateNote => 'المجاميع تقديرية. السعر النهائي يحدده المعمل عند القبول.';
+
+  @override
+  String get checkout_deliveryFeeNote => 'أجرة التوصيل يحددها المعمل.';
+
+  @override
+  String get checkout_required => 'هذا الحقل مطلوب.';
+
+  @override
+  String get checkout_phoneInvalid => 'أدخل رقماً دولياً صحيحاً مثل ‎+963…';
+
+  @override
+  String get checkout_dateInPast => 'اختر اليوم أو يوماً بعده.';
+
+  @override
+  String get checkout_tooLong => 'النص طويل جداً.';
+
+  @override
+  String get checkout_currency => 'العملة';
+
+  @override
+  String get checkout_errorInactive => 'حسابك غير مفعّل للطلب الآن.';
+
+  @override
+  String get checkout_errorItemChanged => 'تغيّرت قائمة الأسعار. راجع السلة ثم أعد المحاولة.';
+
+  @override
+  String get checkout_errorInProgress => 'طلبك السابق قيد المعالجة. انتظر قليلاً.';
+
+  @override
+  String get checkout_placed => 'أُرسل الطلب.';
+
+  @override
+  String get checkout_kept => 'بقيت أصناف سلتك كما هي.';
+
+  @override
+  String get orders_allStatuses => 'الكل';
+
+  @override
+  String get orders_refreshFailed => 'تعذّر التحديث.';
+
+  @override
+  String get orderDetail_title => 'الطلب';
+
+  @override
+  String get orderDetail_notFoundTitle => 'الطلب غير موجود';
+
+  @override
+  String get orderDetail_notFoundBody => 'قد يكون الرابط قديماً أو لا يخص حسابك.';
+
+  @override
+  String get orderDetail_timeline => 'المسار';
+
+  @override
+  String get orderDetail_rejectReason => 'سبب الرفض';
+
+  @override
+  String get orderDetail_reservation => 'المخزون';
+
+  @override
+  String get orderDetail_reservationPending => 'جارٍ التحقق من المخزون…';
+
+  @override
+  String get orderDetail_reservationApplied => 'حُجز المخزون.';
+
+  @override
+  String get orderDetail_reservationFailed => 'سنراجع معك التوفر.';
+
+  @override
+  String get orderDetail_reservationNotRequired => 'لا يلزم حجز مخزون.';
+
+  @override
+  String get orderDetail_deliveryTo => 'التوصيل إلى';
+
+  @override
+  String get orderDetail_pickupAt => 'الاستلام من المعمل';
+
+  @override
+  String get orderDetail_orderAgain => 'اطلب مرة أخرى';
+
+  @override
+  String get orderDetail_note => 'ملاحظتك';
+
+  @override
+  String get orderDetail_placedAt => 'تاريخ الطلب';
+
+  @override
+  String get orderDetail_requestedFor => 'مطلوب في';
+
+  @override
+  String get orderDetail_timelineRequested => 'أُرسل';
+
+  @override
+  String get orderDetail_timelineConfirmed => 'مؤكد';
+
+  @override
+  String get orderDetail_timelinePartiallyInvoiced => 'فُوترة جزئية';
+
+  @override
+  String get orderDetail_timelineInvoiced => 'مفوتر';
+
+  @override
+  String get orderDetail_timelineRejected => 'مرفوض';
+
+  @override
+  String get orderDetail_timelineCancelled => 'ملغى';
+
+  @override
+  String orderDetail_updatedAt(String time) {
+    return 'آخر تحديث $time';
+  }
+
+  @override
+  String get reorder_title => 'اطلب مرة أخرى';
+
+  @override
+  String get reorder_unavailableTitle => 'غير متوفر في قائمة الأسعار';
+
+  @override
+  String get reorder_priceChangesTitle => 'أسعار تغيّرت';
+
+  @override
+  String get reorder_add => 'أضف إلى السلة';
+
+  @override
+  String get reorder_cancel => 'إلغاء';
+
+  @override
+  String get reorder_added => 'أُضيفت الأصناف إلى السلة.';
+
+  @override
+  String get reorder_nothing => 'لا يوجد صنف يمكن إضافته.';
+
+  @override
+  String reorder_summary(int added, int changed, int unavailable) {
+    return '$added إلى السلة، $changed سعر تغيّر، $unavailable غير متوفر.';
+  }
+
+  @override
+  String cart_priceChanged(String from, String to) {
+    return 'تغيّر السعر من $from إلى $to.';
+  }
+
+  @override
+  String get checkout_totals => 'المجاميع';
 }

@@ -17,10 +17,13 @@ import '../features/account_gate/presentation/preparing_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/otp_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
+import '../features/cart/presentation/cart_screen.dart';
 import '../features/catalogue/domain/catalog_item.dart';
 import '../features/catalogue/presentation/catalogue_item_screen.dart';
 import '../features/catalogue/presentation/catalogue_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/orders/presentation/checkout_screen.dart';
+import '../features/orders/presentation/order_detail_screen.dart';
 import '../features/orders/presentation/orders_screen.dart';
 import '../features/preferences/application/preferences_controller.dart';
 import '../features/preferences/presentation/settings_screen.dart';
@@ -81,6 +84,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const AccountErrorScreen(),
       ),
       GoRoute(path: AppRoutes.settings, builder: (context, state) => const SettingsScreen()),
+      GoRoute(path: AppRoutes.cart, builder: (context, state) => const CartScreen()),
+      GoRoute(path: AppRoutes.checkout, builder: (context, state) => const CheckoutScreen()),
+      GoRoute(
+        path: '${AppRoutes.order}/:orderId',
+        builder: (context, state) =>
+            OrderDetailScreen(orderId: Uri.decodeComponent(state.pathParameters['orderId'] ?? '')),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),
         branches: <StatefulShellBranch>[

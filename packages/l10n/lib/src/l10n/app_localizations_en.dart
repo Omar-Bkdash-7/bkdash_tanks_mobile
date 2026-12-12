@@ -1204,6 +1204,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orders_lines => 'Lines';
 
   @override
+  String orders_lineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines',
+      one: '1 line',
+      zero: 'No lines',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get orders_item => 'Item';
 
   @override
@@ -2268,4 +2280,269 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payments_voidReason => 'Reason for the void';
+
+  @override
+  String get cart_title => 'Cart';
+
+  @override
+  String get cart_emptyTitle => 'Your cart is empty';
+
+  @override
+  String get cart_emptyBody => 'Add items from the price list to start an order.';
+
+  @override
+  String get cart_browseCatalogue => 'Browse the price list';
+
+  @override
+  String get cart_subtotal => 'Estimated subtotal';
+
+  @override
+  String get cart_estimateNote =>
+      'This is an estimate. The factory confirms the final price when it accepts the order.';
+
+  @override
+  String get cart_checkout => 'Continue to checkout';
+
+  @override
+  String get cart_cartFull => 'The cart is full (at most 100 lines).';
+
+  @override
+  String get cart_quantity => 'Quantity';
+
+  @override
+  String get cart_unitPrice => 'Unit price';
+
+  @override
+  String get cart_lineTotal => 'Line total';
+
+  @override
+  String get cart_remove => 'Remove';
+
+  @override
+  String get cart_unavailable => 'This item is no longer in the price list.';
+
+  @override
+  String get cart_outOfStock => 'No stock is available now.';
+
+  @override
+  String get cart_unavailableHint => 'Review these lines before you submit.';
+
+  @override
+  String get cart_checkingPrices => 'Checking the prices…';
+
+  @override
+  String get cart_checkFailed =>
+      'Could not check the prices. These are the last prices that arrived.';
+
+  @override
+  String get cart_viewCart => 'View the cart';
+
+  @override
+  String get cart_quantityInvalid => 'Enter a valid quantity.';
+
+  @override
+  String get cart_noLinesInCurrency => 'No items in this currency.';
+
+  @override
+  String get cart_openCart => 'Open the cart';
+
+  @override
+  String cart_lineCount(int count) {
+    return '$count lines';
+  }
+
+  @override
+  String get checkout_title => 'Checkout';
+
+  @override
+  String get checkout_reviewTitle => 'Review the order';
+
+  @override
+  String get checkout_method => 'Pickup or delivery';
+
+  @override
+  String get checkout_pickup => 'Pick up at the factory';
+
+  @override
+  String get checkout_delivery => 'Delivery';
+
+  @override
+  String get checkout_address => 'Delivery address';
+
+  @override
+  String get checkout_contactName => 'Contact name';
+
+  @override
+  String get checkout_contactPhone => 'Contact phone';
+
+  @override
+  String get checkout_requestedDate => 'Requested date';
+
+  @override
+  String get checkout_dateHint => 'In the factory time zone. You cannot choose a past day.';
+
+  @override
+  String get checkout_note => 'Note';
+
+  @override
+  String get checkout_noteHint => 'Optional instructions for the factory';
+
+  @override
+  String get checkout_continue => 'Review';
+
+  @override
+  String get checkout_back => 'Edit';
+
+  @override
+  String get checkout_submit => 'Submit the order';
+
+  @override
+  String get checkout_estimateNote =>
+      'The totals are estimates. The factory sets the final price when it accepts the order.';
+
+  @override
+  String get checkout_deliveryFeeNote => 'The delivery fee is set by the factory.';
+
+  @override
+  String get checkout_required => 'This field is required.';
+
+  @override
+  String get checkout_phoneInvalid => 'Enter a valid international number, such as +963…';
+
+  @override
+  String get checkout_dateInPast => 'Choose today or a later day.';
+
+  @override
+  String get checkout_tooLong => 'The text is too long.';
+
+  @override
+  String get checkout_currency => 'Currency';
+
+  @override
+  String get checkout_errorInactive => 'Your account cannot place orders now.';
+
+  @override
+  String get checkout_errorItemChanged =>
+      'The price list changed. Review the cart, then try again.';
+
+  @override
+  String get checkout_errorInProgress => 'Your previous request is still running. Wait a moment.';
+
+  @override
+  String get checkout_placed => 'The order was sent.';
+
+  @override
+  String get checkout_kept => 'Your cart is unchanged.';
+
+  @override
+  String get orders_allStatuses => 'All';
+
+  @override
+  String get orders_refreshFailed => 'Could not refresh.';
+
+  @override
+  String get orderDetail_title => 'Order';
+
+  @override
+  String get orderDetail_notFoundTitle => 'Order not found';
+
+  @override
+  String get orderDetail_notFoundBody =>
+      'The link may be old, or the order is not on your account.';
+
+  @override
+  String get orderDetail_timeline => 'Timeline';
+
+  @override
+  String get orderDetail_rejectReason => 'Reason for rejection';
+
+  @override
+  String get orderDetail_reservation => 'Stock';
+
+  @override
+  String get orderDetail_reservationPending => 'Checking stock…';
+
+  @override
+  String get orderDetail_reservationApplied => 'Stock reserved.';
+
+  @override
+  String get orderDetail_reservationFailed => 'We will contact you about availability.';
+
+  @override
+  String get orderDetail_reservationNotRequired => 'No stock check is needed.';
+
+  @override
+  String get orderDetail_deliveryTo => 'Deliver to';
+
+  @override
+  String get orderDetail_pickupAt => 'Pick up at the factory';
+
+  @override
+  String get orderDetail_orderAgain => 'Order again';
+
+  @override
+  String get orderDetail_note => 'Your note';
+
+  @override
+  String get orderDetail_placedAt => 'Order date';
+
+  @override
+  String get orderDetail_requestedFor => 'Requested for';
+
+  @override
+  String get orderDetail_timelineRequested => 'Sent';
+
+  @override
+  String get orderDetail_timelineConfirmed => 'Confirmed';
+
+  @override
+  String get orderDetail_timelinePartiallyInvoiced => 'Partly invoiced';
+
+  @override
+  String get orderDetail_timelineInvoiced => 'Invoiced';
+
+  @override
+  String get orderDetail_timelineRejected => 'Rejected';
+
+  @override
+  String get orderDetail_timelineCancelled => 'Cancelled';
+
+  @override
+  String orderDetail_updatedAt(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get reorder_title => 'Order again';
+
+  @override
+  String get reorder_unavailableTitle => 'Not in the price list';
+
+  @override
+  String get reorder_priceChangesTitle => 'Prices that changed';
+
+  @override
+  String get reorder_add => 'Add to the cart';
+
+  @override
+  String get reorder_cancel => 'Cancel';
+
+  @override
+  String get reorder_added => 'The items were added to the cart.';
+
+  @override
+  String get reorder_nothing => 'No item can be added.';
+
+  @override
+  String reorder_summary(int added, int changed, int unavailable) {
+    return '$added added, $changed with a new price, $unavailable unavailable.';
+  }
+
+  @override
+  String cart_priceChanged(String from, String to) {
+    return 'The price changed from $from to $to.';
+  }
+
+  @override
+  String get checkout_totals => 'Totals';
 }

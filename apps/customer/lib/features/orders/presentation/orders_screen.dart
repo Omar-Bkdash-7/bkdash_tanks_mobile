@@ -1,20 +1,169 @@
+import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
+import 'package:bkdash_money/bkdash_money.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-/// The orders branch of the shell; C2 brings the list and the detail timeline.
-class OrdersScreen extends StatelessWidget {
+import '../../../app/formatting.dart';
+import '../../../app/routes.dart';
+import '../application/auto_refresh.dart';
+import '../application/order_providers.dart';
+import '../application/orders_controller.dart';
+import '../domain/customer_order.dart';
+import 'order_status_labels.dart';
+
+/// The orders branch: the customer's own orders, filtered by status and paged.
+///
+/// While the branch is visible and any order is not terminal, the page re-reads
+/// itself every 30 s (design/02); the refresh stops as soon as every order is
+/// final or the screen is covered.
+class OrdersScreen extends ConsumerStatefulWidget {
   const OrdersScreen({super.key});
+
+  @override
+  ConsumerState<OrdersScreen> createState() => _OrdersScreenState();
+}
+
+class _OrdersScreenState extends ConsumerState<OrdersScreen> {
+  AutoRefresh? _autoRefresh;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startAutoRefresh());
+  }
+
+  @override
+  void dispose() {
+    _autoRefresh?.stop();
+    super.dispose();
+  }
+
+  void _startAutoRefresh() {
+    if (!mounted) return;
+    _autoRefresh?.stop();
+    _autoRefresh = AutoRefresh(
+      interval: ref.read(ordersAutoRefreshIntervalProvider),
+      shouldContinue: () => ref.read(ordersControllerProvider).hasNonTerminal,
+      isVisible: () => mounted && (ModalRoute.of(context)?.isCurrent ?? true),
+      onTick: () => ref.read(ordersControllerProvider.notifier).refresh(),
+    )..start();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final OrdersState state = ref.watch(ordersControllerProvider);
+    final MoneyScale scale = ref.watch(moneyScaleProvider);
+    final MoneyFormatter formatter = ref.watch(moneyFormatterProvider);
+
+    // A new page may bring an order that can still change; arm the refresh.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final AutoRefresh? refresh = _autoRefresh;
+      if (refresh == null) {
+        _startAutoRefresh();
+      } else if (!refresh.running) {
+        refresh.start();
+      }
+    });
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.nav_orders)),
-      body: BkdEmptyState(
-        icon: Icons.receipt_long_outlined,
-        title: l10n.nav_orders,
-        message: l10n.orders_placeholder,
+      appBar: AppBar(title: Text(l10n.orders_title)),
+      body: BkdPagedList<CustomerOrder>(
+        key: const Key('orders_list'),
+        items: state.orders,
+        itemBuilder: (context, order) =>
+            _OrderTile(order: order, scale: scale, formatter: formatter),
+        separator: const SizedBox(height: BkdSpacing.xs),
+        hasMore: state.hasMore,
+        loadingMore: state.loadingMore,
+        onLoadMore: () => ref.read(ordersControllerProvider.notifier).loadMore(),
+        onRetryLoadMore: () => ref.read(ordersControllerProvider.notifier).loadMore(),
+        onRefresh: () => ref.read(ordersControllerProvider.notifier).refresh(),
+        loadingFirstPage: state.loadingFirstPage,
+        filters: <BkdFilterOption>[
+          BkdFilterOption(id: 'all', label: l10n.orders_allStatuses),
+          BkdFilterOption(id: 'REQUESTED', label: l10n.orders_statusRequested),
+          BkdFilterOption(id: 'CONFIRMED', label: l10n.orders_statusConfirmed),
+          BkdFilterOption(id: 'PARTIALLY_INVOICED', label: l10n.orders_statusPartiallyInvoiced),
+          BkdFilterOption(id: 'INVOICED', label: l10n.orders_statusInvoiced),
+          BkdFilterOption(id: 'REJECTED', label: l10n.orders_statusRejected),
+          BkdFilterOption(id: 'CANCELLED', label: l10n.orders_statusCancelled),
+        ],
+        selectedFilters: <String>{state.status ?? 'all'},
+        onFiltersChanged: (selection) {
+          final String status = selection.firstWhere((id) => id != 'all', orElse: () => 'all');
+          ref.read(ordersStatusFilterProvider.notifier).select(status == 'all' ? null : status);
+        },
+        empty: BkdEmptyState(
+          icon: Icons.receipt_long_outlined,
+          title: l10n.orders_empty,
+          message: l10n.orders_emptyBody,
+          actionLabel: l10n.common_actionRetry,
+          onAction: () => ref.read(ordersControllerProvider.notifier).refresh(),
+        ),
+        errorMessage: state.firstPageFailure == null
+            ? null
+            : _failureMessage(context, state.firstPageFailure!),
+        errorSupportCode: state.firstPageFailure?.correlationId,
+        onRetryError: () => ref.read(ordersControllerProvider.notifier).refresh(),
+        footerError: state.footerFailure == null
+            ? null
+            : _failureMessage(context, state.footerFailure!),
+      ),
+    );
+  }
+
+  String _failureMessage(BuildContext context, AppFailure failure) {
+    return ErrorMessageResolver(AppLocalizations.of(context))
+        .forFailure(failure, includeSupportCode: false);
+  }
+}
+
+class _OrderTile extends StatelessWidget {
+  const _OrderTile({required this.order, required this.scale, required this.formatter});
+
+  final CustomerOrder order;
+  final MoneyScale scale;
+  final MoneyFormatter formatter;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    return BkdCard(
+      key: Key('order_tile_${order.orderId}'),
+      onTap: () => context.go(AppRoutes.orderFor(order.orderId)),
+      semanticLabel: order.orderNo,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(child: Text(order.orderNo, style: theme.textTheme.titleMedium)),
+              const SizedBox(width: BkdSpacing.xs),
+              OrderStatusChip(status: order.status),
+            ],
+          ),
+          const SizedBox(height: BkdSpacing.xs),
+          Text(
+            order.orderDate,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: BkdSpacing.xs),
+          Text(
+            '${formatter.format(Money.parse(order.total, order.currency, scale))} ${order.currency}',
+            style: BkdTextStyles.of(context).numericMedium,
+          ),
+          const SizedBox(height: BkdSpacing.xxs),
+          Text(
+            l10n.orders_lineCount(order.lines.length),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ],
       ),
     );
   }

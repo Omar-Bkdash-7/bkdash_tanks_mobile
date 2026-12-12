@@ -44,7 +44,7 @@ void main() {
     await tester.tap(find.text('Orders'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Your orders will appear here.'), findsOneWidget);
+    expect(find.text('No orders'), findsOneWidget);
 
     await tester.tap(find.text('Statement'));
     await tester.pumpAndSettle();
@@ -238,7 +238,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('Your orders will appear here.'), findsOneWidget);
+    expect(find.text('No orders'), findsOneWidget);
   });
 
   testWidgets('a deep link opens its branch for a signed-in account', (tester) async {
