@@ -24,6 +24,10 @@ final class OrderRepository {
     final body = MeControllerCreateOrderRequest.fromJson(draft.toRequestBody());
     final response = await _client.meControllerCreateOrder(
       idempotencyKey: idempotencyKey,
+      // The generated client puts the key on the header; the app's
+      // `IdempotencyInterceptor` validates the intent on `Options.extra` and
+      // would reject a POST that carried only the header.
+      extra: <String, Object?>{Idempotency.extraKey: idempotencyKey},
       body: body,
     );
     return CustomerOrder.fromJson(response.order.toJson());

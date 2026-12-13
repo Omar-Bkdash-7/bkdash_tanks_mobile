@@ -11,9 +11,13 @@ import '../../../app/providers.dart';
 /// contract does not carry the fields yet (backend P0.4 defers support content
 /// until a consumer exists). A configured link opens in the device browser.
 class LegalLinksRow extends ConsumerWidget {
-  const LegalLinksRow({super.key, required this.links});
+  const LegalLinksRow({super.key, required this.links, this.alignment = WrapAlignment.center});
 
   final LegalLinks? links;
+
+  /// How the links sit in their parent; Welcome centres them, Account starts
+  /// them at the card's leading edge.
+  final WrapAlignment alignment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,15 +26,17 @@ class LegalLinksRow extends ConsumerWidget {
 
     final l10n = AppLocalizations.of(context);
     return Wrap(
-      alignment: WrapAlignment.center,
+      alignment: alignment,
       children: <Widget>[
         if (legal.terms != null)
           TextButton(
+            key: const Key('legal_terms'),
             onPressed: () => _open(context, ref, legal.terms!),
             child: Text(l10n.legal_terms_link),
           ),
         if (legal.privacy != null)
           TextButton(
+            key: const Key('legal_privacy'),
             onPressed: () => _open(context, ref, legal.privacy!),
             child: Text(l10n.legal_privacy_link),
           ),

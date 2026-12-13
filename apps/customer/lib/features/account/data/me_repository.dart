@@ -15,6 +15,20 @@ final class MeRepository {
   Future<AccountProfile> load() async {
     return _toProfile(await _client.meControllerMe());
   }
+
+  /// Anonymises the signed-in account and revokes its sessions.
+  ///
+  /// [idempotencyKey] belongs to the intent, not the attempt: a retry after a
+  /// lost answer must replay the first deletion instead of writing twice.
+  Future<void> deleteAccount({required String idempotencyKey}) async {
+    await _client.meControllerDeleteMe(
+      idempotencyKey: idempotencyKey,
+      // The generated client puts the key on the header; the app's
+      // `IdempotencyInterceptor` validates the intent on `Options.extra` and
+      // would reject a DELETE that carried only the header.
+      extra: <String, Object?>{Idempotency.extraKey: idempotencyKey},
+    );
+  }
 }
 
 /// Maps one `GET /me` answer to the app's gate entity.
@@ -37,9 +51,24 @@ AccountProfile _toProfile(MeControllerMeResponse response) {
   return AccountProfile(
     userId: response.user.userId,
     customerId: customer.customerId,
+    customer: CustomerDetails(
+      code: customer.code,
+      name: customer.name,
+      contactName: _nonBlank(customer.contactName),
+      phone: _nonBlank(customer.phone),
+      email: _nonBlank(customer.email),
+      address: _nonBlank(customer.address),
+      city: _nonBlank(customer.city),
+    ),
     gate: _gateOf(customer.status),
     wireStatus: customer.status.toJson(),
   );
+}
+
+/// An absent field and an empty string mean the same thing on screen: no value.
+String? _nonBlank(String? value) {
+  final String? trimmed = value?.trim();
+  return trimmed == null || trimmed.isEmpty ? null : trimmed;
 }
 
 CustomerGate _gateOf(MeControllerMeResponseCustomerStatus status) {

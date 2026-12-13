@@ -78,6 +78,30 @@ void main() {
     expect((app.preferences as MemoryPreferencesStore).stored?.language, AppLanguage.ar);
   });
 
+  testWidgets('the text-size hint previews the system scale and offers no slider', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    tester.view.physicalSize = const Size(500, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await pumpCustomer(tester, session: signedInSession());
+    await openSettings(tester);
+
+    expect(find.text('Text size'), findsOneWidget);
+    expect(find.textContaining("follows your phone's display setting"), findsOneWidget);
+
+    final Finder preview = find.text('Preview: orders, prices and the statement at this size.');
+    expect(preview, findsOneWidget);
+    expect(
+      MediaQuery.textScalerOf(tester.element(preview)).scale(16),
+      closeTo(24, 0.01),
+      reason: 'the sample follows the device scale, not a value of the app\'s own',
+    );
+    expect(find.byType(Slider), findsNothing);
+    expect(find.textContaining('digits'), findsWidgets);
+  });
+
   testWidgets('a restart applies the stored language and theme', (tester) async {
     await pumpCustomer(
       tester,

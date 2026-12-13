@@ -48,9 +48,26 @@ final cacheDatabaseProvider = FutureProvider<BkdCacheDatabase>((ref) async {
   return database;
 });
 
+/// The last support codes the HTTP client logged, newest first.
+///
+/// One instance per scope: [loggerProvider] wraps the console sink with the
+/// history, and the diagnostics screen reads it without a second logger in the
+/// chain. Signing out does not clear it — a session ending after a failure is
+/// exactly when the user needs the code — and it holds no personal data.
+final correlationHistoryProvider = Provider<CorrelationHistory>((ref) {
+  final history = CorrelationHistory();
+  ref.onDispose(history.clear);
+  return history;
+});
+
 /// The app's log sink. The console sink is silent outside a debug build; the
-/// crash-reporter sink joins it when the app composes P2.7's fan-out.
-final loggerProvider = Provider<BkdashLogger>((ref) => ConsoleLogSink());
+/// history wrapper is what gives the diagnostics screen its support codes.
+final loggerProvider = Provider<BkdashLogger>((ref) {
+  return CorrelationHistoryLogger(
+    inner: ConsoleLogSink(),
+    history: ref.watch(correlationHistoryProvider),
+  );
+});
 
 /// The wired auth stack: one HTTP client, its repository and the session state
 /// machine, built from the effective configuration.

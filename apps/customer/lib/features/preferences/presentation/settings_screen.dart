@@ -83,6 +83,34 @@ class SettingsScreen extends ConsumerWidget {
                   onChanged: controller.setTheme,
                 ),
                 const SizedBox(height: BkdSpacing.lg),
+                Text(l10n.settings_text_size, style: theme.textTheme.titleMedium),
+                const SizedBox(height: BkdSpacing.xxs),
+                Text(
+                  l10n.settings_text_size_helper,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: BkdSpacing.sm),
+                // A live preview: the sample is ordinary text, so it already
+                // follows the phone's text scale. There is no slider in the
+                // app — changing it in the device settings is the one source.
+                BkdCard(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Icon(Icons.format_size, size: 20, color: theme.colorScheme.onSurfaceVariant),
+                      const SizedBox(width: BkdSpacing.xs),
+                      Expanded(
+                        child: Text(
+                          l10n.settings_text_size_preview,
+                          style: theme.textTheme.bodyLarge,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: BkdSpacing.lg),
                 BkdCard(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,

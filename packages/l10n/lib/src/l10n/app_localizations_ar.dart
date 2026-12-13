@@ -546,7 +546,88 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orders_placeholder => 'ستظهر طلباتك هنا.';
 
   @override
-  String get statement_placeholder => 'سيظهر كشف حسابك هنا.';
+  String get statement_title => 'كشف الحساب';
+
+  @override
+  String get statement_loadFailed => 'تعذّر تحميل كشف الحساب';
+
+  @override
+  String get statement_opening => 'الرصيد الافتتاحي';
+
+  @override
+  String get statement_closing => 'الرصيد الختامي';
+
+  @override
+  String get statement_entries => 'الحركات';
+
+  @override
+  String statement_entryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حركة',
+      many: '$count حركة',
+      few: '$count حركات',
+      two: 'حركتان',
+      one: 'حركة واحدة',
+      zero: 'لا توجد حركات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statement_emptyTitle => 'لا توجد حركات في هذه الفترة';
+
+  @override
+  String get statement_emptyBody => 'جرّب فترة أخرى أو عملة أخرى، أو تحقق لاحقًا.';
+
+  @override
+  String get statement_period => 'الفترة';
+
+  @override
+  String get statement_thisMonth => 'هذا الشهر';
+
+  @override
+  String get statement_lastThirtyDays => 'آخر 30 يومًا';
+
+  @override
+  String get statement_lastNinetyDays => 'آخر 90 يومًا';
+
+  @override
+  String get statement_customRange => 'فترة مخصصة';
+
+  @override
+  String get statement_periodAll => 'كل الحركات';
+
+  @override
+  String get statement_untilToday => 'حتى اليوم';
+
+  @override
+  String statement_periodFrom(String start) {
+    return 'من $start';
+  }
+
+  @override
+  String statement_periodRange(String start, String end) {
+    return 'من $start إلى $end';
+  }
+
+  @override
+  String get statement_runningBalance => 'الرصيد التراكمي';
+
+  @override
+  String get statement_entryOther => 'حركة أخرى';
+
+  @override
+  String get statement_shareCsv => 'مشاركة CSV';
+
+  @override
+  String statement_shareSubject(String currency) {
+    return 'كشف الحساب ($currency)';
+  }
+
+  @override
+  String get statement_shareFailed => 'تعذّرت مشاركة كشف الحساب. حاول مرة أخرى.';
 
   @override
   String get account_user_id => 'معرّف الحساب';
@@ -568,6 +649,90 @@ class AppLocalizationsAr extends AppLocalizations {
       'ستنتهي الجلسة وتُحذف البيانات المحفوظة لهذا الحساب على هذا الجهاز.';
 
   @override
+  String get account_delete => 'حذف الحساب';
+
+  @override
+  String get account_delete_title => 'حذف حسابك';
+
+  @override
+  String get account_delete_intro => 'قبل المتابعة، هذا ما يعنيه حذف الحساب:';
+
+  @override
+  String get account_delete_profile => 'يُحذف اسمك وهاتفك وبريدك الإلكتروني وعنوانك من ملف العميل.';
+
+  @override
+  String get account_delete_history => 'تبقى الطلبات والفواتير والمدفوعات محفوظة كسجل مالي للمصنع.';
+
+  @override
+  String get account_delete_sessions => 'تنتهي كل الجلسات، بما فيها هذا الهاتف.';
+
+  @override
+  String get account_delete_conditions =>
+      'يمكنك حذف الحساب عندما لا يكون عليك أو لك رصيد، وعندما لا يكون هناك طلب قيد التنفيذ.';
+
+  @override
+  String get account_delete_confirm_title => 'حذف هذا الحساب نهائياً؟';
+
+  @override
+  String get account_delete_confirm_body =>
+      'لا يمكن التراجع عن هذا الإجراء. يُخفى ملفك الشخصي وتُسجَّل خروجك من هذا الجهاز.';
+
+  @override
+  String get account_delete_confirm_action => 'حذف الحساب';
+
+  @override
+  String get account_delete_send_code => 'إرسال رمز التأكيد';
+
+  @override
+  String account_delete_code_for(String email) {
+    return 'رمز تأكيد الحذف إلى $email';
+  }
+
+  @override
+  String get account_delete_code_intro =>
+      'أدخل الرمز الذي وصل إلى بريدك الإلكتروني لتأكيد أنك صاحب الحساب.';
+
+  @override
+  String get account_delete_email_helper => 'استخدم البريد الإلكتروني الذي تسجل الدخول به.';
+
+  @override
+  String get account_delete_submit => 'حذف حسابي';
+
+  @override
+  String get account_delete_retry => 'إعادة المحاولة';
+
+  @override
+  String get account_delete_balance_title => 'الرصيد غير مسدد';
+
+  @override
+  String get account_delete_balance_body =>
+      'لا يزال على الحساب رصيد بعملة واحدة على الأقل. سدده مع المصنع ثم أعد المحاولة.';
+
+  @override
+  String get account_delete_orders_title => 'هناك طلبات قيد التنفيذ';
+
+  @override
+  String get account_delete_orders_body =>
+      'لا يزال أحد الطلبات قيد التنفيذ. انتظر انتهاءه أو ألغِه ثم أعد المحاولة.';
+
+  @override
+  String get account_delete_staff_title => 'لا يمكن حذف هذا الحساب من هنا';
+
+  @override
+  String get account_delete_staff_body => 'حسابات الموظفين والمشرفين يوقفها مسؤول المصنع.';
+
+  @override
+  String get account_delete_other_account =>
+      'هذا الرمز يخص حساباً آخر. استخدم بريد الحساب الذي سجلت الدخول به.';
+
+  @override
+  String get account_delete_error_title => 'لم يكتمل حذف الحساب';
+
+  @override
+  String get account_delete_error_body =>
+      'لم يكتمل الطلب. أعد المحاولة، وإذا استمرت المشكلة تواصل مع الدعم.';
+
+  @override
   String get route_not_found_title => 'الصفحة غير موجودة';
 
   @override
@@ -585,6 +750,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get account_settings => 'اللغة والمظهر';
+
+  @override
+  String get account_customer_code => 'رمز العميل';
+
+  @override
+  String get account_contact_name => 'جهة الاتصال';
+
+  @override
+  String get account_phone => 'الهاتف';
+
+  @override
+  String get account_email => 'البريد الإلكتروني';
+
+  @override
+  String get account_address => 'العنوان';
+
+  @override
+  String get account_city => 'المدينة';
+
+  @override
+  String get account_help => 'المساعدة والشروط';
 
   @override
   String get settings_title => 'اللغة والمظهر';
@@ -612,6 +798,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_numbers_note => 'تُعرض الأرقام دائمًا بالأرقام اللاتينية (0-9) في كل اللغات.';
+
+  @override
+  String get settings_text_size => 'حجم النص';
+
+  @override
+  String get settings_text_size_helper =>
+      'يتبع حجم النص إعداد حجم النص في هاتفك. غيّره من إعدادات الهاتف.';
+
+  @override
+  String get settings_text_size_preview => 'معاينة: الطلبات والأسعار وكشف الحساب بهذا الحجم.';
 
   @override
   String get settings_app_lock => 'قفل التطبيق';

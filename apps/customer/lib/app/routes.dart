@@ -44,6 +44,9 @@ abstract final class AppRoutes {
   /// Language and appearance, opened from Account.
   static const settings = '/settings';
 
+  /// The explanation, re-authentication and deletion of the signed-in account.
+  static const deleteAccount = '/account/delete';
+
   /// Locations a signed-out visitor may stay on.
   static const Set<String> public = {welcome, login, register, otp};
 
@@ -64,6 +67,7 @@ abstract final class AppRoutes {
     statement,
     account,
     settings,
+    deleteAccount,
   };
 
   /// Whether [path] belongs to the signed-in area, including a catalogue item's

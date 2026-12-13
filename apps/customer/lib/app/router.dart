@@ -10,6 +10,7 @@ import '../features/account/application/account_controller.dart';
 import '../features/account/domain/account_profile.dart';
 import '../features/account/domain/account_state.dart';
 import '../features/account/presentation/account_screen.dart';
+import '../features/account/presentation/delete_account_screen.dart';
 import '../features/account_gate/presentation/account_error_screen.dart';
 import '../features/account_gate/presentation/blocked_screen.dart';
 import '../features/account_gate/presentation/pending_screen.dart';
@@ -82,6 +83,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.accountError,
         builder: (context, state) => const AccountErrorScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.deleteAccount,
+        builder: (context, state) => const DeleteAccountScreen(),
       ),
       GoRoute(path: AppRoutes.settings, builder: (context, state) => const SettingsScreen()),
       GoRoute(path: AppRoutes.cart, builder: (context, state) => const CartScreen()),

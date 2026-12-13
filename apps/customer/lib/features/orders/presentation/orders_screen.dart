@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
@@ -10,9 +12,11 @@ import '../../../app/formatting.dart';
 import '../../../app/routes.dart';
 import '../application/auto_refresh.dart';
 import '../application/order_providers.dart';
+import '../application/orders_badge_controller.dart';
 import '../application/orders_controller.dart';
 import '../domain/customer_order.dart';
 import 'order_status_labels.dart';
+import 'orders_branch_scope.dart';
 
 /// The orders branch: the customer's own orders, filtered by status and paged.
 ///
@@ -58,6 +62,19 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     final OrdersState state = ref.watch(ordersControllerProvider);
     final MoneyScale scale = ref.watch(moneyScaleProvider);
     final MoneyFormatter formatter = ref.watch(moneyFormatterProvider);
+
+    // C4.3: a first page that arrives while this branch is the visible one is
+    // what the customer is looking at, so its statuses become the seen
+    // baseline and clear the badge. A page that is still loading or refreshing
+    // is not recorded: the rows are stale, and a failed refresh must not make
+    // seen what the customer never met.
+    ref.listen<OrdersState>(ordersControllerProvider, (previous, next) {
+      if (!OrdersBranchScope.visibleOf(context)) return;
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      if (next.updatedAt == null || next.loadingFirstPage || next.refreshing) return;
+      if (next.firstPageFailure != null || next.orders.isEmpty) return;
+      unawaited(ref.read(ordersBadgeProvider.notifier).markSeen(next.orders));
+    });
 
     // A new page may bring an order that can still change; arm the refresh.
     WidgetsBinding.instance.addPostFrameCallback((_) {
