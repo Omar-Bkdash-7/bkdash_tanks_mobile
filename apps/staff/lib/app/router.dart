@@ -34,6 +34,16 @@ import '../features/permissions/application/permissions_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
 import '../features/preferences/presentation/settings_screen.dart';
 import '../features/privacy/presentation/sensitive_screen.dart';
+import '../features/procurement/presentation/purchase_invoice_detail_screen.dart';
+import '../features/procurement/presentation/purchase_invoice_form_screen.dart';
+import '../features/procurement/presentation/purchase_invoices_screen.dart';
+import '../features/procurement/presentation/supplier_detail_screen.dart';
+import '../features/procurement/presentation/supplier_form_screen.dart';
+import '../features/procurement/presentation/supplier_payment_detail_screen.dart';
+import '../features/procurement/presentation/supplier_payment_form_screen.dart';
+import '../features/procurement/presentation/supplier_payments_screen.dart';
+import '../features/procurement/presentation/supplier_statement_screen.dart';
+import '../features/procurement/presentation/suppliers_screen.dart';
 import '../features/sales/domain/customer.dart';
 import '../features/sales/presentation/cash_sale_screen.dart';
 import '../features/sales/presentation/customer_detail_screen.dart';
@@ -307,8 +317,80 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: <RouteBase>[
                   GoRoute(
                     path: 'procurement',
-                    builder: (context, state) =>
-                        const ModulePlaceholderScreen(module: StaffModuleId.procurement),
+                    builder: (context, state) => const SuppliersScreen(),
+                    routes: <RouteBase>[
+                      // The static segments come before the `:supplierId` route
+                      // that would otherwise swallow them.
+                      GoRoute(path: 'new', builder: (context, state) => const SupplierFormScreen()),
+                      GoRoute(
+                        path: 'invoices',
+                        builder: (context, state) => PurchaseInvoicesScreen(
+                          supplierId: state.uri.queryParameters['supplierId'],
+                        ),
+                        routes: <RouteBase>[
+                          GoRoute(
+                            path: 'new',
+                            builder: (context, state) => PurchaseInvoiceFormScreen(
+                              supplierId: state.uri.queryParameters['supplierId'],
+                            ),
+                          ),
+                          GoRoute(
+                            path: ':invoiceId',
+                            builder: (context, state) => PurchaseInvoiceDetailScreen(
+                              invoiceId: state.pathParameters['invoiceId']!,
+                            ),
+                            routes: <RouteBase>[
+                              GoRoute(
+                                path: 'edit',
+                                builder: (context, state) => PurchaseInvoiceFormScreen(
+                                  invoiceId: state.pathParameters['invoiceId'],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      GoRoute(
+                        path: 'payments',
+                        builder: (context, state) => SupplierPaymentsScreen(
+                          supplierId: state.uri.queryParameters['supplierId'],
+                        ),
+                        routes: <RouteBase>[
+                          GoRoute(
+                            path: 'new',
+                            builder: (context, state) => SupplierPaymentFormScreen(
+                              supplierId: state.uri.queryParameters['supplierId'],
+                              invoiceId: state.uri.queryParameters['invoiceId'],
+                            ),
+                          ),
+                          GoRoute(
+                            path: ':paymentId',
+                            builder: (context, state) => SupplierPaymentDetailScreen(
+                              paymentId: state.pathParameters['paymentId']!,
+                            ),
+                          ),
+                        ],
+                      ),
+                      GoRoute(
+                        path: ':supplierId',
+                        builder: (context, state) =>
+                            SupplierDetailScreen(supplierId: state.pathParameters['supplierId']!),
+                        routes: <RouteBase>[
+                          GoRoute(
+                            path: 'edit',
+                            builder: (context, state) =>
+                                SupplierFormScreen(supplierId: state.pathParameters['supplierId']),
+                          ),
+                          GoRoute(
+                            path: 'statement',
+                            builder: (context, state) => SupplierStatementScreen(
+                              supplierId: state.pathParameters['supplierId']!,
+                              initialCurrency: state.uri.queryParameters['currency'],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'hr',

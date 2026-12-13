@@ -93,7 +93,32 @@ abstract final class AppRoutes {
   static const production = '/production';
   static const more = '/more';
 
+  /// The procurement branch opens on the suppliers list (S5.1); purchase
+  /// invoices and supplier payments join it as their screens land.
   static const procurement = '/more/procurement';
+
+  /// The supplier create form and one supplier (S5.1).
+  static const supplierNew = '$procurement/new';
+  static String supplier(String supplierId) => '$procurement/$supplierId';
+  static String supplierEdit(String supplierId) => '${supplier(supplierId)}/edit';
+
+  /// One supplier's ledger in one currency (S5.1); `currency` picks the
+  /// secondary one.
+  static String supplierStatement(String supplierId, {String? currency}) => Uri(
+    path: '${supplier(supplierId)}/statement',
+    queryParameters: <String, String>{'currency': ?currency},
+  ).toString();
+
+  /// The purchase invoices of S5.2, the create form and one invoice.
+  static const purchaseInvoices = '$procurement/invoices';
+  static const purchaseInvoiceNew = '$purchaseInvoices/new';
+  static String purchaseInvoice(String invoiceId) => '$purchaseInvoices/$invoiceId';
+  static String purchaseInvoiceEdit(String invoiceId) => '${purchaseInvoice(invoiceId)}/edit';
+
+  /// The supplier payments of S5.3, the record form and one payment.
+  static const supplierPayments = '$procurement/payments';
+  static const supplierPaymentNew = '$supplierPayments/new';
+  static String supplierPayment(String paymentId) => '$supplierPayments/$paymentId';
   static const hr = '/more/hr';
   static const finance = '/more/finance';
   static const admin = '/more/admin';
@@ -146,6 +171,11 @@ abstract final class AppRoutes {
     production,
     more,
     procurement,
+    supplierNew,
+    purchaseInvoices,
+    purchaseInvoiceNew,
+    supplierPayments,
+    supplierPaymentNew,
     hr,
     finance,
     admin,
@@ -185,6 +215,11 @@ abstract final class AppRoutes {
     production,
     more,
     procurement,
+    supplierNew,
+    purchaseInvoices,
+    purchaseInvoiceNew,
+    supplierPayments,
+    supplierPaymentNew,
     hr,
     finance,
     admin,
@@ -206,6 +241,7 @@ abstract final class AppRoutes {
     '$payments/',
     '$returns/',
     '$inventory/',
+    '$procurement/',
   };
 
   /// Every static route this app defines, used to tell an unknown deep link
