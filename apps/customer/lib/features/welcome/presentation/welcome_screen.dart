@@ -22,7 +22,7 @@ class WelcomeScreen extends ConsumerWidget {
     // Only the bootstrap-gated screens read the system config; Welcome is one,
     // so the legal row appears as soon as the config does and stays hidden when
     // the deployment publishes no pages.
-    final legal = ref.watch(systemConfigProvider).value?.legal;
+    final systemConfig = ref.watch(systemConfigProvider).value;
 
     return Scaffold(
       body: SafeArea(
@@ -76,13 +76,15 @@ class WelcomeScreen extends ConsumerWidget {
                         builder: (_) => BkdDiagnosticsScreen(
                           report: diagnosticsReport(
                             config,
+                            systemConfig: systemConfig,
                             generatedAt: ref.read(clockProvider).now(),
+                            correlationIds: ref.read(correlationHistoryProvider).codes,
                           ),
                         ),
                       ),
                     ),
                   ),
-                  LegalLinksRow(links: legal),
+                  LegalLinksRow(links: systemConfig?.legal),
                 ],
               ),
             ),

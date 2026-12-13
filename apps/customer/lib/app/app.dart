@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
 import '../features/account/application/account_controller.dart';
+import '../features/orders/application/orders_badge_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
 import '../features/preferences/domain/app_preferences.dart';
 import 'providers.dart';
@@ -67,6 +68,9 @@ class _BkdashCustomerAppState extends ConsumerState<BkdashCustomerApp> with Widg
 
     unawaited(ref.read(sessionControllerProvider).resumed());
     unawaited(ref.read(accountProfileProvider.notifier).refresh());
+    // C4.3: a status that moved while the app was in the background shows on
+    // the Orders tab when the customer comes back, without opening the list.
+    unawaited(ref.read(ordersBadgeProvider.notifier).refresh());
   }
 
   @override

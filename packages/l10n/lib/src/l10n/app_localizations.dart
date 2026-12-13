@@ -1029,11 +1029,137 @@ abstract class AppLocalizations {
   /// **'ستظهر طلباتك هنا.'**
   String get orders_placeholder;
 
-  /// Placeholder body on the statement tab until C4.
+  /// Title of the statement tab and screen.
   ///
   /// In ar, this message translates to:
-  /// **'سيظهر كشف حسابك هنا.'**
-  String get statement_placeholder;
+  /// **'كشف الحساب'**
+  String get statement_title;
+
+  /// Title of the statement error state.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل كشف الحساب'**
+  String get statement_loadFailed;
+
+  /// Label of the balance before the selected period.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الافتتاحي'**
+  String get statement_opening;
+
+  /// Label of the balance after the selected period.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الختامي'**
+  String get statement_closing;
+
+  /// Heading of the statement's entry list.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحركات'**
+  String get statement_entries;
+
+  /// Subtitle under the entries heading counting the rows in the period.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا توجد حركات} one{حركة واحدة} two{حركتان} few{{count} حركات} many{{count} حركة} other{{count} حركة}}'**
+  String statement_entryCount(int count);
+
+  /// Empty-range state title when the window has no ledger rows.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد حركات في هذه الفترة'**
+  String get statement_emptyTitle;
+
+  /// Empty-range state hint; the balances above remain valid.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب فترة أخرى أو عملة أخرى، أو تحقق لاحقًا.'**
+  String get statement_emptyBody;
+
+  /// Label above the preset period chips.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة'**
+  String get statement_period;
+
+  /// Preset: the factory's current calendar month.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الشهر'**
+  String get statement_thisMonth;
+
+  /// Preset: the factory's today and the 29 days before it.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر 30 يومًا'**
+  String get statement_lastThirtyDays;
+
+  /// Preset: the factory's today and the 89 days before it.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر 90 يومًا'**
+  String get statement_lastNinetyDays;
+
+  /// Chip that opens the date-range picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة مخصصة'**
+  String get statement_customRange;
+
+  /// Period label when the query has no bounds.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الحركات'**
+  String get statement_periodAll;
+
+  /// Period label's end when the query is open-ended.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى اليوم'**
+  String get statement_untilToday;
+
+  /// Period label with only a lower bound.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {start}'**
+  String statement_periodFrom(String start);
+
+  /// Period label with two business dates.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {start} إلى {end}'**
+  String statement_periodRange(String start, String end);
+
+  /// Prefix of the balance after each entry row.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد التراكمي'**
+  String get statement_runningBalance;
+
+  /// Neutral label for an entry type this build does not know.
+  ///
+  /// In ar, this message translates to:
+  /// **'حركة أخرى'**
+  String get statement_entryOther;
+
+  /// Button that opens the share sheet with the server's CSV.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة CSV'**
+  String get statement_shareCsv;
+
+  /// Share-sheet subject naming the statement's currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الحساب ({currency})'**
+  String statement_shareSubject(String currency);
+
+  /// Snack bar when the CSV read or the share sheet failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت مشاركة كشف الحساب. حاول مرة أخرى.'**
+  String get statement_shareFailed;
 
   /// Label of the signed-in account id.
   ///
@@ -1071,6 +1197,156 @@ abstract class AppLocalizations {
   /// **'ستنتهي الجلسة وتُحذف البيانات المحفوظة لهذا الحساب على هذا الجهاز.'**
   String get account_sign_out_confirm_body;
 
+  /// Account action that opens the account-deletion flow.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب'**
+  String get account_delete;
+
+  /// Title of the account-deletion screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف حسابك'**
+  String get account_delete_title;
+
+  /// Lead-in to the consequences of deleting the account.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل المتابعة، هذا ما يعنيه حذف الحساب:'**
+  String get account_delete_intro;
+
+  /// Deletion consequence: the profile loses its identifiers.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحذف اسمك وهاتفك وبريدك الإلكتروني وعنوانك من ملف العميل.'**
+  String get account_delete_profile;
+
+  /// Deletion consequence: financial documents are retained.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبقى الطلبات والفواتير والمدفوعات محفوظة كسجل مالي للمصنع.'**
+  String get account_delete_history;
+
+  /// Deletion consequence: every session is revoked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتهي كل الجلسات، بما فيها هذا الهاتف.'**
+  String get account_delete_sessions;
+
+  /// Explains the balance and open-order conditions before the attempt.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك حذف الحساب عندما لا يكون عليك أو لك رصيد، وعندما لا يكون هناك طلب قيد التنفيذ.'**
+  String get account_delete_conditions;
+
+  /// Title of the confirmation before the deletion call.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذا الحساب نهائياً؟'**
+  String get account_delete_confirm_title;
+
+  /// Body of the deletion confirmation: permanence and the local sign-out.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن التراجع عن هذا الإجراء. يُخفى ملفك الشخصي وتُسجَّل خروجك من هذا الجهاز.'**
+  String get account_delete_confirm_body;
+
+  /// Destructive action of the deletion confirmation dialog.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب'**
+  String get account_delete_confirm_action;
+
+  /// Requests the re-authentication code for the deletion.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال رمز التأكيد'**
+  String get account_delete_send_code;
+
+  /// Names the address the deletion confirmation code belongs to.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز تأكيد الحذف إلى {email}'**
+  String account_delete_code_for(String email);
+
+  /// Explains that the code proves ownership before deletion.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الرمز الذي وصل إلى بريدك الإلكتروني لتأكيد أنك صاحب الحساب.'**
+  String get account_delete_code_intro;
+
+  /// Helper under the address field: the code goes to the sign-in address.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم البريد الإلكتروني الذي تسجل الدخول به.'**
+  String get account_delete_email_helper;
+
+  /// Verifies the code and deletes the account.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف حسابي'**
+  String get account_delete_submit;
+
+  /// Retries the deletion request after an unexpected failure.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get account_delete_retry;
+
+  /// Refusal headline for 409 balance_not_zero.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد غير مسدد'**
+  String get account_delete_balance_title;
+
+  /// Explains the 409 balance_not_zero refusal and the next step.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يزال على الحساب رصيد بعملة واحدة على الأقل. سدده مع المصنع ثم أعد المحاولة.'**
+  String get account_delete_balance_body;
+
+  /// Refusal headline for 409 open_orders.
+  ///
+  /// In ar, this message translates to:
+  /// **'هناك طلبات قيد التنفيذ'**
+  String get account_delete_orders_title;
+
+  /// Explains the 409 open_orders refusal and the next step.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يزال أحد الطلبات قيد التنفيذ. انتظر انتهاءه أو ألغِه ثم أعد المحاولة.'**
+  String get account_delete_orders_body;
+
+  /// Refusal headline for 403 account_not_deletable.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن حذف هذا الحساب من هنا'**
+  String get account_delete_staff_title;
+
+  /// Explains the 403 account_not_deletable refusal.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات الموظفين والمشرفين يوقفها مسؤول المصنع.'**
+  String get account_delete_staff_body;
+
+  /// Refusal when the verified code belongs to a different user than the session.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الرمز يخص حساباً آخر. استخدم بريد الحساب الذي سجلت الدخول به.'**
+  String get account_delete_other_account;
+
+  /// Headline when the deletion request fails unexpectedly.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يكتمل حذف الحساب'**
+  String get account_delete_error_title;
+
+  /// Explains an unexpected deletion failure and the next step.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يكتمل الطلب. أعد المحاولة، وإذا استمرت المشكلة تواصل مع الدعم.'**
+  String get account_delete_error_body;
+
   /// Headline when a deep link does not match a route.
   ///
   /// In ar, this message translates to:
@@ -1106,6 +1382,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اللغة والمظهر'**
   String get account_settings;
+
+  /// Label of the read-only sales customer number on the account screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز العميل'**
+  String get account_customer_code;
+
+  /// Label of the read-only contact person on the account screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهة الاتصال'**
+  String get account_contact_name;
+
+  /// Label of the read-only customer phone on the account screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهاتف'**
+  String get account_phone;
+
+  /// Label of the read-only customer e-mail on the account screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get account_email;
+
+  /// Label of the read-only customer address on the account screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get account_address;
+
+  /// Label of the read-only customer city on the account screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدينة'**
+  String get account_city;
+
+  /// Heading of the account card with the factory's support contact and legal links.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعدة والشروط'**
+  String get account_help;
 
   /// Title of the settings screen.
   ///
@@ -1160,6 +1478,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تُعرض الأرقام دائمًا بالأرقام اللاتينية (0-9) في كل اللغات.'**
   String get settings_numbers_note;
+
+  /// Settings section that explains where the app's text size comes from.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم النص'**
+  String get settings_text_size;
+
+  /// Explains that the app has no text-size slider of its own.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتبع حجم النص إعداد حجم النص في هاتفك. غيّره من إعدادات الهاتف.'**
+  String get settings_text_size_helper;
+
+  /// Live sample that scales with the device's text setting.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة: الطلبات والأسعار وكشف الحساب بهذا الحجم.'**
+  String get settings_text_size_preview;
 
   /// Settings section for the device-credential lock.
   ///

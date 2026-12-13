@@ -59,4 +59,63 @@ void main() {
       CustomerGate.blocked,
     );
   });
+
+  test('the active profile carries the read-only customer identifiers', () async {
+    final profile = await profileOf(
+      meJson(
+        status: 'ACTIVE',
+        contactName: 'Rana',
+        phone: '+963 11 123 4567',
+        email: 'rana@example.com',
+        address: 'Factory road',
+        city: 'Damascus',
+      ),
+    );
+
+    final details = profile.customer!;
+    expect(details.code, 'C-0001');
+    expect(details.name, 'Contract Customer');
+    expect(details.contactName, 'Rana');
+    expect(details.phone, '+963 11 123 4567');
+    expect(details.email, 'rana@example.com');
+    expect(details.address, 'Factory road');
+    expect(details.city, 'Damascus');
+    expect(details.hasContact, isTrue);
+    expect(details.hasLocation, isTrue);
+  });
+
+  test('blank profile fields are absent, not empty rows', () async {
+    final profile = await profileOf(
+      meJson(status: 'ACTIVE', contactName: '  ', phone: '', email: ' ', address: '', city: ''),
+    );
+
+    final details = profile.customer!;
+    expect(details.contactName, isNull);
+    expect(details.phone, isNull);
+    expect(details.email, isNull);
+    expect(details.address, isNull);
+    expect(details.city, isNull);
+    expect(details.hasContact, isFalse);
+    expect(details.hasLocation, isFalse);
+  });
+
+  test('a customer detail never prints the phone, e-mail or address', () async {
+    final profile = await profileOf(
+      meJson(
+        status: 'ACTIVE',
+        contactName: 'Rana',
+        phone: '+963111234567',
+        email: 'rana@example.com',
+        address: 'Factory road',
+        city: 'Damascus',
+      ),
+    );
+
+    final text = '${profile.customer}';
+    expect(text, contains('C-0001'));
+    expect(text, isNot(contains('+963111234567')));
+    expect(text, isNot(contains('rana@example.com')));
+    expect(text, isNot(contains('Factory road')));
+    expect(text, isNot(contains('Damascus')));
+  });
 }

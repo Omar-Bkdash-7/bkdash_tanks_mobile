@@ -662,9 +662,117 @@
   "@orders_placeholder": {
     "description": "Placeholder body on the orders tab until C2."
   },
-  "statement_placeholder": "Your statement will appear here.",
-  "@statement_placeholder": {
-    "description": "Placeholder body on the statement tab until C4."
+  "statement_title": "Statement",
+  "@statement_title": {
+    "description": "Title of the statement tab and screen."
+  },
+  "statement_loadFailed": "Could not load the statement",
+  "@statement_loadFailed": {
+    "description": "Title of the statement error state."
+  },
+  "statement_opening": "Opening balance",
+  "@statement_opening": {
+    "description": "Label of the balance before the selected period."
+  },
+  "statement_closing": "Closing balance",
+  "@statement_closing": {
+    "description": "Label of the balance after the selected period."
+  },
+  "statement_entries": "Entries",
+  "@statement_entries": {
+    "description": "Heading of the statement's entry list."
+  },
+  "statement_entryCount": "{count, plural, =0{No entries} one{1 entry} other{{count} entries}}",
+  "@statement_entryCount": {
+    "description": "Subtitle under the entries heading counting the rows in the period.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "statement_emptyTitle": "No entries in this period",
+  "@statement_emptyTitle": {
+    "description": "Empty-range state title when the window has no ledger rows."
+  },
+  "statement_emptyBody": "Try another period or currency, or check again later.",
+  "@statement_emptyBody": {
+    "description": "Empty-range state hint; the balances above remain valid."
+  },
+  "statement_period": "Period",
+  "@statement_period": {
+    "description": "Label above the preset period chips."
+  },
+  "statement_thisMonth": "This month",
+  "@statement_thisMonth": {
+    "description": "Preset: the factory's current calendar month."
+  },
+  "statement_lastThirtyDays": "Last 30 days",
+  "@statement_lastThirtyDays": {
+    "description": "Preset: the factory's today and the 29 days before it."
+  },
+  "statement_lastNinetyDays": "Last 90 days",
+  "@statement_lastNinetyDays": {
+    "description": "Preset: the factory's today and the 89 days before it."
+  },
+  "statement_customRange": "Custom range",
+  "@statement_customRange": {
+    "description": "Chip that opens the date-range picker."
+  },
+  "statement_periodAll": "All entries",
+  "@statement_periodAll": {
+    "description": "Period label when the query has no bounds."
+  },
+  "statement_untilToday": "today",
+  "@statement_untilToday": {
+    "description": "Period label's end when the query is open-ended."
+  },
+  "statement_periodFrom": "From {start}",
+  "@statement_periodFrom": {
+    "description": "Period label with only a lower bound.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      }
+    }
+  },
+  "statement_periodRange": "From {start} to {end}",
+  "@statement_periodRange": {
+    "description": "Period label with two business dates.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "statement_runningBalance": "Running balance",
+  "@statement_runningBalance": {
+    "description": "Prefix of the balance after each entry row."
+  },
+  "statement_entryOther": "Other",
+  "@statement_entryOther": {
+    "description": "Neutral label for an entry type this build does not know."
+  },
+  "statement_shareCsv": "Share CSV",
+  "@statement_shareCsv": {
+    "description": "Button that opens the share sheet with the server's CSV."
+  },
+  "statement_shareSubject": "Statement ({currency})",
+  "@statement_shareSubject": {
+    "description": "Share-sheet subject naming the statement's currency.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "statement_shareFailed": "Could not share the statement. Try again.",
+  "@statement_shareFailed": {
+    "description": "Snack bar when the CSV read or the share sheet failed."
   },
   "account_user_id": "Account id",
   "@account_user_id": {
@@ -690,6 +798,112 @@
   "@account_sign_out_confirm_body": {
     "description": "Body of the sign-out confirmation: what the local wipe removes."
   },
+  "account_delete": "Delete account",
+  "@account_delete": {
+    "description": "Account action that opens the account-deletion flow."
+  },
+  "account_delete_title": "Delete your account",
+  "@account_delete_title": {
+    "description": "Title of the account-deletion screen."
+  },
+  "account_delete_intro": "Before you continue, this is what deleting your account means:",
+  "@account_delete_intro": {
+    "description": "Lead-in to the consequences of deleting the account."
+  },
+  "account_delete_profile": "Your name, phone, e-mail and address are removed from the customer profile.",
+  "@account_delete_profile": {
+    "description": "Deletion consequence: the profile loses its identifiers."
+  },
+  "account_delete_history": "Orders, invoices and payments stay as the factory's financial record.",
+  "@account_delete_history": {
+    "description": "Deletion consequence: financial documents are retained."
+  },
+  "account_delete_sessions": "Every session ends, including this phone.",
+  "@account_delete_sessions": {
+    "description": "Deletion consequence: every session is revoked."
+  },
+  "account_delete_conditions": "You can delete your account when you owe or are owed no balance, and no order is in progress.",
+  "@account_delete_conditions": {
+    "description": "Explains the balance and open-order conditions before the attempt."
+  },
+  "account_delete_confirm_title": "Permanently delete this account?",
+  "@account_delete_confirm_title": {
+    "description": "Title of the confirmation before the deletion call."
+  },
+  "account_delete_confirm_body": "This cannot be undone. Your profile is anonymised and this device is signed out.",
+  "@account_delete_confirm_body": {
+    "description": "Body of the deletion confirmation: permanence and the local sign-out."
+  },
+  "account_delete_confirm_action": "Delete account",
+  "@account_delete_confirm_action": {
+    "description": "Destructive action of the deletion confirmation dialog."
+  },
+  "account_delete_send_code": "Send confirmation code",
+  "@account_delete_send_code": {
+    "description": "Requests the re-authentication code for the deletion."
+  },
+  "account_delete_code_for": "Deletion confirmation code for {email}",
+  "@account_delete_code_for": {
+    "description": "Names the address the deletion confirmation code belongs to.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "you@example.com"
+      }
+    }
+  },
+  "account_delete_code_intro": "Enter the code sent to your e-mail to confirm you own this account.",
+  "@account_delete_code_intro": {
+    "description": "Explains that the code proves ownership before deletion."
+  },
+  "account_delete_email_helper": "Use the e-mail you sign in with.",
+  "@account_delete_email_helper": {
+    "description": "Helper under the address field: the code goes to the sign-in address."
+  },
+  "account_delete_submit": "Delete my account",
+  "@account_delete_submit": {
+    "description": "Verifies the code and deletes the account."
+  },
+  "account_delete_retry": "Try again",
+  "@account_delete_retry": {
+    "description": "Retries the deletion request after an unexpected failure."
+  },
+  "account_delete_balance_title": "Balance not settled",
+  "@account_delete_balance_title": {
+    "description": "Refusal headline for 409 balance_not_zero."
+  },
+  "account_delete_balance_body": "The account still has a balance in some currency. Settle it with the factory, then try again.",
+  "@account_delete_balance_body": {
+    "description": "Explains the 409 balance_not_zero refusal and the next step."
+  },
+  "account_delete_orders_title": "Orders still open",
+  "@account_delete_orders_title": {
+    "description": "Refusal headline for 409 open_orders."
+  },
+  "account_delete_orders_body": "An order is still in progress. Wait for it to finish or cancel it, then try again.",
+  "@account_delete_orders_body": {
+    "description": "Explains the 409 open_orders refusal and the next step."
+  },
+  "account_delete_staff_title": "This account cannot be deleted here",
+  "@account_delete_staff_title": {
+    "description": "Refusal headline for 403 account_not_deletable."
+  },
+  "account_delete_staff_body": "Staff and admin accounts are retired by the factory administrator.",
+  "@account_delete_staff_body": {
+    "description": "Explains the 403 account_not_deletable refusal."
+  },
+  "account_delete_other_account": "That code belongs to a different account. Use the e-mail of the account you are signed in with.",
+  "@account_delete_other_account": {
+    "description": "Refusal when the verified code belongs to a different user than the session."
+  },
+  "account_delete_error_title": "The deletion did not finish",
+  "@account_delete_error_title": {
+    "description": "Headline when the deletion request fails unexpectedly."
+  },
+  "account_delete_error_body": "The request did not complete. Try again; if it keeps failing, contact support.",
+  "@account_delete_error_body": {
+    "description": "Explains an unexpected deletion failure and the next step."
+  },
   "route_not_found_title": "Page not found",
   "@route_not_found_title": {
     "description": "Headline when a deep link does not match a route."
@@ -713,6 +927,34 @@
   "account_settings": "Language and appearance",
   "@account_settings": {
     "description": "Account action that opens the language and appearance settings."
+  },
+  "account_customer_code": "Customer code",
+  "@account_customer_code": {
+    "description": "Label of the read-only sales customer number on the account screen."
+  },
+  "account_contact_name": "Contact name",
+  "@account_contact_name": {
+    "description": "Label of the read-only contact person on the account screen."
+  },
+  "account_phone": "Phone",
+  "@account_phone": {
+    "description": "Label of the read-only customer phone on the account screen."
+  },
+  "account_email": "Email",
+  "@account_email": {
+    "description": "Label of the read-only customer e-mail on the account screen."
+  },
+  "account_address": "Address",
+  "@account_address": {
+    "description": "Label of the read-only customer address on the account screen."
+  },
+  "account_city": "City",
+  "@account_city": {
+    "description": "Label of the read-only customer city on the account screen."
+  },
+  "account_help": "Help and legal",
+  "@account_help": {
+    "description": "Heading of the account card with the factory's support contact and legal links."
   },
   "settings_title": "Language and appearance",
   "@settings_title": {
@@ -749,6 +991,18 @@
   "settings_numbers_note": "Numbers are always shown with Latin digits (0-9), in every language.",
   "@settings_numbers_note": {
     "description": "States the fixed digit rule; there is no digit setting."
+  },
+  "settings_text_size": "Text size",
+  "@settings_text_size": {
+    "description": "Settings section that explains where the app's text size comes from."
+  },
+  "settings_text_size_helper": "Text size follows your phone's display setting. Change it in your phone's settings.",
+  "@settings_text_size_helper": {
+    "description": "Explains that the app has no text-size slider of its own."
+  },
+  "settings_text_size_preview": "Preview: orders, prices and the statement at this size.",
+  "@settings_text_size_preview": {
+    "description": "Live sample that scales with the device's text setting."
   },
   "settings_app_lock": "App lock",
   "@settings_app_lock": {

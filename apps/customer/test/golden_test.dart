@@ -10,6 +10,7 @@ import 'package:bkdash_customer/features/auth/domain/otp_cooldown.dart';
 import 'package:bkdash_customer/features/cart/data/cart_store.dart';
 import 'package:bkdash_customer/features/cart/domain/cart_line.dart';
 import 'package:bkdash_customer/features/catalogue/domain/catalog_item.dart';
+import 'package:bkdash_customer/features/orders/data/order_seen_store.dart';
 import 'package:bkdash_customer/features/preferences/domain/app_preferences.dart';
 import 'package:bkdash_money/bkdash_money.dart';
 import 'package:bkdash_testing/bkdash_testing.dart';
@@ -21,10 +22,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'features/catalogue/catalogue_fixture.dart';
+import 'features/statement/statement_fixture.dart';
 import 'support/app_harness.dart';
 import 'support/fake_me_backend.dart';
 import 'support/memory_cart_store.dart';
+import 'support/memory_order_seen_store.dart';
 import 'support/memory_otp_cooldown_store.dart';
+import 'support/order_fixture.dart';
 
 /// One screen in one language, exactly as a phone renders it.
 const _size = Size(390, 844);
@@ -311,6 +315,144 @@ void main() {
     responder: catalogueResponder,
     cartStore: seededCart(),
   );
+
+  // C4.1: one statement with a debit and a credit, in both directions.
+  final Map<String, Object?> statementBody = statementJson(
+    opening: '1000.00',
+    closing: '850.50',
+    entries: <Map<String, Object?>>[
+      statementEntryJson(
+        id: 'e-1',
+        type: 'INVOICE',
+        amount: '250.50',
+        businessDate: '2026-01-05',
+        note: 'INV-0001',
+      ),
+      statementEntryJson(id: 'e-2', type: 'PAYMENT', amount: '-400.00', businessDate: '2026-01-10'),
+    ],
+  );
+  Future<ResponseBody> statementResponder(RequestOptions request) async {
+    if (request.path == '/v1/me') return jsonResponse(meJson(status: 'ACTIVE'));
+    if (request.path == '/v1/me/orders') {
+      return jsonResponse(<String, Object?>{
+        'orders': <Object?>[],
+        'total': 0,
+        'limit': 20,
+        'offset': 0,
+      });
+    }
+    if (request.path == '/v1/me/statement') return jsonResponse(statementBody);
+    return jsonResponse(<String, Object?>{'code': 'not_found'}, statusCode: 404);
+  }
+
+  final FixedClock statementClock = FixedClock(DateTime.utc(2026, 1, 15, 9));
+  _golden(
+    'statement_ar_rtl',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),
+    session: signedInSession(),
+    clock: statementClock,
+    route: AppRoutes.statement,
+    responder: statementResponder,
+  );
+  _golden(
+    'statement_en_ltr',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
+    session: signedInSession(),
+    clock: statementClock,
+    route: AppRoutes.statement,
+    responder: statementResponder,
+  );
+
+  // C4.2: the profile identifiers, support contact and legal links.
+  final FakeMeBackend accountBackend = FakeMeBackend(status: 'ACTIVE')
+    ..contactName = 'Rana'
+    ..phone = '+963 11 123 4567'
+    ..email = 'rana@example.com'
+    ..address = 'Factory road'
+    ..city = 'Damascus';
+  final SystemConfig accountConfig = testConfig(
+    support: <String, Object?>{'phone': '+963 11 123 4567', 'email': 'help@bkdash.example'},
+    legal: <String, Object?>{
+      'termsUrl': 'https://bkdash.example/terms',
+      'privacyUrl': 'https://bkdash.example/privacy',
+    },
+  );
+  _golden(
+    'account_ar_rtl',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),
+    session: signedInSession(),
+    clock: fixedClock,
+    route: AppRoutes.account,
+    backend: accountBackend,
+    config: accountConfig,
+  );
+  _golden(
+    'account_en_ltr',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
+    session: signedInSession(),
+    clock: fixedClock,
+    route: AppRoutes.account,
+    backend: accountBackend,
+    config: accountConfig,
+  );
+
+  // C4.4: the deletion explanation and its re-authentication form, in both
+  // directions. The profile carries the address the form pre-fills.
+  _golden(
+    'account_delete_ar_rtl',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),
+    session: signedInSession(),
+    clock: fixedClock,
+    route: AppRoutes.deleteAccount,
+    backend: accountBackend,
+    config: accountConfig,
+  );
+  _golden(
+    'account_delete_en_ltr',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
+    session: signedInSession(),
+    clock: fixedClock,
+    route: AppRoutes.deleteAccount,
+    backend: accountBackend,
+    config: accountConfig,
+  );
+
+  // C4.3: the Orders tab carries the count of statuses that moved since the
+  // last visit. The icon sits on every shell screen, so the catalogue is the
+  // backdrop and the badge is the subject.
+  Future<ResponseBody> badgeResponder(RequestOptions request) async {
+    if (request.path == '/v1/me/orders') {
+      return jsonResponse(<String, Object?>{
+        'orders': <Object?>[orderJson(status: 'CONFIRMED')],
+        'total': 1,
+        'limit': 20,
+        'offset': 0,
+      });
+    }
+    return catalogueResponder(request);
+  }
+
+  MemoryOrderSeenStore seenBefore() => MemoryOrderSeenStore(<String, Map<String, String>>{
+    meTestUserId: <String, String>{'order-1': 'REQUESTED'},
+  });
+  _golden(
+    'orders_badge_ar_rtl',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),
+    session: signedInSession(),
+    clock: fixedClock,
+    route: AppRoutes.catalogue,
+    responder: badgeResponder,
+    orderSeenStore: seenBefore(),
+  );
+  _golden(
+    'orders_badge_en_ltr',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.en),
+    session: signedInSession(),
+    clock: fixedClock,
+    route: AppRoutes.catalogue,
+    responder: badgeResponder,
+    orderSeenStore: seenBefore(),
+  );
 }
 
 void _golden(
@@ -324,6 +466,7 @@ void _golden(
   DioResponder? responder,
   SystemConfig? config,
   CartStore? cartStore,
+  OrderSeenStore? orderSeenStore,
   List<Override> overrides = const <Override>[],
   bool settle = true,
 }) {
@@ -343,6 +486,7 @@ void _golden(
       clock: clock,
       otpCooldownStore: cooldownStore,
       cartStore: cartStore,
+      orderSeenStore: orderSeenStore,
       overrides: overrides,
       settle: settle,
     );

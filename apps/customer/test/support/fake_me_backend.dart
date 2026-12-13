@@ -14,6 +14,12 @@ Map<String, Object?> meJson({
   String userId = meTestUserId,
   String customerId = meTestCustomerId,
   String? provisioning,
+  String name = 'Contract Customer',
+  String? contactName,
+  String? phone,
+  String? email,
+  String? address,
+  String? city,
 }) {
   return <String, Object?>{
     'user': <String, Object?>{'userId': userId, 'role': 'CUSTOMER', 'permissions': <String>[]},
@@ -24,12 +30,12 @@ Map<String, Object?> meJson({
             'code': 'C-0001',
             'type': 'WHOLESALE',
             'status': status,
-            'name': 'Contract Customer',
-            'contactName': null,
-            'phone': null,
-            'email': null,
-            'address': null,
-            'city': null,
+            'name': name,
+            'contactName': contactName,
+            'phone': phone,
+            'email': email,
+            'address': address,
+            'city': city,
             'userId': userId,
             'priceListId': null,
             'creditLimitBase': null,
@@ -60,18 +66,46 @@ final class FakeMeBackend {
   String userId = meTestUserId;
   String customerId = meTestCustomerId;
 
+  /// The read-only profile fields the `/me` answer carries.
+  String name = 'Contract Customer';
+  String? contactName;
+  String? phone;
+  String? email;
+  String? address;
+  String? city;
+
   int calls = 0;
+
+  /// How many times the orders route was read, including the C4.3 check.
+  int ordersCalls = 0;
+
+  /// The orders the list and the C4.3 badge check read.
+  List<Object?> orders = <Object?>[];
 
   final List<String?> _statuses;
 
   DioResponder get responder => (request) async {
     // C3: the shell's orders branch reads its list as soon as it opens.
     if (request.path == '/v1/me/orders' && request.method == 'GET') {
+      ordersCalls++;
       return jsonResponse(<String, Object?>{
-        'orders': <Object?>[],
-        'total': 0,
+        'orders': orders,
+        'total': orders.length,
         'limit': 20,
         'offset': 0,
+      });
+    }
+    // C4.1: the statement branch reads one currency and window on open.
+    if (request.path == '/v1/me/statement' && request.method == 'GET') {
+      return jsonResponse(<String, Object?>{
+        'customerId': customerId,
+        'customerName': 'Contract Customer',
+        'currency': request.queryParameters['currency'] ?? 'SYP',
+        'openingBalance': '0.00',
+        'entries': <Object?>[],
+        'closingBalance': '0.00',
+        'format': 'JSON',
+        'csv': null,
       });
     }
     if (request.path != '/v1/me') {
@@ -85,6 +119,18 @@ final class FakeMeBackend {
         'message': 'the server failed',
       }, statusCode: meStatus);
     }
-    return jsonResponse(meJson(status: status, userId: userId, customerId: customerId));
+    return jsonResponse(
+      meJson(
+        status: status,
+        userId: userId,
+        customerId: customerId,
+        name: name,
+        contactName: contactName,
+        phone: phone,
+        email: email,
+        address: address,
+        city: city,
+      ),
+    );
   };
 }

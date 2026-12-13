@@ -15,7 +15,11 @@ import '../../../app/providers.dart';
 /// mail app, and a device that can do neither gets a message instead of a
 /// silent tap.
 class SupportContactActions extends ConsumerWidget {
-  const SupportContactActions({super.key});
+  const SupportContactActions({super.key, this.alignment = WrapAlignment.center});
+
+  /// How the actions sit in their parent; Welcome centres them, Account starts
+  /// them at the card's leading edge.
+  final WrapAlignment alignment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -24,7 +28,7 @@ class SupportContactActions extends ConsumerWidget {
 
     final l10n = AppLocalizations.of(context);
     return Wrap(
-      alignment: WrapAlignment.center,
+      alignment: alignment,
       spacing: BkdSpacing.xs,
       children: <Widget>[
         if (support.phone != null)

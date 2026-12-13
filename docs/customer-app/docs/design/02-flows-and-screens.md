@@ -26,10 +26,11 @@ Splash/bootstrap ─ config + min-version gate ─ session restore
 | Item detail | catalogue item | tier table, quantity stepper (≤ 3 dp), estimated line total, add to cart |
 | Cart | local | per-currency, persisted per user, price/availability revalidation on open, ≤ 100 lines |
 | Checkout | local → `POST /me/orders` | pickup/delivery; delivery needs address + contact name + phone; requested date (factory-tz, not in the past); note; review with “estimate” disclaimer |
-| Orders | `GET /me/orders?status&search` | status chips, paging, auto-refresh while visible if any non-terminal order |
+| Orders | `GET /me/orders?status&search` | status chips, paging, auto-refresh while visible if any non-terminal order; tab badge counts statuses moved since the list was last seen (C4.3) |
 | Order detail | `GET /me/orders/:id` | timeline, lines, totals, reject reason, human text for `reservationStatus`, Order again |
 | Statement | `GET /me/statement?currency&from&to&format` | presets (month, 30/90 days, custom), opening/closing balance, running balance, CSV share |
-| Account | `GET /auth/me` | profile, language and appearance (light/dark), sessions/logout, diagnostics (support code), delete account |
+| Account | `GET /me` | read-only profile identifiers, language and appearance (system/light/dark), text-size hint, support contact and legal links from config, logout, diagnostics (version, env, support code), delete account (C4.4, below) |
+| Delete account | `DELETE /me`, `POST /auth/otp/request`, `/verify` | explanation (anonymised profile, retained financial history, ended sessions), e-mail OTP re-authentication checked against the session's user, balance/open-order refusals with their codes, final confirmation, full local wipe and sign-out |
 
 ## Order submission contract
 Send only `currency`, `deliveryMethod`, delivery fields, `requestedDeliveryDate`, `customerNote`, `lines[{itemId, quantity}]`. Never send prices, discounts, fees, tax, fx rate or internal notes. Double-tap guard + `Idempotency-Key` if the contract requires it (**confirm** in C0.2). Clear the cart only after a 201.

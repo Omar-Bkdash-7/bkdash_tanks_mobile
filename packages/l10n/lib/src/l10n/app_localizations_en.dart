@@ -544,7 +544,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orders_placeholder => 'Your orders will appear here.';
 
   @override
-  String get statement_placeholder => 'Your statement will appear here.';
+  String get statement_title => 'Statement';
+
+  @override
+  String get statement_loadFailed => 'Could not load the statement';
+
+  @override
+  String get statement_opening => 'Opening balance';
+
+  @override
+  String get statement_closing => 'Closing balance';
+
+  @override
+  String get statement_entries => 'Entries';
+
+  @override
+  String statement_entryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+      zero: 'No entries',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statement_emptyTitle => 'No entries in this period';
+
+  @override
+  String get statement_emptyBody => 'Try another period or currency, or check again later.';
+
+  @override
+  String get statement_period => 'Period';
+
+  @override
+  String get statement_thisMonth => 'This month';
+
+  @override
+  String get statement_lastThirtyDays => 'Last 30 days';
+
+  @override
+  String get statement_lastNinetyDays => 'Last 90 days';
+
+  @override
+  String get statement_customRange => 'Custom range';
+
+  @override
+  String get statement_periodAll => 'All entries';
+
+  @override
+  String get statement_untilToday => 'today';
+
+  @override
+  String statement_periodFrom(String start) {
+    return 'From $start';
+  }
+
+  @override
+  String statement_periodRange(String start, String end) {
+    return 'From $start to $end';
+  }
+
+  @override
+  String get statement_runningBalance => 'Running balance';
+
+  @override
+  String get statement_entryOther => 'Other';
+
+  @override
+  String get statement_shareCsv => 'Share CSV';
+
+  @override
+  String statement_shareSubject(String currency) {
+    return 'Statement ($currency)';
+  }
+
+  @override
+  String get statement_shareFailed => 'Could not share the statement. Try again.';
 
   @override
   String get account_user_id => 'Account id';
@@ -566,6 +644,94 @@ class AppLocalizationsEn extends AppLocalizations {
       'The session ends and the data saved for this account on this device is removed.';
 
   @override
+  String get account_delete => 'Delete account';
+
+  @override
+  String get account_delete_title => 'Delete your account';
+
+  @override
+  String get account_delete_intro =>
+      'Before you continue, this is what deleting your account means:';
+
+  @override
+  String get account_delete_profile =>
+      'Your name, phone, e-mail and address are removed from the customer profile.';
+
+  @override
+  String get account_delete_history =>
+      'Orders, invoices and payments stay as the factory\'s financial record.';
+
+  @override
+  String get account_delete_sessions => 'Every session ends, including this phone.';
+
+  @override
+  String get account_delete_conditions =>
+      'You can delete your account when you owe or are owed no balance, and no order is in progress.';
+
+  @override
+  String get account_delete_confirm_title => 'Permanently delete this account?';
+
+  @override
+  String get account_delete_confirm_body =>
+      'This cannot be undone. Your profile is anonymised and this device is signed out.';
+
+  @override
+  String get account_delete_confirm_action => 'Delete account';
+
+  @override
+  String get account_delete_send_code => 'Send confirmation code';
+
+  @override
+  String account_delete_code_for(String email) {
+    return 'Deletion confirmation code for $email';
+  }
+
+  @override
+  String get account_delete_code_intro =>
+      'Enter the code sent to your e-mail to confirm you own this account.';
+
+  @override
+  String get account_delete_email_helper => 'Use the e-mail you sign in with.';
+
+  @override
+  String get account_delete_submit => 'Delete my account';
+
+  @override
+  String get account_delete_retry => 'Try again';
+
+  @override
+  String get account_delete_balance_title => 'Balance not settled';
+
+  @override
+  String get account_delete_balance_body =>
+      'The account still has a balance in some currency. Settle it with the factory, then try again.';
+
+  @override
+  String get account_delete_orders_title => 'Orders still open';
+
+  @override
+  String get account_delete_orders_body =>
+      'An order is still in progress. Wait for it to finish or cancel it, then try again.';
+
+  @override
+  String get account_delete_staff_title => 'This account cannot be deleted here';
+
+  @override
+  String get account_delete_staff_body =>
+      'Staff and admin accounts are retired by the factory administrator.';
+
+  @override
+  String get account_delete_other_account =>
+      'That code belongs to a different account. Use the e-mail of the account you are signed in with.';
+
+  @override
+  String get account_delete_error_title => 'The deletion did not finish';
+
+  @override
+  String get account_delete_error_body =>
+      'The request did not complete. Try again; if it keeps failing, contact support.';
+
+  @override
   String get route_not_found_title => 'Page not found';
 
   @override
@@ -583,6 +749,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get account_settings => 'Language and appearance';
+
+  @override
+  String get account_customer_code => 'Customer code';
+
+  @override
+  String get account_contact_name => 'Contact name';
+
+  @override
+  String get account_phone => 'Phone';
+
+  @override
+  String get account_email => 'Email';
+
+  @override
+  String get account_address => 'Address';
+
+  @override
+  String get account_city => 'City';
+
+  @override
+  String get account_help => 'Help and legal';
 
   @override
   String get settings_title => 'Language and appearance';
@@ -612,6 +799,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_numbers_note =>
       'Numbers are always shown with Latin digits (0-9), in every language.';
+
+  @override
+  String get settings_text_size => 'Text size';
+
+  @override
+  String get settings_text_size_helper =>
+      'Text size follows your phone\'s display setting. Change it in your phone\'s settings.';
+
+  @override
+  String get settings_text_size_preview =>
+      'Preview: orders, prices and the statement at this size.';
 
   @override
   String get settings_app_lock => 'App lock';

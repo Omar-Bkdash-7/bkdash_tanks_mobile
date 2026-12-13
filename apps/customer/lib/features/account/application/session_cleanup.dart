@@ -7,6 +7,7 @@ import '../../../app/providers.dart';
 import '../../auth/application/last_email.dart';
 import '../../auth/application/otp_service.dart';
 import '../../cart/application/cart_controller.dart';
+import '../../orders/application/order_providers.dart';
 
 /// Wipes one customer's local data as the session ends.
 ///
@@ -34,6 +35,9 @@ final sessionDataPurgersProvider = Provider<List<SessionDataPurger>>((ref) {
     // C3: the cart is keyed by the user id, so logout removes exactly this
     // customer's record and the next person starts from an empty cart.
     (userId) => ref.read(cartStoreProvider).clear(userId),
+    // C4.3: the last-seen statuses are this customer's reading history of
+    // their own orders; the next person starts without a badge.
+    (userId) => ref.read(orderSeenStoreProvider).clear(userId),
     (_) => ref.read(lastEmailStoreProvider).clear(),
     (_) => ref.read(otpCooldownStoreProvider).write(null),
   ];

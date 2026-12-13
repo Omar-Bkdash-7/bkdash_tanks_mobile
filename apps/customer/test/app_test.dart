@@ -5,6 +5,7 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_customer/app/providers.dart';
 import 'package:bkdash_customer/features/account/application/session_cleanup.dart';
 import 'package:bkdash_customer/features/auth/domain/otp_cooldown.dart';
+import 'package:bkdash_customer/features/statement/presentation/statement_screen.dart';
 import 'package:bkdash_testing/bkdash_testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,7 +50,7 @@ void main() {
     await tester.tap(find.text('Statement'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Your statement will appear here.'), findsOneWidget);
+    expect(find.byType(StatementScreen), findsOneWidget);
   });
 
   testWidgets('a hard update blocks the shell and names the version', (tester) async {
@@ -248,7 +249,7 @@ void main() {
     router.go('/statement');
     await tester.pumpAndSettle();
 
-    expect(find.text('Your statement will appear here.'), findsOneWidget);
+    expect(find.byType(StatementScreen), findsOneWidget);
   });
 
   testWidgets('an unknown deep link keeps the not-found screen', (tester) async {

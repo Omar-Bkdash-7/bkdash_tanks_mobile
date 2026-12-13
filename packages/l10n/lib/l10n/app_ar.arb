@@ -738,9 +738,117 @@
   "@orders_placeholder": {
     "description": "Placeholder body on the orders tab until C2."
   },
-  "statement_placeholder": "سيظهر كشف حسابك هنا.",
-  "@statement_placeholder": {
-    "description": "Placeholder body on the statement tab until C4."
+  "statement_title": "كشف الحساب",
+  "@statement_title": {
+    "description": "Title of the statement tab and screen."
+  },
+  "statement_loadFailed": "تعذّر تحميل كشف الحساب",
+  "@statement_loadFailed": {
+    "description": "Title of the statement error state."
+  },
+  "statement_opening": "الرصيد الافتتاحي",
+  "@statement_opening": {
+    "description": "Label of the balance before the selected period."
+  },
+  "statement_closing": "الرصيد الختامي",
+  "@statement_closing": {
+    "description": "Label of the balance after the selected period."
+  },
+  "statement_entries": "الحركات",
+  "@statement_entries": {
+    "description": "Heading of the statement's entry list."
+  },
+  "statement_entryCount": "{count, plural, =0{لا توجد حركات} one{حركة واحدة} two{حركتان} few{{count} حركات} many{{count} حركة} other{{count} حركة}}",
+  "@statement_entryCount": {
+    "description": "Subtitle under the entries heading counting the rows in the period.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "statement_emptyTitle": "لا توجد حركات في هذه الفترة",
+  "@statement_emptyTitle": {
+    "description": "Empty-range state title when the window has no ledger rows."
+  },
+  "statement_emptyBody": "جرّب فترة أخرى أو عملة أخرى، أو تحقق لاحقًا.",
+  "@statement_emptyBody": {
+    "description": "Empty-range state hint; the balances above remain valid."
+  },
+  "statement_period": "الفترة",
+  "@statement_period": {
+    "description": "Label above the preset period chips."
+  },
+  "statement_thisMonth": "هذا الشهر",
+  "@statement_thisMonth": {
+    "description": "Preset: the factory's current calendar month."
+  },
+  "statement_lastThirtyDays": "آخر 30 يومًا",
+  "@statement_lastThirtyDays": {
+    "description": "Preset: the factory's today and the 29 days before it."
+  },
+  "statement_lastNinetyDays": "آخر 90 يومًا",
+  "@statement_lastNinetyDays": {
+    "description": "Preset: the factory's today and the 89 days before it."
+  },
+  "statement_customRange": "فترة مخصصة",
+  "@statement_customRange": {
+    "description": "Chip that opens the date-range picker."
+  },
+  "statement_periodAll": "كل الحركات",
+  "@statement_periodAll": {
+    "description": "Period label when the query has no bounds."
+  },
+  "statement_untilToday": "حتى اليوم",
+  "@statement_untilToday": {
+    "description": "Period label's end when the query is open-ended."
+  },
+  "statement_periodFrom": "من {start}",
+  "@statement_periodFrom": {
+    "description": "Period label with only a lower bound.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      }
+    }
+  },
+  "statement_periodRange": "من {start} إلى {end}",
+  "@statement_periodRange": {
+    "description": "Period label with two business dates.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "statement_runningBalance": "الرصيد التراكمي",
+  "@statement_runningBalance": {
+    "description": "Prefix of the balance after each entry row."
+  },
+  "statement_entryOther": "حركة أخرى",
+  "@statement_entryOther": {
+    "description": "Neutral label for an entry type this build does not know."
+  },
+  "statement_shareCsv": "مشاركة CSV",
+  "@statement_shareCsv": {
+    "description": "Button that opens the share sheet with the server's CSV."
+  },
+  "statement_shareSubject": "كشف الحساب ({currency})",
+  "@statement_shareSubject": {
+    "description": "Share-sheet subject naming the statement's currency.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "statement_shareFailed": "تعذّرت مشاركة كشف الحساب. حاول مرة أخرى.",
+  "@statement_shareFailed": {
+    "description": "Snack bar when the CSV read or the share sheet failed."
   },
   "account_user_id": "معرّف الحساب",
   "@account_user_id": {
@@ -766,6 +874,112 @@
   "@account_sign_out_confirm_body": {
     "description": "Body of the sign-out confirmation: what the local wipe removes."
   },
+  "account_delete": "حذف الحساب",
+  "@account_delete": {
+    "description": "Account action that opens the account-deletion flow."
+  },
+  "account_delete_title": "حذف حسابك",
+  "@account_delete_title": {
+    "description": "Title of the account-deletion screen."
+  },
+  "account_delete_intro": "قبل المتابعة، هذا ما يعنيه حذف الحساب:",
+  "@account_delete_intro": {
+    "description": "Lead-in to the consequences of deleting the account."
+  },
+  "account_delete_profile": "يُحذف اسمك وهاتفك وبريدك الإلكتروني وعنوانك من ملف العميل.",
+  "@account_delete_profile": {
+    "description": "Deletion consequence: the profile loses its identifiers."
+  },
+  "account_delete_history": "تبقى الطلبات والفواتير والمدفوعات محفوظة كسجل مالي للمصنع.",
+  "@account_delete_history": {
+    "description": "Deletion consequence: financial documents are retained."
+  },
+  "account_delete_sessions": "تنتهي كل الجلسات، بما فيها هذا الهاتف.",
+  "@account_delete_sessions": {
+    "description": "Deletion consequence: every session is revoked."
+  },
+  "account_delete_conditions": "يمكنك حذف الحساب عندما لا يكون عليك أو لك رصيد، وعندما لا يكون هناك طلب قيد التنفيذ.",
+  "@account_delete_conditions": {
+    "description": "Explains the balance and open-order conditions before the attempt."
+  },
+  "account_delete_confirm_title": "حذف هذا الحساب نهائياً؟",
+  "@account_delete_confirm_title": {
+    "description": "Title of the confirmation before the deletion call."
+  },
+  "account_delete_confirm_body": "لا يمكن التراجع عن هذا الإجراء. يُخفى ملفك الشخصي وتُسجَّل خروجك من هذا الجهاز.",
+  "@account_delete_confirm_body": {
+    "description": "Body of the deletion confirmation: permanence and the local sign-out."
+  },
+  "account_delete_confirm_action": "حذف الحساب",
+  "@account_delete_confirm_action": {
+    "description": "Destructive action of the deletion confirmation dialog."
+  },
+  "account_delete_send_code": "إرسال رمز التأكيد",
+  "@account_delete_send_code": {
+    "description": "Requests the re-authentication code for the deletion."
+  },
+  "account_delete_code_for": "رمز تأكيد الحذف إلى {email}",
+  "@account_delete_code_for": {
+    "description": "Names the address the deletion confirmation code belongs to.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "you@example.com"
+      }
+    }
+  },
+  "account_delete_code_intro": "أدخل الرمز الذي وصل إلى بريدك الإلكتروني لتأكيد أنك صاحب الحساب.",
+  "@account_delete_code_intro": {
+    "description": "Explains that the code proves ownership before deletion."
+  },
+  "account_delete_email_helper": "استخدم البريد الإلكتروني الذي تسجل الدخول به.",
+  "@account_delete_email_helper": {
+    "description": "Helper under the address field: the code goes to the sign-in address."
+  },
+  "account_delete_submit": "حذف حسابي",
+  "@account_delete_submit": {
+    "description": "Verifies the code and deletes the account."
+  },
+  "account_delete_retry": "إعادة المحاولة",
+  "@account_delete_retry": {
+    "description": "Retries the deletion request after an unexpected failure."
+  },
+  "account_delete_balance_title": "الرصيد غير مسدد",
+  "@account_delete_balance_title": {
+    "description": "Refusal headline for 409 balance_not_zero."
+  },
+  "account_delete_balance_body": "لا يزال على الحساب رصيد بعملة واحدة على الأقل. سدده مع المصنع ثم أعد المحاولة.",
+  "@account_delete_balance_body": {
+    "description": "Explains the 409 balance_not_zero refusal and the next step."
+  },
+  "account_delete_orders_title": "هناك طلبات قيد التنفيذ",
+  "@account_delete_orders_title": {
+    "description": "Refusal headline for 409 open_orders."
+  },
+  "account_delete_orders_body": "لا يزال أحد الطلبات قيد التنفيذ. انتظر انتهاءه أو ألغِه ثم أعد المحاولة.",
+  "@account_delete_orders_body": {
+    "description": "Explains the 409 open_orders refusal and the next step."
+  },
+  "account_delete_staff_title": "لا يمكن حذف هذا الحساب من هنا",
+  "@account_delete_staff_title": {
+    "description": "Refusal headline for 403 account_not_deletable."
+  },
+  "account_delete_staff_body": "حسابات الموظفين والمشرفين يوقفها مسؤول المصنع.",
+  "@account_delete_staff_body": {
+    "description": "Explains the 403 account_not_deletable refusal."
+  },
+  "account_delete_other_account": "هذا الرمز يخص حساباً آخر. استخدم بريد الحساب الذي سجلت الدخول به.",
+  "@account_delete_other_account": {
+    "description": "Refusal when the verified code belongs to a different user than the session."
+  },
+  "account_delete_error_title": "لم يكتمل حذف الحساب",
+  "@account_delete_error_title": {
+    "description": "Headline when the deletion request fails unexpectedly."
+  },
+  "account_delete_error_body": "لم يكتمل الطلب. أعد المحاولة، وإذا استمرت المشكلة تواصل مع الدعم.",
+  "@account_delete_error_body": {
+    "description": "Explains an unexpected deletion failure and the next step."
+  },
   "route_not_found_title": "الصفحة غير موجودة",
   "@route_not_found_title": {
     "description": "Headline when a deep link does not match a route."
@@ -789,6 +1003,34 @@
   "account_settings": "اللغة والمظهر",
   "@account_settings": {
     "description": "Account action that opens the language and appearance settings."
+  },
+  "account_customer_code": "رمز العميل",
+  "@account_customer_code": {
+    "description": "Label of the read-only sales customer number on the account screen."
+  },
+  "account_contact_name": "جهة الاتصال",
+  "@account_contact_name": {
+    "description": "Label of the read-only contact person on the account screen."
+  },
+  "account_phone": "الهاتف",
+  "@account_phone": {
+    "description": "Label of the read-only customer phone on the account screen."
+  },
+  "account_email": "البريد الإلكتروني",
+  "@account_email": {
+    "description": "Label of the read-only customer e-mail on the account screen."
+  },
+  "account_address": "العنوان",
+  "@account_address": {
+    "description": "Label of the read-only customer address on the account screen."
+  },
+  "account_city": "المدينة",
+  "@account_city": {
+    "description": "Label of the read-only customer city on the account screen."
+  },
+  "account_help": "المساعدة والشروط",
+  "@account_help": {
+    "description": "Heading of the account card with the factory's support contact and legal links."
   },
   "settings_title": "اللغة والمظهر",
   "@settings_title": {
@@ -825,6 +1067,18 @@
   "settings_numbers_note": "تُعرض الأرقام دائمًا بالأرقام اللاتينية (0-9) في كل اللغات.",
   "@settings_numbers_note": {
     "description": "States the fixed digit rule; there is no digit setting."
+  },
+  "settings_text_size": "حجم النص",
+  "@settings_text_size": {
+    "description": "Settings section that explains where the app's text size comes from."
+  },
+  "settings_text_size_helper": "يتبع حجم النص إعداد حجم النص في هاتفك. غيّره من إعدادات الهاتف.",
+  "@settings_text_size_helper": {
+    "description": "Explains that the app has no text-size slider of its own."
+  },
+  "settings_text_size_preview": "معاينة: الطلبات والأسعار وكشف الحساب بهذا الحجم.",
+  "@settings_text_size_preview": {
+    "description": "Live sample that scales with the device's text setting."
   },
   "settings_app_lock": "قفل التطبيق",
   "@settings_app_lock": {

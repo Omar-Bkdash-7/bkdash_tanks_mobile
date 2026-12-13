@@ -4,6 +4,7 @@ import '../../../app/bootstrap.dart';
 import '../../../app/providers.dart';
 import '../../catalogue/application/catalogue_providers.dart';
 import '../data/order_repository.dart';
+import '../data/order_seen_store.dart';
 import '../domain/checkout_rules.dart';
 import '../domain/customer_order.dart';
 import 'reorder_service.dart';
@@ -11,6 +12,14 @@ import 'reorder_service.dart';
 /// `GET/POST /me/orders` on the same transport as every other call.
 final orderRepositoryProvider = Provider<OrderRepository>((ref) {
   return OrderRepository(ref.watch(authStackProvider).http.api.me);
+});
+
+/// The last status the customer saw for each order, per user id.
+///
+/// The seam exists so a widget test reads and seeds the badge's baseline
+/// without the preferences channel.
+final orderSeenStoreProvider = Provider<OrderSeenStore>((ref) {
+  return SharedPreferencesOrderSeenStore();
 });
 
 /// The factory's calendar, from the deployment's `factoryTimezone`.
