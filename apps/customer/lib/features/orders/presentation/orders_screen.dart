@@ -76,8 +76,13 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       unawaited(ref.read(ordersBadgeProvider.notifier).markSeen(next.orders));
     });
 
-    // A new page may bring an order that can still change; arm the refresh.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // A new page may bring an order that can still change, and the timer stops
+    // itself once every order is final. C5.2: this arming was a post-frame
+    // callback scheduled from `build`, so every rebuild queued work; it is now
+    // a listener, which runs once per state change and only when there is a
+    // reason to poll.
+    ref.listen<OrdersState>(ordersControllerProvider, (previous, next) {
+      if (!next.hasNonTerminal) return;
       final AutoRefresh? refresh = _autoRefresh;
       if (refresh == null) {
         _startAutoRefresh();

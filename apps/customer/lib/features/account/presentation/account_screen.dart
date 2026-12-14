@@ -123,6 +123,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           ),
           const SizedBox(height: BkdSpacing.sm),
           BkdButton(
+            key: const Key('account_sign_out'),
             label: l10n.account_sign_out,
             icon: Icons.logout,
             variant: BkdButtonVariant.destructive,

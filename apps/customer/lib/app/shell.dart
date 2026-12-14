@@ -53,11 +53,13 @@ class AppShell extends ConsumerWidget {
         },
         destinations: <NavigationDestination>[
           NavigationDestination(
+            key: const Key('nav_catalogue'),
             icon: const Icon(Icons.storefront_outlined),
             selectedIcon: const Icon(Icons.storefront),
             label: l10n.nav_catalogue,
           ),
           NavigationDestination(
+            key: const Key('nav_orders'),
             icon: _OrdersBadge(
               key: const Key('orders_badge'),
               count: ordersBadge,
@@ -71,11 +73,13 @@ class AppShell extends ConsumerWidget {
             label: l10n.nav_orders,
           ),
           NavigationDestination(
+            key: const Key('nav_statement'),
             icon: const Icon(Icons.account_balance_wallet_outlined),
             selectedIcon: const Icon(Icons.account_balance_wallet),
             label: l10n.nav_statement,
           ),
           NavigationDestination(
+            key: const Key('nav_account'),
             icon: const Icon(Icons.person_outline),
             selectedIcon: const Icon(Icons.person),
             label: l10n.nav_account,

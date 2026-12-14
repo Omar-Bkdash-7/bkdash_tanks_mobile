@@ -1,5 +1,6 @@
 # ADR 006 — Distribution channel and third-party vendors
-**Status:** Accepted (2026-12-06) — decides P2.7/P2.8
+**Status:** Accepted (2026-12-06); certificate-pinning decision added
+2026-12-13 — decides P2.7/P2.8 and closes C5.3's open item
 ## Context
 The factory is in Damascus; availability of Google/Apple services, store accounts
 and vendors for crash/push may be restricted or change. This was not verified.
@@ -21,6 +22,12 @@ of scope until a Mac exists.
   `docs/platform/docs/release/android-signing.md`; the key never enters the
   repository.
 - **Push stays optional** (P0.7) and is not part of this decision.
+- **Certificate pinning: off for v1.** The app relies on the platform trust
+  store and TLS-only release configurations (design/04). The API hostname and
+  its certificate lifecycle are not fixed yet, the factory serves the APK
+  itself, and an unrotated pin is an outage with no recovery short of a new
+  build. If a later threat review justifies pinning, ship SPKI pins for the
+  API host with a backup pin and a rotation plan; never a single pin.
 
 ## Consequences
 - `google-services.json` is needed per app before Crashlytics collects a

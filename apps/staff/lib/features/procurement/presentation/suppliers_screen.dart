@@ -41,10 +41,29 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
     final Permissions? permissions = ref.watch(permissionsProvider);
     final PagedState<Supplier, SuppliersQuery> state = ref.watch(suppliersControllerProvider);
     final SuppliersController controller = ref.read(suppliersControllerProvider.notifier);
+    final bool canRead = permissions?.can(Permission.procurementRead) ?? false;
     final bool canWrite = permissions?.can(Permission.procurementWrite) ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.procurement_suppliers)),
+      appBar: AppBar(
+        title: Text(l10n.procurement_suppliers),
+        actions: <Widget>[
+          if (canRead)
+            IconButton(
+              key: const Key('procurement_invoices_button'),
+              tooltip: l10n.procurement_invoices,
+              icon: const Icon(Icons.description_outlined),
+              onPressed: () => context.push(AppRoutes.purchaseInvoices),
+            ),
+          if (canRead)
+            IconButton(
+              key: const Key('procurement_payments_button'),
+              tooltip: l10n.procurement_payments,
+              icon: const Icon(Icons.payments_outlined),
+              onPressed: () => context.push(AppRoutes.supplierPayments),
+            ),
+        ],
+      ),
       floatingActionButton: canWrite
           ? FloatingActionButton.extended(
               key: const Key('supplier_new'),

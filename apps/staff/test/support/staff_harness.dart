@@ -27,13 +27,18 @@ AppConfig staffConfig([String environment = 'dev']) =>
     AppConfig.fromDefines(rawEnvironment: environment, rawApiBaseUrl: 'https://api.bkdash.example');
 
 /// A `GET /v1/config` body the staff bootstrap accepts.
-SystemConfig staffTestConfig({String? minAppVersion, String? latestAppVersion}) {
+SystemConfig staffTestConfig({
+  String? minAppVersion,
+  String? latestAppVersion,
+  String baseCurrency = 'SYP',
+  String secondaryCurrency = 'USD',
+}) {
   return SystemConfig.fromJson(<String, Object?>{
     'apiVersion': 'v1',
     'contractVersion': '9.9.9',
-    'baseCurrency': 'SYP',
-    'secondaryCurrency': 'USD',
-    'currencies': <String>['SYP', 'USD'],
+    'baseCurrency': baseCurrency,
+    'secondaryCurrency': secondaryCurrency,
+    'currencies': <String>[baseCurrency, secondaryCurrency],
     'factoryTimezone': 'Asia/Damascus',
     'money': <String, Object?>{'amountDecimals': 2, 'priceDecimals': 2, 'quantityDecimals': 3},
     'pagination': <String, Object?>{'defaultLimit': 20, 'maxLimit': 100},

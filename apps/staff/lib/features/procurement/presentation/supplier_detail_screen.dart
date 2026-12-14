@@ -132,6 +132,34 @@ class _BodyState extends ConsumerState<_Body> {
           expand: true,
           onPressed: () => context.push(AppRoutes.supplierStatement(supplier.supplierId)),
         ),
+        const SizedBox(height: BkdSpacing.xs),
+        BkdButton(
+          key: const Key('supplier_invoices'),
+          label: l10n.procurement_invoices,
+          icon: Icons.description_outlined,
+          variant: BkdButtonVariant.secondary,
+          expand: true,
+          onPressed: () => context.push(
+            Uri(
+              path: AppRoutes.purchaseInvoices,
+              queryParameters: <String, String>{'supplierId': supplier.supplierId},
+            ).toString(),
+          ),
+        ),
+        const SizedBox(height: BkdSpacing.xs),
+        BkdButton(
+          key: const Key('supplier_payments'),
+          label: l10n.procurement_payments,
+          icon: Icons.payments_outlined,
+          variant: BkdButtonVariant.secondary,
+          expand: true,
+          onPressed: () => context.push(
+            Uri(
+              path: AppRoutes.supplierPayments,
+              queryParameters: <String, String>{'supplierId': supplier.supplierId},
+            ).toString(),
+          ),
+        ),
         if (canWrite) ...<Widget>[
           const SizedBox(height: BkdSpacing.xs),
           BkdButton(
@@ -366,9 +394,22 @@ class _OpeningBalanceSheetState extends ConsumerState<_OpeningBalanceSheet> {
   String? _validateAmount(AppLocalizations l10n, String? value) {
     final String amount = value?.trim() ?? '';
     if (amount.isEmpty) return l10n.suppliers_fieldRequired;
-    if (!RegExp(r'^-?\d{1,16}(\.\d{1,2})?$').hasMatch(amount)) return l10n.suppliers_fieldAmount;
-    if (amount == '0' || amount == '-0') return l10n.suppliers_fieldAmount;
+    if (!RegExp(r'^-?\d{1,15}(\.\d{1,2})?$').hasMatch(amount)) return l10n.suppliers_fieldAmount;
+    // `0`, `0.00` and `-0.00` all parse to zero; the contract refuses each.
+    if (double.tryParse(amount) == 0) return l10n.suppliers_fieldAmount;
     return null;
+  }
+
+  /// The currency the switch shows, read outside build for the write.
+  String _effectiveCurrency() {
+    final SystemConfig? config = switch (ref.read(systemConfigProvider)) {
+      AsyncData<SystemConfig>(:final value) => value,
+      _ => null,
+    };
+    final List<String> currencies = config == null
+        ? <String>[widget.supplier.defaultCurrency ?? 'SYP']
+        : <String>[config.baseCurrency, config.secondaryCurrency];
+    return currencies.contains(_currency) ? _currency : currencies.first;
   }
 
   /// Validates, posts once, and asks once more only when the server says the
@@ -407,7 +448,11 @@ class _OpeningBalanceSheetState extends ConsumerState<_OpeningBalanceSheet> {
         await _post(allowNonEmpty: true);
       } on AppFailure catch (retry) {
         if (!mounted) return;
-        BkdSnackBars.error(context, retry.message ?? l10n.error_unexpected);
+        BkdSnackBars.error(
+          context,
+          ErrorMessageResolver(AppLocalizations.of(context))
+              .forFailure(retry, includeSupportCode: false),
+        );
         setState(() => _submitting = false);
       }
     } on AppFailure catch (failure) {
@@ -431,7 +476,7 @@ class _OpeningBalanceSheetState extends ConsumerState<_OpeningBalanceSheet> {
           .openingBalance(
             widget.supplier.supplierId,
             SupplierOpeningBalance(
-              currency: _currency,
+              currency: _effectiveCurrency(),
               amount: _amount.text.trim(),
               businessDate: _date,
               note: _note.text.trim(),

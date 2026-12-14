@@ -96,6 +96,8 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
             child: BkdPagedList<CatalogItem>(
               items: state.items,
               itemBuilder: (context, item) => CatalogueItemTile(
+                // A stable, locale-independent anchor for the C5.4 journey.
+                key: Key('catalogue_item_${item.id}'),
                 item: item,
                 onTap: () => context.push(AppRoutes.catalogueItemFor(item.sku), extra: item),
               ),

@@ -236,7 +236,8 @@ void main() {
   }
 
   // The fetch stamp is drawn from the clock; pinning it keeps the minute from
-  // drifting between the update job and the comparison job.
+  // drifting between the update job and the comparison job. The screen renders
+  // it through `toLocal()`, so the golden jobs pin `TZ=UTC` (see ci.yml).
   final fixedClock = FixedClock(DateTime.utc(2026, 1, 1, 9));
   _golden(
     'catalogue_ar_rtl',
@@ -245,6 +246,18 @@ void main() {
     clock: fixedClock,
     route: AppRoutes.catalogue,
     responder: catalogueResponder,
+  );
+  // C5.1: the same catalogue at the 1.3x scale design/06 promises. The bytes
+  // come from the Linux renderer; elsewhere the frame is laid out and checked
+  // for overflow like every other golden here.
+  _golden(
+    'catalogue_ar_rtl_1_3',
+    storedPreferences: const AppPreferences.chosen(language: AppLanguage.ar),
+    session: signedInSession(),
+    clock: fixedClock,
+    route: AppRoutes.catalogue,
+    responder: catalogueResponder,
+    textScale: 1.3,
   );
   _golden(
     'catalogue_en_ltr',
@@ -469,11 +482,16 @@ void _golden(
   OrderSeenStore? orderSeenStore,
   List<Override> overrides = const <Override>[],
   bool settle = true,
+  double textScale = 1,
 }) {
   testWidgets('$name${_comparesGoldens ? '' : ' (layout only)'}', (tester) async {
     tester.view.physicalSize = _size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    if (textScale != 1) {
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    }
 
     await pumpCustomer(
       tester,

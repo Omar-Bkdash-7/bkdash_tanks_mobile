@@ -18,6 +18,7 @@ import '../application/purchase_invoices_controller.dart';
 import '../application/suppliers_controller.dart';
 import '../domain/purchase_invoice.dart';
 import '../domain/supplier.dart';
+import 'supplier_picker_sheet.dart';
 
 /// The draft create and edit form of S5.2.
 ///
@@ -129,9 +130,9 @@ class _FormState extends ConsumerState<_Form> {
   late final TextEditingController _tax = TextEditingController(text: widget.invoice?.taxAmount);
   late final TextEditingController _note = TextEditingController(text: widget.invoice?.note);
 
+  String? _currency;
   String? _supplierId;
   String? _supplierName;
-  late String _currency = widget.invoice?.currency ?? 'SYP';
   late DateTime _date = widget.invoice == null
       ? DateTime.now()
       : widget.invoice!.invoiceDate.asUtcInstant;
@@ -143,6 +144,7 @@ class _FormState extends ConsumerState<_Form> {
   void initState() {
     super.initState();
     _supplierId = widget.invoice?.supplierId ?? widget.initialSupplierId;
+    _currency = widget.invoice?.currency;
     _due = widget.invoice?.dueDate?.asUtcInstant;
     if (widget.invoice == null) {
       // The clock is a provider, so the date is settled after the first frame.
@@ -177,8 +179,13 @@ class _FormState extends ConsumerState<_Form> {
       _ => null,
     };
     final List<String> currencies = config == null
-        ? <String>[_currency]
+        ? const <String>['SYP']
         : <String>[config.baseCurrency, config.secondaryCurrency];
+    // A create form follows the deployment's base currency until the person
+    // picks another one; an edit keeps the invoice's own currency.
+    final String currency = currencies.contains(_currency)
+        ? _currency!
+        : config?.baseCurrency ?? currencies.first;
 
     return Scaffold(
       appBar: AppBar(title: Text(_isEdit ? l10n.purchase_edit : l10n.purchase_new)),
@@ -252,7 +259,7 @@ class _FormState extends ConsumerState<_Form> {
                   const SizedBox(height: BkdSpacing.sm),
                   BkdCurrencySwitch(
                     currencies: currencies,
-                    selected: currencies.contains(_currency) ? _currency : currencies.first,
+                    selected: currency,
                     onChanged: (value) => setState(() => _currency = value),
                   ),
                   const SizedBox(height: BkdSpacing.sm),
@@ -268,8 +275,12 @@ class _FormState extends ConsumerState<_Form> {
                             FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                             LengthLimitingTextInputFormatter(20),
                           ],
-                          validator: (value) =>
-                              _validateDecimal(l10n.purchase_fieldFx, value, decimals: 6),
+                          validator: (value) => _validateDecimal(
+                            l10n.purchase_fieldFx,
+                            value,
+                            integerDigits: 10,
+                            decimals: 6,
+                          ),
                         ),
                         const SizedBox(height: BkdSpacing.sm),
                         BkdTextField(
@@ -346,11 +357,7 @@ class _FormState extends ConsumerState<_Form> {
   }
 
   Future<void> _pickSupplier() async {
-    final Supplier? picked = await showModalBottomSheet<Supplier>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => const _SupplierPicker(),
-    );
+    final Supplier? picked = await showSupplierPicker(context);
     if (picked == null || !mounted) return;
     setState(() {
       _supplierId = picked.supplierId;
@@ -375,20 +382,26 @@ class _FormState extends ConsumerState<_Form> {
     line.dispose();
   }
 
-  String? _validateDecimal(String message, String? value, {required int decimals}) {
+  String? _validateDecimal(
+    String message,
+    String? value, {
+    required int integerDigits,
+    required int decimals,
+    bool allowZero = false,
+  }) {
     final String text = value?.trim() ?? '';
     if (text.isEmpty) return message;
     if (text.startsWith('-')) return message;
-    final RegExp pattern = RegExp('^\\d{1,16}(\\.\\d{1,$decimals})?\$');
+    final RegExp pattern = RegExp('^\\d{1,$integerDigits}(\\.\\d{1,$decimals})?\$');
     if (!pattern.hasMatch(text)) return message;
-    if (double.tryParse(text) == 0) return message;
+    if (!allowZero && double.tryParse(text) == 0) return message;
     return null;
   }
 
   String? _validateOptionalAmount(String message, String? value, {required int decimals}) {
     final String text = value?.trim() ?? '';
     if (text.isEmpty) return null;
-    final RegExp pattern = RegExp('^\\d{1,16}(\\.\\d{1,$decimals})?\$');
+    final RegExp pattern = RegExp('^\\d{1,15}(\\.\\d{1,$decimals})?\$');
     return pattern.hasMatch(text) ? null : message;
   }
 
@@ -410,8 +423,7 @@ class _FormState extends ConsumerState<_Form> {
   }
 
   /// Builds the draft the form currently holds.
-  PurchaseInvoiceWrite _write() {
-    final String currency = _currency;
+  PurchaseInvoiceWrite _write(String currency) {
     final String tax = _tax.text.trim();
     return PurchaseInvoiceWrite(
       supplierId: _supplierId!,
@@ -447,23 +459,50 @@ class _FormState extends ConsumerState<_Form> {
       throw const _InvalidForm();
     }
     for (final _LineDraft line in _lines) {
-      if (_validateDecimal(l10n.purchase_fieldQuantity, line.quantity.text, decimals: 3) != null ||
-          _validateDecimal(l10n.purchase_fieldCost, line.unitCost.text, decimals: 2) != null) {
+      if (_validateDecimal(
+                l10n.purchase_fieldQuantity,
+                line.quantity.text,
+                integerDigits: 15,
+                decimals: 3,
+              ) !=
+              null ||
+          _validateDecimal(
+                l10n.purchase_fieldCost,
+                line.unitCost.text,
+                integerDigits: 10,
+                decimals: 6,
+                // The contract allows a zero unit price; a free line is a line.
+                allowZero: true,
+              ) !=
+              null) {
         BkdSnackBars.error(context, l10n.purchase_needLines);
         throw const _InvalidForm();
       }
     }
 
     final PurchaseInvoiceWrites writes = ref.read(purchaseInvoiceWritesProvider);
+    final SystemConfig? config = switch (ref.read(systemConfigProvider)) {
+      AsyncData<SystemConfig>(:final value) => value,
+      _ => null,
+    };
+    // The same value the switch shows, so a create never falls back to a
+    // hard-coded currency when the deployment's base is another one.
+    final String currency;
+    if (config == null) {
+      currency = _currency ?? 'SYP';
+    } else {
+      final List<String> currencies = <String>[config.baseCurrency, config.secondaryCurrency];
+      currency = currencies.contains(_currency) ? _currency! : config.baseCurrency;
+    }
     try {
       final PurchaseInvoice saved = _isEdit
           ? await writes.update(
               widget.invoice!.invoiceId,
-              _write(),
+              _write(currency),
               expectedVersion: widget.invoice!.version,
               idempotencyKey: idempotencyKey,
             )
-          : await writes.create(_write(), idempotencyKey: idempotencyKey);
+          : await writes.create(_write(currency), idempotencyKey: idempotencyKey);
       if (!mounted) return;
       BkdSnackBars.success(context, l10n.purchase_saved);
       if (_isEdit) {
@@ -526,7 +565,7 @@ final class _LineTile extends StatelessWidget {
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                      LengthLimitingTextInputFormatter(17),
+                      LengthLimitingTextInputFormatter(19),
                     ],
                   ),
                 ),
@@ -552,89 +591,6 @@ final class _LineTile extends StatelessWidget {
   }
 }
 
-/// The supplier picker: one search field over the supplier list.
-final class _SupplierPicker extends ConsumerStatefulWidget {
-  const _SupplierPicker();
-
-  @override
-  ConsumerState<_SupplierPicker> createState() => _SupplierPickerState();
-}
-
-class _SupplierPickerState extends ConsumerState<_SupplierPicker> {
-  final TextEditingController _search = TextEditingController();
-  List<Supplier> _rows = const <Supplier>[];
-  bool _loading = false;
-
-  @override
-  void initState() {
-    super.initState();
-    Future<void>.microtask(_load);
-  }
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
-
-  Future<void> _load() async {
-    setState(() => _loading = true);
-    try {
-      final SupplierPage page = await ref
-          .read(suppliersRepositoryProvider)
-          .list(search: _search.text.trim(), limit: 20);
-      if (!mounted) return;
-      setState(() {
-        _rows = page.suppliers.where((supplier) => supplier.isActive).toList();
-        _loading = false;
-      });
-    } on Object {
-      if (!mounted) return;
-      setState(() => _loading = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        child: SizedBox(
-          height: 420,
-          child: Column(
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.all(BkdSpacing.md),
-                child: BkdTextField(
-                  key: const Key('purchase_supplier_search'),
-                  controller: _search,
-                  label: l10n.suppliers_searchHint,
-                  onChanged: (_) => _load(),
-                ),
-              ),
-              if (_loading) const LinearProgressIndicator(),
-              Expanded(
-                child: ListView(
-                  children: <Widget>[
-                    for (final supplier in _rows)
-                      BkdListTile(
-                        key: Key('purchase_supplier_${supplier.supplierId}'),
-                        title: supplier.name,
-                        subtitle: supplier.code,
-                        onTap: () => Navigator.of(context).pop(supplier),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The item picker: one search field over the inventory list.
 final class _ItemPicker extends ConsumerStatefulWidget {
   const _ItemPicker();
@@ -646,7 +602,11 @@ final class _ItemPicker extends ConsumerStatefulWidget {
 class _ItemPickerState extends ConsumerState<_ItemPicker> {
   final TextEditingController _search = TextEditingController();
   List<Item> _rows = const <Item>[];
-  bool _loading = false;
+  bool _loading = true;
+
+  /// A later search replaces an earlier one; an answer that is no longer the
+  /// current search cannot repaint the list.
+  int _generation = 0;
 
   @override
   void initState() {
@@ -661,18 +621,19 @@ class _ItemPickerState extends ConsumerState<_ItemPicker> {
   }
 
   Future<void> _load() async {
+    final int generation = ++_generation;
     setState(() => _loading = true);
     try {
       final ItemPage page = await ref
           .read(itemsRepositoryProvider)
           .list(search: _search.text.trim(), limit: 20);
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _rows = page.items;
         _loading = false;
       });
     } on Object {
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() => _loading = false);
     }
   }

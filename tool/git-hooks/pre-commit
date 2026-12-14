@@ -16,7 +16,10 @@ elif [ -x .fvm/flutter_sdk/bin/dart.bat ]; then
 fi
 
 echo "pre-commit: format"
-"$dart_bin" format --output=none --set-exit-if-changed .
+# Only tracked and staged Dart files: `.` also walks `build/`, where Flutter
+# writes generated and transient trees that `dart format` cannot open, so the
+# hook failed on any machine that had built the apps.
+git ls-files -z '*.dart' | xargs -0 -n 40 "$dart_bin" format --output=none --set-exit-if-changed
 
 echo "pre-commit: analyze"
 "$flutter_bin" analyze --fatal-infos

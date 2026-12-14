@@ -1,3 +1,4 @@
+import 'package:bkdash_api_client/bkdash_api_client.dart' show SystemConfig;
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
@@ -57,6 +58,62 @@ Map<String, Object?> supplierBody({
   'paymentTermsDays': 30,
   'notes': null,
   'isActive': active,
+};
+
+/// A purchase invoice line in the contract's shape.
+Map<String, Object?> lineBody({
+  String id = 'l-1',
+  String itemId = 'item-1',
+  String quantity = '2.000',
+  String unitCost = '1500.00',
+  String unitCostBase = '1500.00',
+}) => <String, Object?>{
+  'lineId': id,
+  'lineNo': 1,
+  'itemId': itemId,
+  'itemSku': 'SKU-1',
+  'itemName': 'Steel bar',
+  'unitCode': 'KG',
+  'quantity': quantity,
+  'unitPrice': unitCost,
+  'discountAmount': '0.00',
+  'lineTotal': '3000.00',
+  'unitCostBase': unitCostBase,
+};
+
+/// One purchase invoice in the contract's shape.
+Map<String, Object?> purchaseBody({
+  String id = 'pi-1',
+  String status = 'DRAFT',
+  String inventoryStatus = 'NOT_REQUIRED',
+  String? inventoryError,
+  int version = 1,
+  List<Map<String, Object?>>? lines,
+}) => <String, Object?>{
+  'invoiceId': id,
+  'docNo': 'PI-0001',
+  'supplierInvoiceNo': 'SUP-INV-7',
+  'supplierId': 'sup-1',
+  'status': status,
+  'inventoryStatus': inventoryStatus,
+  'inventoryError': inventoryError,
+  'invoiceDate': '2026-02-01',
+  'dueDate': '2026-03-01',
+  'currency': 'SYP',
+  'fxRate': '1',
+  'subtotal': '3000.00',
+  'taxAmount': '0.00',
+  'total': '3000.00',
+  'totalBase': '3000.00',
+  'paidAmount': '0.00',
+  'paymentStatus': 'UNPAID',
+  'note': null,
+  'version': version,
+  'confirmedAt': null,
+  'cancelledAt': null,
+  'cancelledBy': null,
+  'cancelReason': null,
+  'lines': lines ?? <Map<String, Object?>>[lineBody()],
 };
 
 /// One supplier statement line.
@@ -363,6 +420,7 @@ Future<GoRouter> pumpProcurement(
   PurchaseInvoicesSource? purchases,
   SupplierPaymentsSource? payments,
   AccountsSource? accounts,
+  SystemConfig? config,
   List<String> permissions = const <String>['procurement:read', 'procurement:write'],
   Size size = const Size(900, 2200),
 }) async {
@@ -462,7 +520,7 @@ Future<GoRouter> pumpProcurement(
         supplierPaymentsRepositoryProvider.overrideWith((ref) => payments ?? _NoPayments()),
         accountsRepositoryProvider.overrideWith((ref) => accounts ?? FakeAccounts()),
         itemsRepositoryProvider.overrideWithValue(FakePickerItems()),
-        systemConfigProvider.overrideWith((ref) async => staffTestConfig()),
+        systemConfigProvider.overrideWith((ref) async => config ?? staffTestConfig()),
       ],
       child: MaterialApp.router(
         theme: BkdTheme.light(brand: BkdBrand.staff),

@@ -16,6 +16,8 @@ import '../application/order_providers.dart';
 import '../domain/checkout_draft.dart';
 import '../domain/checkout_rules.dart';
 import '../domain/customer_order.dart';
+import 'checkout_form.dart';
+import 'checkout_review.dart';
 
 /// The checkout form and its review step.
 ///
@@ -91,248 +93,57 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               )
             : null,
       ),
-      body: _step == _Step.form
-          ? _form(context, l10n, lines, submission)
-          : _review(context, l10n, lines, submission),
+      body: _step == _Step.form ? _form(l10n, lines) : _review(l10n, lines, submission),
     );
   }
 
-  Widget _form(
-    BuildContext context,
-    AppLocalizations l10n,
-    List<CartLine> lines,
-    CheckoutState submission,
-  ) {
-    return ListView(
-      padding: const EdgeInsets.all(BkdSpacing.md),
-      children: <Widget>[
-        Text(l10n.checkout_method, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: BkdSpacing.xs),
-        SegmentedButton<FulfilmentMethod>(
-          segments: <ButtonSegment<FulfilmentMethod>>[
-            ButtonSegment<FulfilmentMethod>(
-              value: FulfilmentMethod.pickup,
-              label: Text(l10n.checkout_pickup),
-              icon: const Icon(Icons.storefront_outlined),
-            ),
-            ButtonSegment<FulfilmentMethod>(
-              value: FulfilmentMethod.delivery,
-              label: Text(l10n.checkout_delivery),
-              icon: const Icon(Icons.local_shipping_outlined),
-            ),
-          ],
-          selected: <FulfilmentMethod>{_method},
-          onSelectionChanged: (selection) => setState(() {
-            _method = selection.first;
-            _errors = const <CheckoutField, CheckoutProblem?>{};
-          }),
-        ),
-        if (_method == FulfilmentMethod.delivery) ...<Widget>[
-          const SizedBox(height: BkdSpacing.md),
-          BkdTextField(
-            key: const Key('checkout_address'),
-            controller: _address,
-            label: l10n.checkout_address,
-            textCapitalization: TextCapitalization.sentences,
-            maxLines: 2,
-            minLines: 1,
-            errorText: _errorText(l10n, CheckoutField.address),
-          ),
-          const SizedBox(height: BkdSpacing.sm),
-          BkdTextField(
-            key: const Key('checkout_contactName'),
-            controller: _contactName,
-            label: l10n.checkout_contactName,
-            textCapitalization: TextCapitalization.words,
-            errorText: _errorText(l10n, CheckoutField.contactName),
-          ),
-          const SizedBox(height: BkdSpacing.sm),
-          BkdTextField(
-            key: const Key('checkout_contactPhone'),
-            controller: _contactPhone,
-            label: l10n.checkout_contactPhone,
-            hint: '+963…',
-            keyboardType: TextInputType.phone,
-            errorText: _errorText(l10n, CheckoutField.contactPhone),
-          ),
-        ],
-        const SizedBox(height: BkdSpacing.md),
-        Text(l10n.checkout_requestedDate, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: BkdSpacing.xxs),
-        Text(
-          l10n.checkout_dateHint,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: BkdSpacing.xs),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: OutlinedButton.icon(
-                key: const Key('checkout_date_picker'),
-                icon: const Icon(Icons.event_outlined),
-                label: Text(
-                  _requestedDate == null
-                      ? l10n.checkout_requestedDate
-                      : ref.read(dateFormatterProvider).businessDate(_requestedDate!),
-                ),
-                onPressed: _pickDate,
-              ),
-            ),
-            if (_requestedDate != null)
-              IconButton(
-                tooltip: l10n.common_actionCancel,
-                icon: const Icon(Icons.clear),
-                onPressed: () => setState(() => _requestedDate = null),
-              ),
-          ],
-        ),
-        if (_errors[CheckoutField.requestedDate] != null)
-          Padding(
-            padding: const EdgeInsets.only(top: BkdSpacing.xxs),
-            child: Text(
-              _errorText(l10n, CheckoutField.requestedDate)!,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: Theme.of(context).colorScheme.error),
-            ),
-          ),
-        const SizedBox(height: BkdSpacing.md),
-        BkdTextField(
-          key: const Key('checkout_note'),
-          controller: _note,
-          label: l10n.checkout_note,
-          hint: l10n.checkout_noteHint,
-          maxLines: 3,
-          minLines: 2,
-          textCapitalization: TextCapitalization.sentences,
-          errorText: _errorText(l10n, CheckoutField.note),
-        ),
-        const SizedBox(height: BkdSpacing.lg),
-        BkdButton(
-          label: l10n.checkout_continue,
-          icon: Icons.arrow_forward,
-          expand: true,
-          onPressed: lines.isEmpty ? null : _continue,
-        ),
-      ],
+  Widget _form(AppLocalizations l10n, List<CartLine> lines) {
+    return CheckoutForm(
+      method: _method,
+      address: _address,
+      contactName: _contactName,
+      contactPhone: _contactPhone,
+      note: _note,
+      requestedDate: _requestedDate,
+      requestedDateLabel: _requestedDate == null
+          ? null
+          : ref.read(dateFormatterProvider).businessDate(_requestedDate!),
+      errors: _errors,
+      errorText: (CheckoutField field) => _errorText(l10n, field),
+      hasLines: lines.isNotEmpty,
+      onMethod: (FulfilmentMethod method) => setState(() {
+        _method = method;
+        _errors = const <CheckoutField, CheckoutProblem?>{};
+      }),
+      onPickDate: _pickDate,
+      onClearDate: () => setState(() => _requestedDate = null),
+      onContinue: _continue,
     );
   }
 
-  Widget _review(
-    BuildContext context,
-    AppLocalizations l10n,
-    List<CartLine> lines,
-    CheckoutState submission,
-  ) {
+  Widget _review(AppLocalizations l10n, List<CartLine> lines, CheckoutState submission) {
     final MoneyScale scale = ref.watch(moneyScaleProvider);
-    final MoneyFormatter formatter = ref.watch(moneyFormatterProvider);
     final Money subtotal = ref
         .read(cartControllerProvider.notifier)
         .estimatedTotal(_currency, scale);
-    final theme = Theme.of(context);
 
-    return ListView(
-      padding: const EdgeInsets.all(BkdSpacing.md),
-      children: <Widget>[
-        BkdCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              BkdKeyValueRow(
-                label: l10n.checkout_method,
-                value: _method == FulfilmentMethod.delivery
-                    ? l10n.checkout_delivery
-                    : l10n.checkout_pickup,
-              ),
-              if (_method == FulfilmentMethod.delivery) ...<Widget>[
-                const SizedBox(height: BkdSpacing.xs),
-                BkdKeyValueRow(label: l10n.checkout_address, value: _address.text.trim()),
-                const SizedBox(height: BkdSpacing.xs),
-                BkdKeyValueRow(label: l10n.checkout_contactName, value: _contactName.text.trim()),
-                const SizedBox(height: BkdSpacing.xs),
-                BkdKeyValueRow(label: l10n.checkout_contactPhone, value: _contactPhone.text.trim()),
-              ],
-              if (_requestedDate != null) ...<Widget>[
-                const SizedBox(height: BkdSpacing.xs),
-                BkdKeyValueRow(
-                  label: l10n.checkout_requestedDate,
-                  value: ref.read(dateFormatterProvider).businessDate(_requestedDate!),
-                ),
-              ],
-              if (_note.text.trim().isNotEmpty) ...<Widget>[
-                const SizedBox(height: BkdSpacing.xs),
-                BkdKeyValueRow(label: l10n.checkout_note, value: _note.text.trim()),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: BkdSpacing.md),
-        BkdSectionHeader(title: l10n.orders_lines),
-        BkdCard(
-          child: Column(
-            children: <Widget>[
-              for (var index = 0; index < lines.length; index++) ...<Widget>[
-                if (index > 0) const Divider(height: BkdSpacing.md),
-                BkdKeyValueRow(
-                  label: lines[index].name,
-                  value:
-                      '${formatter.formatQuantity(lines[index].quantity)} × '
-                      '${formatter.format(Money(lines[index].unitPrice.value, _currency, scale))}',
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: BkdSpacing.md),
-        BkdCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              BkdKeyValueRow(
-                label: l10n.checkout_totals,
-                value: '${formatter.format(subtotal)} $_currency',
-                emphasized: true,
-              ),
-              const SizedBox(height: BkdSpacing.xs),
-              Text(
-                l10n.checkout_estimateNote,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: BkdSpacing.xxs),
-              Text(
-                l10n.checkout_deliveryFeeNote,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (submission.failure != null) ...<Widget>[
-          const SizedBox(height: BkdSpacing.md),
-          _FailureCard(failure: submission.failure!),
-          const SizedBox(height: BkdSpacing.xxs),
-          // The refusal is the only moment the reassurance is true and useful:
-          // before a submit the cart is not “unchanged”, it is simply still
-          // there.
-          Text(
-            l10n.checkout_kept,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-        ],
-        const SizedBox(height: BkdSpacing.lg),
-        BkdButton(
-          key: const Key('checkout_submit'),
-          label: l10n.checkout_submit,
-          icon: Icons.send,
-          expand: true,
-          loading: submission.submitting,
-          onPressed: submission.submitting ? null : _submit,
-        ),
-      ],
+    return CheckoutReview(
+      method: _method,
+      address: _address.text,
+      contactName: _contactName.text,
+      contactPhone: _contactPhone.text,
+      note: _note.text,
+      requestedDateLabel: _requestedDate == null
+          ? null
+          : ref.read(dateFormatterProvider).businessDate(_requestedDate!),
+      lines: lines,
+      currency: _currency,
+      scale: scale,
+      formatter: ref.watch(moneyFormatterProvider),
+      subtotal: subtotal,
+      failure: submission.failure,
+      submitting: submission.submitting,
+      onSubmit: _submit,
     );
   }
 
@@ -410,46 +221,5 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       CheckoutProblem.dateInPast => l10n.checkout_dateInPast,
       null => null,
     };
-  }
-}
-
-class _FailureCard extends StatelessWidget {
-  const _FailureCard({required this.failure});
-
-  final AppFailure failure;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-
-    final String message = switch (failure) {
-      BusinessFailure(:final businessCode) => switch (businessCode) {
-        'customer_inactive' => l10n.checkout_errorInactive,
-        'request_in_progress' || 'key_conflict' => l10n.checkout_errorInProgress,
-        'not_found' || 'item_not_found' || 'price_not_found' => l10n.checkout_errorItemChanged,
-        _ => ErrorMessageResolver(l10n).forFailure(failure, includeSupportCode: false),
-      },
-      _ => ErrorMessageResolver(l10n).forFailure(failure, includeSupportCode: false),
-    };
-
-    return BkdCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            message,
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
-          ),
-          if (failure.correlationId != null) ...<Widget>[
-            const SizedBox(height: BkdSpacing.xxs),
-            Text(
-              l10n.error_supportCode(failure.correlationId!),
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-          ],
-        ],
-      ),
-    );
   }
 }

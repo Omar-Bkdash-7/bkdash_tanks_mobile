@@ -321,6 +321,7 @@ class _ItemBody extends ConsumerWidget {
           ),
           const SizedBox(height: BkdSpacing.lg),
           BkdButton(
+            key: const Key('catalogue_add_to_cart'),
             label: l10n.catalogue_addToCart,
             icon: Icons.add_shopping_cart,
             expand: true,

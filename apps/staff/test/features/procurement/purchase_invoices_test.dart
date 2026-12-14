@@ -13,62 +13,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/procurement_harness.dart';
-
-/// A purchase invoice line in the contract's shape.
-Map<String, Object?> lineBody({
-  String id = 'l-1',
-  String itemId = 'item-1',
-  String quantity = '2.000',
-  String unitCost = '1500.00',
-  String unitCostBase = '1500.00',
-}) => <String, Object?>{
-  'lineId': id,
-  'lineNo': 1,
-  'itemId': itemId,
-  'itemSku': 'SKU-1',
-  'itemName': 'Steel bar',
-  'unitCode': 'KG',
-  'quantity': quantity,
-  'unitPrice': unitCost,
-  'discountAmount': '0.00',
-  'lineTotal': '3000.00',
-  'unitCostBase': unitCostBase,
-};
-
-/// One purchase invoice in the contract's shape.
-Map<String, Object?> purchaseBody({
-  String id = 'pi-1',
-  String status = 'DRAFT',
-  String inventoryStatus = 'NOT_REQUIRED',
-  String? inventoryError,
-  int version = 1,
-  List<Map<String, Object?>>? lines,
-}) => <String, Object?>{
-  'invoiceId': id,
-  'docNo': 'PI-0001',
-  'supplierInvoiceNo': 'SUP-INV-7',
-  'supplierId': 'sup-1',
-  'status': status,
-  'inventoryStatus': inventoryStatus,
-  'inventoryError': inventoryError,
-  'invoiceDate': '2026-02-01',
-  'dueDate': '2026-03-01',
-  'currency': 'SYP',
-  'fxRate': '1',
-  'subtotal': '3000.00',
-  'taxAmount': '0.00',
-  'total': '3000.00',
-  'totalBase': '3000.00',
-  'paidAmount': '0.00',
-  'paymentStatus': 'UNPAID',
-  'note': null,
-  'version': version,
-  'confirmedAt': null,
-  'cancelledAt': null,
-  'cancelledBy': null,
-  'cancelReason': null,
-  'lines': lines ?? <Map<String, Object?>>[lineBody()],
-};
+import '../../support/staff_harness.dart';
 
 /// A pending-submission store that stays in memory.
 final class _MemoryPendingStore implements PendingSubmissionStore {
@@ -459,6 +404,49 @@ void main() {
       expect(find.text('Add at least one line with a valid quantity and cost.'), findsOneWidget);
     });
 
+    testWidgets('saves a free line at a zero unit price', (tester) async {
+      final FakePurchaseInvoices purchases = FakePurchaseInvoices();
+      await pumpProcurement(
+        tester,
+        purchases: purchases,
+        location: '/more/procurement/invoices/new?supplierId=sup-1',
+      );
+
+      await tester.tap(find.byKey(const Key('purchase_add_line')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('purchase_item_item-1')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('purchase_qty_item-1')), '2');
+      await tester.enterText(find.byKey(const Key('purchase_cost_item-1')), '0');
+      await tester.tap(find.byKey(const Key('purchase_save')));
+      await tester.pumpAndSettle();
+
+      expect(purchases.lastCreate, isNotNull);
+    });
+
+    testWidgets('defaults the currency to the configured base', (tester) async {
+      final FakePurchaseInvoices purchases = FakePurchaseInvoices();
+      await pumpProcurement(
+        tester,
+        purchases: purchases,
+        config: staffTestConfig(baseCurrency: 'USD', secondaryCurrency: 'SYP'),
+        location: '/more/procurement/invoices/new?supplierId=sup-1',
+      );
+
+      await tester.tap(find.byKey(const Key('purchase_add_line')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('purchase_item_item-1')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('purchase_qty_item-1')), '2');
+      await tester.enterText(find.byKey(const Key('purchase_cost_item-1')), '1500');
+      await tester.tap(find.byKey(const Key('purchase_save')));
+      await tester.pumpAndSettle();
+
+      expect(purchases.lastCreate!.currency, 'USD');
+    });
+
     testWidgets('stops a draft with no line', (tester) async {
       final FakePurchaseInvoices purchases = FakePurchaseInvoices();
       await pumpProcurement(
@@ -489,6 +477,25 @@ void main() {
       expect(purchases.lastExpectedVersion, 7);
       expect(purchases.lastUpdate!.supplierId, 'sup-1');
       expect(purchases.keys.single, isNotEmpty);
+    });
+
+    testWidgets('keeps the invoice currency on edit when the base is another one', (tester) async {
+      final FakePurchaseInvoices purchases = FakePurchaseInvoices(
+        rows: <Map<String, Object?>>[
+          <String, Object?>{...purchaseBody(version: 7), 'currency': 'USD'},
+        ],
+      );
+      await pumpProcurement(
+        tester,
+        purchases: purchases,
+        config: staffTestConfig(baseCurrency: 'SYP', secondaryCurrency: 'USD'),
+        location: '/more/procurement/invoices/pi-1/edit',
+      );
+
+      await tester.tap(find.byKey(const Key('purchase_save')));
+      await tester.pumpAndSettle();
+
+      expect(purchases.lastUpdate!.currency, 'USD');
     });
   });
 

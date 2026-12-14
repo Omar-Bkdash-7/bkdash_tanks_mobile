@@ -5,7 +5,6 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap.dart';
@@ -13,14 +12,13 @@ import '../../../app/providers.dart';
 import '../../auth/application/last_email.dart';
 import '../../auth/application/otp_service.dart';
 import '../../auth/data/last_email_store.dart';
-import '../../auth/domain/email_rules.dart';
 import '../../auth/domain/otp_code.dart';
 import '../../auth/domain/otp_cooldown.dart';
-import '../../auth/presentation/otp_code_input.dart';
 import '../application/account_controller.dart';
 import '../application/delete_account_service.dart';
 import '../domain/account_profile.dart';
 import '../domain/account_state.dart';
+import 'delete_account_form.dart';
 
 /// Explains what deletion erases, proves the person owns the account with an
 /// e-mail code, then calls `DELETE /me` and ends the session.
@@ -81,6 +79,57 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     super.dispose();
   }
 
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final int codeMaxLength =
+        ref.watch(bootstrapProvider).requireValue.systemConfig.otpCodeLength ??
+        OtpCodeRules.maxLength;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.account_delete_title)),
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                BkdSpacing.md,
+                BkdSpacing.md,
+                BkdSpacing.md,
+                BkdSpacing.xl,
+              ),
+              child: DeleteAccountForm(
+                formKey: _formKey,
+                email: _email,
+                code: _code,
+                codeFocus: _codeFocus,
+                codeMaxLength: codeMaxLength,
+                blocked: _blocked,
+                failure: _failure,
+                codeError: _codeError,
+                cooldownSeconds: _secondsLeft(_cooldownUntil),
+                limitedSeconds: _secondsLeft(_limitedUntil),
+                limitCode: _limitCode,
+                codeSent: _codeSent,
+                sending: _sending,
+                deleting: _deleting,
+                verified: _verified,
+                onSendCode: () => unawaited(_sendCode()),
+                onSubmit: () => unawaited(_submit()),
+                onEmailChanged: _resetCode,
+                onCodeChanged: () {
+                  if (_codeError != null) setState(() => _codeError = null);
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _prefillEmail() {
     final AccountState? account = ref.read(accountProfileProvider).value;
     if (account is AccountLoaded) {
@@ -113,180 +162,6 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
             stackTrace: stackTrace,
           );
     }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    final int? cooldownSeconds = _secondsLeft(_cooldownUntil);
-    final int? limitedSeconds = _secondsLeft(_limitedUntil);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.account_delete_title)),
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                BkdSpacing.md,
-                BkdSpacing.md,
-                BkdSpacing.md,
-                BkdSpacing.xl,
-              ),
-              child: Form(
-                key: _formKey,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    _Explanation(l10n: l10n),
-                    if (_blocked != null) ...<Widget>[
-                      const SizedBox(height: BkdSpacing.md),
-                      _BlockedNotice(blocked: _blocked!, l10n: l10n),
-                    ],
-                    if (_failure != null) ...<Widget>[
-                      const SizedBox(height: BkdSpacing.md),
-                      _FailureNotice(
-                        failure: _failure!,
-                        title: l10n.account_delete_error_title,
-                        body: l10n.account_delete_error_body,
-                      ),
-                    ],
-                    const SizedBox(height: BkdSpacing.lg),
-                    BkdTextField(
-                      key: const Key('delete_account_email'),
-                      controller: _email,
-                      label: l10n.account_email,
-                      hint: l10n.auth_register_email_hint,
-                      helperText: l10n.account_delete_email_helper,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: _codeSent ? TextInputAction.next : TextInputAction.done,
-                      autofillHints: const <String>[AutofillHints.email],
-                      autocorrect: false,
-                      enabled: !_sending && !_deleting,
-                      validator: _validateEmail,
-                      onChanged: (_) => _resetCode(),
-                      onSubmitted: (_) {
-                        if (!_codeSent) unawaited(_sendCode());
-                      },
-                    ),
-                    if (_codeSent) ...<Widget>[
-                      const SizedBox(height: BkdSpacing.xs),
-                      Text(
-                        l10n.account_delete_code_for(_email.text.trim()),
-                        key: const Key('delete_account_code_for'),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: BkdSpacing.md),
-                      Text(l10n.account_delete_code_intro, style: theme.textTheme.bodyMedium),
-                      const SizedBox(height: BkdSpacing.sm),
-                      BkdTextField(
-                        key: const Key('delete_account_code'),
-                        controller: _code,
-                        focusNode: _codeFocus,
-                        label: l10n.auth_otp_code_label,
-                        helperText: l10n.auth_otp_code_helper,
-                        errorText: _codeError,
-                        keyboardType: TextInputType.number,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const <String>[AutofillHints.oneTimeCode],
-                        autocorrect: false,
-                        enabled: !_deleting,
-                        inputFormatters: <TextInputFormatter>[
-                          OtpCodeInputFormatter(),
-                          LengthLimitingTextInputFormatter(
-                            ref.watch(bootstrapProvider).requireValue.systemConfig.otpCodeLength ??
-                                OtpCodeRules.maxLength,
-                          ),
-                        ],
-                        onChanged: (_) {
-                          if (_codeError != null) setState(() => _codeError = null);
-                        },
-                        onSubmitted: (_) => unawaited(_submit()),
-                      ),
-                      if (limitedSeconds != null) ...<Widget>[
-                        const SizedBox(height: BkdSpacing.sm),
-                        Text(
-                          _limitCode == 'otp_locked'
-                              ? l10n.auth_otp_locked(limitedSeconds)
-                              : l10n.auth_otp_rate_limited(limitedSeconds),
-                          key: const Key('delete_account_limited'),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.error,
-                          ),
-                        ),
-                      ],
-                      TextButton(
-                        key: const Key('delete_account_resend'),
-                        onPressed: cooldownSeconds == null && limitedSeconds == null && !_deleting
-                            ? () => unawaited(_sendCode())
-                            : null,
-                        child: Text(
-                          cooldownSeconds == null
-                              ? l10n.auth_otp_resend
-                              : l10n.auth_otp_resend_in(cooldownSeconds),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: BkdSpacing.md),
-                    if (!_codeSent)
-                      BkdButton(
-                        key: const Key('delete_account_send_code'),
-                        label: l10n.account_delete_send_code,
-                        icon: Icons.mark_email_read_outlined,
-                        expand: true,
-                        loading: _sending,
-                        onPressed: _sending || limitedSeconds != null
-                            ? null
-                            : () => unawaited(_sendCode()),
-                      )
-                    else
-                      BkdButton(
-                        key: const Key('delete_account_submit'),
-                        label: _verified && _failure != null
-                            ? l10n.account_delete_retry
-                            : l10n.account_delete_submit,
-                        icon: Icons.delete_forever_outlined,
-                        variant: BkdButtonVariant.destructive,
-                        expand: true,
-                        loading: _deleting,
-                        onPressed: _sending || _deleting ? null : () => unawaited(_submit()),
-                      ),
-                    // A first request can be refused before any code field is
-                    // shown; the wait still needs its sentence and its own key.
-                    if (!_codeSent && limitedSeconds != null) ...<Widget>[
-                      const SizedBox(height: BkdSpacing.sm),
-                      Text(
-                        _limitCode == 'otp_locked'
-                            ? l10n.auth_otp_locked(limitedSeconds)
-                            : l10n.auth_otp_rate_limited(limitedSeconds),
-                        key: const Key('delete_account_limited'),
-                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  String? _validateEmail(String? raw) {
-    final l10n = AppLocalizations.of(context);
-    return switch (EmailRules.problem(raw)) {
-      null => null,
-      EmailProblem.required => l10n.auth_register_email_required,
-      EmailProblem.invalid => l10n.auth_register_email_invalid,
-      EmailProblem.tooLong => l10n.auth_register_email_tooLong(EmailRules.maxLength),
-    };
   }
 
   Future<void> _sendCode() async {
@@ -384,18 +259,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
 
         switch (verify) {
           case OtpVerified(:final TokenPair tokens):
-            final String? verifiedUserId = _userIdOf(tokens);
-            final String? currentUserId = _currentUserId();
-            if (verifiedUserId == null ||
-                currentUserId == null ||
-                verifiedUserId != currentUserId) {
-              setState(() {
-                _deleting = false;
-                _codeError = l10n.account_delete_other_account;
-              });
-              _focusCode();
-              return;
-            }
+            if (!_belongsToSession(tokens, l10n)) return;
             _verified = true;
           case OtpCodeRejected(:final attemptsLeft):
             _code.clear();
@@ -465,6 +329,22 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         _failure = UnknownFailure(cause: error.toString());
       });
     }
+  }
+
+  /// Whether the verified code belongs to the signed-in user, and the error
+  /// text for the field when it does not.
+  bool _belongsToSession(TokenPair tokens, AppLocalizations l10n) {
+    final String? verifiedUserId = _userIdOf(tokens);
+    final String? currentUserId = _currentUserId();
+    if (verifiedUserId != null && currentUserId != null && verifiedUserId == currentUserId) {
+      return true;
+    }
+    setState(() {
+      _deleting = false;
+      _codeError = l10n.account_delete_other_account;
+    });
+    _focusCode();
+    return false;
   }
 
   Future<bool> _confirm() async {
@@ -580,182 +460,5 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         _limitCode = null;
       }
     });
-  }
-}
-
-/// What deletion means, in the order a person needs it: what goes, what stays,
-/// what ends, and when the factory will allow it.
-class _Explanation extends StatelessWidget {
-  const _Explanation({required this.l10n});
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return BkdCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(l10n.account_delete_intro, style: theme.textTheme.titleSmall),
-          const SizedBox(height: BkdSpacing.sm),
-          _Bullet(text: l10n.account_delete_profile),
-          _Bullet(text: l10n.account_delete_history),
-          _Bullet(text: l10n.account_delete_sessions),
-          const SizedBox(height: BkdSpacing.sm),
-          Text(
-            l10n.account_delete_conditions,
-            key: const Key('delete_account_conditions'),
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Bullet extends StatelessWidget {
-  const _Bullet({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: BkdSpacing.xs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Icon(Icons.circle, size: 6, color: theme.colorScheme.primary),
-          ),
-          const SizedBox(width: BkdSpacing.xs),
-          Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
-        ],
-      ),
-    );
-  }
-}
-
-class _BlockedNotice extends StatelessWidget {
-  const _BlockedNotice({required this.blocked, required this.l10n});
-
-  final AccountDeleteBlocked blocked;
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final (String title, String body) = switch (blocked.reason) {
-      DeleteAccountBlock.balanceNotZero => (
-        l10n.account_delete_balance_title,
-        l10n.account_delete_balance_body,
-      ),
-      DeleteAccountBlock.openOrders => (
-        l10n.account_delete_orders_title,
-        l10n.account_delete_orders_body,
-      ),
-      DeleteAccountBlock.staffAccount => (
-        l10n.account_delete_staff_title,
-        l10n.account_delete_staff_body,
-      ),
-    };
-    final String? code = blocked.correlationId;
-
-    return Container(
-      key: const Key('delete_account_blocked'),
-      padding: const EdgeInsets.all(BkdSpacing.md),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.errorContainer,
-        borderRadius: BkdRadii.mdAll,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Icon(Icons.block, color: theme.colorScheme.onErrorContainer),
-              const SizedBox(width: BkdSpacing.xs),
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: theme.colorScheme.onErrorContainer,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: BkdSpacing.xs),
-          Text(
-            body,
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onErrorContainer),
-          ),
-          if (code != null) ...<Widget>[
-            const SizedBox(height: BkdSpacing.xs),
-            Text(
-              l10n.error_supportCode(code),
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onErrorContainer),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _FailureNotice extends StatelessWidget {
-  const _FailureNotice({required this.failure, required this.title, required this.body});
-
-  final AppFailure failure;
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final String? code = failure.correlationId;
-
-    return Container(
-      key: const Key('delete_account_failure'),
-      padding: const EdgeInsets.all(BkdSpacing.md),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.errorContainer,
-        borderRadius: BkdRadii.mdAll,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Icon(Icons.error_outline, color: theme.colorScheme.onErrorContainer),
-              const SizedBox(width: BkdSpacing.xs),
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: theme.colorScheme.onErrorContainer,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: BkdSpacing.xs),
-          Text(
-            body,
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onErrorContainer),
-          ),
-          if (code != null) ...<Widget>[
-            const SizedBox(height: BkdSpacing.xs),
-            Text(
-              AppLocalizations.of(context).error_supportCode(code),
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onErrorContainer),
-            ),
-          ],
-        ],
-      ),
-    );
   }
 }

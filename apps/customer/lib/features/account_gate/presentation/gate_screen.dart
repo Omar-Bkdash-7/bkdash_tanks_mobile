@@ -76,6 +76,7 @@ class AccountGateScreen extends StatelessWidget {
               if (actionLabel != null && onAction != null) ...<Widget>[
                 const SizedBox(height: BkdSpacing.lg),
                 BkdButton(
+                  key: const Key('gate_action'),
                   label: actionLabel!,
                   variant: BkdButtonVariant.secondary,
                   onPressed: onAction,

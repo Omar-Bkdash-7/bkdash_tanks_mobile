@@ -21,6 +21,7 @@ import '../domain/purchase_invoice.dart';
 import '../domain/supplier.dart';
 import '../domain/supplier_payment.dart';
 import 'purchase_labels.dart';
+import 'supplier_picker_sheet.dart';
 
 /// The supplier payment form of S5.3.
 ///
@@ -148,6 +149,12 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
                           subtitle: Text(
                             _supplierName ?? _supplierId ?? l10n.supplierPayments_needSupplier,
                           ),
+                          trailing: IconButton(
+                            key: const Key('supplier_payment_pick_supplier'),
+                            icon: const Icon(Icons.search),
+                            tooltip: l10n.purchase_supplier,
+                            onPressed: _pickSupplier,
+                          ),
                         ),
                         if (_date case final DateTime date)
                           BkdKeyValueRow(
@@ -247,7 +254,7 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                       LengthLimitingTextInputFormatter(20),
                     ],
-                    validator: (value) => _validateOptionalAmount(l10n, value),
+                    validator: (value) => _validateFx(l10n, value),
                   ),
                   const SizedBox(height: BkdSpacing.sm),
                   BkdCard(
@@ -283,7 +290,12 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
                     value: _allocate,
                     onChanged: (value) => setState(() => _allocate = value),
                   ),
-                  if (_allocate) _Allocations(supplierId: _supplierId, amounts: _allocations),
+                  if (_allocate)
+                    _Allocations(
+                      supplierId: _supplierId,
+                      amounts: _allocations,
+                      validator: (value) => _validateAllocation(l10n, value),
+                    ),
                   const SizedBox(height: BkdSpacing.lg),
                   BkdIdempotentButton(
                     key: const Key('supplier_payment_save'),
@@ -313,10 +325,30 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
     setState(() => _date = DateTime.utc(picked.year, picked.month, picked.day));
   }
 
+  Future<void> _pickSupplier() async {
+    final Supplier? picked = await showSupplierPicker(context);
+    if (picked == null || !mounted) return;
+    if (picked.supplierId == _supplierId) {
+      setState(() => _supplierName = picked.name);
+      return;
+    }
+    final List<TextEditingController> retired = _allocations.values.toList(growable: false);
+    setState(() {
+      _supplierId = picked.supplierId;
+      _supplierName = picked.name;
+      // An allocation names one supplier's invoice, so a different supplier
+      // starts with no manually typed amounts.
+      _allocations.clear();
+    });
+    for (final controller in retired) {
+      controller.dispose();
+    }
+  }
+
   String? _validateAmount(AppLocalizations l10n, String? value) {
     final String text = value?.trim() ?? '';
     if (text.isEmpty) return l10n.supplierPayments_needAmount;
-    if (!RegExp(r'^\d{1,16}(\.\d{1,2})?$').hasMatch(text)) return l10n.supplierPayments_needAmount;
+    if (!RegExp(r'^\d{1,15}(\.\d{1,2})?$').hasMatch(text)) return l10n.supplierPayments_needAmount;
     if (double.tryParse(text) == 0) return l10n.supplierPayments_needAmount;
     return null;
   }
@@ -324,7 +356,25 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
   String? _validateOptionalAmount(AppLocalizations l10n, String? value) {
     final String text = value?.trim() ?? '';
     if (text.isEmpty) return null;
-    return RegExp(r'^\d{1,16}(\.\d{1,2})?$').hasMatch(text) ? null : l10n.purchase_fieldCost;
+    if (!RegExp(r'^\d{1,15}(\.\d{1,2})?$').hasMatch(text)) return l10n.purchase_fieldCost;
+    // The contract's settle amount, when present, must be greater than zero.
+    return double.tryParse(text) == 0 ? l10n.purchase_fieldCost : null;
+  }
+
+  String? _validateFx(AppLocalizations l10n, String? value) {
+    final String text = value?.trim() ?? '';
+    if (text.isEmpty) return null;
+    if (!RegExp(r'^\d{1,10}(\.\d{1,6})?$').hasMatch(text)) return l10n.purchase_fieldFx;
+    return double.tryParse(text) == 0 ? l10n.purchase_fieldFx : null;
+  }
+
+  String? _validateAllocation(AppLocalizations l10n, String? value) {
+    final String text = value?.trim() ?? '';
+    if (text.isEmpty) return null;
+    if (!RegExp(r'^\d{1,15}(\.\d{1,2})?$').hasMatch(text)) {
+      return l10n.supplierPayments_needAmount;
+    }
+    return double.tryParse(text) == 0 ? l10n.supplierPayments_needAmount : null;
   }
 
   Future<void> _save(String idempotencyKey) async {
@@ -335,12 +385,43 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
       BkdSnackBars.error(context, l10n.supplierPayments_needSupplier);
       throw const _InvalidForm();
     }
+    if (_allocate) {
+      for (final entry in _allocations.entries) {
+        if (_validateAllocation(l10n, entry.value.text) != null) {
+          BkdSnackBars.error(context, l10n.supplierPayments_needAmount);
+          throw const _InvalidForm();
+        }
+      }
+    }
 
-    final List<SupplierPaymentAllocationInput> allocations = <SupplierPaymentAllocationInput>[
-      for (final entry in _allocations.entries)
-        if (entry.value.text.trim().isNotEmpty)
-          SupplierPaymentAllocationInput(invoiceId: entry.key, amount: entry.value.text.trim()),
-    ];
+    // The switch is the user's intent: a saved payment sends manual allocations
+    // only while it is on, even if amounts from an earlier toggle remain.
+    final List<SupplierPaymentAllocationInput> allocations = _allocate
+        ? <SupplierPaymentAllocationInput>[
+            for (final entry in _allocations.entries)
+              if (entry.value.text.trim().isNotEmpty)
+                SupplierPaymentAllocationInput(
+                  invoiceId: entry.key,
+                  amount: entry.value.text.trim(),
+                ),
+          ]
+        : const <SupplierPaymentAllocationInput>[];
+    final SystemConfig? config = switch (ref.read(systemConfigProvider)) {
+      AsyncData<SystemConfig>(:final value) => value,
+      _ => null,
+    };
+    // The form's own fallback, not a hard-coded currency: a deployment whose
+    // base currency is not SYP must send what the switch shows. A value the
+    // current configuration no longer offers falls back the same way build does.
+    final List<String> currencies = config == null
+        ? const <String>['SYP']
+        : <String>[config.baseCurrency, config.secondaryCurrency];
+    final String tenderCurrency = currencies.contains(_tenderCurrency)
+        ? _tenderCurrency!
+        : config?.baseCurrency ?? currencies.first;
+    final String settleCurrency = currencies.contains(_settleCurrency)
+        ? _settleCurrency!
+        : tenderCurrency;
     final String settleAmount = _settleAmount.text.trim();
     final String fx = _fxRate.text.trim();
     final String reference = _reference.text.trim();
@@ -353,9 +434,9 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
             SupplierPaymentWrite(
               supplierId: supplierId,
               paymentDate: BusinessDate.fromDateTime(_date ?? DateTime.now()),
-              tenderCurrency: _tenderCurrency ?? _settleCurrency ?? 'SYP',
+              tenderCurrency: tenderCurrency,
               tenderAmount: _tenderAmount.text.trim(),
-              settleCurrency: _settleCurrency ?? _tenderCurrency ?? 'SYP',
+              settleCurrency: settleCurrency,
               settleAmount: settleAmount.isEmpty ? null : settleAmount,
               fxRate: fx.isEmpty ? null : fx,
               method: _method,
@@ -384,10 +465,11 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
 
 /// The open invoices of one supplier, each with an optional amount.
 final class _Allocations extends ConsumerWidget {
-  const _Allocations({required this.supplierId, required this.amounts});
+  const _Allocations({required this.supplierId, required this.amounts, this.validator});
 
   final String? supplierId;
   final Map<String, TextEditingController> amounts;
+  final FormFieldValidator<String>? validator;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -412,8 +494,9 @@ final class _Allocations extends ConsumerWidget {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: <TextInputFormatter>[
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                  LengthLimitingTextInputFormatter(19),
+                  LengthLimitingTextInputFormatter(18),
                 ],
+                validator: validator,
               ),
             ),
         ],

@@ -52,7 +52,10 @@ final class _SupplierStatementScreenState extends ConsumerState<SupplierStatemen
     }
 
     final List<String> currencies = <String>[config.baseCurrency, config.secondaryCurrency];
-    final String currency = _currency ?? widget.initialCurrency ?? config.baseCurrency;
+    // A deep link may name a currency this deployment does not have; the
+    // switch must still show one of its own segments.
+    final String? requested = _currency ?? widget.initialCurrency;
+    final String currency = currencies.contains(requested) ? requested! : config.baseCurrency;
     final SupplierStatementQuery query = SupplierStatementQuery(
       supplierId: widget.supplierId,
       currency: currency,

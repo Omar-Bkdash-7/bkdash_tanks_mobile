@@ -85,12 +85,11 @@ class CatalogueItemTile extends ConsumerWidget {
                   ],
                 ),
               ),
-              Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? Icons.chevron_left
-                    : Icons.chevron_right,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+              // C5.1: "forward" is `chevron_right` in both directions. The
+              // glyph carries `matchTextDirection`, so the framework mirrors it
+              // in Arabic; choosing `chevron_left` for RTL flipped it twice and
+              // pointed the row the wrong way.
+              Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
             ],
           ),
         ],

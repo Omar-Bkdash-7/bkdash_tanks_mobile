@@ -1,10 +1,13 @@
 import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_staff/features/procurement/data/purchase_invoices_repository.dart';
 import 'package:bkdash_staff/features/procurement/data/supplier_payments_repository.dart';
+import 'package:bkdash_staff/features/procurement/domain/purchase_invoice.dart';
 import 'package:bkdash_staff/features/procurement/domain/supplier_payment.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/procurement_harness.dart';
+import '../../support/staff_harness.dart';
 
 /// One supplier payment in the contract's shape.
 Map<String, Object?> paymentBody({
@@ -97,6 +100,61 @@ final class FakePayments implements SupplierPaymentsSource {
     if (thrown != null) throw thrown;
     return SupplierPayment.fromJson(paymentBody(status: 'VOIDED'));
   }
+}
+
+/// One confirmed, open invoice for `sup-1`, so the form can offer an
+/// allocation line.
+final class _OpenInvoices implements PurchaseInvoicesSource {
+  int calls = 0;
+  String? lastSupplierId;
+
+  @override
+  Future<PurchaseInvoicePage> list({String? supplierId, int limit = 20, int offset = 0}) async {
+    calls++;
+    lastSupplierId = supplierId;
+    final List<Map<String, Object?>> rows = <Map<String, Object?>>[
+      purchaseBody(status: 'CONFIRMED', inventoryStatus: 'APPLIED'),
+    ];
+    final List<Map<String, Object?>> matched = supplierId == null
+        ? rows
+        : rows.where((row) => row['supplierId'] == supplierId).toList();
+    return PurchaseInvoicePage.fromJson(<String, Object?>{
+      'invoices': matched.skip(offset).take(limit).toList(),
+      'total': matched.length,
+      'limit': limit,
+      'offset': offset,
+    });
+  }
+
+  @override
+  Future<PurchaseInvoice> get(String invoiceId) => throw UnimplementedError();
+
+  @override
+  Future<PurchaseInvoice> create(PurchaseInvoiceWrite write, {required String idempotencyKey}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<PurchaseInvoice> update(
+    String invoiceId,
+    PurchaseInvoiceWrite write, {
+    required int expectedVersion,
+    required String idempotencyKey,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<PurchaseInvoice> confirm(String invoiceId, {required String idempotencyKey}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<PurchaseInvoice> cancel(
+    String invoiceId, {
+    String? reason,
+    required String idempotencyKey,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<PurchaseInvoice> retry(String invoiceId, {required String idempotencyKey}) =>
+      throw UnimplementedError();
 }
 
 /// Picks the first account, which the form requires before a write.
@@ -219,6 +277,25 @@ void main() {
       expect(find.text('Enter an amount above zero.'), findsOneWidget);
     });
 
+    testWidgets('stops a zero settlement amount', (tester) async {
+      final FakePayments payments = FakePayments();
+      await pumpProcurement(
+        tester,
+        payments: payments,
+        location: '/more/procurement/payments/new?supplierId=sup-1',
+        permissions: const <String>['procurement:read', 'procurement:pay'],
+      );
+
+      await _pickAccount(tester);
+      await tester.enterText(find.byKey(const Key('supplier_payment_amount')), '5000');
+      await tester.enterText(find.byKey(const Key('supplier_payment_settle_amount')), '0.00');
+      await tester.tap(find.byKey(const Key('supplier_payment_save')));
+      await tester.pumpAndSettle();
+
+      // The contract rejects a settle amount that is not positive.
+      expect(payments.creates, 0);
+    });
+
     testWidgets('shows the refusal the server sent', (tester) async {
       final FakePayments payments = FakePayments(
         createFailure: const BusinessFailure(
@@ -242,6 +319,121 @@ void main() {
       // raw server text never reaches the screen.
       expect(find.text('Payments are allocated to this document'), findsOneWidget);
       expect(find.text('An invoice is already being settled'), findsNothing);
+    });
+
+    testWidgets('picks the supplier when the general list opens the form', (tester) async {
+      final FakePayments payments = FakePayments();
+      await pumpProcurement(
+        tester,
+        payments: payments,
+        location: '/more/procurement/payments/new',
+        permissions: const <String>['procurement:read', 'procurement:pay'],
+      );
+
+      expect(find.text('Choose a supplier first.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('supplier_payment_pick_supplier')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('procurement_supplier_sup-1')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Damascus Steel'), findsOneWidget);
+
+      await _pickAccount(tester);
+      await tester.enterText(find.byKey(const Key('supplier_payment_amount')), '5000');
+      await tester.tap(find.byKey(const Key('supplier_payment_save')));
+      await tester.pumpAndSettle();
+
+      expect(payments.creates, 1);
+      expect(payments.lastCreate!.supplierId, 'sup-1');
+    });
+
+    testWidgets('stops a payment without a supplier', (tester) async {
+      final FakePayments payments = FakePayments();
+      await pumpProcurement(
+        tester,
+        payments: payments,
+        location: '/more/procurement/payments/new',
+        permissions: const <String>['procurement:read', 'procurement:pay'],
+      );
+
+      await _pickAccount(tester);
+      await tester.enterText(find.byKey(const Key('supplier_payment_amount')), '5000');
+      await tester.tap(find.byKey(const Key('supplier_payment_save')));
+      await tester.pumpAndSettle();
+
+      expect(payments.creates, 0);
+      expect(find.text('Choose a supplier first.'), findsWidgets);
+    });
+
+    testWidgets('sends a filled allocation while the switch is on', (tester) async {
+      final FakePayments payments = FakePayments();
+      await pumpProcurement(
+        tester,
+        payments: payments,
+        purchases: _OpenInvoices(),
+        location: '/more/procurement/payments/new?supplierId=sup-1',
+        permissions: const <String>['procurement:read', 'procurement:pay'],
+      );
+
+      await tester.tap(find.byKey(const Key('supplier_payment_allocate')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('supplier_payment_allocate_pi-1')), '1000');
+      await _pickAccount(tester);
+      await tester.enterText(find.byKey(const Key('supplier_payment_amount')), '5000');
+      await tester.tap(find.byKey(const Key('supplier_payment_save')));
+      await tester.pumpAndSettle();
+
+      final Map<String, Object?> body = payments.lastCreate!.toJson();
+      expect(body['allocations'], <Map<String, Object?>>[
+        <String, Object?>{'invoiceId': 'pi-1', 'amount': '1000'},
+      ]);
+    });
+
+    testWidgets('drops an amount the allocation switch no longer covers', (tester) async {
+      final FakePayments payments = FakePayments();
+      await pumpProcurement(
+        tester,
+        payments: payments,
+        purchases: _OpenInvoices(),
+        location: '/more/procurement/payments/new?supplierId=sup-1',
+        permissions: const <String>['procurement:read', 'procurement:pay'],
+      );
+
+      await tester.tap(find.byKey(const Key('supplier_payment_allocate')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('supplier_payment_allocate_pi-1')), '1000');
+      await tester.tap(find.byKey(const Key('supplier_payment_allocate')));
+      await tester.pumpAndSettle();
+
+      await _pickAccount(tester);
+      await tester.enterText(find.byKey(const Key('supplier_payment_amount')), '5000');
+      await tester.tap(find.byKey(const Key('supplier_payment_save')));
+      await tester.pumpAndSettle();
+
+      expect(payments.creates, 1);
+      expect(payments.lastCreate!.toJson().containsKey('allocations'), isFalse);
+    });
+
+    testWidgets('defaults the currencies to the configured base currency', (tester) async {
+      final FakePayments payments = FakePayments();
+      await pumpProcurement(
+        tester,
+        payments: payments,
+        config: staffTestConfig(baseCurrency: 'USD', secondaryCurrency: 'SYP'),
+        location: '/more/procurement/payments/new?supplierId=sup-1',
+        permissions: const <String>['procurement:read', 'procurement:pay'],
+      );
+
+      expect(find.text('Amount handed over (USD)'), findsOneWidget);
+
+      await _pickAccount(tester);
+      await tester.enterText(find.byKey(const Key('supplier_payment_amount')), '5000');
+      await tester.tap(find.byKey(const Key('supplier_payment_save')));
+      await tester.pumpAndSettle();
+
+      final Map<String, Object?> body = payments.lastCreate!.toJson();
+      expect(body['tenderCurrency'], 'USD');
+      expect(body['settleCurrency'], 'USD');
     });
 
     testWidgets('offers the accounts the account source answered', (tester) async {

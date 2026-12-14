@@ -1,12 +1,82 @@
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_money/bkdash_money.dart';
+import 'package:bkdash_staff/features/procurement/data/purchase_invoices_repository.dart';
+import 'package:bkdash_staff/features/procurement/data/supplier_payments_repository.dart';
+import 'package:bkdash_staff/features/procurement/domain/purchase_invoice.dart';
 import 'package:bkdash_staff/features/procurement/domain/supplier.dart';
+import 'package:bkdash_staff/features/procurement/domain/supplier_payment.dart';
 import 'package:bkdash_staff/features/procurement/domain/supplier_statement.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/procurement_harness.dart';
+
+/// A purchase source that only records the scope the list asked for.
+final class _RecordingPurchases implements PurchaseInvoicesSource {
+  final List<String?> scopes = <String?>[];
+
+  @override
+  Future<PurchaseInvoicePage> list({String? supplierId, int limit = 20, int offset = 0}) async {
+    scopes.add(supplierId);
+    return const PurchaseInvoicePage(invoices: <PurchaseInvoice>[], total: 0, limit: 20, offset: 0);
+  }
+
+  @override
+  Future<PurchaseInvoice> get(String invoiceId) => throw UnimplementedError();
+
+  @override
+  Future<PurchaseInvoice> create(PurchaseInvoiceWrite write, {required String idempotencyKey}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<PurchaseInvoice> update(
+    String invoiceId,
+    PurchaseInvoiceWrite write, {
+    required int expectedVersion,
+    required String idempotencyKey,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<PurchaseInvoice> confirm(String invoiceId, {required String idempotencyKey}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<PurchaseInvoice> cancel(
+    String invoiceId, {
+    String? reason,
+    required String idempotencyKey,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<PurchaseInvoice> retry(String invoiceId, {required String idempotencyKey}) =>
+      throw UnimplementedError();
+}
+
+/// A payment source that only records the scope the list asked for.
+final class _RecordingPayments implements SupplierPaymentsSource {
+  final List<String?> scopes = <String?>[];
+
+  @override
+  Future<SupplierPaymentPage> list({String? supplierId, int limit = 20, int offset = 0}) async {
+    scopes.add(supplierId);
+    return const SupplierPaymentPage(payments: <SupplierPayment>[], total: 0, limit: 20, offset: 0);
+  }
+
+  @override
+  Future<SupplierPayment> get(String paymentId) => throw UnimplementedError();
+
+  @override
+  Future<SupplierPayment> create(SupplierPaymentWrite write, {required String idempotencyKey}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<SupplierPayment> voidPayment(
+    String paymentId, {
+    String? reason,
+    required String idempotencyKey,
+  }) => throw UnimplementedError();
+}
 
 void main() {
   group('supplier parsing', () {
@@ -86,6 +156,62 @@ void main() {
       await pumpProcurement(tester, permissions: const <String>['procurement:read']);
 
       expect(find.byKey(const Key('supplier_new')), findsNothing);
+    });
+  });
+
+  group('procurement entry points', () {
+    testWidgets('opens all purchase invoices from the suppliers screen', (tester) async {
+      final _RecordingPurchases purchases = _RecordingPurchases();
+      await pumpProcurement(tester, purchases: purchases);
+
+      await tester.tap(find.byKey(const Key('procurement_invoices_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Purchase invoices'), findsOneWidget);
+      expect(purchases.scopes.last, isNull);
+    });
+
+    testWidgets('opens all supplier payments from the suppliers screen', (tester) async {
+      final _RecordingPayments payments = _RecordingPayments();
+      await pumpProcurement(tester, payments: payments);
+
+      await tester.tap(find.byKey(const Key('procurement_payments_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Supplier payments'), findsOneWidget);
+      expect(payments.scopes.last, isNull);
+    });
+
+    testWidgets('opens the supplier-scoped lists from the detail', (tester) async {
+      final _RecordingPurchases purchases = _RecordingPurchases();
+      final _RecordingPayments payments = _RecordingPayments();
+      await pumpProcurement(
+        tester,
+        purchases: purchases,
+        payments: payments,
+        location: '/more/procurement/sup-1',
+      );
+
+      await tester.tap(find.byKey(const Key('supplier_invoices')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Purchase invoices'), findsOneWidget);
+      expect(purchases.scopes.last, 'sup-1');
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('supplier_payments')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Supplier payments'), findsOneWidget);
+      expect(payments.scopes.last, 'sup-1');
+    });
+
+    testWidgets('hides the list links without procurement:read', (tester) async {
+      await pumpProcurement(tester, permissions: const <String>['procurement:write']);
+
+      expect(find.byKey(const Key('procurement_invoices_button')), findsNothing);
+      expect(find.byKey(const Key('procurement_payments_button')), findsNothing);
     });
   });
 
@@ -212,6 +338,19 @@ void main() {
       await tester.tap(find.byKey(const Key('supplier_opening_balance')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('opening_balance_amount')), '1.234');
+      await tester.tap(find.byKey(const Key('opening_balance_save')));
+      await tester.pumpAndSettle();
+
+      expect(suppliers.lastOpening, isNull);
+    });
+
+    testWidgets('stops a zero amount written with decimals', (tester) async {
+      final FakeSuppliers suppliers = FakeSuppliers();
+      await pumpProcurement(tester, suppliers: suppliers, location: '/more/procurement/sup-1');
+
+      await tester.tap(find.byKey(const Key('supplier_opening_balance')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('opening_balance_amount')), '0.00');
       await tester.tap(find.byKey(const Key('opening_balance_save')));
       await tester.pumpAndSettle();
 
