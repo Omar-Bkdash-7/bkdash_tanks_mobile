@@ -287,7 +287,12 @@ final class RunPage {
   final int offset;
 }
 
-/// One output of a plan.
+/// One output of a run.
+///
+/// The gateway's `runOutputInputSchema` requires a recipe uuid and rejects an
+/// explicit `null`, so this body can only describe an output that has one. A
+/// run whose output lost its recipe is sent without an `outputs` array; see
+/// [RunActuals].
 final class RunOutputInput {
   const RunOutputInput({required this.bomId, required this.goodQty, this.rejectQty});
 
@@ -355,6 +360,11 @@ final class RunPlan {
 }
 
 /// The counted actuals of an existing run, sent before completion.
+///
+/// [outputs] is null when the run has an output without a recipe. The update
+/// replaces the outputs wholesale and the contract cannot describe a
+/// recipe-less output, so the key is omitted instead of sending a partial
+/// list that would drop the other outputs. The materials still travel.
 final class RunActuals {
   const RunActuals({
     required this.outputs,
@@ -363,13 +373,13 @@ final class RunActuals {
     this.businessDate,
   });
 
-  final List<RunOutputInput> outputs;
+  final List<RunOutputInput>? outputs;
   final List<RunMaterialInput> materials;
   final int expectedVersion;
   final BusinessDate? businessDate;
 
   Map<String, Object?> toJson() => <String, Object?>{
-    'outputs': <Map<String, Object?>>[for (final output in outputs) output.toJson()],
+    'outputs': ?outputs?.map((output) => output.toJson()).toList(),
     'materials': <Map<String, Object?>>[for (final line in materials) line.toJson()],
     'businessDate': ?businessDate?.iso8601,
     'expectedVersion': expectedVersion,

@@ -22,6 +22,7 @@
 - **Cancel and reverse** send `{reason}`; the pinned OpenAPI omits the body, the gateway accepts an optional one. The same choice as S5.2/S5.3.
 - **One output per run** keeps the completion sheet honest: one recipe, one counted quantity per line. The contract allows more; the UI does not pretend to.
 - **Completion is two writes**: `PATCH` the counted actuals with the version, then `POST /complete` with the returned version and its own key. A timeout on either leaves the tray record the operator can check or replay.
+- **A recipe-less output cannot send its counted quantities**: the gateway's `runOutputInputSchema` requires `bomId` to be a uuid and rejects an explicit `null`, and the update replaces the outputs list. So when a run has an output without a recipe, the actuals body omits the whole `outputs` array and only the counted materials travel. The count stays on the sheet for the operator but does not reach the server.
 - **The tray registry** is chained, not replaced: the run provider keeps the purchase pair and dispatches by its id prefix, so sales, purchase and production each keep a check and a retry.
 - **Reports parse off the main isolate** with `Isolate.run` over the raw body; the models are plain objects, so the result crosses the boundary unchanged.
 

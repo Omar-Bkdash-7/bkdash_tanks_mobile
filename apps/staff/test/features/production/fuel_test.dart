@@ -75,6 +75,43 @@ void main() {
       expect(fuel.keys, hasLength(1));
     });
 
+    testWidgets('the calendar starts on the local day and sends it', (tester) async {
+      final FakeFuel fuel = FakeFuel();
+      await pumpProduction(
+        tester,
+        location: '/production/fuel/new',
+        fuel: fuel,
+        clock: FixedClock(DateTime.utc(2026, 12, 14, 22, 30)),
+      );
+
+      await tester.tap(find.byKey(const Key('fuel_equipment_pick')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('production_equipment_eq-1')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('fuel_item_pick')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('production_item_item-1')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('fuel_quantity')), '20');
+      await tester.pump();
+
+      await tester.tap(find.byKey(const Key('fuel_date')));
+      await tester.pumpAndSettle();
+      final DatePickerDialog dialog = tester.widget(find.byType(DatePickerDialog));
+      final DateTime initial = dialog.initialDate!;
+      expect(initial.isUtc, isFalse);
+      expect(initial, DateTime(2026, 12, 14));
+
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('fuel_save')));
+      await tester.pumpAndSettle();
+
+      expect(fuel.lastWrite!.businessDate, BusinessDate(2026, 12, 14));
+    });
+
     testWidgets('void asks for a reason and sends it once', (tester) async {
       final FakeFuel fuel = FakeFuel();
       await pumpProduction(tester, location: '/production/fuel/fuel-1', fuel: fuel);

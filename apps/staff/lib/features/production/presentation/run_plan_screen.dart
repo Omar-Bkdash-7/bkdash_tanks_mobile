@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/providers.dart';
 import '../../../app/routes.dart';
 import '../../permissions/application/permissions_controller.dart';
+import '../../sales/application/sales_config.dart';
 import '../application/runs_controller.dart';
 import '../domain/bom.dart';
 import '../domain/equipment.dart';
@@ -141,15 +142,18 @@ class _RunPlanScreenState extends ConsumerState<RunPlanScreen> {
     setState(() => _equipment = equipment);
   }
 
+  /// The same path the other forms use: the calendar starts on the local day
+  /// (not its UTC midnight, which reads as the previous day west of UTC) and
+  /// the picked day becomes the business date from its own fields.
   Future<void> _pickDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: _plannedDate.asUtcInstant,
+      initialDate: DateTime(_plannedDate.year, _plannedDate.month, _plannedDate.day),
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
     );
     if (picked == null || !mounted) return;
-    setState(() => _plannedDate = BusinessDate.fromDateTime(picked));
+    setState(() => _plannedDate = currentBusinessDate(picked));
   }
 
   Future<void> _save(String idempotencyKey) async {

@@ -4,6 +4,7 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:bkdash_staff/app/bootstrap.dart';
+import 'package:bkdash_staff/app/providers.dart';
 import 'package:bkdash_staff/features/inventory/application/inventory_providers.dart';
 import 'package:bkdash_staff/features/inventory/data/items_repository.dart';
 import 'package:bkdash_staff/features/inventory/domain/item.dart';
@@ -108,6 +109,7 @@ Map<String, Object?> runBody({
   String inventoryStatus = 'NOT_REQUIRED',
   int version = 1,
   String equipmentId = 'eq-1',
+  String? bomId = 'bom-1',
 }) => <String, Object?>{
   'runId': id,
   'runNo': no,
@@ -137,7 +139,7 @@ Map<String, Object?> runBody({
       'itemSku': 'TANK-500',
       'itemName': 'Water tank 500 L',
       'unitCode': 'PCS',
-      'bomId': 'bom-1',
+      'bomId': bomId,
       'goodQty': '10.000',
       'rejectQty': '0.000',
       'allocationWeight': null,
@@ -689,6 +691,7 @@ Future<GoRouter> pumpProduction(
   FuelSource? fuel,
   ReportsSource? reports,
   SystemConfig? config,
+  Clock? clock,
   List<String> permissions = const <String>['production:read', 'production:write'],
   Size size = const Size(900, 2200),
 }) async {
@@ -780,6 +783,7 @@ Future<GoRouter> pumpProduction(
         reportsRepositoryProvider.overrideWithValue(reports ?? FakeReports()),
         itemsRepositoryProvider.overrideWithValue(items ?? FakeProductionItems()),
         systemConfigProvider.overrideWith((ref) async => config ?? staffTestConfig()),
+        if (clock != null) clockProvider.overrideWithValue(clock),
       ],
       child: MaterialApp.router(
         theme: BkdTheme.light(brand: BkdBrand.staff),

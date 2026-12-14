@@ -10,6 +10,7 @@ import '../../../app/providers.dart';
 import '../../../app/routes.dart';
 import '../../inventory/domain/item.dart';
 import '../../permissions/application/permissions_controller.dart';
+import '../../sales/application/sales_config.dart';
 import '../application/equipment_controller.dart';
 import '../application/fuel_controller.dart';
 import '../domain/equipment.dart';
@@ -170,15 +171,18 @@ class _FuelFormScreenState extends ConsumerState<FuelFormScreen> {
     setState(() => _fuelItem = item);
   }
 
+  /// The same path the run plan uses: the calendar starts on the local day
+  /// (not its UTC midnight, which reads as the previous day west of UTC) and
+  /// the picked day becomes the business date from its own fields.
   Future<void> _pickDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: _date.asUtcInstant,
+      initialDate: DateTime(_date.year, _date.month, _date.day),
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
     );
     if (picked == null || !mounted) return;
-    setState(() => _date = BusinessDate.fromDateTime(picked));
+    setState(() => _date = currentBusinessDate(picked));
   }
 
   Future<void> _save(String idempotencyKey) async {

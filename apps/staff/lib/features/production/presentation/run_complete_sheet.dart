@@ -8,10 +8,14 @@ import '../../inventory/presentation/quantity_text.dart';
 import '../domain/production_run.dart';
 
 /// What the supervisor counted: the output and every component.
+///
+/// [outputs] is null when a counted output has no recipe: the contract's
+/// output body requires a `bomId` and rejects null, so the request leaves the
+/// outputs out instead of losing them or sending an invalid uuid.
 final class RunCounts {
   const RunCounts({required this.outputs, required this.materials});
 
-  final List<RunOutputInput> outputs;
+  final List<RunOutputInput>? outputs;
   final List<RunMaterialInput> materials;
 }
 
@@ -151,6 +155,9 @@ class _CompleteSheetState extends State<_CompleteSheet> {
 
   void _submit() {
     final l10n = AppLocalizations.of(context);
+    // A recipe-less output has no body the contract accepts, so the whole
+    // outputs array is omitted; the counted materials still travel.
+    final bool describeOutputs = widget.run.outputs.every((output) => output.bomId != null);
     final List<RunOutputInput> outputs = <RunOutputInput>[];
     for (final output in widget.run.outputs) {
       final String good = _outputs[output.lineId]!.text.trim();
@@ -159,9 +166,11 @@ class _CompleteSheetState extends State<_CompleteSheet> {
         setState(() => _error = l10n.run_needActual);
         return;
       }
+      final String? bomId = output.bomId;
+      if (bomId == null) continue;
       outputs.add(
         RunOutputInput(
-          bomId: output.bomId ?? '',
+          bomId: bomId,
           goodQty: good,
           rejectQty: reject.isEmpty || reject.replaceAll('.', '').replaceAll('0', '').isEmpty
               ? null
@@ -180,7 +189,8 @@ class _CompleteSheetState extends State<_CompleteSheet> {
       materials.add(RunMaterialInput(materialItemId: line.materialItemId, actualQty: actual));
     }
 
-    Navigator.of(context).pop(RunCounts(outputs: outputs, materials: materials));
+    Navigator.of(context)
+        .pop(RunCounts(outputs: describeOutputs ? outputs : null, materials: materials));
   }
 
   static bool _valid(String value) => RunOutputInput.quantityPattern.hasMatch(value);

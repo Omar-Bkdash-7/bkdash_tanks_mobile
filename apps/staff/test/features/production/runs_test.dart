@@ -36,6 +36,20 @@ void main() {
       expect(applied.canEdit, isFalse);
     });
 
+    test('an output without a recipe reads null and is left out of actuals', () {
+      final ProductionRun run = ProductionRun.fromJson(runBody(bomId: null));
+
+      expect(run.outputs.single.bomId, isNull);
+      // The gateway requires a recipe uuid and rejects null, so the actuals
+      // must not carry an outputs array at all.
+      final Map<String, Object?> body = RunActuals(
+        outputs: null,
+        materials: const <RunMaterialInput>[],
+        expectedVersion: 1,
+      ).toJson();
+      expect(body.containsKey('outputs'), isFalse);
+    });
+
     test('the completion body carries the version only when it has one', () {
       expect(const RunCompletion().toJson(), <String, Object?>{});
       expect(
@@ -121,6 +135,40 @@ void main() {
       expect(runs.keys, hasLength(1));
     });
 
+    testWidgets('the calendar starts on the local plan day and sends it', (tester) async {
+      final FakeRuns runs = FakeRuns();
+      await pumpProduction(
+        tester,
+        location: '/production/runs/new',
+        runs: runs,
+        clock: FixedClock(DateTime.utc(2026, 12, 14, 22, 30)),
+        boms: FakeBoms(rows: <Map<String, Object?>>[bomBody(status: 'ACTIVE')]),
+      );
+
+      await tester.tap(find.byKey(const Key('run_bom_pick')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('production_bom_bom-1')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('run_goodQty')), '10');
+      await tester.pump();
+
+      await tester.tap(find.byKey(const Key('run_plannedDate')));
+      await tester.pumpAndSettle();
+      final DatePickerDialog dialog = tester.widget(find.byType(DatePickerDialog));
+      // A UTC midnight would read as the previous day west of UTC; the
+      // calendar must open on the plan's own local day.
+      final DateTime initial = dialog.initialDate!;
+      expect(initial.isUtc, isFalse);
+      expect(initial, DateTime(2026, 12, 14));
+
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('run_save')));
+      await tester.pumpAndSettle();
+
+      expect(runs.lastPlan!.plannedDate, BusinessDate(2026, 12, 14));
+    });
+
     testWidgets('a plan without a recipe never leaves the device', (tester) async {
       final FakeRuns runs = FakeRuns();
       await pumpProduction(tester, location: '/production/runs/new', runs: runs);
@@ -174,7 +222,7 @@ void main() {
       await tester.tap(find.byKey(const Key('run_confirm_complete')));
       await tester.pumpAndSettle();
 
-      expect(runs.lastActuals!.outputs.single.goodQty, '9');
+      expect(runs.lastActuals!.outputs!.single.goodQty, '9');
       expect(runs.lastActuals!.materials.single.actualQty, '26');
       expect(runs.lastActuals!.expectedVersion, 1);
       expect(runs.lastCompletion, isNotNull);
@@ -230,6 +278,26 @@ void main() {
       expect(runs.lastReversedId, 'run-1');
       expect(runs.lastReverseReason, 'wrong output');
       expect(runs.keys, hasLength(1));
+    });
+
+    testWidgets('completing a run without a recipe omits the outputs array', (tester) async {
+      final FakeRuns runs = FakeRuns(
+        rows: <Map<String, Object?>>[runBody(status: 'IN_PROGRESS', bomId: null)],
+      );
+      await pumpProduction(tester, location: '/production/runs/run-1', runs: runs);
+
+      await tester.tap(find.byKey(const Key('run_complete')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('run_confirm_complete')));
+      await tester.pumpAndSettle();
+
+      final Map<String, Object?> body = runs.lastActuals!.toJson();
+
+      expect(runs.lastActuals!.outputs, isNull);
+      expect(body.containsKey('outputs'), isFalse);
+      expect(body['materials'], <Map<String, Object?>>[
+        <String, Object?>{'materialItemId': 'item-1', 'actualQty': '25.000'},
+      ]);
     });
 
     testWidgets('a completed run offers no start or complete', (tester) async {
