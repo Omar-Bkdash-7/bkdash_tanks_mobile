@@ -3188,4 +3188,446 @@ class AppLocalizationsEn extends AppLocalizations {
   String inventory_adjustmentLineCount(int count) {
     return '$count lines';
   }
+
+  @override
+  String get procurement_title => 'Procurement';
+
+  @override
+  String get procurement_suppliers => 'Suppliers';
+
+  @override
+  String get suppliers_title => 'Supplier';
+
+  @override
+  String get suppliers_searchHint => 'Search suppliers';
+
+  @override
+  String get suppliers_empty => 'No suppliers yet';
+
+  @override
+  String get suppliers_emptyBody => 'Add the first supplier to start buying.';
+
+  @override
+  String get suppliers_new => 'New supplier';
+
+  @override
+  String get suppliers_edit => 'Edit supplier';
+
+  @override
+  String get suppliers_code => 'Code';
+
+  @override
+  String get suppliers_name => 'Name';
+
+  @override
+  String get suppliers_contact => 'Contact';
+
+  @override
+  String get suppliers_phone => 'Phone';
+
+  @override
+  String get suppliers_email => 'E-mail';
+
+  @override
+  String get suppliers_address => 'Address';
+
+  @override
+  String get suppliers_taxNumber => 'Tax number';
+
+  @override
+  String get suppliers_defaultCurrency => 'Default currency';
+
+  @override
+  String get suppliers_paymentTerms => 'Payment terms in days';
+
+  @override
+  String get suppliers_notes => 'Notes';
+
+  @override
+  String get suppliers_save => 'Save';
+
+  @override
+  String get suppliers_cancel => 'Cancel';
+
+  @override
+  String get suppliers_confirm => 'Confirm';
+
+  @override
+  String get suppliers_created => 'The supplier was created.';
+
+  @override
+  String get suppliers_updated => 'The supplier was updated.';
+
+  @override
+  String get suppliers_fieldRequired => 'This field is required.';
+
+  @override
+  String get suppliers_fieldCode => 'Use 1 to 20 letters, digits, dot, dash or underscore.';
+
+  @override
+  String get suppliers_fieldPhone => 'This is not a phone number.';
+
+  @override
+  String get suppliers_fieldEmail => 'This is not an e-mail address.';
+
+  @override
+  String get suppliers_fieldCurrency => 'Use a three-letter currency code.';
+
+  @override
+  String get suppliers_fieldTerms => 'Use 0 to 365 days.';
+
+  @override
+  String get suppliers_fieldAmount => 'Enter an amount with at most two decimals.';
+
+  @override
+  String get suppliers_active => 'Active';
+
+  @override
+  String get suppliers_inactive => 'Inactive';
+
+  @override
+  String get suppliers_deactivate => 'Deactivate';
+
+  @override
+  String get suppliers_deactivateTitle => 'Deactivate this supplier?';
+
+  @override
+  String get suppliers_deactivateBody =>
+      'The record and its invoices stay. No new document can be raised for it.';
+
+  @override
+  String get suppliers_deactivated => 'The supplier was deactivated.';
+
+  @override
+  String get suppliers_statement => 'Statement';
+
+  @override
+  String get suppliers_statementTitle => 'Supplier statement';
+
+  @override
+  String get suppliers_statementEmpty => 'No entries in this currency.';
+
+  @override
+  String get suppliers_statementShareCsv => 'Share CSV';
+
+  @override
+  String get suppliers_statementCsvCopied => 'The CSV was copied.';
+
+  @override
+  String get suppliers_statementCsvFailed => 'The CSV could not be built.';
+
+  @override
+  String get suppliers_openingBalance => 'Opening balance';
+
+  @override
+  String get suppliers_openingBalanceBody =>
+      'The amount is signed. A positive value is what we owe the supplier.';
+
+  @override
+  String get suppliers_openingBalanceSaved => 'The opening balance was recorded.';
+
+  @override
+  String get suppliers_openingBalanceExists =>
+      'This supplier already has entries. Record the opening balance anyway?';
+
+  @override
+  String get suppliers_openingBalanceAlready =>
+      'An opening balance already exists for this currency.';
+
+  @override
+  String get suppliers_amount => 'Amount';
+
+  @override
+  String get suppliers_date => 'Date';
+
+  @override
+  String get suppliers_note => 'Note';
+
+  @override
+  String get suppliers_currency => 'Currency';
+
+  @override
+  String get suppliers_opening => 'Balance before the entries';
+
+  @override
+  String get suppliers_closing => 'Balance after the entries';
+
+  @override
+  String get suppliers_entries => 'Entries';
+
+  @override
+  String get suppliers_entryOpeningBalance => 'Opening balance';
+
+  @override
+  String get suppliers_entryInvoice => 'Purchase invoice';
+
+  @override
+  String get suppliers_entryInvoiceCancel => 'Purchase invoice cancelled';
+
+  @override
+  String get suppliers_entryPayment => 'Supplier payment';
+
+  @override
+  String get suppliers_entryPaymentVoid => 'Payment voided';
+
+  @override
+  String get suppliers_entryAdjustment => 'Adjustment';
+
+  @override
+  String get procurement_invoices => 'Purchase invoices';
+
+  @override
+  String get purchase_title => 'Purchase invoice';
+
+  @override
+  String get purchase_new => 'New purchase invoice';
+
+  @override
+  String get purchase_edit => 'Edit invoice';
+
+  @override
+  String get purchase_empty => 'No purchase invoices yet';
+
+  @override
+  String get purchase_emptyBody => 'Start with a purchase invoice for an active supplier.';
+
+  @override
+  String get purchase_statusDraft => 'Draft';
+
+  @override
+  String get purchase_statusConfirmed => 'Confirmed';
+
+  @override
+  String get purchase_statusCancelled => 'Cancelled';
+
+  @override
+  String get purchase_inventoryNotRequired => 'Stock not required';
+
+  @override
+  String get purchase_inventoryPending => 'Stock pending';
+
+  @override
+  String get purchase_inventoryApplied => 'Stock applied';
+
+  @override
+  String get purchase_inventoryFailed => 'Stock failed';
+
+  @override
+  String get purchase_paymentUnpaid => 'Unpaid';
+
+  @override
+  String get purchase_paymentPartial => 'Part paid';
+
+  @override
+  String get purchase_paymentPaid => 'Paid';
+
+  @override
+  String get purchase_supplier => 'Supplier';
+
+  @override
+  String get purchase_supplierInvoiceNo => 'Supplier invoice number';
+
+  @override
+  String get purchase_date => 'Invoice date';
+
+  @override
+  String get purchase_dueDate => 'Due date';
+
+  @override
+  String get purchase_currency => 'Currency';
+
+  @override
+  String get purchase_fxRate => 'Exchange rate';
+
+  @override
+  String get purchase_tax => 'Tax';
+
+  @override
+  String get purchase_note => 'Note';
+
+  @override
+  String get purchase_lines => 'Lines';
+
+  @override
+  String get purchase_addLine => 'Add line';
+
+  @override
+  String get purchase_removeLine => 'Remove line';
+
+  @override
+  String get purchase_item => 'Item';
+
+  @override
+  String get purchase_quantity => 'Quantity';
+
+  @override
+  String get purchase_unitCost => 'Unit cost';
+
+  @override
+  String get purchase_lineTotal => 'Line total';
+
+  @override
+  String get purchase_subtotal => 'Subtotal';
+
+  @override
+  String get purchase_total => 'Total';
+
+  @override
+  String get purchase_totalBase => 'Total in the base currency';
+
+  @override
+  String get purchase_paid => 'Paid';
+
+  @override
+  String get purchase_save => 'Save draft';
+
+  @override
+  String get purchase_saved => 'The draft was saved.';
+
+  @override
+  String get purchase_confirm => 'Confirm invoice';
+
+  @override
+  String get purchase_confirmTitle => 'Confirm this invoice?';
+
+  @override
+  String get purchase_confirmBody =>
+      'The invoice enters the supplier ledger. The stock is applied after that.';
+
+  @override
+  String get purchase_confirmed => 'The invoice was confirmed.';
+
+  @override
+  String get purchase_cancel => 'Cancel invoice';
+
+  @override
+  String get purchase_cancelTitle => 'Cancel this invoice?';
+
+  @override
+  String get purchase_cancelBody => 'The invoice is reversed in the supplier ledger.';
+
+  @override
+  String get purchase_cancelled => 'The invoice was cancelled.';
+
+  @override
+  String get purchase_retry => 'Retry the stock posting';
+
+  @override
+  String get purchase_retried => 'The stock posting was sent again.';
+
+  @override
+  String get purchase_stockError => 'Stock failure';
+
+  @override
+  String get purchase_needSupplier => 'Choose a supplier first.';
+
+  @override
+  String get purchase_needLines => 'Add at least one line with a valid quantity and cost.';
+
+  @override
+  String get purchase_fieldQuantity => 'Enter a quantity above zero.';
+
+  @override
+  String get purchase_fieldCost => 'Enter a valid amount.';
+
+  @override
+  String get purchase_fieldFx => 'Enter an exchange rate above zero.';
+
+  @override
+  String get purchase_pickItem => 'Search items';
+
+  @override
+  String get purchase_noItems => 'No matching item.';
+
+  @override
+  String get procurement_payments => 'Supplier payments';
+
+  @override
+  String get supplierPayments_title => 'Supplier payment';
+
+  @override
+  String get supplierPayments_new => 'New payment';
+
+  @override
+  String get supplierPayments_empty => 'No payments yet';
+
+  @override
+  String get supplierPayments_emptyBody => 'Record the first payment to a supplier.';
+
+  @override
+  String get supplierPayments_statusConfirmed => 'Confirmed';
+
+  @override
+  String get supplierPayments_statusVoided => 'Voided';
+
+  @override
+  String get supplierPayments_methodCash => 'Cash';
+
+  @override
+  String get supplierPayments_methodBankTransfer => 'Bank transfer';
+
+  @override
+  String get supplierPayments_methodOther => 'Other';
+
+  @override
+  String get supplierPayments_method => 'Method';
+
+  @override
+  String get supplierPayments_account => 'Account';
+
+  @override
+  String get supplierPayments_noAccount => 'No account can take the payment.';
+
+  @override
+  String get supplierPayments_tender => 'Amount handed over';
+
+  @override
+  String get supplierPayments_settle => 'Amount settled';
+
+  @override
+  String get supplierPayments_reference => 'Reference';
+
+  @override
+  String get supplierPayments_unallocated => 'Unallocated';
+
+  @override
+  String get supplierPayments_allocations => 'Allocations';
+
+  @override
+  String get supplierPayments_allocate => 'Allocate to invoices';
+
+  @override
+  String get supplierPayments_autoAllocate =>
+      'The server settles the oldest invoices first. Any surplus stays a credit.';
+
+  @override
+  String get supplierPayments_save => 'Record payment';
+
+  @override
+  String get supplierPayments_saved => 'The payment was recorded.';
+
+  @override
+  String get supplierPayments_void => 'Void payment';
+
+  @override
+  String get supplierPayments_voidTitle => 'Void this payment?';
+
+  @override
+  String get supplierPayments_voidBody =>
+      'The payment is reversed and its invoices become open again.';
+
+  @override
+  String get supplierPayments_voided => 'The payment was voided.';
+
+  @override
+  String get supplierPayments_needAmount => 'Enter an amount above zero.';
+
+  @override
+  String get supplierPayments_needAccount => 'Choose an account first.';
+
+  @override
+  String get supplierPayments_needSupplier => 'Choose a supplier first.';
+
+  @override
+  String get supplierPayments_date => 'Payment date';
 }

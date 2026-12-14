@@ -3172,4 +3172,441 @@ class AppLocalizationsAr extends AppLocalizations {
   String inventory_adjustmentLineCount(int count) {
     return '$count سطر';
   }
+
+  @override
+  String get procurement_title => 'المشتريات';
+
+  @override
+  String get procurement_suppliers => 'الموردون';
+
+  @override
+  String get suppliers_title => 'المورد';
+
+  @override
+  String get suppliers_searchHint => 'ابحث عن مورد';
+
+  @override
+  String get suppliers_empty => 'لا يوجد موردون';
+
+  @override
+  String get suppliers_emptyBody => 'أضف أول مورد لبدء المشتريات.';
+
+  @override
+  String get suppliers_new => 'مورد جديد';
+
+  @override
+  String get suppliers_edit => 'تعديل المورد';
+
+  @override
+  String get suppliers_code => 'الرمز';
+
+  @override
+  String get suppliers_name => 'الاسم';
+
+  @override
+  String get suppliers_contact => 'جهة الاتصال';
+
+  @override
+  String get suppliers_phone => 'الهاتف';
+
+  @override
+  String get suppliers_email => 'البريد الإلكتروني';
+
+  @override
+  String get suppliers_address => 'العنوان';
+
+  @override
+  String get suppliers_taxNumber => 'الرقم الضريبي';
+
+  @override
+  String get suppliers_defaultCurrency => 'العملة الافتراضية';
+
+  @override
+  String get suppliers_paymentTerms => 'مهلة الدفع بالأيام';
+
+  @override
+  String get suppliers_notes => 'ملاحظات';
+
+  @override
+  String get suppliers_save => 'حفظ';
+
+  @override
+  String get suppliers_cancel => 'إلغاء';
+
+  @override
+  String get suppliers_confirm => 'تأكيد';
+
+  @override
+  String get suppliers_created => 'تم إنشاء المورد.';
+
+  @override
+  String get suppliers_updated => 'تم تحديث المورد.';
+
+  @override
+  String get suppliers_fieldRequired => 'هذا الحقل مطلوب.';
+
+  @override
+  String get suppliers_fieldCode => 'استخدم من 1 إلى 20 حرفاً أو رقماً أو . _ -';
+
+  @override
+  String get suppliers_fieldPhone => 'رقم الهاتف غير صالح.';
+
+  @override
+  String get suppliers_fieldEmail => 'البريد الإلكتروني غير صالح.';
+
+  @override
+  String get suppliers_fieldCurrency => 'استخدم رمز عملة من ثلاثة أحرف.';
+
+  @override
+  String get suppliers_fieldTerms => 'استخدم من 0 إلى 365 يوماً.';
+
+  @override
+  String get suppliers_fieldAmount => 'أدخل مبلغاً بمنزلتين عشريتين على الأكثر.';
+
+  @override
+  String get suppliers_active => 'نشط';
+
+  @override
+  String get suppliers_inactive => 'موقوف';
+
+  @override
+  String get suppliers_deactivate => 'إيقاف المورد';
+
+  @override
+  String get suppliers_deactivateTitle => 'إيقاف هذا المورد؟';
+
+  @override
+  String get suppliers_deactivateBody => 'يبقى السجل والفواتير، ولا يمكن إنشاء مستندات جديدة له.';
+
+  @override
+  String get suppliers_deactivated => 'تم إيقاف المورد.';
+
+  @override
+  String get suppliers_statement => 'كشف الحساب';
+
+  @override
+  String get suppliers_statementTitle => 'كشف حساب المورد';
+
+  @override
+  String get suppliers_statementEmpty => 'لا توجد حركات في هذه العملة.';
+
+  @override
+  String get suppliers_statementShareCsv => 'مشاركة CSV';
+
+  @override
+  String get suppliers_statementCsvCopied => 'تم نسخ ملف CSV.';
+
+  @override
+  String get suppliers_statementCsvFailed => 'تعذّر إنشاء ملف CSV.';
+
+  @override
+  String get suppliers_openingBalance => 'الرصيد الافتتاحي';
+
+  @override
+  String get suppliers_openingBalanceBody => 'المبلغ موقّع. الموجب هو ما علينا للمورد.';
+
+  @override
+  String get suppliers_openingBalanceSaved => 'تم تسجيل الرصيد الافتتاحي.';
+
+  @override
+  String get suppliers_openingBalanceExists =>
+      'لهذا المورد حركات. أتسجيل الرصيد الافتتاحي رغم ذلك؟';
+
+  @override
+  String get suppliers_openingBalanceAlready => 'سُجّل رصيد افتتاحي لهذه العملة من قبل.';
+
+  @override
+  String get suppliers_amount => 'المبلغ';
+
+  @override
+  String get suppliers_date => 'التاريخ';
+
+  @override
+  String get suppliers_note => 'ملاحظة';
+
+  @override
+  String get suppliers_currency => 'العملة';
+
+  @override
+  String get suppliers_opening => 'الرصيد قبل الحركات';
+
+  @override
+  String get suppliers_closing => 'الرصيد بعد الحركات';
+
+  @override
+  String get suppliers_entries => 'الحركات';
+
+  @override
+  String get suppliers_entryOpeningBalance => 'رصيد افتتاحي';
+
+  @override
+  String get suppliers_entryInvoice => 'فاتورة شراء';
+
+  @override
+  String get suppliers_entryInvoiceCancel => 'إلغاء فاتورة شراء';
+
+  @override
+  String get suppliers_entryPayment => 'دفعة للمورد';
+
+  @override
+  String get suppliers_entryPaymentVoid => 'إلغاء دفعة';
+
+  @override
+  String get suppliers_entryAdjustment => 'تسوية';
+
+  @override
+  String get procurement_invoices => 'فواتير الشراء';
+
+  @override
+  String get purchase_title => 'فاتورة شراء';
+
+  @override
+  String get purchase_new => 'فاتورة شراء جديدة';
+
+  @override
+  String get purchase_edit => 'تعديل الفاتورة';
+
+  @override
+  String get purchase_empty => 'لا توجد فواتير شراء';
+
+  @override
+  String get purchase_emptyBody => 'ابدأ بفاتورة شراء لمورد نشط.';
+
+  @override
+  String get purchase_statusDraft => 'مسودة';
+
+  @override
+  String get purchase_statusConfirmed => 'مؤكدة';
+
+  @override
+  String get purchase_statusCancelled => 'ملغاة';
+
+  @override
+  String get purchase_inventoryNotRequired => 'المخزون غير مطلوب';
+
+  @override
+  String get purchase_inventoryPending => 'المخزون قيد التطبيق';
+
+  @override
+  String get purchase_inventoryApplied => 'طُبّق المخزون';
+
+  @override
+  String get purchase_inventoryFailed => 'فشل تطبيق المخزون';
+
+  @override
+  String get purchase_paymentUnpaid => 'غير مدفوعة';
+
+  @override
+  String get purchase_paymentPartial => 'مدفوعة جزئياً';
+
+  @override
+  String get purchase_paymentPaid => 'مدفوعة';
+
+  @override
+  String get purchase_supplier => 'المورد';
+
+  @override
+  String get purchase_supplierInvoiceNo => 'رقم فاتورة المورد';
+
+  @override
+  String get purchase_date => 'تاريخ الفاتورة';
+
+  @override
+  String get purchase_dueDate => 'تاريخ الاستحقاق';
+
+  @override
+  String get purchase_currency => 'العملة';
+
+  @override
+  String get purchase_fxRate => 'سعر الصرف';
+
+  @override
+  String get purchase_tax => 'الضريبة';
+
+  @override
+  String get purchase_note => 'ملاحظة';
+
+  @override
+  String get purchase_lines => 'الأسطر';
+
+  @override
+  String get purchase_addLine => 'إضافة سطر';
+
+  @override
+  String get purchase_removeLine => 'حذف السطر';
+
+  @override
+  String get purchase_item => 'الصنف';
+
+  @override
+  String get purchase_quantity => 'الكمية';
+
+  @override
+  String get purchase_unitCost => 'سعر الوحدة';
+
+  @override
+  String get purchase_lineTotal => 'إجمالي السطر';
+
+  @override
+  String get purchase_subtotal => 'المجموع الفرعي';
+
+  @override
+  String get purchase_total => 'الإجمالي';
+
+  @override
+  String get purchase_totalBase => 'الإجمالي بالعملة الأساسية';
+
+  @override
+  String get purchase_paid => 'المدفوع';
+
+  @override
+  String get purchase_save => 'حفظ المسودة';
+
+  @override
+  String get purchase_saved => 'تم حفظ المسودة.';
+
+  @override
+  String get purchase_confirm => 'تأكيد الفاتورة';
+
+  @override
+  String get purchase_confirmTitle => 'تأكيد هذه الفاتورة؟';
+
+  @override
+  String get purchase_confirmBody => 'تُسجَّل الفاتورة في دفتر المورد، ويُطبَّق المخزون بعدها.';
+
+  @override
+  String get purchase_confirmed => 'تم تأكيد الفاتورة.';
+
+  @override
+  String get purchase_cancel => 'إلغاء الفاتورة';
+
+  @override
+  String get purchase_cancelTitle => 'إلغاء هذه الفاتورة؟';
+
+  @override
+  String get purchase_cancelBody => 'تُعكس الفاتورة في دفتر المورد.';
+
+  @override
+  String get purchase_cancelled => 'تم إلغاء الفاتورة.';
+
+  @override
+  String get purchase_retry => 'إعادة تطبيق المخزون';
+
+  @override
+  String get purchase_retried => 'أُعيد إرسال تطبيق المخزون.';
+
+  @override
+  String get purchase_stockError => 'سبب فشل المخزون';
+
+  @override
+  String get purchase_needSupplier => 'اختر مورداً أولاً.';
+
+  @override
+  String get purchase_needLines => 'أضف سطراً واحداً على الأقل بكمية وسعر صحيحين.';
+
+  @override
+  String get purchase_fieldQuantity => 'أدخل كمية أكبر من صفر.';
+
+  @override
+  String get purchase_fieldCost => 'أدخل مبلغاً صحيحاً.';
+
+  @override
+  String get purchase_fieldFx => 'أدخل سعر صرف أكبر من صفر.';
+
+  @override
+  String get purchase_pickItem => 'ابحث عن صنف';
+
+  @override
+  String get purchase_noItems => 'لا توجد أصناف مطابقة.';
+
+  @override
+  String get procurement_payments => 'دفعات الموردين';
+
+  @override
+  String get supplierPayments_title => 'دفعة مورد';
+
+  @override
+  String get supplierPayments_new => 'دفعة جديدة';
+
+  @override
+  String get supplierPayments_empty => 'لا توجد دفعات';
+
+  @override
+  String get supplierPayments_emptyBody => 'سجّل أول دفعة لمورد.';
+
+  @override
+  String get supplierPayments_statusConfirmed => 'مؤكدة';
+
+  @override
+  String get supplierPayments_statusVoided => 'ملغاة';
+
+  @override
+  String get supplierPayments_methodCash => 'نقداً';
+
+  @override
+  String get supplierPayments_methodBankTransfer => 'حوالة بنكية';
+
+  @override
+  String get supplierPayments_methodOther => 'أخرى';
+
+  @override
+  String get supplierPayments_method => 'طريقة الدفع';
+
+  @override
+  String get supplierPayments_account => 'الحساب';
+
+  @override
+  String get supplierPayments_noAccount => 'لا يوجد حساب للدفع.';
+
+  @override
+  String get supplierPayments_tender => 'المبلغ المسلَّم';
+
+  @override
+  String get supplierPayments_settle => 'المبلغ المسدَّد';
+
+  @override
+  String get supplierPayments_reference => 'المرجع';
+
+  @override
+  String get supplierPayments_unallocated => 'غير مخصّص';
+
+  @override
+  String get supplierPayments_allocations => 'التخصيصات';
+
+  @override
+  String get supplierPayments_allocate => 'تخصيص لفواتير';
+
+  @override
+  String get supplierPayments_autoAllocate =>
+      'يخصّص الخادم أقدم الفواتير أولاً، ويبقى الفائض رصيداً.';
+
+  @override
+  String get supplierPayments_save => 'تسجيل الدفعة';
+
+  @override
+  String get supplierPayments_saved => 'سُجّلت الدفعة.';
+
+  @override
+  String get supplierPayments_void => 'إلغاء الدفعة';
+
+  @override
+  String get supplierPayments_voidTitle => 'إلغاء هذه الدفعة؟';
+
+  @override
+  String get supplierPayments_voidBody => 'تُعكس الدفعة وتعود فواتيرها غير مسددة.';
+
+  @override
+  String get supplierPayments_voided => 'أُلغيت الدفعة.';
+
+  @override
+  String get supplierPayments_needAmount => 'أدخل مبلغاً أكبر من صفر.';
+
+  @override
+  String get supplierPayments_needAccount => 'اختر حساباً أولاً.';
+
+  @override
+  String get supplierPayments_needSupplier => 'اختر مورداً أولاً.';
+
+  @override
+  String get supplierPayments_date => 'تاريخ الدفعة';
 }

@@ -13,6 +13,7 @@ import '../features/app_lock/presentation/app_lock_screen.dart';
 import '../features/permissions/application/permissions_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
 import '../features/preferences/domain/app_preferences.dart';
+import '../features/procurement/application/purchase_invoice_transitions.dart';
 import '../features/sales/application/invoice_transitions.dart';
 import 'providers.dart';
 import 'router.dart';
@@ -84,6 +85,9 @@ class _BkdashStaffAppState extends ConsumerState<BkdashStaffApp> with WidgetsBin
     // (design/08); watching it here registers them at startup, before any
     // invoice screen exists.
     ref.watch(invoicePendingHandlersProvider);
+    // The purchase invoice confirm adds its own seam after the sales one and
+    // dispatches by the tray id, so both documents keep a check and a retry.
+    ref.watch(purchasePendingHandlersProvider);
 
     return MaterialApp.router(
       // The environment badge already marks every non-production build; the
