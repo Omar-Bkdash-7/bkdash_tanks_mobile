@@ -6008,6 +6008,876 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count} سطر'**
   String inventory_adjustmentLineCount(int count);
+
+  /// No description provided for @procurement_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشتريات'**
+  String get procurement_title;
+
+  /// No description provided for @procurement_suppliers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموردون'**
+  String get procurement_suppliers;
+
+  /// No description provided for @suppliers_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'المورد'**
+  String get suppliers_title;
+
+  /// No description provided for @suppliers_searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن مورد'**
+  String get suppliers_searchHint;
+
+  /// No description provided for @suppliers_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد موردون'**
+  String get suppliers_empty;
+
+  /// No description provided for @suppliers_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف أول مورد لبدء المشتريات.'**
+  String get suppliers_emptyBody;
+
+  /// No description provided for @suppliers_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'مورد جديد'**
+  String get suppliers_new;
+
+  /// No description provided for @suppliers_edit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المورد'**
+  String get suppliers_edit;
+
+  /// No description provided for @suppliers_code.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز'**
+  String get suppliers_code;
+
+  /// No description provided for @suppliers_name.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get suppliers_name;
+
+  /// No description provided for @suppliers_contact.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهة الاتصال'**
+  String get suppliers_contact;
+
+  /// No description provided for @suppliers_phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهاتف'**
+  String get suppliers_phone;
+
+  /// No description provided for @suppliers_email.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get suppliers_email;
+
+  /// No description provided for @suppliers_address.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get suppliers_address;
+
+  /// No description provided for @suppliers_taxNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم الضريبي'**
+  String get suppliers_taxNumber;
+
+  /// No description provided for @suppliers_defaultCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة الافتراضية'**
+  String get suppliers_defaultCurrency;
+
+  /// No description provided for @suppliers_paymentTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'مهلة الدفع بالأيام'**
+  String get suppliers_paymentTerms;
+
+  /// No description provided for @suppliers_notes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات'**
+  String get suppliers_notes;
+
+  /// No description provided for @suppliers_save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get suppliers_save;
+
+  /// No description provided for @suppliers_cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get suppliers_cancel;
+
+  /// No description provided for @suppliers_confirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get suppliers_confirm;
+
+  /// No description provided for @suppliers_created.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء المورد.'**
+  String get suppliers_created;
+
+  /// No description provided for @suppliers_updated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث المورد.'**
+  String get suppliers_updated;
+
+  /// No description provided for @suppliers_fieldRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحقل مطلوب.'**
+  String get suppliers_fieldRequired;
+
+  /// No description provided for @suppliers_fieldCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم من 1 إلى 20 حرفاً أو رقماً أو . _ -'**
+  String get suppliers_fieldCode;
+
+  /// No description provided for @suppliers_fieldPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف غير صالح.'**
+  String get suppliers_fieldPhone;
+
+  /// No description provided for @suppliers_fieldEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني غير صالح.'**
+  String get suppliers_fieldEmail;
+
+  /// No description provided for @suppliers_fieldCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم رمز عملة من ثلاثة أحرف.'**
+  String get suppliers_fieldCurrency;
+
+  /// No description provided for @suppliers_fieldTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم من 0 إلى 365 يوماً.'**
+  String get suppliers_fieldTerms;
+
+  /// No description provided for @suppliers_fieldAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل مبلغاً بمنزلتين عشريتين على الأكثر.'**
+  String get suppliers_fieldAmount;
+
+  /// No description provided for @suppliers_active.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get suppliers_active;
+
+  /// No description provided for @suppliers_inactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوف'**
+  String get suppliers_inactive;
+
+  /// No description provided for @suppliers_deactivate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف المورد'**
+  String get suppliers_deactivate;
+
+  /// No description provided for @suppliers_deactivateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف هذا المورد؟'**
+  String get suppliers_deactivateTitle;
+
+  /// No description provided for @suppliers_deactivateBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبقى السجل والفواتير، ولا يمكن إنشاء مستندات جديدة له.'**
+  String get suppliers_deactivateBody;
+
+  /// No description provided for @suppliers_deactivated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إيقاف المورد.'**
+  String get suppliers_deactivated;
+
+  /// No description provided for @suppliers_statement.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الحساب'**
+  String get suppliers_statement;
+
+  /// No description provided for @suppliers_statementTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف حساب المورد'**
+  String get suppliers_statementTitle;
+
+  /// No description provided for @suppliers_statementEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد حركات في هذه العملة.'**
+  String get suppliers_statementEmpty;
+
+  /// No description provided for @suppliers_statementShareCsv.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة CSV'**
+  String get suppliers_statementShareCsv;
+
+  /// No description provided for @suppliers_statementCsvCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ ملف CSV.'**
+  String get suppliers_statementCsvCopied;
+
+  /// No description provided for @suppliers_statementCsvFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إنشاء ملف CSV.'**
+  String get suppliers_statementCsvFailed;
+
+  /// No description provided for @suppliers_openingBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الافتتاحي'**
+  String get suppliers_openingBalance;
+
+  /// No description provided for @suppliers_openingBalanceBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ موقّع. الموجب هو ما علينا للمورد.'**
+  String get suppliers_openingBalanceBody;
+
+  /// No description provided for @suppliers_openingBalanceSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل الرصيد الافتتاحي.'**
+  String get suppliers_openingBalanceSaved;
+
+  /// No description provided for @suppliers_openingBalanceExists.
+  ///
+  /// In ar, this message translates to:
+  /// **'لهذا المورد حركات. أتسجيل الرصيد الافتتاحي رغم ذلك؟'**
+  String get suppliers_openingBalanceExists;
+
+  /// No description provided for @suppliers_openingBalanceAlready.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُجّل رصيد افتتاحي لهذه العملة من قبل.'**
+  String get suppliers_openingBalanceAlready;
+
+  /// No description provided for @suppliers_amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get suppliers_amount;
+
+  /// No description provided for @suppliers_date.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get suppliers_date;
+
+  /// No description provided for @suppliers_note.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get suppliers_note;
+
+  /// No description provided for @suppliers_currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get suppliers_currency;
+
+  /// No description provided for @suppliers_opening.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد قبل الحركات'**
+  String get suppliers_opening;
+
+  /// No description provided for @suppliers_closing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد بعد الحركات'**
+  String get suppliers_closing;
+
+  /// No description provided for @suppliers_entries.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحركات'**
+  String get suppliers_entries;
+
+  /// No description provided for @suppliers_entryOpeningBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد افتتاحي'**
+  String get suppliers_entryOpeningBalance;
+
+  /// No description provided for @suppliers_entryInvoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة شراء'**
+  String get suppliers_entryInvoice;
+
+  /// No description provided for @suppliers_entryInvoiceCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء فاتورة شراء'**
+  String get suppliers_entryInvoiceCancel;
+
+  /// No description provided for @suppliers_entryPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة للمورد'**
+  String get suppliers_entryPayment;
+
+  /// No description provided for @suppliers_entryPaymentVoid.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء دفعة'**
+  String get suppliers_entryPaymentVoid;
+
+  /// No description provided for @suppliers_entryAdjustment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوية'**
+  String get suppliers_entryAdjustment;
+
+  /// No description provided for @procurement_invoices.
+  ///
+  /// In ar, this message translates to:
+  /// **'فواتير الشراء'**
+  String get procurement_invoices;
+
+  /// No description provided for @purchase_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة شراء'**
+  String get purchase_title;
+
+  /// No description provided for @purchase_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة شراء جديدة'**
+  String get purchase_new;
+
+  /// No description provided for @purchase_edit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الفاتورة'**
+  String get purchase_edit;
+
+  /// No description provided for @purchase_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فواتير شراء'**
+  String get purchase_empty;
+
+  /// No description provided for @purchase_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بفاتورة شراء لمورد نشط.'**
+  String get purchase_emptyBody;
+
+  /// No description provided for @purchase_statusDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودة'**
+  String get purchase_statusDraft;
+
+  /// No description provided for @purchase_statusConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكدة'**
+  String get purchase_statusConfirmed;
+
+  /// No description provided for @purchase_statusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get purchase_statusCancelled;
+
+  /// No description provided for @purchase_inventoryNotRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون غير مطلوب'**
+  String get purchase_inventoryNotRequired;
+
+  /// No description provided for @purchase_inventoryPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون قيد التطبيق'**
+  String get purchase_inventoryPending;
+
+  /// No description provided for @purchase_inventoryApplied.
+  ///
+  /// In ar, this message translates to:
+  /// **'طُبّق المخزون'**
+  String get purchase_inventoryApplied;
+
+  /// No description provided for @purchase_inventoryFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل تطبيق المخزون'**
+  String get purchase_inventoryFailed;
+
+  /// No description provided for @purchase_paymentUnpaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مدفوعة'**
+  String get purchase_paymentUnpaid;
+
+  /// No description provided for @purchase_paymentPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعة جزئياً'**
+  String get purchase_paymentPartial;
+
+  /// No description provided for @purchase_paymentPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعة'**
+  String get purchase_paymentPaid;
+
+  /// No description provided for @purchase_supplier.
+  ///
+  /// In ar, this message translates to:
+  /// **'المورد'**
+  String get purchase_supplier;
+
+  /// No description provided for @purchase_supplierInvoiceNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم فاتورة المورد'**
+  String get purchase_supplierInvoiceNo;
+
+  /// No description provided for @purchase_date.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الفاتورة'**
+  String get purchase_date;
+
+  /// No description provided for @purchase_dueDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الاستحقاق'**
+  String get purchase_dueDate;
+
+  /// No description provided for @purchase_currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get purchase_currency;
+
+  /// No description provided for @purchase_fxRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الصرف'**
+  String get purchase_fxRate;
+
+  /// No description provided for @purchase_tax.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضريبة'**
+  String get purchase_tax;
+
+  /// No description provided for @purchase_note.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get purchase_note;
+
+  /// No description provided for @purchase_lines.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسطر'**
+  String get purchase_lines;
+
+  /// No description provided for @purchase_addLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة سطر'**
+  String get purchase_addLine;
+
+  /// No description provided for @purchase_removeLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف السطر'**
+  String get purchase_removeLine;
+
+  /// No description provided for @purchase_item.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف'**
+  String get purchase_item;
+
+  /// No description provided for @purchase_quantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get purchase_quantity;
+
+  /// No description provided for @purchase_unitCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الوحدة'**
+  String get purchase_unitCost;
+
+  /// No description provided for @purchase_lineTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي السطر'**
+  String get purchase_lineTotal;
+
+  /// No description provided for @purchase_subtotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع الفرعي'**
+  String get purchase_subtotal;
+
+  /// No description provided for @purchase_total.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get purchase_total;
+
+  /// No description provided for @purchase_totalBase.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي بالعملة الأساسية'**
+  String get purchase_totalBase;
+
+  /// No description provided for @purchase_paid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع'**
+  String get purchase_paid;
+
+  /// No description provided for @purchase_save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المسودة'**
+  String get purchase_save;
+
+  /// No description provided for @purchase_saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ المسودة.'**
+  String get purchase_saved;
+
+  /// No description provided for @purchase_confirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الفاتورة'**
+  String get purchase_confirm;
+
+  /// No description provided for @purchase_confirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد هذه الفاتورة؟'**
+  String get purchase_confirmTitle;
+
+  /// No description provided for @purchase_confirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُسجَّل الفاتورة في دفتر المورد، ويُطبَّق المخزون بعدها.'**
+  String get purchase_confirmBody;
+
+  /// No description provided for @purchase_confirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد الفاتورة.'**
+  String get purchase_confirmed;
+
+  /// No description provided for @purchase_cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الفاتورة'**
+  String get purchase_cancel;
+
+  /// No description provided for @purchase_cancelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء هذه الفاتورة؟'**
+  String get purchase_cancelTitle;
+
+  /// No description provided for @purchase_cancelBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُعكس الفاتورة في دفتر المورد.'**
+  String get purchase_cancelBody;
+
+  /// No description provided for @purchase_cancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الفاتورة.'**
+  String get purchase_cancelled;
+
+  /// No description provided for @purchase_retry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تطبيق المخزون'**
+  String get purchase_retry;
+
+  /// No description provided for @purchase_retried.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُعيد إرسال تطبيق المخزون.'**
+  String get purchase_retried;
+
+  /// No description provided for @purchase_stockError.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب فشل المخزون'**
+  String get purchase_stockError;
+
+  /// No description provided for @purchase_needSupplier.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مورداً أولاً.'**
+  String get purchase_needSupplier;
+
+  /// No description provided for @purchase_needLines.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف سطراً واحداً على الأقل بكمية وسعر صحيحين.'**
+  String get purchase_needLines;
+
+  /// No description provided for @purchase_fieldQuantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كمية أكبر من صفر.'**
+  String get purchase_fieldQuantity;
+
+  /// No description provided for @purchase_fieldCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل مبلغاً صحيحاً.'**
+  String get purchase_fieldCost;
+
+  /// No description provided for @purchase_fieldFx.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سعر صرف أكبر من صفر.'**
+  String get purchase_fieldFx;
+
+  /// No description provided for @purchase_pickItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن صنف'**
+  String get purchase_pickItem;
+
+  /// No description provided for @purchase_noItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أصناف مطابقة.'**
+  String get purchase_noItems;
+
+  /// No description provided for @procurement_payments.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعات الموردين'**
+  String get procurement_payments;
+
+  /// No description provided for @supplierPayments_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة مورد'**
+  String get supplierPayments_title;
+
+  /// No description provided for @supplierPayments_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة جديدة'**
+  String get supplierPayments_new;
+
+  /// No description provided for @supplierPayments_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد دفعات'**
+  String get supplierPayments_empty;
+
+  /// No description provided for @supplierPayments_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل أول دفعة لمورد.'**
+  String get supplierPayments_emptyBody;
+
+  /// No description provided for @supplierPayments_statusConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكدة'**
+  String get supplierPayments_statusConfirmed;
+
+  /// No description provided for @supplierPayments_statusVoided.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get supplierPayments_statusVoided;
+
+  /// No description provided for @supplierPayments_methodCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقداً'**
+  String get supplierPayments_methodCash;
+
+  /// No description provided for @supplierPayments_methodBankTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوالة بنكية'**
+  String get supplierPayments_methodBankTransfer;
+
+  /// No description provided for @supplierPayments_methodOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get supplierPayments_methodOther;
+
+  /// No description provided for @supplierPayments_method.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get supplierPayments_method;
+
+  /// No description provided for @supplierPayments_account.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get supplierPayments_account;
+
+  /// No description provided for @supplierPayments_noAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد حساب للدفع.'**
+  String get supplierPayments_noAccount;
+
+  /// No description provided for @supplierPayments_tender.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المسلَّم'**
+  String get supplierPayments_tender;
+
+  /// No description provided for @supplierPayments_settle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المسدَّد'**
+  String get supplierPayments_settle;
+
+  /// No description provided for @supplierPayments_reference.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرجع'**
+  String get supplierPayments_reference;
+
+  /// No description provided for @supplierPayments_unallocated.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مخصّص'**
+  String get supplierPayments_unallocated;
+
+  /// No description provided for @supplierPayments_allocations.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخصيصات'**
+  String get supplierPayments_allocations;
+
+  /// No description provided for @supplierPayments_allocate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخصيص لفواتير'**
+  String get supplierPayments_allocate;
+
+  /// No description provided for @supplierPayments_autoAllocate.
+  ///
+  /// In ar, this message translates to:
+  /// **'يخصّص الخادم أقدم الفواتير أولاً، ويبقى الفائض رصيداً.'**
+  String get supplierPayments_autoAllocate;
+
+  /// No description provided for @supplierPayments_save.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدفعة'**
+  String get supplierPayments_save;
+
+  /// No description provided for @supplierPayments_saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُجّلت الدفعة.'**
+  String get supplierPayments_saved;
+
+  /// No description provided for @supplierPayments_void.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الدفعة'**
+  String get supplierPayments_void;
+
+  /// No description provided for @supplierPayments_voidTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء هذه الدفعة؟'**
+  String get supplierPayments_voidTitle;
+
+  /// No description provided for @supplierPayments_voidBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُعكس الدفعة وتعود فواتيرها غير مسددة.'**
+  String get supplierPayments_voidBody;
+
+  /// No description provided for @supplierPayments_voided.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغيت الدفعة.'**
+  String get supplierPayments_voided;
+
+  /// No description provided for @supplierPayments_needAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل مبلغاً أكبر من صفر.'**
+  String get supplierPayments_needAmount;
+
+  /// No description provided for @supplierPayments_needAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر حساباً أولاً.'**
+  String get supplierPayments_needAccount;
+
+  /// No description provided for @supplierPayments_needSupplier.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مورداً أولاً.'**
+  String get supplierPayments_needSupplier;
+
+  /// No description provided for @supplierPayments_date.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الدفعة'**
+  String get supplierPayments_date;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
