@@ -53,6 +53,7 @@ final class FakePayments implements SupplierPaymentsSource {
   String? lastSupplierId;
   SupplierPaymentWrite? lastCreate;
   String? voidedId;
+  String? lastVoidReason;
   final List<String> keys = <String>[];
 
   @override
@@ -84,8 +85,13 @@ final class FakePayments implements SupplierPaymentsSource {
   }
 
   @override
-  Future<SupplierPayment> voidPayment(String paymentId, {required String idempotencyKey}) async {
+  Future<SupplierPayment> voidPayment(
+    String paymentId, {
+    String? reason,
+    required String idempotencyKey,
+  }) async {
     voidedId = paymentId;
+    lastVoidReason = reason;
     keys.add(idempotencyKey);
     final AppFailure? thrown = voidFailure;
     if (thrown != null) throw thrown;
@@ -256,7 +262,7 @@ void main() {
   });
 
   group('supplier payment detail', () {
-    testWidgets('voids after one confirmation and sends a key', (tester) async {
+    testWidgets('voids after a typed reason and sends a key', (tester) async {
       final FakePayments payments = FakePayments();
       await pumpProcurement(
         tester,
@@ -269,10 +275,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(payments.voidedId, isNull);
 
-      await tester.tap(find.byKey(const Key('supplier_payment_void_yes')));
+      await tester.enterText(find.byType(TextField), 'paid the wrong supplier');
+      await tester.tap(find.text('Void payment').last);
       await tester.pumpAndSettle();
 
       expect(payments.voidedId, 'pay-1');
+      expect(payments.lastVoidReason, 'paid the wrong supplier');
       expect(payments.keys.single, isNotEmpty);
     });
 

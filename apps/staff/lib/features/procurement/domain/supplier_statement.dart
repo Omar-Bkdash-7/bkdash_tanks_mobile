@@ -26,22 +26,13 @@ enum SupplierEntryType {
   }
 }
 
-/// The two wire formats of the statement.
-enum SupplierStatementFormat {
-  json('JSON'),
-  csv('CSV');
-
-  const SupplierStatementFormat(this.wireName);
-
-  final String wireName;
-}
-
 /// One line of the supplier ledger, signed: positive is what we owe.
 final class SupplierStatementEntry {
   const SupplierStatementEntry({
     required this.entryId,
     required this.entryType,
     required this.amount,
+    required this.sourceType,
     required this.businessDate,
     this.sourceId,
     this.note,
@@ -52,6 +43,7 @@ final class SupplierStatementEntry {
       entryId: _string(json, 'entryId'),
       entryType: SupplierEntryType.parse(json['entryType']),
       amount: _string(json, 'amount'),
+      sourceType: _optionalString(json, 'sourceType') ?? '',
       sourceId: _optionalString(json, 'sourceId'),
       businessDate: BusinessDate.parse(_string(json, 'businessDate')),
       note: _optionalString(json, 'note'),
@@ -63,6 +55,10 @@ final class SupplierStatementEntry {
 
   /// The signed amount in the statement's currency.
   final String amount;
+
+  /// The document kind behind the entry, as the contract names it. The
+  /// contract allows an empty string, so that is kept rather than refused.
+  final String sourceType;
 
   /// The document behind the entry, when there is one.
   final String? sourceId;
@@ -77,7 +73,9 @@ final class SupplierStatementEntry {
 /// the balance after them.
 ///
 /// `openingBalance + the entries = closingBalance`, because the server's
-/// balance is the sum of the ledger; the screen never adds a total of its own.
+/// balance is the sum of the ledger. The closing balance stays the server's;
+/// the per-row balance is computed here only to show (and export) the running
+/// total.
 final class SupplierStatement {
   const SupplierStatement({
     required this.supplierId,
@@ -86,7 +84,6 @@ final class SupplierStatement {
     required this.openingBalance,
     required this.entries,
     required this.closingBalance,
-    this.csv,
   });
 
   factory SupplierStatement.fromJson(Map<String, Object?> json) {
@@ -107,7 +104,6 @@ final class SupplierStatement {
             throw const FormatException('a statement entry must be an object'),
       ],
       closingBalance: _string(json, 'closingBalance'),
-      csv: _optionalString(json, 'csv'),
     );
   }
 
@@ -118,9 +114,6 @@ final class SupplierStatement {
   final List<SupplierStatementEntry> entries;
   final String closingBalance;
 
-  /// The rendered document; `/statement` answers it only for `format=CSV`.
-  final String? csv;
-
   /// The running balance after each entry, starting from the opening balance.
   List<Money> runningBalances(MoneyScale scale) {
     Money running = Money.parse(openingBalance, currency, scale);
@@ -129,6 +122,35 @@ final class SupplierStatement {
         running = running.add(Money.parse(entry.amount, currency, scale)),
     ];
   }
+
+  /// The statement as a spreadsheet, with the balance after every entry.
+  ///
+  /// The procurement route has no `format=CSV` (unlike the customer
+  /// statement), so the document is rendered here from the same entries the
+  /// screen shows. The columns match the server-rendered customer statement:
+  /// `businessDate,entryType,sourceType,sourceId,amount,currency,balance`.
+  String toCsv(MoneyScale scale) {
+    final List<Money> running = runningBalances(scale);
+    final List<String> lines = <String>[
+      'businessDate,entryType,sourceType,sourceId,amount,currency,balance',
+      for (int index = 0; index < entries.length; index++)
+        <String>[
+          entries[index].businessDate.iso8601,
+          entries[index].entryType.wireName,
+          entries[index].sourceType,
+          entries[index].sourceId ?? '',
+          entries[index].amount,
+          currency,
+          running[index].toApiString(),
+        ].map(_csvField).join(','),
+    ];
+    return '${lines.join('\n')}\n';
+  }
+}
+
+/// One CSV field: quoted only when it has to be (RFC 4180).
+String _csvField(String value) {
+  return RegExp(r'[",\n\r]').hasMatch(value) ? '"${value.replaceAll('"', '""')}"' : value;
 }
 
 String _string(Map<String, Object?> map, String key) {

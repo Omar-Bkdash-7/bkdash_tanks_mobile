@@ -52,12 +52,18 @@ final class PurchaseInvoiceTransitions {
     }
   }
 
-  /// Cancel has no reason in the contract: the route takes no body, so the
-  /// screen asks for a confirmation and sends nothing else.
-  Future<PurchaseInvoice> cancel(String invoiceId, {required String idempotencyKey}) async {
+  /// Cancel with the optional reason the gateway accepts. The pinned OpenAPI
+  /// omits the body, but the route's schema is `{ reason?: string }` (max
+  /// 2,000), and the cancellation is reversible only through the ledger, so the
+  /// audit trail is worth carrying.
+  Future<PurchaseInvoice> cancel(
+    String invoiceId, {
+    String? reason,
+    required String idempotencyKey,
+  }) async {
     final PurchaseInvoice invoice = await _ref
         .read(purchaseInvoicesRepositoryProvider)
-        .cancel(invoiceId, idempotencyKey: idempotencyKey);
+        .cancel(invoiceId, reason: reason, idempotencyKey: idempotencyKey);
     _after(invoiceId);
     return invoice;
   }

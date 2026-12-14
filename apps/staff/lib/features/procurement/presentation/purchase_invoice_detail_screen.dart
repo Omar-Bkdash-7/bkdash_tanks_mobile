@@ -271,12 +271,15 @@ class _BodyState extends ConsumerState<_Body> {
 
   Future<void> _cancel() async {
     final l10n = AppLocalizations.of(context);
-    final bool? confirmed = await _ask(
+    // The contract's route accepts an optional reason, so the destructive
+    // action asks for one exactly like the sales invoice cancel does.
+    final String? reason = await showBkdReasonDialog(
+      context: context,
       title: l10n.purchase_cancelTitle,
-      body: l10n.purchase_cancelBody,
-      confirmKey: const Key('purchase_cancel_yes'),
+      message: l10n.purchase_cancelBody,
+      confirmLabel: l10n.purchase_cancel,
     );
-    if (confirmed != true || !mounted) return;
+    if (reason == null || !mounted) return;
 
     setState(() => _busy = true);
     try {
@@ -284,7 +287,7 @@ class _BodyState extends ConsumerState<_Body> {
       await intent.run((key) {
         return ref
             .read(purchaseInvoiceTransitionsProvider)
-            .cancel(widget.invoice.invoiceId, idempotencyKey: key);
+            .cancel(widget.invoice.invoiceId, reason: reason, idempotencyKey: key);
       });
       if (!mounted) return;
       BkdSnackBars.success(context, l10n.purchase_cancelled);

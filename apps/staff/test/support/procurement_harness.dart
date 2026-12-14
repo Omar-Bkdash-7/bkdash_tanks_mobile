@@ -111,7 +111,7 @@ final class FakeSuppliers implements SuppliersSource {
   SupplierOpeningBalance? lastOpening;
   final List<String> keys = <String>[];
   String? lastStatementCurrency;
-  SupplierStatementFormat? lastStatementFormat;
+  int statementCalls = 0;
 
   @override
   Future<SupplierPage> list({String? search, int limit = 20, int offset = 0}) async {
@@ -200,13 +200,9 @@ final class FakeSuppliers implements SuppliersSource {
   }
 
   @override
-  Future<SupplierStatement> statement(
-    String supplierId, {
-    required String currency,
-    SupplierStatementFormat format = SupplierStatementFormat.json,
-  }) async {
+  Future<SupplierStatement> statement(String supplierId, {required String currency}) async {
+    statementCalls++;
     lastStatementCurrency = currency;
-    lastStatementFormat = format;
     final AppFailure? thrown = statementFailure;
     if (thrown != null) throw thrown;
     return SupplierStatement.fromJson(<String, Object?>{
@@ -219,9 +215,6 @@ final class FakeSuppliers implements SuppliersSource {
         entryBody(id: 'e-2', type: 'PAYMENT', amount: '-250.00'),
       ],
       'closingBalance': '1250.00',
-      if (format == SupplierStatementFormat.csv)
-        'csv': 'date,type,amount\n2026-02-01,INVOICE,500.00\n',
-      'format': format.wireName,
     });
   }
 }
@@ -317,8 +310,11 @@ final class _NoPayments implements SupplierPaymentsSource {
       throw UnimplementedError();
 
   @override
-  Future<SupplierPayment> voidPayment(String paymentId, {required String idempotencyKey}) =>
-      throw UnimplementedError();
+  Future<SupplierPayment> voidPayment(
+    String paymentId, {
+    String? reason,
+    required String idempotencyKey,
+  }) => throw UnimplementedError();
 }
 
 /// The default purchase source: no invoices, so an unrelated test cannot read
@@ -349,8 +345,11 @@ final class _NoPurchases implements PurchaseInvoicesSource {
       throw UnimplementedError();
 
   @override
-  Future<PurchaseInvoice> cancel(String invoiceId, {required String idempotencyKey}) =>
-      throw UnimplementedError();
+  Future<PurchaseInvoice> cancel(
+    String invoiceId, {
+    String? reason,
+    required String idempotencyKey,
+  }) => throw UnimplementedError();
 
   @override
   Future<PurchaseInvoice> retry(String invoiceId, {required String idempotencyKey}) =>

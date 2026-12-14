@@ -173,25 +173,15 @@ class _BodyState extends ConsumerState<_Body> {
 
   Future<void> _void() async {
     final l10n = AppLocalizations.of(context);
-    final bool? confirmed = await showDialog<bool>(
+    // The contract's route accepts an optional reason, so the destructive
+    // action asks for one exactly like the sales payment void does.
+    final String? reason = await showBkdReasonDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.supplierPayments_voidTitle),
-        content: Text(l10n.supplierPayments_voidBody),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.suppliers_cancel),
-          ),
-          TextButton(
-            key: const Key('supplier_payment_void_yes'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.suppliers_confirm),
-          ),
-        ],
-      ),
+      title: l10n.supplierPayments_voidTitle,
+      message: l10n.supplierPayments_voidBody,
+      confirmLabel: l10n.supplierPayments_void,
     );
-    if (confirmed != true || !mounted) return;
+    if (reason == null || !mounted) return;
 
     setState(() => _busy = true);
     try {
@@ -199,7 +189,7 @@ class _BodyState extends ConsumerState<_Body> {
       await intent.run((key) {
         return ref
             .read(supplierPaymentWritesProvider)
-            .voidPayment(widget.payment.paymentId, idempotencyKey: key);
+            .voidPayment(widget.payment.paymentId, reason: reason, idempotencyKey: key);
       });
       if (!mounted) return;
       BkdSnackBars.success(context, l10n.supplierPayments_voided);

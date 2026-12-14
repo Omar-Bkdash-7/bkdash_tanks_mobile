@@ -13,8 +13,12 @@ abstract interface class SupplierPaymentsSource {
   Future<SupplierPayment> create(SupplierPaymentWrite write, {required String idempotencyKey});
 
   /// `POST /v1/supplier-payments/:id/void` — a reversing entry that frees the
-  /// invoices it settled. The route takes no body, so no reason travels.
-  Future<SupplierPayment> voidPayment(String paymentId, {required String idempotencyKey});
+  /// invoices it settled.
+  Future<SupplierPayment> voidPayment(
+    String paymentId, {
+    String? reason,
+    required String idempotencyKey,
+  });
 }
 
 /// The supplier payment routes in the app's types.
@@ -63,9 +67,16 @@ final class SupplierPaymentsRepository implements SupplierPaymentsSource {
   }
 
   @override
-  Future<SupplierPayment> voidPayment(String paymentId, {required String idempotencyKey}) async {
+  Future<SupplierPayment> voidPayment(
+    String paymentId, {
+    String? reason,
+    required String idempotencyKey,
+  }) async {
     final Response<dynamic> response = await _dio.post<dynamic>(
       '/v1/supplier-payments/$paymentId/void',
+      // The pinned OpenAPI omits the body, but the gateway accepts an optional
+      // reason (strict, max 2,000) and the service stores it on the payment.
+      data: <String, Object?>{'reason': ?reason},
       options: _keyed(idempotencyKey),
     );
     return _payment(response, 'POST /v1/supplier-payments/:id/void');

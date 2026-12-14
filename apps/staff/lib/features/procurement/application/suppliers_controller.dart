@@ -145,26 +145,6 @@ final supplierStatementProvider = FutureProvider.autoDispose
           .statement(query.supplierId, currency: query.currency);
     });
 
-/// The same currency rendered as CSV.
-///
-/// The contract answers `format=CSV` with the JSON statement **and** the
-/// document in `csv`, so the share is a second read, not a local re-render: the
-/// columns stay the backend's. The read is a plain call and not a provider,
-/// because nothing watches it and an unlistened `autoDispose` provider would be
-/// dropped before it answered.
-Future<String> readSupplierCsv(SuppliersSource source, SupplierStatementQuery query) async {
-  final SupplierStatement statement = await source.statement(
-    query.supplierId,
-    currency: query.currency,
-    format: SupplierStatementFormat.csv,
-  );
-  final String? csv = statement.csv;
-  if (csv == null || csv.trim().isEmpty) {
-    throw const FormatException('the CSV statement carries no csv');
-  }
-  return csv;
-}
-
 /// Hands the CSV to the device: the clipboard, which every staff build has.
 final supplierCsvShareProvider = Provider<Future<void> Function(String csv)>(
   (ref) =>

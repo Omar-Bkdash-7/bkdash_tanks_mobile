@@ -26,18 +26,16 @@ abstract interface class SuppliersSource {
   });
 
   /// `GET /v1/suppliers/:id/statement` for one currency.
-  Future<SupplierStatement> statement(
-    String supplierId, {
-    required String currency,
-    SupplierStatementFormat format,
-  });
+  Future<SupplierStatement> statement(String supplierId, {required String currency});
 }
 
 /// The supplier routes in the app's types.
 ///
 /// The list sends the search and the paging only: the pinned contract lists no
 /// query parameter on this route, so the app does not invent a filter the
-/// gateway may reject. Every write carries an `Idempotency-Key`.
+/// gateway may reject. The statement sends only the currency the gateway's
+/// schema names; the CSV is rendered in the app because that route has no
+/// `format=CSV`. Every write carries an `Idempotency-Key`.
 final class SuppliersRepository implements SuppliersSource {
   SuppliersRepository(this._dio);
 
@@ -119,14 +117,10 @@ final class SuppliersRepository implements SuppliersSource {
   }
 
   @override
-  Future<SupplierStatement> statement(
-    String supplierId, {
-    required String currency,
-    SupplierStatementFormat format = SupplierStatementFormat.json,
-  }) async {
+  Future<SupplierStatement> statement(String supplierId, {required String currency}) async {
     final Response<dynamic> response = await _dio.get<dynamic>(
       '/v1/suppliers/$supplierId/statement',
-      queryParameters: <String, Object?>{'currency': currency, 'format': format.wireName},
+      queryParameters: <String, Object?>{'currency': currency},
     );
     return SupplierStatement.fromJson(_object(response, 'GET /v1/suppliers/:id/statement'));
   }

@@ -16,10 +16,10 @@ import 'supplier_labels.dart';
 
 /// One supplier's ledger in one currency (S5.1).
 ///
-/// The balance is the server's: the screen shows the opening balance, each
-/// entry's signed amount with the balance after it, and the closing balance. It
-/// never adds a total of its own, so a rounding rule cannot drift from the
-/// backend's.
+/// The opening and closing balances are the server's. Each entry shows the
+/// balance after it, computed from those same signed amounts so the export can
+/// carry a running total; the last row therefore equals the server's closing
+/// balance.
 class SupplierStatementScreen extends ConsumerStatefulWidget {
   const SupplierStatementScreen({super.key, required this.supplierId, this.initialCurrency});
 
@@ -79,7 +79,7 @@ final class _SupplierStatementScreenState extends ConsumerState<SupplierStatemen
                   AsyncData<SupplierStatement>(:final value) => _StatementBody(
                     statement: value,
                     sharing: _sharing,
-                    onShare: () => _shareCsv(query),
+                    onShare: () => _shareCsv(value),
                   ),
                   AsyncError<SupplierStatement>(:final error) => BkdAsyncView<SupplierStatement>(
                     state: error is ForbiddenFailure
@@ -100,13 +100,21 @@ final class _SupplierStatementScreenState extends ConsumerState<SupplierStatemen
     );
   }
 
-  /// Reads the same currency as CSV and hands it to the device.
-  Future<void> _shareCsv(SupplierStatementQuery query) async {
+  /// Renders the loaded statement as CSV and hands it to the device.
+  ///
+  /// The procurement route has no `format=CSV`, so this is not a second read:
+  /// the document comes from the same entries (and the same running balance)
+  /// the screen already shows.
+  Future<void> _shareCsv(SupplierStatement statement) async {
     final l10n = AppLocalizations.of(context);
+    final MoneyScale? scale = moneyScaleOf(ref);
+    if (scale == null) {
+      BkdSnackBars.error(context, l10n.suppliers_statementCsvFailed);
+      return;
+    }
     setState(() => _sharing = true);
     try {
-      final String csv = await readSupplierCsv(ref.read(suppliersRepositoryProvider), query);
-      await ref.read(supplierCsvShareProvider)(csv);
+      await ref.read(supplierCsvShareProvider)(statement.toCsv(scale));
       if (!mounted) return;
       BkdSnackBars.success(context, l10n.suppliers_statementCsvCopied);
     } on Object {

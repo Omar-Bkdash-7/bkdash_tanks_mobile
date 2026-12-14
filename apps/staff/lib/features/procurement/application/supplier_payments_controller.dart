@@ -104,10 +104,14 @@ final class SupplierPaymentWrites {
     return payment;
   }
 
-  Future<SupplierPayment> voidPayment(String paymentId, {required String idempotencyKey}) async {
+  Future<SupplierPayment> voidPayment(
+    String paymentId, {
+    String? reason,
+    required String idempotencyKey,
+  }) async {
     final SupplierPayment payment = await _ref
         .read(supplierPaymentsRepositoryProvider)
-        .voidPayment(paymentId, idempotencyKey: idempotencyKey);
+        .voidPayment(paymentId, reason: reason, idempotencyKey: idempotencyKey);
     _refreshList();
     _ref.invalidate(supplierPaymentProvider(paymentId));
     return payment;

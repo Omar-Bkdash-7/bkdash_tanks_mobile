@@ -248,6 +248,33 @@ void main() {
       expect(running.last, Money.parse(statement.closingBalance, 'SYP', scale));
     });
 
+    test('renders the statement as CSV with the running balance', () {
+      final SupplierStatement statement = SupplierStatement.fromJson(<String, Object?>{
+        'supplierId': 'sup-1',
+        'supplierName': 'Damascus Steel',
+        'currency': 'SYP',
+        'openingBalance': '1000.00',
+        'entries': <Map<String, Object?>>[
+          entryBody(id: 'e-1', type: 'INVOICE', amount: '500.00', sourceId: 'pi-1'),
+          entryBody(id: 'e-2', type: 'PAYMENT', amount: '-250.00'),
+        ],
+        'closingBalance': '1250.00',
+      });
+      final MoneyScale scale = MoneyScale(
+        baseCurrency: 'SYP',
+        baseDecimals: 2,
+        secondaryCurrency: 'USD',
+        secondaryDecimals: 2,
+      );
+
+      expect(
+        statement.toCsv(scale),
+        'businessDate,entryType,sourceType,sourceId,amount,currency,balance\n'
+        '2026-02-01,INVOICE,PURCHASE_INVOICE,pi-1,500.00,SYP,1500.00\n'
+        '2026-02-01,PAYMENT,PURCHASE_INVOICE,,-250.00,SYP,1250.00\n',
+      );
+    });
+
     test('refuses an entry kind the contract does not have', () {
       expect(
         () => SupplierStatement.fromJson(<String, Object?>{
@@ -264,13 +291,18 @@ void main() {
       );
     });
 
-    testWidgets('reads the chosen currency and shares the server CSV', (tester) async {
-      // The share writes to the clipboard, which is a platform channel in a
+    testWidgets('reads the chosen currency and copies the rendered CSV', (tester) async {
+      // The copy writes to the clipboard, which is a platform channel in a
       // widget test; without a handler the call never answers.
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (call) async => null,
-      );
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+        call,
+      ) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = ((call.arguments as Map<Object?, Object?>)['text'] as String?);
+        }
+        return null;
+      });
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           SystemChannels.platform,
@@ -292,7 +324,14 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
-      expect(suppliers.lastStatementFormat, SupplierStatementFormat.csv);
+      // The route has no format=CSV: the share is one read and a local render.
+      expect(suppliers.statementCalls, 1);
+      expect(
+        copied,
+        'businessDate,entryType,sourceType,sourceId,amount,currency,balance\n'
+        '2026-02-01,INVOICE,PURCHASE_INVOICE,pi-1,500.00,SYP,1500.00\n'
+        '2026-02-01,PAYMENT,PURCHASE_INVOICE,,-250.00,SYP,1250.00\n',
+      );
       expect(find.text('The CSV was copied.'), findsOneWidget);
     });
 

@@ -23,7 +23,11 @@ abstract interface class PurchaseInvoicesSource {
   Future<PurchaseInvoice> confirm(String invoiceId, {required String idempotencyKey});
 
   /// `POST /v1/purchase-invoices/:id/cancel` — the reversing entry.
-  Future<PurchaseInvoice> cancel(String invoiceId, {required String idempotencyKey});
+  Future<PurchaseInvoice> cancel(
+    String invoiceId, {
+    String? reason,
+    required String idempotencyKey,
+  });
 
   /// `POST /v1/purchase-invoices/:id/retry` — republishes a `FAILED` posting.
   Future<PurchaseInvoice> retry(String invoiceId, {required String idempotencyKey});
@@ -98,9 +102,16 @@ final class PurchaseInvoicesRepository implements PurchaseInvoicesSource {
   }
 
   @override
-  Future<PurchaseInvoice> cancel(String invoiceId, {required String idempotencyKey}) async {
+  Future<PurchaseInvoice> cancel(
+    String invoiceId, {
+    String? reason,
+    required String idempotencyKey,
+  }) async {
     final Response<dynamic> response = await _dio.post<dynamic>(
       '/v1/purchase-invoices/$invoiceId/cancel',
+      // The pinned OpenAPI omits the body, but the gateway accepts an optional
+      // reason (strict, max 2,000) and the service stores it on the document.
+      data: <String, Object?>{'reason': ?reason},
       options: _keyed(idempotencyKey),
     );
     return _invoice(response, 'POST /v1/purchase-invoices/:id/cancel');

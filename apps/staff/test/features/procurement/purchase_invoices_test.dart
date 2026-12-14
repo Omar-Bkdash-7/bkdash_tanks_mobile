@@ -1,8 +1,15 @@
 import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
+import 'package:bkdash_staff/features/pending/application/pending_submissions_controller.dart';
+import 'package:bkdash_staff/features/pending/data/pending_submission_store.dart';
+import 'package:bkdash_staff/features/procurement/application/purchase_invoice_transitions.dart';
+import 'package:bkdash_staff/features/procurement/application/purchase_invoices_controller.dart';
 import 'package:bkdash_staff/features/procurement/data/purchase_invoices_repository.dart';
 import 'package:bkdash_staff/features/procurement/domain/purchase_invoice.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/procurement_harness.dart';
@@ -63,6 +70,19 @@ Map<String, Object?> purchaseBody({
   'lines': lines ?? <Map<String, Object?>>[lineBody()],
 };
 
+/// A pending-submission store that stays in memory.
+final class _MemoryPendingStore implements PendingSubmissionStore {
+  List<BkdPendingSubmission> items = <BkdPendingSubmission>[];
+
+  @override
+  Future<List<BkdPendingSubmission>> read() async => items;
+
+  @override
+  Future<void> write(List<BkdPendingSubmission> submissions) async {
+    items = submissions;
+  }
+}
+
 /// A purchase invoice source over a fixed set that records every request.
 final class FakePurchaseInvoices implements PurchaseInvoicesSource {
   FakePurchaseInvoices({
@@ -89,6 +109,7 @@ final class FakePurchaseInvoices implements PurchaseInvoicesSource {
   int? lastExpectedVersion;
   String? confirmedId;
   String? cancelledId;
+  String? lastCancelReason;
   String? retriedId;
   final List<String> keys = <String>[];
 
@@ -152,8 +173,13 @@ final class FakePurchaseInvoices implements PurchaseInvoicesSource {
   }
 
   @override
-  Future<PurchaseInvoice> cancel(String invoiceId, {required String idempotencyKey}) async {
+  Future<PurchaseInvoice> cancel(
+    String invoiceId, {
+    String? reason,
+    required String idempotencyKey,
+  }) async {
     cancelledId = invoiceId;
+    lastCancelReason = reason;
     keys.add(idempotencyKey);
     final AppFailure? thrown = cancelFailure;
     if (thrown != null) throw thrown;
@@ -318,7 +344,7 @@ void main() {
       expect(purchases.keys, hasLength(1));
     });
 
-    testWidgets('cancels a confirmed invoice and sends nothing else', (tester) async {
+    testWidgets('cancels a confirmed invoice with a typed reason', (tester) async {
       final FakePurchaseInvoices purchases = FakePurchaseInvoices(
         rows: <Map<String, Object?>>[purchaseBody(status: 'CONFIRMED', inventoryStatus: 'APPLIED')],
       );
@@ -331,10 +357,15 @@ void main() {
       expect(find.byKey(const Key('purchase_confirm')), findsNothing);
       await tester.tap(find.byKey(const Key('purchase_cancel')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('purchase_cancel_yes')));
+      expect(purchases.cancelledId, isNull);
+
+      await tester.enterText(find.byType(TextField), 'supplier sent the wrong goods');
+      await tester.tap(find.text('Cancel invoice').last);
       await tester.pumpAndSettle();
 
       expect(purchases.cancelledId, 'pi-1');
+      expect(purchases.lastCancelReason, 'supplier sent the wrong goods');
+      expect(purchases.keys, hasLength(1));
     });
 
     testWidgets('offers the retry on a failed stock posting', (tester) async {
@@ -458,6 +489,45 @@ void main() {
       expect(purchases.lastExpectedVersion, 7);
       expect(purchases.lastUpdate!.supplierId, 'sup-1');
       expect(purchases.keys.single, isNotEmpty);
+    });
+  });
+
+  group('pending tray seams', () {
+    test('checks and replays a purchase confirm with the stored key', () async {
+      final FakePurchaseInvoices purchases = FakePurchaseInvoices(
+        rows: <Map<String, Object?>>[purchaseBody(status: 'CONFIRMED', inventoryStatus: 'APPLIED')],
+      );
+      final _MemoryPendingStore store = _MemoryPendingStore();
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          purchaseInvoicesRepositoryProvider.overrideWithValue(purchases),
+          pendingSubmissionStoreProvider.overrideWithValue(store),
+        ],
+      );
+      try {
+        container.read(purchasePendingHandlersProvider);
+        final BkdPendingSubmission submission = BkdPendingSubmission(
+          id: 'purchase-confirm:pi-1',
+          idempotencyKey: 'stored-key',
+          title: 'PI-0001',
+          createdAt: DateTime.utc(2026, 2, 1),
+        );
+
+        expect(await pendingHandlerRegistry.statusCheck!(submission), isTrue);
+
+        await pendingHandlerRegistry.retry!(submission);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(purchases.confirmedId, 'pi-1');
+        expect(purchases.keys, <String>['stored-key']);
+        expect(store.items, isEmpty);
+      } finally {
+        container.dispose();
+      }
+
+      // The purchase provider gives the sales pair back when it goes away.
+      expect(pendingHandlerRegistry.statusCheck, isNull);
+      expect(pendingHandlerRegistry.retry, isNull);
     });
   });
 }
