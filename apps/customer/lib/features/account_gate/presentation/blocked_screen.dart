@@ -25,6 +25,7 @@ class BlockedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return AccountGateScreen(
+      key: const Key('gate_blocked'),
       icon: Icons.block,
       title: l10n.gate_blocked_title,
       message: l10n.gate_blocked_body,

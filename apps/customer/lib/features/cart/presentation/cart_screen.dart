@@ -86,11 +86,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         if (line.currency == currency) line,
     ];
 
-    // A currency switch revalidates the currency it opened; the post-frame
-    // callback keeps the read out of build.
-    if (_checkedCurrency != null && _checkedCurrency != currency) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _revalidateIfNeeded());
-    }
+    // A currency switch revalidates the currency it opened. C5.2: this was a
+    // post-frame callback scheduled from `build`, so a rebuild that did not
+    // change the currency still queued work; a listener runs once per switch.
+    ref.listen<String>(cartEffectiveCurrencyProvider, (previous, next) {
+      if (previous != next) _revalidateIfNeeded();
+    });
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.cart_title)),
@@ -434,6 +435,7 @@ class _Summary extends StatelessWidget {
             ),
             const SizedBox(height: BkdSpacing.sm),
             BkdButton(
+              key: const Key('cart_checkout'),
               label: l10n.cart_checkout,
               icon: Icons.arrow_forward,
               expand: true,

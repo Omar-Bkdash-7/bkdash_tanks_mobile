@@ -52,6 +52,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # C5.4: the journey suite drives the real app on a device against staging.
+  integration_test:
+    sdk: flutter
   bkdash_testing:
     path: ../../packages/testing
 

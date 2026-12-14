@@ -68,7 +68,20 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.orderDetail_title)),
+      appBar: AppBar(
+        title: Text(l10n.orderDetail_title),
+        // After checkout the router replaces the stack with this page, so there
+        // is no back arrow and no shell. A close action returns the customer to
+        // the orders branch; a detail opened from Orders keeps its back arrow.
+        leading: ModalRoute.of(context)?.canPop == true
+            ? null
+            : IconButton(
+                key: const Key('order_detail_close'),
+                tooltip: l10n.common_actionClose,
+                icon: const Icon(Icons.close),
+                onPressed: () => context.go(AppRoutes.orders),
+              ),
+      ),
       body: order != null
           ? OrderDetailBody(
               orderId: widget.orderId,

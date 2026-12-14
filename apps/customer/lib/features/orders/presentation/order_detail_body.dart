@@ -44,6 +44,7 @@ class OrderDetailBody extends ConsumerWidget {
         await ref.read(orderDetailProvider(orderId).future);
       },
       child: ListView(
+        key: const Key('order_detail_scroll'),
         padding: const EdgeInsets.all(BkdSpacing.md),
         physics: const AlwaysScrollableScrollPhysics(),
         children: <Widget>[
@@ -55,7 +56,7 @@ class OrderDetailBody extends ConsumerWidget {
                   children: <Widget>[
                     Expanded(child: Text(order.orderNo, style: theme.textTheme.titleLarge)),
                     const SizedBox(width: BkdSpacing.xs),
-                    OrderStatusChip(status: order.status),
+                    OrderStatusChip(key: const Key('order_detail_status'), status: order.status),
                   ],
                 ),
                 const SizedBox(height: BkdSpacing.xs),

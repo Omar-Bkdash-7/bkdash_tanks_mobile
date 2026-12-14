@@ -24,6 +24,7 @@ class PreparingScreen extends ConsumerWidget {
     final bool timedOut = account is AccountLoaded && account.provisioningTimedOut;
 
     return AccountGateScreen(
+      key: const Key('gate_preparing'),
       icon: Icons.hourglass_top,
       title: l10n.gate_preparing_title,
       message: timedOut ? l10n.gate_preparing_timeout_body : l10n.gate_preparing_body,

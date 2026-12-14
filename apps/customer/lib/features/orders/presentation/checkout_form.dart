@@ -152,6 +152,7 @@ class CheckoutForm extends StatelessWidget {
         ),
         const SizedBox(height: BkdSpacing.lg),
         BkdButton(
+          key: const Key('checkout_continue'),
           label: l10n.checkout_continue,
           icon: Icons.arrow_forward,
           expand: true,

@@ -50,6 +50,7 @@ class WelcomeScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: BkdSpacing.xl),
                   BkdButton(
+                    key: const Key('welcome_sign_in'),
                     label: l10n.welcome_sign_in,
                     expand: true,
                     // A deep link arrived here through a redirect; the auth
@@ -60,6 +61,7 @@ class WelcomeScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: BkdSpacing.sm),
                   BkdButton(
+                    key: const Key('welcome_create_account'),
                     label: l10n.welcome_create_account,
                     variant: BkdButtonVariant.secondary,
                     expand: true,

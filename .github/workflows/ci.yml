@@ -32,6 +32,10 @@ jobs:
   dart:
     name: Format, analyze, boundaries, tests
     runs-on: ubuntu-latest
+    # Goldens draw a fetch stamp through `toLocal()`; pinning the zone keeps the
+    # byte comparison independent of the runner's default.
+    env:
+      TZ: UTC
     steps:
       - uses: actions/checkout@v7
 
@@ -83,6 +87,12 @@ jobs:
       # pull request.
       - name: No binary floats in money paths
         run: dart run tool/check_no_double.dart
+
+      # design/04: a log line and a crash breadcrumb carry no token, code,
+      # address or phone number (C5.3). The scan reads the source, because the
+      # argument is the only place the field is visible.
+      - name: No personal data in logs
+        run: dart run tool/check_pii_logs.dart
 
       - name: API client regeneration
         run: bash tool/gen_api.sh --check
@@ -204,6 +214,8 @@ jobs:
     name: Regenerate goldens (Linux)
     if: github.event_name == 'workflow_dispatch' && inputs.update_goldens
     runs-on: ubuntu-latest
+    env:
+      TZ: UTC
     steps:
       - uses: actions/checkout@v7
 

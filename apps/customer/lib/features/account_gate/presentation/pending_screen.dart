@@ -20,6 +20,7 @@ class PendingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return AccountGateScreen(
+      key: const Key('gate_pending'),
       icon: Icons.pending_actions,
       title: l10n.gate_pending_title,
       message: l10n.gate_pending_body,
