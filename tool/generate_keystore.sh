@@ -17,7 +17,7 @@ out_dir="${1:-build/keystore}"
 alias_name="${KEY_ALIAS:-upload}"
 store_password="${KEYSTORE_PASSWORD:?set KEYSTORE_PASSWORD}"
 key_password="${KEY_PASSWORD:-$store_password}"
-dname="${KEY_DNAME:-CN=BKDash, OU=Mobile, O=BKDash, L=Damascus, C=SY}"
+dname="${KEY_DNAME:-CN=Bkdash, OU=Mobile, O=Bkdash, L=Damascus, C=SY}"
 
 if [[ -e "$out_dir/upload-keystore.jks" ]]; then
   echo "refusing to overwrite $out_dir/upload-keystore.jks" >&2

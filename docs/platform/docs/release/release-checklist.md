@@ -23,7 +23,7 @@ that skips a line is a release whose failure has no owner.
 
 - [ ] Run **Release** (or push the tag). The workflow builds `prod`, obfuscates
       with `--split-debug-info`, signs with the upload key and verifies
-      `CN=BKDash`.
+      `CN=Bkdash`.
 - [ ] The size report is within the baseline (design/08); a regression names
       the culprit in the PR.
 - [ ] The APK installs over the previous release on a real device (`adb install

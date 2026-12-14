@@ -1,4 +1,4 @@
-/// Primitives every BKDash app and package shares.
+/// Primitives every Bkdash app and package shares.
 ///
 /// Nothing here may import Flutter: `core` is plain Dart so it can be tested
 /// without a widget binding and reused by a CLI or an isolate later.

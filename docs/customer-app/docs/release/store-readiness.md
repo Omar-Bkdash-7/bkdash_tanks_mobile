@@ -29,12 +29,12 @@ facts drive most of the answers below.
 
 ### English
 
-- **App name:** BKDash
+- **App name:** Bkdash
 - **Short description (80 characters):**
-  `Wholesale prices, orders and statements for BKDash customers.`
+  `Wholesale prices, orders and statements for Bkdash customers.`
 - **Full description:**
 
-  > BKDash is the ordering app for wholesale customers of the BKDash factory.
+  > Bkdash is the ordering app for wholesale customers of the Bkdash factory.
   >
   > Browse the catalogue at the price list the factory assigned to your shop,
   > see the quantity breaks and today's availability, and place an order for
@@ -72,8 +72,8 @@ facts drive most of the answers below.
 - **الجديد في 0.1.0:** الإصدار الأول — التسجيل والموافقة، الكتالوج بقائمتك،
   السلة والدفع، الطلبات وحالاتها، كشف الحساب، وحذف الحساب من داخل التطبيق.
 
-The name in the launcher is `BKDash` for `prod`; the `dev` and `staging`
-flavors add a suffix (`BKDash Dev`, `BKDash Staging`). The Arabic app title in
+The name in the launcher is `Bkdash` for `prod`; the `dev` and `staging`
+flavors add a suffix (`Bkdash Dev`, `Bkdash Staging`). The Arabic app title in
 the interface is `بكداش`; Android shows the `resValue` launcher name, so a
 fully Arabic launcher label needs a per-locale `resValue` or `values-ar`
 override before a public Arabic listing.
@@ -118,7 +118,7 @@ The Arabic policy is in [`privacy-policy-ar.md`](privacy-policy-ar.md). The
 English text follows. Both are drafts for legal review, and the angle-bracket
 placeholders must be replaced before publication.
 
-**BKDash customer app — privacy policy**
+**Bkdash customer app — privacy policy**
 Last updated: `<date>`
 
 **Who we are.** `<legal entity>`, `<address>`, Damascus, Syria (`<registration
