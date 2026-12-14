@@ -14,6 +14,7 @@ import '../features/permissions/application/permissions_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
 import '../features/preferences/domain/app_preferences.dart';
 import '../features/procurement/application/purchase_invoice_transitions.dart';
+import '../features/production/application/run_transitions.dart';
 import '../features/sales/application/invoice_transitions.dart';
 import 'providers.dart';
 import 'router.dart';
@@ -88,6 +89,8 @@ class _BkdashStaffAppState extends ConsumerState<BkdashStaffApp> with WidgetsBin
     // The purchase invoice confirm adds its own seam after the sales one and
     // dispatches by the tray id, so both documents keep a check and a retry.
     ref.watch(purchasePendingHandlersProvider);
+    // The production run completion adds the third seam for the same reason.
+    ref.watch(runPendingHandlersProvider);
 
     return MaterialApp.router(
       // The environment badge already marks every non-production build; the

@@ -90,7 +90,34 @@ abstract final class AppRoutes {
   static const stocktakeNew = '$stocktakes/new';
   static String stocktake(String adjustmentId) => '$stocktakes/$adjustmentId';
 
+  /// The production branch opens on the equipment list (S6.1); recipes and
+  /// runs hang off it.
   static const production = '/production';
+
+  /// The equipment create form and one piece of equipment (S6.1).
+  static const equipmentNew = '$production/new';
+  static String equipment(String equipmentId) => '$production/$equipmentId';
+  static String equipmentEdit(String equipmentId) => '${equipment(equipmentId)}/edit';
+
+  /// The recipes of S6.2, the create form and one recipe.
+  static const boms = '$production/boms';
+  static const bomNew = '$boms/new';
+  static String bom(String bomId) => '$boms/$bomId';
+  static String bomEdit(String bomId) => '${bom(bomId)}/edit';
+
+  /// The runs of S6.3, the plan form and one run.
+  static const runs = '$production/runs';
+  static const runNew = '$runs/new';
+  static String run(String runId) => '$runs/$runId';
+
+  /// The fuel records of S6.4, the record form and one record.
+  static const fuel = '$production/fuel';
+  static const fuelNew = '$fuel/new';
+  static String fuelLog(String usageId) => '$fuel/$usageId';
+
+  /// The waste, output and fuel reports of S6.5.
+  static const reports = '$production/reports';
+
   static const more = '/more';
 
   /// The procurement branch opens on the suppliers list (S5.1); purchase
@@ -169,6 +196,14 @@ abstract final class AppRoutes {
     stocktakes,
     stocktakeNew,
     production,
+    equipmentNew,
+    boms,
+    bomNew,
+    runs,
+    runNew,
+    fuel,
+    fuelNew,
+    reports,
     more,
     procurement,
     supplierNew,
@@ -213,6 +248,14 @@ abstract final class AppRoutes {
     stocktakes,
     stocktakeNew,
     production,
+    equipmentNew,
+    boms,
+    bomNew,
+    runs,
+    runNew,
+    fuel,
+    fuelNew,
+    reports,
     more,
     procurement,
     supplierNew,
@@ -242,6 +285,7 @@ abstract final class AppRoutes {
     '$returns/',
     '$inventory/',
     '$procurement/',
+    '$production/',
   };
 
   /// Every static route this app defines, used to tell an unknown deep link

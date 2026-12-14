@@ -6878,6 +6878,1080 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تاريخ الدفعة'**
   String get supplierPayments_date;
+
+  /// No description provided for @production_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإنتاج'**
+  String get production_title;
+
+  /// No description provided for @production_equipment.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدات'**
+  String get production_equipment;
+
+  /// No description provided for @production_boms.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصفات'**
+  String get production_boms;
+
+  /// No description provided for @production_runs.
+  ///
+  /// In ar, this message translates to:
+  /// **'دورات الإنتاج'**
+  String get production_runs;
+
+  /// No description provided for @production_fuel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقود'**
+  String get production_fuel;
+
+  /// No description provided for @production_reports.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقارير الإنتاج'**
+  String get production_reports;
+
+  /// No description provided for @production_pickItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر صنفاً'**
+  String get production_pickItem;
+
+  /// No description provided for @production_noItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد صنف مطابق.'**
+  String get production_noItems;
+
+  /// No description provided for @equipment_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدات'**
+  String get equipment_title;
+
+  /// No description provided for @equipment_searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في المعدات'**
+  String get equipment_searchHint;
+
+  /// No description provided for @equipment_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد معدات بعد'**
+  String get equipment_empty;
+
+  /// No description provided for @equipment_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف أول فرن أو آلة لتسميتها في دورات الإنتاج.'**
+  String get equipment_emptyBody;
+
+  /// No description provided for @equipment_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'معدة جديدة'**
+  String get equipment_new;
+
+  /// No description provided for @equipment_edit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المعدة'**
+  String get equipment_edit;
+
+  /// No description provided for @equipment_code.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز'**
+  String get equipment_code;
+
+  /// No description provided for @equipment_name.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get equipment_name;
+
+  /// No description provided for @equipment_type.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get equipment_type;
+
+  /// No description provided for @equipment_status.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get equipment_status;
+
+  /// No description provided for @equipment_defaultFuel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صنف الوقود الافتراضي'**
+  String get equipment_defaultFuel;
+
+  /// No description provided for @equipment_noFuel.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد صنف وقود'**
+  String get equipment_noFuel;
+
+  /// No description provided for @equipment_fuelSet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تعيين صنف الوقود'**
+  String get equipment_fuelSet;
+
+  /// No description provided for @equipment_clearFuel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة صنف الوقود'**
+  String get equipment_clearFuel;
+
+  /// No description provided for @equipment_notes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات'**
+  String get equipment_notes;
+
+  /// No description provided for @equipment_save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get equipment_save;
+
+  /// No description provided for @equipment_created.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيفت المعدة.'**
+  String get equipment_created;
+
+  /// No description provided for @equipment_updated.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُدّثت المعدة.'**
+  String get equipment_updated;
+
+  /// No description provided for @equipment_needCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الرمز.'**
+  String get equipment_needCode;
+
+  /// No description provided for @equipment_needName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الاسم.'**
+  String get equipment_needName;
+
+  /// No description provided for @equipment_fieldCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم 1 إلى 20 حرفاً أو رقماً أو نقطة أو شرطة أو شرطة سفلية.'**
+  String get equipment_fieldCode;
+
+  /// No description provided for @equipment_showRetired.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار المتقاعدة'**
+  String get equipment_showRetired;
+
+  /// No description provided for @equipment_typeMachine.
+  ///
+  /// In ar, this message translates to:
+  /// **'آلة'**
+  String get equipment_typeMachine;
+
+  /// No description provided for @equipment_typeGenerator.
+  ///
+  /// In ar, this message translates to:
+  /// **'مولّد'**
+  String get equipment_typeGenerator;
+
+  /// No description provided for @equipment_typeMold.
+  ///
+  /// In ar, this message translates to:
+  /// **'قالب'**
+  String get equipment_typeMold;
+
+  /// No description provided for @equipment_typeVehicle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مركبة'**
+  String get equipment_typeVehicle;
+
+  /// No description provided for @equipment_typeOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get equipment_typeOther;
+
+  /// No description provided for @equipment_statusActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّالة'**
+  String get equipment_statusActive;
+
+  /// No description provided for @equipment_statusMaintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيانة'**
+  String get equipment_statusMaintenance;
+
+  /// No description provided for @equipment_statusRetired.
+  ///
+  /// In ar, this message translates to:
+  /// **'متقاعدة'**
+  String get equipment_statusRetired;
+
+  /// No description provided for @bom_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصفة'**
+  String get bom_title;
+
+  /// No description provided for @bom_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد وصفات بعد'**
+  String get bom_empty;
+
+  /// No description provided for @bom_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسرد الوصفة المواد التي يحتاجها صنف نهائي واحد.'**
+  String get bom_emptyBody;
+
+  /// No description provided for @bom_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصفة جديدة'**
+  String get bom_new;
+
+  /// No description provided for @bom_edit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الوصفة'**
+  String get bom_edit;
+
+  /// No description provided for @bom_finishedItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف النهائي'**
+  String get bom_finishedItem;
+
+  /// No description provided for @bom_needItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الصنف النهائي.'**
+  String get bom_needItem;
+
+  /// No description provided for @bom_name.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الوصفة'**
+  String get bom_name;
+
+  /// No description provided for @bom_notes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات'**
+  String get bom_notes;
+
+  /// No description provided for @bom_components.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكوّنات'**
+  String get bom_components;
+
+  /// No description provided for @bom_addComponent.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مكوّن'**
+  String get bom_addComponent;
+
+  /// No description provided for @bom_quantityPerUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية لكل وحدة'**
+  String get bom_quantityPerUnit;
+
+  /// No description provided for @bom_wastePercent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدر %'**
+  String get bom_wastePercent;
+
+  /// No description provided for @bom_removeComponent.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة المكوّن'**
+  String get bom_removeComponent;
+
+  /// No description provided for @bom_save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get bom_save;
+
+  /// No description provided for @bom_created.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُنشئت الوصفة.'**
+  String get bom_created;
+
+  /// No description provided for @bom_updated.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُدّثت الوصفة.'**
+  String get bom_updated;
+
+  /// No description provided for @bom_activated.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصفة فعّالة.'**
+  String get bom_activated;
+
+  /// No description provided for @bom_activate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الوصفة'**
+  String get bom_activate;
+
+  /// No description provided for @bom_activateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل هذه الوصفة؟'**
+  String get bom_activateTitle;
+
+  /// No description provided for @bom_activateBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُؤرشف الوصفة الفعّالة لهذا الصنف. الدورات الجديدة تستخدم هذه الوصفة.'**
+  String get bom_activateBody;
+
+  /// No description provided for @bom_needComponents.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف مكوّناً واحداً على الأقل بكمية أكبر من صفر.'**
+  String get bom_needComponents;
+
+  /// No description provided for @bom_duplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا المكوّن موجود في الوصفة.'**
+  String get bom_duplicate;
+
+  /// No description provided for @bom_version.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار'**
+  String get bom_version;
+
+  /// No description provided for @bom_activatedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ التفعيل'**
+  String get bom_activatedAt;
+
+  /// No description provided for @bom_cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get bom_cancel;
+
+  /// No description provided for @bom_confirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل'**
+  String get bom_confirm;
+
+  /// No description provided for @bom_statusDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودة'**
+  String get bom_statusDraft;
+
+  /// No description provided for @bom_statusActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّالة'**
+  String get bom_statusActive;
+
+  /// No description provided for @bom_statusArchived.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤرشفة'**
+  String get bom_statusArchived;
+
+  /// No description provided for @run_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'دورة تشغيل'**
+  String get run_title;
+
+  /// No description provided for @run_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطيط دورة'**
+  String get run_new;
+
+  /// No description provided for @run_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد دورات تشغيل'**
+  String get run_empty;
+
+  /// No description provided for @run_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطّط دورة لاستهلاك مكوّنات الوصفة.'**
+  String get run_emptyBody;
+
+  /// No description provided for @run_needsResend.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحاجة إلى إعادة إرسال'**
+  String get run_needsResend;
+
+  /// No description provided for @run_statusPlanned.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخطّطة'**
+  String get run_statusPlanned;
+
+  /// No description provided for @run_statusInProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التنفيذ'**
+  String get run_statusInProgress;
+
+  /// No description provided for @run_statusCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتملة'**
+  String get run_statusCompleted;
+
+  /// No description provided for @run_statusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get run_statusCancelled;
+
+  /// No description provided for @run_statusReversed.
+  ///
+  /// In ar, this message translates to:
+  /// **'معكوسة'**
+  String get run_statusReversed;
+
+  /// No description provided for @run_inventory.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترحيل المخزون'**
+  String get run_inventory;
+
+  /// No description provided for @run_inventoryNotRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يتطلب مخزوناً'**
+  String get run_inventoryNotRequired;
+
+  /// No description provided for @run_inventoryPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ ترحيل المخزون'**
+  String get run_inventoryPending;
+
+  /// No description provided for @run_inventoryApplied.
+  ///
+  /// In ar, this message translates to:
+  /// **'رُحّل المخزون'**
+  String get run_inventoryApplied;
+
+  /// No description provided for @run_inventoryFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل ترحيل المخزون'**
+  String get run_inventoryFailed;
+
+  /// No description provided for @run_inventoryFailedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل ترحيل المخزون'**
+  String get run_inventoryFailedTitle;
+
+  /// No description provided for @run_bom.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصفة'**
+  String get run_bom;
+
+  /// No description provided for @run_pickBom.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وصفة فعّالة'**
+  String get run_pickBom;
+
+  /// No description provided for @run_selectBom.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وصفة فعّالة'**
+  String get run_selectBom;
+
+  /// No description provided for @run_noBoms.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد وصفة فعّالة بعد. فعّل وصفة أولاً.'**
+  String get run_noBoms;
+
+  /// No description provided for @run_goodQty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية السليمة'**
+  String get run_goodQty;
+
+  /// No description provided for @run_rejectQty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية المرفوضة'**
+  String get run_rejectQty;
+
+  /// No description provided for @run_equipment.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدّة'**
+  String get run_equipment;
+
+  /// No description provided for @run_pickEquipment.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المعدّة'**
+  String get run_pickEquipment;
+
+  /// No description provided for @run_shift.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوردية'**
+  String get run_shift;
+
+  /// No description provided for @run_plannedDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ التخطيط'**
+  String get run_plannedDate;
+
+  /// No description provided for @run_businessDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم العمل'**
+  String get run_businessDate;
+
+  /// No description provided for @run_note.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get run_note;
+
+  /// No description provided for @run_planSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطّط الدورة'**
+  String get run_planSave;
+
+  /// No description provided for @run_needOutput.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وصفة وأدخل كمية أكبر من صفر.'**
+  String get run_needOutput;
+
+  /// No description provided for @run_planned.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تخطيط الدورة.'**
+  String get run_planned;
+
+  /// No description provided for @run_outputs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الناتج'**
+  String get run_outputs;
+
+  /// No description provided for @run_materials.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكوّنات'**
+  String get run_materials;
+
+  /// No description provided for @run_actual.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفعلي'**
+  String get run_actual;
+
+  /// No description provided for @run_variance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق'**
+  String get run_variance;
+
+  /// No description provided for @run_costs.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكاليف'**
+  String get run_costs;
+
+  /// No description provided for @run_materialCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكلفة المواد'**
+  String get run_materialCost;
+
+  /// No description provided for @run_extraCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكلفة إضافية'**
+  String get run_extraCost;
+
+  /// No description provided for @run_totalCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكلفة الإجمالية'**
+  String get run_totalCost;
+
+  /// No description provided for @run_start.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get run_start;
+
+  /// No description provided for @run_complete.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل'**
+  String get run_complete;
+
+  /// No description provided for @run_completeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل الدورة'**
+  String get run_completeTitle;
+
+  /// No description provided for @run_completeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل ما قمت بعدّه. يبدأ ترحيل المخزون عند التأكيد.'**
+  String get run_completeBody;
+
+  /// No description provided for @run_needActual.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كمية صحيحة في كل سطر.'**
+  String get run_needActual;
+
+  /// No description provided for @run_started.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأت الدورة.'**
+  String get run_started;
+
+  /// No description provided for @run_completed.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتملت الدورة.'**
+  String get run_completed;
+
+  /// No description provided for @run_cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الدورة'**
+  String get run_cancel;
+
+  /// No description provided for @run_cancelBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتوقف الدورة. لا يمكن متابعة دورة بدأت.'**
+  String get run_cancelBody;
+
+  /// No description provided for @run_cancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغيت الدورة.'**
+  String get run_cancelled;
+
+  /// No description provided for @run_cancelReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الإلغاء'**
+  String get run_cancelReason;
+
+  /// No description provided for @run_resend.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد إرسال ترحيل المخزون'**
+  String get run_resend;
+
+  /// No description provided for @run_resendTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة إرسال ترحيل المخزون؟'**
+  String get run_resendTitle;
+
+  /// No description provided for @run_resendBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرحّل الخادم آثار المخزون للدورة مرة أخرى بنفس السجل.'**
+  String get run_resendBody;
+
+  /// No description provided for @run_resent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُعيد إرسال ترحيل المخزون.'**
+  String get run_resent;
+
+  /// No description provided for @run_reverse.
+  ///
+  /// In ar, this message translates to:
+  /// **'عكس الدورة'**
+  String get run_reverse;
+
+  /// No description provided for @run_reverseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عكس هذه الدورة؟'**
+  String get run_reverseTitle;
+
+  /// No description provided for @run_reverseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُلغى حركة المخزون وتُغلق الدورة. لا يمكن التراجع عن ذلك.'**
+  String get run_reverseBody;
+
+  /// No description provided for @run_reversed.
+  ///
+  /// In ar, this message translates to:
+  /// **'عُكست الدورة.'**
+  String get run_reversed;
+
+  /// No description provided for @run_continue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get run_continue;
+
+  /// No description provided for @run_startedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأت'**
+  String get run_startedAt;
+
+  /// No description provided for @run_completedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتملت'**
+  String get run_completedAt;
+
+  /// No description provided for @fuel_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقود'**
+  String get fuel_title;
+
+  /// No description provided for @fuel_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل وقود'**
+  String get fuel_new;
+
+  /// No description provided for @fuel_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد سجلات وقود'**
+  String get fuel_empty;
+
+  /// No description provided for @fuel_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الديزل أو البنزين على المعدّة لتبقى تكلفتها دقيقة.'**
+  String get fuel_emptyBody;
+
+  /// No description provided for @fuel_equipment.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدّة'**
+  String get fuel_equipment;
+
+  /// No description provided for @fuel_item.
+  ///
+  /// In ar, this message translates to:
+  /// **'صنف الوقود'**
+  String get fuel_item;
+
+  /// No description provided for @fuel_quantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get fuel_quantity;
+
+  /// No description provided for @fuel_date.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم العمل'**
+  String get fuel_date;
+
+  /// No description provided for @fuel_hours.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعات التشغيل'**
+  String get fuel_hours;
+
+  /// No description provided for @fuel_note.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get fuel_note;
+
+  /// No description provided for @fuel_save.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل'**
+  String get fuel_save;
+
+  /// No description provided for @fuel_recorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ سجل الوقود.'**
+  String get fuel_recorded;
+
+  /// No description provided for @fuel_void.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبطال السجل'**
+  String get fuel_void;
+
+  /// No description provided for @fuel_voidBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُبطل السجل ويُلغى أثره على المخزون. اذكر السبب.'**
+  String get fuel_voidBody;
+
+  /// No description provided for @fuel_voided.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُبطل سجل الوقود.'**
+  String get fuel_voided;
+
+  /// No description provided for @fuel_voidReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الإبطال'**
+  String get fuel_voidReason;
+
+  /// No description provided for @fuel_reasonHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا يُبطل هذا السجل؟'**
+  String get fuel_reasonHint;
+
+  /// No description provided for @fuel_unitCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكلفة الوحدة'**
+  String get fuel_unitCost;
+
+  /// No description provided for @fuel_statusConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكد'**
+  String get fuel_statusConfirmed;
+
+  /// No description provided for @fuel_statusVoided.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبطل'**
+  String get fuel_statusVoided;
+
+  /// No description provided for @fuel_needEquipment.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المعدّة وصنف الوقود.'**
+  String get fuel_needEquipment;
+
+  /// No description provided for @fuel_needQuantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كمية صحيحة.'**
+  String get fuel_needQuantity;
+
+  /// No description provided for @reports_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقارير الإنتاج'**
+  String get reports_title;
+
+  /// No description provided for @reports_waste.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدر'**
+  String get reports_waste;
+
+  /// No description provided for @reports_output.
+  ///
+  /// In ar, this message translates to:
+  /// **'الناتج'**
+  String get reports_output;
+
+  /// No description provided for @reports_fuel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقود'**
+  String get reports_fuel;
+
+  /// No description provided for @reports_thisWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الأسبوع'**
+  String get reports_thisWeek;
+
+  /// No description provided for @reports_thisMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الشهر'**
+  String get reports_thisMonth;
+
+  /// No description provided for @reports_lastMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر الماضي'**
+  String get reports_lastMonth;
+
+  /// No description provided for @reports_chooseRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر نطاقاً زمنياً'**
+  String get reports_chooseRange;
+
+  /// No description provided for @reports_planned.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخطّط'**
+  String get reports_planned;
+
+  /// No description provided for @reports_actual.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفعلي'**
+  String get reports_actual;
+
+  /// No description provided for @reports_wasteQty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدر'**
+  String get reports_wasteQty;
+
+  /// No description provided for @reports_wastePercent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدر %'**
+  String get reports_wastePercent;
+
+  /// No description provided for @reports_good.
+  ///
+  /// In ar, this message translates to:
+  /// **'سليم'**
+  String get reports_good;
+
+  /// No description provided for @reports_reject.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get reports_reject;
+
+  /// No description provided for @reports_runs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدورات'**
+  String get reports_runs;
+
+  /// No description provided for @reports_cost.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكلفة'**
+  String get reports_cost;
+
+  /// No description provided for @reports_quantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get reports_quantity;
+
+  /// No description provided for @reports_logs.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجلات'**
+  String get reports_logs;
+
+  /// No description provided for @reports_equipment.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدّة'**
+  String get reports_equipment;
+
+  /// No description provided for @reports_material.
+  ///
+  /// In ar, this message translates to:
+  /// **'المادة'**
+  String get reports_material;
+
+  /// No description provided for @reports_item.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف'**
+  String get reports_item;
+
+  /// No description provided for @reports_run.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدورة'**
+  String get reports_run;
+
+  /// No description provided for @reports_rows.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسطر'**
+  String get reports_rows;
+
+  /// No description provided for @reports_share.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة CSV'**
+  String get reports_share;
+
+  /// No description provided for @reports_chartWaste.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدر حسب المادة: المخطّط والفعلي'**
+  String get reports_chartWaste;
+
+  /// No description provided for @reports_chartOutput.
+  ///
+  /// In ar, this message translates to:
+  /// **'الناتج حسب الصنف: سليم ومرفوض'**
+  String get reports_chartOutput;
+
+  /// No description provided for @reports_chartFuel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقود حسب المعدّة'**
+  String get reports_chartFuel;
+
+  /// No description provided for @reports_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أسطر في هذه الفترة.'**
+  String get reports_emptyBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

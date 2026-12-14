@@ -3609,4 +3609,542 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get supplierPayments_date => 'تاريخ الدفعة';
+
+  @override
+  String get production_title => 'الإنتاج';
+
+  @override
+  String get production_equipment => 'المعدات';
+
+  @override
+  String get production_boms => 'الوصفات';
+
+  @override
+  String get production_runs => 'دورات الإنتاج';
+
+  @override
+  String get production_fuel => 'الوقود';
+
+  @override
+  String get production_reports => 'تقارير الإنتاج';
+
+  @override
+  String get production_pickItem => 'اختر صنفاً';
+
+  @override
+  String get production_noItems => 'لا يوجد صنف مطابق.';
+
+  @override
+  String get equipment_title => 'المعدات';
+
+  @override
+  String get equipment_searchHint => 'ابحث في المعدات';
+
+  @override
+  String get equipment_empty => 'لا توجد معدات بعد';
+
+  @override
+  String get equipment_emptyBody => 'أضف أول فرن أو آلة لتسميتها في دورات الإنتاج.';
+
+  @override
+  String get equipment_new => 'معدة جديدة';
+
+  @override
+  String get equipment_edit => 'تعديل المعدة';
+
+  @override
+  String get equipment_code => 'الرمز';
+
+  @override
+  String get equipment_name => 'الاسم';
+
+  @override
+  String get equipment_type => 'النوع';
+
+  @override
+  String get equipment_status => 'الحالة';
+
+  @override
+  String get equipment_defaultFuel => 'صنف الوقود الافتراضي';
+
+  @override
+  String get equipment_noFuel => 'لا يوجد صنف وقود';
+
+  @override
+  String get equipment_fuelSet => 'تم تعيين صنف الوقود';
+
+  @override
+  String get equipment_clearFuel => 'إزالة صنف الوقود';
+
+  @override
+  String get equipment_notes => 'ملاحظات';
+
+  @override
+  String get equipment_save => 'حفظ';
+
+  @override
+  String get equipment_created => 'أُضيفت المعدة.';
+
+  @override
+  String get equipment_updated => 'حُدّثت المعدة.';
+
+  @override
+  String get equipment_needCode => 'أدخل الرمز.';
+
+  @override
+  String get equipment_needName => 'أدخل الاسم.';
+
+  @override
+  String get equipment_fieldCode => 'استخدم 1 إلى 20 حرفاً أو رقماً أو نقطة أو شرطة أو شرطة سفلية.';
+
+  @override
+  String get equipment_showRetired => 'إظهار المتقاعدة';
+
+  @override
+  String get equipment_typeMachine => 'آلة';
+
+  @override
+  String get equipment_typeGenerator => 'مولّد';
+
+  @override
+  String get equipment_typeMold => 'قالب';
+
+  @override
+  String get equipment_typeVehicle => 'مركبة';
+
+  @override
+  String get equipment_typeOther => 'أخرى';
+
+  @override
+  String get equipment_statusActive => 'فعّالة';
+
+  @override
+  String get equipment_statusMaintenance => 'صيانة';
+
+  @override
+  String get equipment_statusRetired => 'متقاعدة';
+
+  @override
+  String get bom_title => 'الوصفة';
+
+  @override
+  String get bom_empty => 'لا توجد وصفات بعد';
+
+  @override
+  String get bom_emptyBody => 'تسرد الوصفة المواد التي يحتاجها صنف نهائي واحد.';
+
+  @override
+  String get bom_new => 'وصفة جديدة';
+
+  @override
+  String get bom_edit => 'تعديل الوصفة';
+
+  @override
+  String get bom_finishedItem => 'الصنف النهائي';
+
+  @override
+  String get bom_needItem => 'اختر الصنف النهائي.';
+
+  @override
+  String get bom_name => 'اسم الوصفة';
+
+  @override
+  String get bom_notes => 'ملاحظات';
+
+  @override
+  String get bom_components => 'المكوّنات';
+
+  @override
+  String get bom_addComponent => 'إضافة مكوّن';
+
+  @override
+  String get bom_quantityPerUnit => 'الكمية لكل وحدة';
+
+  @override
+  String get bom_wastePercent => 'الهدر %';
+
+  @override
+  String get bom_removeComponent => 'إزالة المكوّن';
+
+  @override
+  String get bom_save => 'حفظ';
+
+  @override
+  String get bom_created => 'أُنشئت الوصفة.';
+
+  @override
+  String get bom_updated => 'حُدّثت الوصفة.';
+
+  @override
+  String get bom_activated => 'الوصفة فعّالة.';
+
+  @override
+  String get bom_activate => 'تفعيل الوصفة';
+
+  @override
+  String get bom_activateTitle => 'تفعيل هذه الوصفة؟';
+
+  @override
+  String get bom_activateBody =>
+      'تُؤرشف الوصفة الفعّالة لهذا الصنف. الدورات الجديدة تستخدم هذه الوصفة.';
+
+  @override
+  String get bom_needComponents => 'أضف مكوّناً واحداً على الأقل بكمية أكبر من صفر.';
+
+  @override
+  String get bom_duplicate => 'هذا المكوّن موجود في الوصفة.';
+
+  @override
+  String get bom_version => 'الإصدار';
+
+  @override
+  String get bom_activatedAt => 'تاريخ التفعيل';
+
+  @override
+  String get bom_cancel => 'إلغاء';
+
+  @override
+  String get bom_confirm => 'تفعيل';
+
+  @override
+  String get bom_statusDraft => 'مسودة';
+
+  @override
+  String get bom_statusActive => 'فعّالة';
+
+  @override
+  String get bom_statusArchived => 'مؤرشفة';
+
+  @override
+  String get run_title => 'دورة تشغيل';
+
+  @override
+  String get run_new => 'تخطيط دورة';
+
+  @override
+  String get run_empty => 'لا توجد دورات تشغيل';
+
+  @override
+  String get run_emptyBody => 'خطّط دورة لاستهلاك مكوّنات الوصفة.';
+
+  @override
+  String get run_needsResend => 'بحاجة إلى إعادة إرسال';
+
+  @override
+  String get run_statusPlanned => 'مخطّطة';
+
+  @override
+  String get run_statusInProgress => 'قيد التنفيذ';
+
+  @override
+  String get run_statusCompleted => 'مكتملة';
+
+  @override
+  String get run_statusCancelled => 'ملغاة';
+
+  @override
+  String get run_statusReversed => 'معكوسة';
+
+  @override
+  String get run_inventory => 'ترحيل المخزون';
+
+  @override
+  String get run_inventoryNotRequired => 'لا يتطلب مخزوناً';
+
+  @override
+  String get run_inventoryPending => 'جارٍ ترحيل المخزون';
+
+  @override
+  String get run_inventoryApplied => 'رُحّل المخزون';
+
+  @override
+  String get run_inventoryFailed => 'فشل ترحيل المخزون';
+
+  @override
+  String get run_inventoryFailedTitle => 'فشل ترحيل المخزون';
+
+  @override
+  String get run_bom => 'الوصفة';
+
+  @override
+  String get run_pickBom => 'اختر وصفة فعّالة';
+
+  @override
+  String get run_selectBom => 'اختر وصفة فعّالة';
+
+  @override
+  String get run_noBoms => 'لا توجد وصفة فعّالة بعد. فعّل وصفة أولاً.';
+
+  @override
+  String get run_goodQty => 'الكمية السليمة';
+
+  @override
+  String get run_rejectQty => 'الكمية المرفوضة';
+
+  @override
+  String get run_equipment => 'المعدّة';
+
+  @override
+  String get run_pickEquipment => 'اختر المعدّة';
+
+  @override
+  String get run_shift => 'الوردية';
+
+  @override
+  String get run_plannedDate => 'تاريخ التخطيط';
+
+  @override
+  String get run_businessDate => 'يوم العمل';
+
+  @override
+  String get run_note => 'ملاحظة';
+
+  @override
+  String get run_planSave => 'خطّط الدورة';
+
+  @override
+  String get run_needOutput => 'اختر وصفة وأدخل كمية أكبر من صفر.';
+
+  @override
+  String get run_planned => 'تم تخطيط الدورة.';
+
+  @override
+  String get run_outputs => 'الناتج';
+
+  @override
+  String get run_materials => 'المكوّنات';
+
+  @override
+  String get run_actual => 'الفعلي';
+
+  @override
+  String get run_variance => 'الفرق';
+
+  @override
+  String get run_costs => 'التكاليف';
+
+  @override
+  String get run_materialCost => 'تكلفة المواد';
+
+  @override
+  String get run_extraCost => 'تكلفة إضافية';
+
+  @override
+  String get run_totalCost => 'التكلفة الإجمالية';
+
+  @override
+  String get run_start => 'ابدأ';
+
+  @override
+  String get run_complete => 'أكمل';
+
+  @override
+  String get run_completeTitle => 'أكمل الدورة';
+
+  @override
+  String get run_completeBody => 'أدخل ما قمت بعدّه. يبدأ ترحيل المخزون عند التأكيد.';
+
+  @override
+  String get run_needActual => 'أدخل كمية صحيحة في كل سطر.';
+
+  @override
+  String get run_started => 'بدأت الدورة.';
+
+  @override
+  String get run_completed => 'اكتملت الدورة.';
+
+  @override
+  String get run_cancel => 'إلغاء الدورة';
+
+  @override
+  String get run_cancelBody => 'تتوقف الدورة. لا يمكن متابعة دورة بدأت.';
+
+  @override
+  String get run_cancelled => 'أُلغيت الدورة.';
+
+  @override
+  String get run_cancelReason => 'سبب الإلغاء';
+
+  @override
+  String get run_resend => 'أعد إرسال ترحيل المخزون';
+
+  @override
+  String get run_resendTitle => 'إعادة إرسال ترحيل المخزون؟';
+
+  @override
+  String get run_resendBody => 'يرحّل الخادم آثار المخزون للدورة مرة أخرى بنفس السجل.';
+
+  @override
+  String get run_resent => 'أُعيد إرسال ترحيل المخزون.';
+
+  @override
+  String get run_reverse => 'عكس الدورة';
+
+  @override
+  String get run_reverseTitle => 'عكس هذه الدورة؟';
+
+  @override
+  String get run_reverseBody => 'تُلغى حركة المخزون وتُغلق الدورة. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get run_reversed => 'عُكست الدورة.';
+
+  @override
+  String get run_continue => 'متابعة';
+
+  @override
+  String get run_startedAt => 'بدأت';
+
+  @override
+  String get run_completedAt => 'اكتملت';
+
+  @override
+  String get fuel_title => 'الوقود';
+
+  @override
+  String get fuel_new => 'تسجيل وقود';
+
+  @override
+  String get fuel_empty => 'لا توجد سجلات وقود';
+
+  @override
+  String get fuel_emptyBody => 'سجّل الديزل أو البنزين على المعدّة لتبقى تكلفتها دقيقة.';
+
+  @override
+  String get fuel_equipment => 'المعدّة';
+
+  @override
+  String get fuel_item => 'صنف الوقود';
+
+  @override
+  String get fuel_quantity => 'الكمية';
+
+  @override
+  String get fuel_date => 'يوم العمل';
+
+  @override
+  String get fuel_hours => 'ساعات التشغيل';
+
+  @override
+  String get fuel_note => 'ملاحظة';
+
+  @override
+  String get fuel_save => 'سجّل';
+
+  @override
+  String get fuel_recorded => 'حُفظ سجل الوقود.';
+
+  @override
+  String get fuel_void => 'إبطال السجل';
+
+  @override
+  String get fuel_voidBody => 'يُبطل السجل ويُلغى أثره على المخزون. اذكر السبب.';
+
+  @override
+  String get fuel_voided => 'أُبطل سجل الوقود.';
+
+  @override
+  String get fuel_voidReason => 'سبب الإبطال';
+
+  @override
+  String get fuel_reasonHint => 'لماذا يُبطل هذا السجل؟';
+
+  @override
+  String get fuel_unitCost => 'تكلفة الوحدة';
+
+  @override
+  String get fuel_statusConfirmed => 'مؤكد';
+
+  @override
+  String get fuel_statusVoided => 'مبطل';
+
+  @override
+  String get fuel_needEquipment => 'اختر المعدّة وصنف الوقود.';
+
+  @override
+  String get fuel_needQuantity => 'أدخل كمية صحيحة.';
+
+  @override
+  String get reports_title => 'تقارير الإنتاج';
+
+  @override
+  String get reports_waste => 'الهدر';
+
+  @override
+  String get reports_output => 'الناتج';
+
+  @override
+  String get reports_fuel => 'الوقود';
+
+  @override
+  String get reports_thisWeek => 'هذا الأسبوع';
+
+  @override
+  String get reports_thisMonth => 'هذا الشهر';
+
+  @override
+  String get reports_lastMonth => 'الشهر الماضي';
+
+  @override
+  String get reports_chooseRange => 'اختر نطاقاً زمنياً';
+
+  @override
+  String get reports_planned => 'المخطّط';
+
+  @override
+  String get reports_actual => 'الفعلي';
+
+  @override
+  String get reports_wasteQty => 'الهدر';
+
+  @override
+  String get reports_wastePercent => 'الهدر %';
+
+  @override
+  String get reports_good => 'سليم';
+
+  @override
+  String get reports_reject => 'مرفوض';
+
+  @override
+  String get reports_runs => 'الدورات';
+
+  @override
+  String get reports_cost => 'التكلفة';
+
+  @override
+  String get reports_quantity => 'الكمية';
+
+  @override
+  String get reports_logs => 'السجلات';
+
+  @override
+  String get reports_equipment => 'المعدّة';
+
+  @override
+  String get reports_material => 'المادة';
+
+  @override
+  String get reports_item => 'الصنف';
+
+  @override
+  String get reports_run => 'الدورة';
+
+  @override
+  String get reports_rows => 'الأسطر';
+
+  @override
+  String get reports_share => 'مشاركة CSV';
+
+  @override
+  String get reports_chartWaste => 'الهدر حسب المادة: المخطّط والفعلي';
+
+  @override
+  String get reports_chartOutput => 'الناتج حسب الصنف: سليم ومرفوض';
+
+  @override
+  String get reports_chartFuel => 'الوقود حسب المعدّة';
+
+  @override
+  String get reports_emptyBody => 'لا توجد أسطر في هذه الفترة.';
 }
