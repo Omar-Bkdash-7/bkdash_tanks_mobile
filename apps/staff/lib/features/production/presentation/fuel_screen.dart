@@ -107,7 +107,7 @@ final class _FuelRow extends StatelessWidget {
         padding: EdgeInsets.zero,
         child: BkdListTile(
           key: Key('fuel_row_${log.usageId}'),
-          title: '${log.fuelName} · ${log.equipmentCode}',
+          title: '${log.fuelName} · ${log.equipmentCode ?? log.equipmentId}',
           subtitle: '${log.quantity} ${log.unitCode} · ${log.businessDate}',
           trailing: BkdStatusChip(
             label: fuelStatusLabel(l10n, log.status),

@@ -2,6 +2,7 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../sales/application/sales_config.dart';
 import '../data/reports_repository.dart';
 import '../domain/production_report.dart';
 
@@ -18,7 +19,7 @@ final reportPeriodProvider = NotifierProvider<ReportPeriodController, ReportPeri
 final class ReportPeriodController extends Notifier<ReportPeriod> {
   @override
   ReportPeriod build() {
-    final BusinessDate today = BusinessDate.fromDateTime(ref.read(clockProvider).now());
+    final BusinessDate today = currentBusinessDate(ref.read(clockProvider).now());
     return ReportPeriod(from: BusinessDate(today.year, today.month, 1), to: today);
   }
 

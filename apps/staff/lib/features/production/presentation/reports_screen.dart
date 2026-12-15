@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../app/providers.dart';
+import '../../permissions/application/permissions_controller.dart';
+import '../../sales/application/sales_config.dart';
 import '../../sales/presentation/amount_text.dart';
 import '../application/reports_controller.dart';
 import '../domain/production_report.dart';
@@ -69,13 +71,13 @@ final class _PeriodBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final BusinessDate today = BusinessDate.fromDateTime(ref.read(clockProvider).now());
+    final BusinessDate today = currentBusinessDate(ref.read(clockProvider).now());
     final BusinessDate monthStart = BusinessDate(today.year, today.month, 1);
-    final DateTime lastMonthEnd = DateTime.utc(today.year, today.month, 0);
+    final DateTime lastMonthEnd = DateTime(today.year, today.month, 0);
     final BusinessDate lastMonthStart = BusinessDate(lastMonthEnd.year, lastMonthEnd.month, 1);
-    final BusinessDate lastMonthEndDate = BusinessDate.fromDateTime(lastMonthEnd);
-    final BusinessDate weekStart = BusinessDate.fromDateTime(
-      DateTime.utc(today.year, today.month, today.day).subtract(const Duration(days: 6)),
+    final BusinessDate lastMonthEndDate = currentBusinessDate(lastMonthEnd);
+    final BusinessDate weekStart = currentBusinessDate(
+      DateTime(today.year, today.month, today.day).subtract(const Duration(days: 6)),
     );
 
     return SingleChildScrollView(
@@ -106,8 +108,8 @@ final class _PeriodBar extends ConsumerWidget {
                 firstDate: DateTime(2020),
                 lastDate: DateTime(2100),
                 initialDateRange: DateTimeRange(
-                  start: period.from.asUtcInstant,
-                  end: period.to.asUtcInstant,
+                  start: DateTime(period.from.year, period.from.month, period.from.day),
+                  end: DateTime(period.to.year, period.to.month, period.to.day),
                 ),
               );
               if (range == null) return;
@@ -115,8 +117,8 @@ final class _PeriodBar extends ConsumerWidget {
                   .read(reportPeriodProvider.notifier)
                   .set(
                     ReportPeriod(
-                      from: BusinessDate.fromDateTime(range.start),
-                      to: BusinessDate.fromDateTime(range.end),
+                      from: currentBusinessDate(range.start),
+                      to: currentBusinessDate(range.end),
                     ),
                   );
             },
@@ -195,6 +197,7 @@ final class _OutputTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final bool canSeeCosts = ref.watch(permissionsProvider)?.can(Permission.costsRead) ?? false;
     return _ReportView<OutputReport>(
       state: ref.watch(outputReportProvider(period)),
       onRetry: () => ref.invalidate(outputReportProvider(period)),
@@ -214,7 +217,9 @@ final class _OutputTab extends ConsumerWidget {
                 BkdKeyValueRow(label: l10n.reports_good, value: report.totals.goodQty),
                 BkdKeyValueRow(label: l10n.reports_reject, value: report.totals.rejectQty),
                 const SizedBox(height: BkdSpacing.xs),
-                _ShareButton(onPressed: () => share(_outputCsv(l10n, report))),
+                _ShareButton(
+                  onPressed: () => share(_outputCsv(l10n, report, includeCosts: canSeeCosts)),
+                ),
               ],
             ),
           ),
@@ -229,7 +234,7 @@ final class _OutputTab extends ConsumerWidget {
                         '${row.itemSku} · ${l10n.reports_good}: ${row.goodQty} · '
                         '${l10n.reports_reject}: ${row.rejectQty} · '
                         '${l10n.reports_runs}: ${row.runs}',
-                    trailing: Text(formatBaseAmount(ref, row.totalCostBase)),
+                    trailing: canSeeCosts ? Text(formatBaseAmount(ref, row.totalCostBase)) : null,
                   ),
               ],
             ),
@@ -248,6 +253,7 @@ final class _FuelTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final bool canSeeCosts = ref.watch(permissionsProvider)?.can(Permission.costsRead) ?? false;
     return _ReportView<FuelReport>(
       state: ref.watch(fuelReportProvider(period)),
       onRetry: () => ref.invalidate(fuelReportProvider(period)),
@@ -270,12 +276,15 @@ final class _FuelTab extends ConsumerWidget {
             child: Column(
               children: <Widget>[
                 BkdKeyValueRow(label: l10n.reports_quantity, value: report.totals.quantity),
-                BkdKeyValueRow(
-                  label: l10n.reports_cost,
-                  value: formatBaseAmount(ref, report.totals.totalCostBase),
-                ),
+                if (canSeeCosts)
+                  BkdKeyValueRow(
+                    label: l10n.reports_cost,
+                    value: formatBaseAmount(ref, report.totals.totalCostBase),
+                  ),
                 const SizedBox(height: BkdSpacing.xs),
-                _ShareButton(onPressed: () => share(_fuelCsv(l10n, report))),
+                _ShareButton(
+                  onPressed: () => share(_fuelCsv(l10n, report, includeCosts: canSeeCosts)),
+                ),
               ],
             ),
           ),
@@ -289,7 +298,7 @@ final class _FuelTab extends ConsumerWidget {
                     subtitle:
                         '${row.fuelSku} · ${row.quantity} ${row.unitCode} · '
                         '${l10n.reports_logs}: ${row.logs}',
-                    trailing: Text(formatBaseAmount(ref, row.totalCostBase)),
+                    trailing: canSeeCosts ? Text(formatBaseAmount(ref, row.totalCostBase)) : null,
                   ),
               ],
             ),
@@ -526,33 +535,39 @@ String _wasteCsv(AppLocalizations l10n, WasteReport report) {
   ].join('\n');
 }
 
-String _outputCsv(AppLocalizations l10n, OutputReport report) {
+String _outputCsv(AppLocalizations l10n, OutputReport report, {required bool includeCosts}) {
   return <String>[
     _csvLine(<Object?>[
       l10n.reports_item,
       l10n.reports_good,
       l10n.reports_reject,
       l10n.reports_runs,
-      l10n.reports_cost,
+      if (includeCosts) l10n.reports_cost,
     ]),
     for (final row in report.rows)
-      _csvLine(<Object?>[row.itemName, row.goodQty, row.rejectQty, row.runs, row.totalCostBase]),
+      _csvLine(<Object?>[
+        row.itemName,
+        row.goodQty,
+        row.rejectQty,
+        row.runs,
+        if (includeCosts) row.totalCostBase,
+      ]),
   ].join('\n');
 }
 
-String _fuelCsv(AppLocalizations l10n, FuelReport report) {
+String _fuelCsv(AppLocalizations l10n, FuelReport report, {required bool includeCosts}) {
   return <String>[
     _csvLine(<Object?>[
       l10n.reports_equipment,
       l10n.reports_quantity,
-      l10n.reports_cost,
+      if (includeCosts) l10n.reports_cost,
       l10n.reports_logs,
     ]),
     for (final row in report.rows)
       _csvLine(<Object?>[
         row.equipmentName ?? row.equipmentCode ?? row.equipmentId,
         row.quantity,
-        row.totalCostBase,
+        if (includeCosts) row.totalCostBase,
         row.logs,
       ]),
   ].join('\n');

@@ -50,7 +50,7 @@ final class FuelLog {
     return FuelLog(
       usageId: _string(json, 'usageId'),
       equipmentId: _string(json, 'equipmentId'),
-      equipmentCode: _string(json, 'equipmentCode'),
+      equipmentCode: _optionalString(json, 'equipmentCode'),
       fuelItemId: _string(json, 'fuelItemId'),
       fuelSku: _string(json, 'fuelSku'),
       fuelName: _string(json, 'fuelName'),
@@ -72,7 +72,10 @@ final class FuelLog {
 
   final String usageId;
   final String equipmentId;
-  final String equipmentCode;
+
+  /// The equipment code is nullable in the contract (a deleted/renamed
+  /// reference can drop it), so the UI falls back to the id.
+  final String? equipmentCode;
   final String fuelItemId;
   final String fuelSku;
   final String fuelName;
@@ -103,7 +106,7 @@ final class FuelPage {
   });
 
   factory FuelPage.fromJson(Map<String, Object?> json) {
-    final Object? rows = json['fuelUsage'] ?? json['logs'] ?? json['usage'];
+    final Object? rows = json['logs'];
     if (rows is! List<Object?>) {
       throw const FormatException('fuel rows must be a list');
     }
@@ -147,15 +150,29 @@ final class FuelWrite {
   final String? hoursRun;
   final String? note;
 
-  Map<String, Object?> toJson() => <String, Object?>{
-    'equipmentId': equipmentId,
-    'fuelItemId': fuelItemId,
-    'quantity': quantity,
-    'businessDate': businessDate.iso8601,
-    'runId': ?runId,
-    'hoursRun': ?hoursRun,
-    'note': ?note,
-  };
+  /// The contract's quantity shape: a non-negative decimal, at most 3 places.
+  /// Zero is server-legal; the form refuses it because a zero log is noise.
+  static final RegExp quantityPattern = RegExp(r'^\d{1,15}(\.\d{1,3})?$');
+
+  /// `hoursRun` is dec(6,2): at most 4 integer digits and 2 fraction digits.
+  static final RegExp hoursPattern = RegExp(r'^\d{1,4}(\.\d{1,2})?$');
+
+  static const int noteMaxLength = 4000;
+
+  Map<String, Object?> toJson() {
+    final String? trimmedRunId = runId?.trim();
+    final String? trimmedHours = hoursRun?.trim();
+    final String? trimmedNote = note?.trim();
+    return <String, Object?>{
+      'equipmentId': equipmentId.trim(),
+      'fuelItemId': fuelItemId.trim(),
+      'quantity': quantity.trim(),
+      'businessDate': businessDate.iso8601,
+      'runId': ?(trimmedRunId == null || trimmedRunId.isEmpty ? null : trimmedRunId),
+      'hoursRun': ?(trimmedHours == null || trimmedHours.isEmpty ? null : trimmedHours),
+      'note': ?(trimmedNote == null || trimmedNote.isEmpty ? null : trimmedNote),
+    };
+  }
 }
 
 String _string(Map<String, Object?> map, String key) {

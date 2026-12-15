@@ -1,6 +1,7 @@
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
+import 'package:bkdash_money/bkdash_money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,7 +81,7 @@ final class _LineDraft {
     itemSku: line.materialSku,
     unitCode: line.unitCode,
     quantity: line.quantityPerUnit,
-    waste: line.wastePercent == '0' ? '' : line.wastePercent,
+    waste: _isZero(line.wastePercent) ? '' : line.wastePercent,
   );
 
   final String itemId;
@@ -134,6 +135,9 @@ class _FormState extends ConsumerState<_Form> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bool canWrite = ref.watch(permissionsProvider)?.can(Permission.productionWrite) ?? false;
+    // Only drafts are editable; an active/archived recipe opened directly on
+    // the edit route is read-only instead of failing at the server.
+    final bool canEdit = canWrite && (!_isEdit || widget.bom!.isDraft);
     final String itemLabel = _isEdit
         ? '${widget.bom!.itemName} (${widget.bom!.itemSku})'
         : _itemName == null
@@ -165,7 +169,7 @@ class _FormState extends ConsumerState<_Form> {
                             key: const Key('bom_pick_item'),
                             tooltip: l10n.production_pickItem,
                             icon: const Icon(Icons.search),
-                            onPressed: _isEdit ? null : _pickFinishedItem,
+                            onPressed: _isEdit || !canEdit ? null : _pickFinishedItem,
                           ),
                         ),
                         const SizedBox(height: BkdSpacing.sm),
@@ -173,6 +177,7 @@ class _FormState extends ConsumerState<_Form> {
                           key: const Key('bom_name'),
                           controller: _name,
                           label: l10n.bom_name,
+                          enabled: canEdit,
                           inputFormatters: <TextInputFormatter>[
                             LengthLimitingTextInputFormatter(120),
                           ],
@@ -182,6 +187,7 @@ class _FormState extends ConsumerState<_Form> {
                           key: const Key('bom_notes'),
                           controller: _notes,
                           label: l10n.bom_notes,
+                          enabled: canEdit,
                           maxLines: 3,
                           minLines: 2,
                           inputFormatters: <TextInputFormatter>[
@@ -192,14 +198,19 @@ class _FormState extends ConsumerState<_Form> {
                     ),
                   ),
                   BkdSectionHeader(title: l10n.bom_components),
-                  for (final line in _lines) _LineTile(line: line, onRemove: () => _remove(line)),
+                  for (final line in _lines)
+                    _LineTile(
+                      line: line,
+                      enabled: canEdit,
+                      onRemove: canEdit ? () => _remove(line) : null,
+                    ),
                   const SizedBox(height: BkdSpacing.xs),
                   BkdButton(
                     key: const Key('bom_add_line'),
                     label: l10n.bom_addComponent,
                     icon: Icons.add,
                     variant: BkdButtonVariant.secondary,
-                    onPressed: _addLine,
+                    onPressed: canEdit ? _addLine : null,
                   ),
                   const SizedBox(height: BkdSpacing.lg),
                   BkdIdempotentButton(
@@ -207,7 +218,7 @@ class _FormState extends ConsumerState<_Form> {
                     label: l10n.bom_save,
                     icon: Icons.check,
                     expand: true,
-                    onSubmit: canWrite ? _save : null,
+                    onSubmit: canEdit ? _save : null,
                   ),
                 ],
               ),
@@ -230,6 +241,10 @@ class _FormState extends ConsumerState<_Form> {
 
   Future<void> _addLine() async {
     final l10n = AppLocalizations.of(context);
+    if (_lines.length >= 500) {
+      BkdSnackBars.error(context, l10n.bom_needComponents);
+      return;
+    }
     final Item? item = await showItemPicker(context);
     if (item == null || !mounted) return;
     if (_lines.any((line) => line.itemId == item.itemId)) {
@@ -262,10 +277,18 @@ class _FormState extends ConsumerState<_Form> {
         BomLineInput(
           materialItemId: line.itemId,
           quantityPerUnit: line.quantity.text.trim(),
-          wastePercent: line.waste.text.trim().isEmpty ? null : line.waste.text.trim(),
+          wastePercent: _normalizedWaste(line.waste.text),
         ),
     ],
   );
+
+  /// A numeric zero is the same as no expected waste; omit it rather than
+  /// sending `0.00`, so the update clears/keeps the contract's default.
+  static String? _normalizedWaste(String raw) {
+    final String value = raw.trim();
+    if (value.isEmpty || _isZero(value)) return null;
+    return value;
+  }
 
   static String? _optional(TextEditingController controller) {
     final String value = controller.text.trim();
@@ -274,12 +297,13 @@ class _FormState extends ConsumerState<_Form> {
 
   Future<void> _save(String idempotencyKey) async {
     final l10n = AppLocalizations.of(context);
+    if (_isEdit && !widget.bom!.isDraft) throw const _InvalidForm();
     if (!(_formKey.currentState?.validate() ?? false)) throw const _InvalidForm();
     if (!_isEdit && _itemId == null) {
       BkdSnackBars.error(context, l10n.bom_needItem);
       throw const _InvalidForm();
     }
-    if (_lines.isEmpty) {
+    if (_lines.isEmpty || _lines.length > 500) {
       BkdSnackBars.error(context, l10n.bom_needComponents);
       throw const _InvalidForm();
     }
@@ -316,20 +340,24 @@ class _FormState extends ConsumerState<_Form> {
 }
 
 bool _validQuantity(String value) =>
-    BomLineInput.quantityPattern.hasMatch(value) && (double.tryParse(value) ?? 0) > 0;
+    BomLineInput.quantityPattern.hasMatch(value) &&
+    (Decimal.tryParse(value) ?? Decimal.zero) > Decimal.zero;
 
 bool _validWaste(String value) {
   if (value.isEmpty) return true;
   if (!BomLineInput.wastePattern.hasMatch(value)) return false;
-  return (double.tryParse(value) ?? 100) < 100;
+  return (Decimal.tryParse(value) ?? Decimal.fromInt(100)) < Decimal.fromInt(100);
 }
+
+bool _isZero(String value) => Decimal.tryParse(value) == Decimal.zero;
 
 /// One component row: the item, its quantity per unit and its waste.
 final class _LineTile extends StatelessWidget {
-  const _LineTile({required this.line, required this.onRemove});
+  const _LineTile({required this.line, required this.enabled, required this.onRemove});
 
   final _LineDraft line;
-  final VoidCallback onRemove;
+  final bool enabled;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -364,6 +392,7 @@ final class _LineTile extends StatelessWidget {
                     key: Key('bom_qty_${line.itemId}'),
                     controller: line.quantity,
                     label: '${l10n.bom_quantityPerUnit} (${line.unitCode})',
+                    enabled: enabled,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
@@ -377,6 +406,7 @@ final class _LineTile extends StatelessWidget {
                     key: Key('bom_waste_${line.itemId}'),
                     controller: line.waste,
                     label: l10n.bom_wastePercent,
+                    enabled: enabled,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),

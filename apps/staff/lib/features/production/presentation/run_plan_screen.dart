@@ -1,6 +1,7 @@
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
+import 'package:bkdash_money/bkdash_money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,7 +37,7 @@ class _RunPlanScreenState extends ConsumerState<RunPlanScreen> {
 
   Equipment? _equipment;
   Bom? _bom;
-  late BusinessDate _plannedDate = BusinessDate.fromDateTime(ref.read(clockProvider).now());
+  late BusinessDate _plannedDate = currentBusinessDate(ref.read(clockProvider).now());
 
   @override
   void dispose() {
@@ -95,6 +96,7 @@ class _RunPlanScreenState extends ConsumerState<RunPlanScreen> {
                         key: const Key('run_shift'),
                         controller: _shift,
                         label: l10n.run_shift,
+                        inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(20)],
                       ),
                       ListTile(
                         key: const Key('run_plannedDate'),
@@ -109,6 +111,9 @@ class _RunPlanScreenState extends ConsumerState<RunPlanScreen> {
                         controller: _note,
                         label: l10n.run_note,
                         maxLines: 3,
+                        inputFormatters: <TextInputFormatter>[
+                          LengthLimitingTextInputFormatter(4000),
+                        ],
                       ),
                     ],
                   ),
@@ -187,13 +192,17 @@ class _RunPlanScreenState extends ConsumerState<RunPlanScreen> {
         ErrorMessageResolver(l10n).forFailure(failure, includeSupportCode: false),
       );
       rethrow;
+    } on Object {
+      if (!mounted) return;
+      BkdSnackBars.error(context, l10n.error_unexpected);
+      rethrow;
     }
   }
 
   /// The contract's quantity shape, and something above zero.
   static bool _validQuantity(String value) {
     if (!RunOutputInput.quantityPattern.hasMatch(value)) return false;
-    return value.replaceAll('.', '').replaceAll('0', '').isNotEmpty;
+    return (Decimal.tryParse(value) ?? Decimal.zero) > Decimal.zero;
   }
 }
 

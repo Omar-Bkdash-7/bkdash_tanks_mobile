@@ -346,17 +346,21 @@ final class RunPlan {
   final List<RunOutputInput> outputs;
   final List<RunMaterialInput>? materials;
 
-  Map<String, Object?> toJson() => <String, Object?>{
-    'equipmentId': ?equipmentId,
-    'shift': ?shift,
-    'plannedDate': ?plannedDate?.iso8601,
-    'businessDate': ?businessDate?.iso8601,
-    'salesOrderId': ?salesOrderId,
-    'note': ?note,
-    'outputs': <Map<String, Object?>>[for (final output in outputs) output.toJson()],
-    if (materials != null)
-      'materials': <Map<String, Object?>>[for (final line in materials!) line.toJson()],
-  };
+  Map<String, Object?> toJson() {
+    final String? trimmedShift = shift?.trim();
+    final String? trimmedNote = note?.trim();
+    return <String, Object?>{
+      'equipmentId': ?equipmentId,
+      'shift': ?(trimmedShift == null || trimmedShift.isEmpty ? null : trimmedShift),
+      'plannedDate': ?plannedDate?.iso8601,
+      'businessDate': ?businessDate?.iso8601,
+      'salesOrderId': ?salesOrderId,
+      'note': ?(trimmedNote == null || trimmedNote.isEmpty ? null : trimmedNote),
+      'outputs': <Map<String, Object?>>[for (final output in outputs) output.toJson()],
+      if (materials != null)
+        'materials': <Map<String, Object?>>[for (final line in materials!) line.toJson()],
+    };
+  }
 }
 
 /// The counted actuals of an existing run, sent before completion.
@@ -378,12 +382,15 @@ final class RunActuals {
   final int expectedVersion;
   final BusinessDate? businessDate;
 
-  Map<String, Object?> toJson() => <String, Object?>{
-    'outputs': ?outputs?.map((output) => output.toJson()).toList(),
-    'materials': <Map<String, Object?>>[for (final line in materials) line.toJson()],
-    'businessDate': ?businessDate?.iso8601,
-    'expectedVersion': expectedVersion,
-  };
+  Map<String, Object?> toJson() {
+    final List<RunOutputInput>? described = outputs == null || outputs!.isEmpty ? null : outputs;
+    return <String, Object?>{
+      'outputs': ?described?.map((output) => output.toJson()).toList(),
+      'materials': <Map<String, Object?>>[for (final line in materials) line.toJson()],
+      'businessDate': ?businessDate?.iso8601,
+      'expectedVersion': expectedVersion,
+    };
+  }
 }
 
 /// The completion call after the actuals are stored.

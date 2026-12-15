@@ -93,7 +93,10 @@ class _BodyState extends ConsumerState<_Body> {
                 ],
               ),
               const SizedBox(height: BkdSpacing.sm),
-              BkdKeyValueRow(label: l10n.run_equipment, value: log.equipmentCode),
+              BkdKeyValueRow(
+                label: l10n.run_equipment,
+                value: log.equipmentCode ?? log.equipmentId,
+              ),
               BkdKeyValueRow(label: l10n.fuel_quantity, value: '${log.quantity} ${log.unitCode}'),
               BkdKeyValueRow(label: l10n.fuel_date, value: log.businessDate),
               if (log.hoursRun case final String hours)
@@ -162,6 +165,9 @@ class _BodyState extends ConsumerState<_Body> {
         context,
         ErrorMessageResolver(l10n).forFailure(failure, includeSupportCode: false),
       );
+    } on Object {
+      if (!mounted) return;
+      BkdSnackBars.error(context, l10n.error_unexpected);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

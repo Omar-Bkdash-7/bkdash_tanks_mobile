@@ -167,11 +167,12 @@ Map<String, Object?> fuelBody({
   String id = 'fuel-1',
   String status = 'CONFIRMED',
   String inventoryStatus = 'APPLIED',
+  String? equipmentCode = 'KILN-1',
   String? voidReason,
 }) => <String, Object?>{
   'usageId': id,
   'equipmentId': 'eq-1',
-  'equipmentCode': 'KILN-1',
+  'equipmentCode': equipmentCode,
   'fuelItemId': 'item-1',
   'fuelSku': 'DIESEL',
   'fuelName': 'Diesel',
@@ -348,6 +349,7 @@ final class FakeFuel implements FuelSource {
   @override
   Future<FuelPage> list({
     String? equipmentId,
+    String? runId,
     FuelStatus? status,
     RunInventoryStatus? inventoryStatus,
     BusinessDate? from,
@@ -356,7 +358,7 @@ final class FakeFuel implements FuelSource {
     int offset = 0,
   }) async {
     return FuelPage.fromJson(<String, Object?>{
-      'fuelUsage': rows.skip(offset).take(limit).toList(),
+      'logs': rows.skip(offset).take(limit).toList(),
       'total': rows.length,
       'limit': limit,
       'offset': offset,

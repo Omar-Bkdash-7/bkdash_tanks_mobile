@@ -1,6 +1,7 @@
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
+import 'package:bkdash_money/bkdash_money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +16,6 @@ import '../application/equipment_controller.dart';
 import '../application/fuel_controller.dart';
 import '../domain/equipment.dart';
 import '../domain/fuel_log.dart';
-import '../domain/production_run.dart';
 import 'item_picker_sheet.dart';
 import 'production_pickers.dart';
 
@@ -38,7 +38,7 @@ class _FuelFormScreenState extends ConsumerState<FuelFormScreen> {
 
   Equipment? _equipment;
   Item? _fuelItem;
-  late BusinessDate _date = BusinessDate.fromDateTime(ref.read(clockProvider).now());
+  late BusinessDate _date = currentBusinessDate(ref.read(clockProvider).now());
 
   @override
   void initState() {
@@ -132,6 +132,9 @@ class _FuelFormScreenState extends ConsumerState<FuelFormScreen> {
                         controller: _note,
                         label: l10n.fuel_note,
                         maxLines: 3,
+                        inputFormatters: <TextInputFormatter>[
+                          LengthLimitingTextInputFormatter(FuelWrite.noteMaxLength),
+                        ],
                       ),
                     ],
                   ),
@@ -197,7 +200,7 @@ class _FuelFormScreenState extends ConsumerState<FuelFormScreen> {
       throw const _InvalidFuel();
     }
     final String hours = _hours.text.trim();
-    if (hours.isNotEmpty && !_isQuantity(hours)) {
+    if (hours.isNotEmpty && !FuelWrite.hoursPattern.hasMatch(hours)) {
       BkdSnackBars.error(context, l10n.fuel_needQuantity);
       throw const _InvalidFuel();
     }
@@ -226,12 +229,16 @@ class _FuelFormScreenState extends ConsumerState<FuelFormScreen> {
         ErrorMessageResolver(l10n).forFailure(failure, includeSupportCode: false),
       );
       rethrow;
+    } on Object {
+      if (!mounted) return;
+      BkdSnackBars.error(context, l10n.error_unexpected);
+      rethrow;
     }
   }
 
   static bool _isQuantity(String value) =>
-      RunOutputInput.quantityPattern.hasMatch(value) &&
-      value.replaceAll('.', '').replaceAll('0', '').isNotEmpty;
+      FuelWrite.quantityPattern.hasMatch(value) &&
+      (Decimal.tryParse(value) ?? Decimal.zero) > Decimal.zero;
 }
 
 final class _InvalidFuel implements Exception {

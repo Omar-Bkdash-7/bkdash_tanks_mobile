@@ -48,16 +48,16 @@ final class ReportsRepository implements ReportsSource {
     required BusinessDate to,
     String? equipmentId,
     String? itemId,
-  }) {
-    return _parse(
+  }) async {
+    final Object? parsed = await _parse(
       'waste',
       from: from,
       to: to,
       equipmentId: equipmentId,
       itemId: itemId,
-      parse: WasteReport.fromJson,
       route: 'GET /v1/production-runs/reports/waste',
     );
+    return parsed as WasteReport;
   }
 
   @override
@@ -66,16 +66,19 @@ final class ReportsRepository implements ReportsSource {
     required BusinessDate to,
     String? equipmentId,
     String? itemId,
-  }) {
-    return _parse(
+  }) async {
+    // The contract's output report has no item filter; only the waste report
+    // accepts one, so the parameter is kept for the shared interface but
+    // never sent here.
+    final Object? parsed = await _parse(
       'output',
       from: from,
       to: to,
       equipmentId: equipmentId,
-      itemId: itemId,
-      parse: OutputReport.fromJson,
+      itemId: null,
       route: 'GET /v1/production-runs/reports/output',
     );
+    return parsed as OutputReport;
   }
 
   @override
@@ -84,25 +87,25 @@ final class ReportsRepository implements ReportsSource {
     required BusinessDate to,
     String? equipmentId,
     String? itemId,
-  }) {
-    return _parse(
+  }) async {
+    // Fuel is reported per equipment; only the waste report filters by item.
+    final Object? parsed = await _parse(
       'fuel',
       from: from,
       to: to,
       equipmentId: equipmentId,
-      itemId: itemId,
-      parse: FuelReport.fromJson,
+      itemId: null,
       route: 'GET /v1/production-runs/reports/fuel',
     );
+    return parsed as FuelReport;
   }
 
-  Future<T> _parse<T>(
+  Future<Object?> _parse(
     String report, {
     required BusinessDate from,
     required BusinessDate to,
     required String? equipmentId,
     required String? itemId,
-    required T Function(Map<String, Object?>) parse,
     required String route,
   }) async {
     final Response<String> response = await _dio.get<String>(
@@ -116,15 +119,29 @@ final class ReportsRepository implements ReportsSource {
       options: Options(responseType: ResponseType.plain),
     );
     final String body = response.data ?? '';
-    return Isolate.run(() => parse(_decode(body, route)));
+    return Isolate.run(() => _parseReport(report, body, route));
   }
+}
 
-  /// A parse failure names the route and keeps the raw body out of the log.
-  static Map<String, Object?> _decode(String body, String route) {
-    final Object? data = jsonDecode(body);
-    if (data is! Map<String, Object?>) {
-      throw FormatException('$route must answer a JSON object');
-    }
-    return data;
+/// Decodes and parses one report body in a worker isolate.
+///
+/// A top-level function taking only strings crosses the isolate boundary; a
+/// model tear-off (a generic closure over `T`) does not.
+Object? _parseReport(String report, String body, String route) {
+  final Map<String, Object?> json = _decodeReport(body, route);
+  return switch (report) {
+    'waste' => WasteReport.fromJson(json),
+    'output' => OutputReport.fromJson(json),
+    'fuel' => FuelReport.fromJson(json),
+    _ => throw ArgumentError.value(report, 'report'),
+  };
+}
+
+/// A parse failure names the route and keeps the raw body out of the log.
+Map<String, Object?> _decodeReport(String body, String route) {
+  final Object? data = jsonDecode(body);
+  if (data is! Map<String, Object?>) {
+    throw FormatException('$route must answer a JSON object');
   }
+  return data;
 }

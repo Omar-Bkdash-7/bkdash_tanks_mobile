@@ -1,6 +1,7 @@
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
+import 'package:bkdash_money/bkdash_money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -63,6 +64,7 @@ final class _Body extends ConsumerStatefulWidget {
 }
 
 class _BodyState extends ConsumerState<_Body> {
+  final BkdIdempotentIntent _activateIntent = BkdIdempotentIntent();
   bool _busy = false;
 
   @override
@@ -116,7 +118,7 @@ class _BodyState extends ConsumerState<_Body> {
                   subtitle:
                       '${line.materialSku} · '
                       '${line.quantityPerUnit} ${line.unitCode}'
-                      '${line.wastePercent == '0' ? '' : ' · ${line.wastePercent}%'}',
+                      '${_isZero(line.wastePercent) ? '' : ' · ${line.wastePercent}%'}',
                 ),
             ],
           ),
@@ -169,9 +171,8 @@ class _BodyState extends ConsumerState<_Body> {
     if (confirmed != true || !mounted) return;
 
     setState(() => _busy = true);
-    final BkdIdempotentIntent intent = BkdIdempotentIntent();
     try {
-      await intent.run((key) {
+      await _activateIntent.run((key) {
         return ref.read(bomWritesProvider).activate(widget.bom.bomId, idempotencyKey: key);
       });
       if (!mounted) return;
@@ -182,8 +183,13 @@ class _BodyState extends ConsumerState<_Body> {
         context,
         ErrorMessageResolver(l10n).forFailure(failure, includeSupportCode: false),
       );
+    } on Object {
+      if (!mounted) return;
+      BkdSnackBars.error(context, l10n.error_unexpected);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 }
+
+bool _isZero(String value) => Decimal.tryParse(value) == Decimal.zero;

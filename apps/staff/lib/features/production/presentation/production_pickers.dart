@@ -47,6 +47,7 @@ class _EquipmentPickerState extends ConsumerState<_EquipmentPicker> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     final int generation = ++_generation;
     setState(() {
       _loading = true;

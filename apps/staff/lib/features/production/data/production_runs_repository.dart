@@ -1,3 +1,4 @@
+import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:dio/dio.dart';
 
@@ -50,8 +51,10 @@ final class ProductionRunsRepository implements ProductionRunsSource {
 
   final Dio _dio;
 
-  static Options _keyed(String idempotencyKey) =>
-      Options(headers: <String, Object?>{'Idempotency-Key': idempotencyKey});
+  static Options _keyed(String idempotencyKey) => Options(
+    headers: <String, Object?>{Idempotency.header: idempotencyKey},
+    extra: <String, Object?>{Idempotency.extraKey: idempotencyKey},
+  );
 
   @override
   Future<RunPage> list({

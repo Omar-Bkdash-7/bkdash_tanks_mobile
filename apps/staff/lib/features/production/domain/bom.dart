@@ -171,11 +171,14 @@ final class BomLineInput {
   final String quantityPerUnit;
   final String? wastePercent;
 
-  Map<String, Object?> toJson() => <String, Object?>{
-    'materialItemId': materialItemId,
-    'quantityPerUnit': quantityPerUnit,
-    if (wastePercent != null) 'wastePercent': wastePercent,
-  };
+  Map<String, Object?> toJson() {
+    final String? waste = wastePercent?.trim();
+    return <String, Object?>{
+      'materialItemId': materialItemId,
+      'quantityPerUnit': quantityPerUnit.trim(),
+      if (waste != null && waste.isNotEmpty) 'wastePercent': waste,
+    };
+  }
 }
 
 /// The create and the update bodies of a recipe.
@@ -190,18 +193,26 @@ final class BomWrite {
   final String? notes;
   final List<BomLineInput> lines;
 
-  Map<String, Object?> toCreateJson() => <String, Object?>{
-    'itemId': itemId,
-    if (name != null) 'name': name,
-    if (notes != null) 'notes': notes,
-    'lines': <Map<String, Object?>>[for (final line in lines) line.toJson()],
-  };
+  Map<String, Object?> toCreateJson() {
+    final String? trimmedName = name?.trim();
+    final String? trimmedNotes = notes?.trim();
+    return <String, Object?>{
+      'itemId': itemId,
+      if (trimmedName != null && trimmedName.isNotEmpty) 'name': trimmedName,
+      if (trimmedNotes != null && trimmedNotes.isNotEmpty) 'notes': trimmedNotes,
+      'lines': <Map<String, Object?>>[for (final line in lines) line.toJson()],
+    };
+  }
 
-  Map<String, Object?> toUpdateJson() => <String, Object?>{
-    'name': name,
-    'notes': notes,
-    'lines': <Map<String, Object?>>[for (final line in lines) line.toJson()],
-  };
+  Map<String, Object?> toUpdateJson() {
+    final String? trimmedName = name?.trim();
+    final String? trimmedNotes = notes?.trim();
+    return <String, Object?>{
+      'name': trimmedName == null || trimmedName.isEmpty ? null : trimmedName,
+      'notes': trimmedNotes == null || trimmedNotes.isEmpty ? null : trimmedNotes,
+      'lines': <Map<String, Object?>>[for (final line in lines) line.toJson()],
+    };
+  }
 }
 
 String _string(Map<String, Object?> map, String key) {

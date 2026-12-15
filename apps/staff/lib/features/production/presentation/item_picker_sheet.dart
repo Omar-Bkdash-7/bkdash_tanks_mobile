@@ -51,6 +51,7 @@ class _ItemPickerState extends ConsumerState<_ItemPicker> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     final int generation = ++_generation;
     setState(() {
       _loading = true;

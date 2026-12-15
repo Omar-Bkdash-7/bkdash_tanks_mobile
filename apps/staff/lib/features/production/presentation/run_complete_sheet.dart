@@ -49,11 +49,11 @@ class _CompleteSheetState extends State<_CompleteSheet> {
   };
   late final Map<String, TextEditingController> _rejects = <String, TextEditingController>{
     for (final output in widget.run.outputs)
-      output.lineId: TextEditingController(text: output.rejectQty == '0' ? '' : output.rejectQty),
+      output.lineId: TextEditingController(text: _isZero(output.rejectQty) ? '' : output.rejectQty),
   };
   late final Map<String, TextEditingController> _materials = <String, TextEditingController>{
     for (final line in widget.run.materials)
-      line.lineId: TextEditingController(text: line.plannedQty ?? ''),
+      line.lineId: TextEditingController(text: line.actualQty),
   };
 
   String? _error;
@@ -155,6 +155,10 @@ class _CompleteSheetState extends State<_CompleteSheet> {
 
   void _submit() {
     final l10n = AppLocalizations.of(context);
+    if (widget.run.outputs.isEmpty || widget.run.materials.isEmpty) {
+      setState(() => _error = l10n.run_needActual);
+      return;
+    }
     // A recipe-less output has no body the contract accepts, so the whole
     // outputs array is omitted; the counted materials still travel.
     final bool describeOutputs = widget.run.outputs.every((output) => output.bomId != null);
@@ -166,15 +170,17 @@ class _CompleteSheetState extends State<_CompleteSheet> {
         setState(() => _error = l10n.run_needActual);
         return;
       }
+      if (!_positiveTotal(good, reject)) {
+        setState(() => _error = l10n.run_needActual);
+        return;
+      }
       final String? bomId = output.bomId;
       if (bomId == null) continue;
       outputs.add(
         RunOutputInput(
           bomId: bomId,
           goodQty: good,
-          rejectQty: reject.isEmpty || reject.replaceAll('.', '').replaceAll('0', '').isEmpty
-              ? null
-              : reject,
+          rejectQty: reject.isEmpty || _isZero(reject) ? null : reject,
         ),
       );
     }
@@ -194,7 +200,16 @@ class _CompleteSheetState extends State<_CompleteSheet> {
   }
 
   static bool _valid(String value) => RunOutputInput.quantityPattern.hasMatch(value);
+
+  static bool _positiveTotal(String good, String reject) {
+    final Decimal total =
+        (Decimal.tryParse(good) ?? Decimal.zero) +
+        (reject.isEmpty ? Decimal.zero : Decimal.tryParse(reject) ?? Decimal.zero);
+    return total > Decimal.zero;
+  }
 }
+
+bool _isZero(String value) => Decimal.tryParse(value) == Decimal.zero;
 
 /// One component: its planned quantity, the counted field and the variance.
 final class _MaterialField extends StatelessWidget {

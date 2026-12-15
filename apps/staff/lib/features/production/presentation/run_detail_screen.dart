@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../inventory/presentation/quantity_text.dart';
 import '../../permissions/application/permissions_controller.dart';
+import '../../sales/application/sales_config.dart';
 import '../../sales/presentation/amount_text.dart';
 import '../application/equipment_controller.dart';
 import '../application/run_transitions.dart';
@@ -86,7 +87,8 @@ class _BodyState extends ConsumerState<_Body> {
       children: <Widget>[
         _Header(run: _run),
         if (_run.status == RunStatus.completed &&
-            _run.inventoryStatus != RunInventoryStatus.applied) ...<Widget>[
+            (_run.inventoryStatus == RunInventoryStatus.pending ||
+                _run.inventoryStatus == RunInventoryStatus.failed)) ...<Widget>[
           const SizedBox(height: BkdSpacing.sm),
           _StockPosting(run: _run),
         ],
@@ -270,8 +272,20 @@ class _StockPostingState extends ConsumerState<_StockPosting> {
   }
 
   @override
+  void didUpdateWidget(covariant _StockPosting oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.run.inventoryStatus == RunInventoryStatus.pending) {
+      _poller ??= SagaPollController(check: _check)..start();
+    } else {
+      _poller?.dispose();
+      _poller = null;
+    }
+  }
+
+  @override
   void dispose() {
     _poller?.dispose();
+    _poller = null;
     super.dispose();
   }
 
@@ -282,6 +296,7 @@ class _StockPostingState extends ConsumerState<_StockPosting> {
     if (run.status == RunStatus.completed && run.inventoryStatus == RunInventoryStatus.pending) {
       return false;
     }
+    if (!mounted) return true;
     ref.invalidate(runProvider(widget.run.runId));
     return true;
   }
@@ -422,6 +437,10 @@ class _ActionsState extends ConsumerState<_Actions> {
       if (!mounted) return;
       BkdSnackBars.error(context, _failureText(l10n, failure));
       rethrow;
+    } on Object {
+      if (!mounted) return;
+      BkdSnackBars.error(context, l10n.error_unexpected);
+      rethrow;
     }
   }
 
@@ -433,7 +452,7 @@ class _ActionsState extends ConsumerState<_Actions> {
     if (counts == null || !mounted) return;
 
     widget.onBusy(true);
-    final BusinessDate today = BusinessDate.fromDateTime(ref.read(clockProvider).now());
+    final BusinessDate today = currentBusinessDate(ref.read(clockProvider).now());
     try {
       final ProductionRun updated = await _actualsIntent.run<ProductionRun>(
         (key) => ref
@@ -462,6 +481,9 @@ class _ActionsState extends ConsumerState<_Actions> {
     } on AppFailure catch (failure) {
       if (!mounted) return;
       BkdSnackBars.error(context, _failureText(l10n, failure));
+    } on Object {
+      if (!mounted) return;
+      BkdSnackBars.error(context, l10n.error_unexpected);
     } finally {
       widget.onBusy(false);
     }
@@ -487,6 +509,9 @@ class _ActionsState extends ConsumerState<_Actions> {
     } on AppFailure catch (failure) {
       if (!mounted) return;
       BkdSnackBars.error(context, _failureText(l10n, failure));
+    } on Object {
+      if (!mounted) return;
+      BkdSnackBars.error(context, l10n.error_unexpected);
     } finally {
       widget.onBusy(false);
     }
@@ -512,6 +537,9 @@ class _ActionsState extends ConsumerState<_Actions> {
     } on AppFailure catch (failure) {
       if (!mounted) return;
       BkdSnackBars.error(context, _failureText(l10n, failure));
+    } on Object {
+      if (!mounted) return;
+      BkdSnackBars.error(context, l10n.error_unexpected);
     } finally {
       widget.onBusy(false);
     }
@@ -545,6 +573,9 @@ class _ActionsState extends ConsumerState<_Actions> {
     } on AppFailure catch (failure) {
       if (!mounted) return;
       BkdSnackBars.error(context, _failureText(l10n, failure));
+    } on Object {
+      if (!mounted) return;
+      BkdSnackBars.error(context, l10n.error_unexpected);
     } finally {
       widget.onBusy(false);
     }

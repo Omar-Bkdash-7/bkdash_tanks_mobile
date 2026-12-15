@@ -153,13 +153,14 @@ final class EquipmentWrite {
   final String? notes;
 
   Map<String, Object?> toJson({required bool includeNulls}) {
+    final String? trimmedNotes = notes?.trim();
     return <String, Object?>{
-      'code': code,
-      'name': name,
+      'code': code.trim(),
+      'name': name.trim(),
       'type': type.wireName,
       if (status != null) 'status': status!.wireName,
       if (includeNulls || defaultFuelItemId != null) 'defaultFuelItemId': defaultFuelItemId,
-      if (includeNulls || notes != null) 'notes': notes,
+      if (includeNulls || trimmedNotes != null) 'notes': trimmedNotes,
     };
   }
 }

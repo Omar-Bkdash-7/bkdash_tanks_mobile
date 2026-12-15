@@ -1,3 +1,4 @@
+import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:dio/dio.dart';
 
@@ -8,6 +9,7 @@ import '../domain/production_run.dart';
 abstract interface class FuelSource {
   Future<FuelPage> list({
     String? equipmentId,
+    String? runId,
     FuelStatus? status,
     RunInventoryStatus? inventoryStatus,
     BusinessDate? from,
@@ -30,12 +32,15 @@ final class FuelRepository implements FuelSource {
 
   final Dio _dio;
 
-  static Options _keyed(String idempotencyKey) =>
-      Options(headers: <String, Object?>{'Idempotency-Key': idempotencyKey});
+  static Options _keyed(String idempotencyKey) => Options(
+    headers: <String, Object?>{Idempotency.header: idempotencyKey},
+    extra: <String, Object?>{Idempotency.extraKey: idempotencyKey},
+  );
 
   @override
   Future<FuelPage> list({
     String? equipmentId,
+    String? runId,
     FuelStatus? status,
     RunInventoryStatus? inventoryStatus,
     BusinessDate? from,
@@ -47,6 +52,7 @@ final class FuelRepository implements FuelSource {
       '/v1/fuel-usage',
       queryParameters: <String, Object?>{
         'equipmentId': ?equipmentId,
+        'runId': ?runId,
         'status': ?status?.wireName,
         'inventoryStatus': ?inventoryStatus?.wireName,
         'from': ?from?.iso8601,
@@ -97,7 +103,7 @@ final class FuelRepository implements FuelSource {
   }
 
   FuelLog _log(Response<dynamic> response, String route) {
-    final Object? log = _object(response, route)['usage'] ?? _object(response, route)['fuelUsage'];
+    final Object? log = _object(response, route)['log'];
     if (log is! Map<String, Object?>) {
       throw FormatException('$route must carry a fuel record');
     }

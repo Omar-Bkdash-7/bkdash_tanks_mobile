@@ -132,7 +132,7 @@ class _FormState extends ConsumerState<_Form> {
                           label: l10n.equipment_name,
                           textCapitalization: TextCapitalization.words,
                           inputFormatters: <TextInputFormatter>[
-                            LengthLimitingTextInputFormatter(160),
+                            LengthLimitingTextInputFormatter(120),
                           ],
                           validator: (value) => _required(l10n, value),
                         ),
@@ -286,8 +286,11 @@ class _FormState extends ConsumerState<_Form> {
     }
   }
 
-  String? _required(AppLocalizations l10n, String? value) =>
-      (value == null || value.trim().isEmpty) ? l10n.equipment_needName : null;
+  String? _required(AppLocalizations l10n, String? value) {
+    final String name = value?.trim() ?? '';
+    if (name.isEmpty || name.length > 120) return l10n.equipment_needName;
+    return null;
+  }
 
   String? _validateCode(AppLocalizations l10n, String? value) {
     final String code = value?.trim() ?? '';
