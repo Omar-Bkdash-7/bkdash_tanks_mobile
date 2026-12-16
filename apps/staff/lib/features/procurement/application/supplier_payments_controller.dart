@@ -1,30 +1,14 @@
 import 'dart:async';
 
-import 'package:bkdash_core/bkdash_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../../inventory/application/paged_list.dart';
 import '../data/supplier_payments_repository.dart';
-import '../domain/account.dart';
 import '../domain/supplier_payment.dart';
 
 final supplierPaymentsRepositoryProvider = Provider<SupplierPaymentsSource>((ref) {
   return SupplierPaymentsRepository(ref.watch(authStackProvider).http.dio);
-});
-
-final accountsRepositoryProvider = Provider<AccountsSource>((ref) {
-  return AccountsRepository(ref.watch(authStackProvider).http.dio);
-});
-
-/// The accounts a payment may name; empty when the account cannot read them,
-/// because the form then says no account is available instead of blocking.
-final accountsProvider = FutureProvider<List<FinanceAccount>>((ref) async {
-  try {
-    return await ref.watch(accountsRepositoryProvider).list();
-  } on AppFailure {
-    return const <FinanceAccount>[];
-  }
 });
 
 final class SupplierPaymentsQuery {

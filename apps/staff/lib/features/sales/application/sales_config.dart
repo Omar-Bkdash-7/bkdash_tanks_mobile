@@ -48,7 +48,10 @@ final salesConfigProvider = Provider<SalesConfig?>((ref) {
 /// tz database; a form therefore asks the user for the date and this helper only
 /// fills the device's current day as a starting point, never as a silent
 /// accounting decision.
-BusinessDate currentBusinessDate(DateTime now) => BusinessDate(now.year, now.month, now.day);
+BusinessDate currentBusinessDate(DateTime now) {
+  final DateTime local = now.toLocal();
+  return BusinessDate(local.year, local.month, local.day);
+}
 
 /// The clock's current day, in the device zone the user is reading.
 BusinessDate todayFor(Clock clock) => currentBusinessDate(clock.now());

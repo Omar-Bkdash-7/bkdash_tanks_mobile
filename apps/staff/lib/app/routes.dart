@@ -146,8 +146,31 @@ abstract final class AppRoutes {
   static const supplierPayments = '$procurement/payments';
   static const supplierPaymentNew = '$supplierPayments/new';
   static String supplierPayment(String paymentId) => '$supplierPayments/$paymentId';
+
+  /// The HR branch opens on the workers list (S7.1); attendance, wage
+  /// adjustments and payroll hang off it.
   static const hr = '/more/hr';
+  static const workerNew = '$hr/workers/new';
+  static String worker(String workerId) => '$hr/workers/$workerId';
+  static String workerEdit(String workerId) => '${worker(workerId)}/edit';
+
+  /// The daily roll-call of S7.2.
+  static const attendance = '$hr/attendance';
+
+  /// The wage adjustments of S7.3 and the create form.
+  static const wageAdjustments = '$hr/adjustments';
+  static const wageAdjustmentNew = '$wageAdjustments/new';
+
+  /// The payroll periods of S7.4, the create form and one period.
+  static const payroll = '$hr/payroll';
+  static const payrollNew = '$payroll/new';
+  static String payrollPeriod(String periodId) => '$payroll/$periodId';
+
+  /// The finance branch opens on the accounts and balances list (S8.1); the
+  /// create form hangs off it.
   static const finance = '/more/finance';
+  static const accountNew = '$finance/new';
+
   static const admin = '/more/admin';
 
   /// The persisted unresolved postings and the S0.4 component sample.
@@ -212,7 +235,14 @@ abstract final class AppRoutes {
     supplierPayments,
     supplierPaymentNew,
     hr,
+    workerNew,
+    attendance,
+    wageAdjustments,
+    wageAdjustmentNew,
+    payroll,
+    payrollNew,
     finance,
+    accountNew,
     admin,
     pendingSubmissions,
     documentKit,
@@ -264,7 +294,14 @@ abstract final class AppRoutes {
     supplierPayments,
     supplierPaymentNew,
     hr,
+    workerNew,
+    attendance,
+    wageAdjustments,
+    wageAdjustmentNew,
+    payroll,
+    payrollNew,
     finance,
+    accountNew,
     admin,
     pendingSubmissions,
     documentKit,
@@ -286,6 +323,7 @@ abstract final class AppRoutes {
     '$inventory/',
     '$procurement/',
     '$production/',
+    '$hr/',
   };
 
   /// Every static route this app defines, used to tell an unknown deep link

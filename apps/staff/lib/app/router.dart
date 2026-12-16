@@ -10,7 +10,18 @@ import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/otp_screen.dart';
 import '../features/auth/presentation/staff_only_screen.dart';
 import '../features/document_kit/presentation/document_kit_screen.dart';
+import '../features/finance/presentation/account_form_screen.dart';
+import '../features/finance/presentation/accounts_screen.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/hr/presentation/adjustment_form_screen.dart';
+import '../features/hr/presentation/adjustments_screen.dart';
+import '../features/hr/presentation/attendance_screen.dart';
+import '../features/hr/presentation/payroll_period_detail_screen.dart';
+import '../features/hr/presentation/payroll_period_form_screen.dart';
+import '../features/hr/presentation/payroll_periods_screen.dart';
+import '../features/hr/presentation/worker_detail_screen.dart';
+import '../features/hr/presentation/worker_form_screen.dart';
+import '../features/hr/presentation/workers_screen.dart';
 import '../features/inventory/domain/item.dart';
 import '../features/inventory/domain/stock.dart';
 import '../features/inventory/presentation/adjustment_detail_screen.dart';
@@ -472,17 +483,81 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'hr',
-                    // Payroll lands here; the placeholder carries the screen
-                    // privacy flag from S0.3 so the channel has a live user.
-                    builder: (context, state) => const SensitiveScreen(
-                      child: ModulePlaceholderScreen(module: StaffModuleId.hr),
-                    ),
+                    // Salary data is sensitive: every HR screen carries the
+                    // screen-privacy flag, and the quick action opens the
+                    // roll-call straight away (S7.2).
+                    builder: (context, state) => state.uri.queryParameters['action'] == 'attendance'
+                        ? const SensitiveScreen(child: AttendanceScreen())
+                        : const SensitiveScreen(child: WorkersScreen()),
+                    routes: <RouteBase>[
+                      GoRoute(
+                        path: 'workers/new',
+                        builder: (context, state) =>
+                            const SensitiveScreen(child: WorkerFormScreen()),
+                      ),
+                      GoRoute(
+                        path: 'workers/:workerId',
+                        builder: (context, state) => SensitiveScreen(
+                          child: WorkerDetailScreen(workerId: state.pathParameters['workerId']!),
+                        ),
+                        routes: <RouteBase>[
+                          GoRoute(
+                            path: 'edit',
+                            builder: (context, state) => SensitiveScreen(
+                              child: WorkerFormScreen(workerId: state.pathParameters['workerId']!),
+                            ),
+                          ),
+                        ],
+                      ),
+                      GoRoute(
+                        path: 'attendance',
+                        builder: (context, state) =>
+                            const SensitiveScreen(child: AttendanceScreen()),
+                      ),
+                      GoRoute(
+                        path: 'adjustments',
+                        builder: (context, state) =>
+                            const SensitiveScreen(child: WageAdjustmentsScreen()),
+                        routes: <RouteBase>[
+                          GoRoute(
+                            path: 'new',
+                            builder: (context, state) =>
+                                const SensitiveScreen(child: AdjustmentFormScreen()),
+                          ),
+                        ],
+                      ),
+                      GoRoute(
+                        path: 'payroll',
+                        builder: (context, state) =>
+                            const SensitiveScreen(child: PayrollPeriodsScreen()),
+                        routes: <RouteBase>[
+                          GoRoute(
+                            path: 'new',
+                            builder: (context, state) =>
+                                const SensitiveScreen(child: PayrollPeriodFormScreen()),
+                          ),
+                          GoRoute(
+                            path: ':periodId',
+                            builder: (context, state) => SensitiveScreen(
+                              child: PayrollPeriodDetailScreen(
+                                periodId: state.pathParameters['periodId']!,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'finance',
-                    builder: (context, state) => const SensitiveScreen(
-                      child: ModulePlaceholderScreen(module: StaffModuleId.finance),
-                    ),
+                    builder: (context, state) => const SensitiveScreen(child: AccountsScreen()),
+                    routes: <RouteBase>[
+                      GoRoute(
+                        path: 'new',
+                        builder: (context, state) =>
+                            const SensitiveScreen(child: AccountFormScreen()),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'admin',

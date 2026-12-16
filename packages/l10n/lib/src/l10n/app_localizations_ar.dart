@@ -4147,4 +4147,768 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reports_emptyBody => 'لا توجد أسطر في هذه الفترة.';
+
+  @override
+  String get hr_title => 'الموارد البشرية';
+
+  @override
+  String get hr_workers => 'العاملون';
+
+  @override
+  String get hr_attendance => 'الحضور';
+
+  @override
+  String get hr_adjustments => 'تسويات الأجور';
+
+  @override
+  String get hr_payroll => 'الرواتب';
+
+  @override
+  String get workers_searchHint => 'ابحث عن عامل';
+
+  @override
+  String get workers_empty => 'لا يوجد عاملون بعد';
+
+  @override
+  String get workers_emptyBody => 'أضف أول عامل لبدء الحضور اليومي.';
+
+  @override
+  String get workers_new => 'عامل جديد';
+
+  @override
+  String get workers_edit => 'تعديل العامل';
+
+  @override
+  String get workers_detail => 'العامل';
+
+  @override
+  String get workers_save => 'حفظ العامل';
+
+  @override
+  String get workers_created => 'أُضيف العامل.';
+
+  @override
+  String get workers_updated => 'حُفظ العامل.';
+
+  @override
+  String get workers_code => 'الرمز';
+
+  @override
+  String get workers_fullName => 'الاسم الكامل';
+
+  @override
+  String get workers_phone => 'الهاتف';
+
+  @override
+  String get workers_jobTitle => 'المسمى الوظيفي';
+
+  @override
+  String get workers_hireDate => 'تاريخ التعيين';
+
+  @override
+  String get workers_terminationDate => 'تاريخ إنهاء الخدمة';
+
+  @override
+  String get workers_status => 'الحالة';
+
+  @override
+  String get workers_payType => 'نوع الأجر';
+
+  @override
+  String get workers_payTypeDaily => 'يومي';
+
+  @override
+  String get workers_payTypeMonthly => 'شهري';
+
+  @override
+  String get workers_payCurrency => 'عملة الأجر';
+
+  @override
+  String get workers_notes => 'ملاحظات';
+
+  @override
+  String get workers_statusActive => 'نشط';
+
+  @override
+  String get workers_statusInactive => 'غير نشط';
+
+  @override
+  String get workers_statusTerminated => 'منتهي الخدمة';
+
+  @override
+  String get workers_rates => 'سجل الأجور';
+
+  @override
+  String get workers_ratesEmpty => 'لا يوجد أجر مسجّل';
+
+  @override
+  String get workers_ratesEmptyBody => 'أضف أول أجر حتى تستطيع الرواتب دفع هذا العامل.';
+
+  @override
+  String get workers_addRate => 'إضافة أجر';
+
+  @override
+  String get workers_rate => 'الأجر';
+
+  @override
+  String get workers_rateCurrency => 'العملة';
+
+  @override
+  String get workers_effectiveFrom => 'من';
+
+  @override
+  String get workers_effectiveTo => 'إلى';
+
+  @override
+  String get workers_rateOpenEnded => 'ساري حتى الآن';
+
+  @override
+  String get workers_rateSaved => 'أُضيف الأجر.';
+
+  @override
+  String get workers_rateOverlap => 'هذه الفترة تتداخل مع فترة أجر موجودة.';
+
+  @override
+  String get workers_rateInvalidPeriod => 'يجب ألا يسبق تاريخ النهاية تاريخ البداية.';
+
+  @override
+  String get workers_fieldRequired => 'هذا الحقل مطلوب.';
+
+  @override
+  String get workers_fieldCode => 'استخدم 1 إلى 20 حرفاً أو رقماً أو نقطة أو شرطة أو شرطة سفلية.';
+
+  @override
+  String get workers_fieldName => 'أدخل اسم العامل.';
+
+  @override
+  String get workers_fieldJobTitle => 'أدخل مسمى وظيفي لا يتجاوز 80 حرفاً.';
+
+  @override
+  String get workers_fieldPhone => 'أدخل رقم هاتف لا يتجاوز 20 خانة.';
+
+  @override
+  String get workers_fieldDate => 'أدخل تاريخاً صحيحاً.';
+
+  @override
+  String get workers_pickDate => 'اختر التاريخ';
+
+  @override
+  String get workers_clearDate => 'مسح التاريخ';
+
+  @override
+  String get workers_rateInvalid => 'أدخل مبلغاً أكبر من صفر وبمنزلتين عشريتين كحد أقصى.';
+
+  @override
+  String get workers_noDate => 'بلا تاريخ';
+
+  @override
+  String get attendance_title => 'الحضور';
+
+  @override
+  String get attendance_previousDay => 'اليوم السابق';
+
+  @override
+  String get attendance_nextDay => 'اليوم التالي';
+
+  @override
+  String get attendance_pickDate => 'اختر يوماً';
+
+  @override
+  String get attendance_present => 'حاضر';
+
+  @override
+  String get attendance_absent => 'غائب';
+
+  @override
+  String get attendance_halfDay => 'نصف يوم';
+
+  @override
+  String get attendance_paidLeave => 'إجازة مدفوعة';
+
+  @override
+  String get attendance_unpaidLeave => 'إجازة غير مدفوعة';
+
+  @override
+  String get attendance_holiday => 'عطلة';
+
+  @override
+  String get attendance_summaryPresent => 'حاضر';
+
+  @override
+  String get attendance_summaryAbsent => 'غائب';
+
+  @override
+  String get attendance_summaryOther => 'أخرى';
+
+  @override
+  String get attendance_summaryUnmarked => 'غير محدد';
+
+  @override
+  String get attendance_recorded => 'مسجّل';
+
+  @override
+  String get attendance_saveOne => 'حفظ هذا العامل';
+
+  @override
+  String get attendance_details => 'الوقت الإضافي والملاحظة';
+
+  @override
+  String get attendance_correct => 'تصحيح السجل';
+
+  @override
+  String get attendance_overtime => 'ساعات العمل الإضافي';
+
+  @override
+  String get attendance_overtimeInvalid => 'أدخل ساعات حتى 999 وبمنزلتين عشريتين كحد أقصى.';
+
+  @override
+  String get attendance_note => 'ملاحظة';
+
+  @override
+  String get attendance_submit => 'حفظ اليوم';
+
+  @override
+  String get attendance_confirmTitle => 'حفظ سجل الحضور؟';
+
+  @override
+  String attendance_confirmBody(int count) {
+    return 'ستُحفظ $count سجلات.';
+  }
+
+  @override
+  String attendance_saved(int count) {
+    return 'حُفظت $count سجلات.';
+  }
+
+  @override
+  String get attendance_savedOne => 'حُفظ السجل.';
+
+  @override
+  String get attendance_empty => 'لا يوجد عاملون نشطون';
+
+  @override
+  String get attendance_emptyBody => 'أضف عاملاً نشطاً أو أعد تفعيله قبل الحضور.';
+
+  @override
+  String get attendance_needStatus => 'حدّد حالة عامل واحد على الأقل أولاً.';
+
+  @override
+  String get attendance_duplicate => 'يوجد سجل لهذا العامل في هذا اليوم بالفعل.';
+
+  @override
+  String get attendance_correctBody => 'يرفض الخادم تسجيل سجل ثانٍ للعامل نفسه في اليوم نفسه.';
+
+  @override
+  String get attendance_draftRestored => 'استُرجع مسودة غير مكتملة لهذا اليوم.';
+
+  @override
+  String attendance_overtimeShort(String hours) {
+    return 'إضافي $hours س';
+  }
+
+  @override
+  String get attendance_readOnly => 'يمكنك عرض الحضور دون تسجيله.';
+
+  @override
+  String get attendance_sheetTitle => 'التفاصيل';
+
+  @override
+  String get attendance_worker => 'العامل';
+
+  @override
+  String get attendance_status => 'الحالة';
+
+  @override
+  String get adjustments_title => 'تسويات الأجور';
+
+  @override
+  String get adjustments_empty => 'لا توجد تسويات بعد';
+
+  @override
+  String get adjustments_emptyBody => 'سجّل سلفة أو خصماً أو مكافأة.';
+
+  @override
+  String get adjustments_new => 'تسوية جديدة';
+
+  @override
+  String get adjustments_kind => 'النوع';
+
+  @override
+  String get adjustments_kindAdvance => 'سلفة';
+
+  @override
+  String get adjustments_kindDeduction => 'خصم';
+
+  @override
+  String get adjustments_kindBonus => 'مكافأة';
+
+  @override
+  String get adjustments_kindOvertimePay => 'أجر إضافي';
+
+  @override
+  String get adjustments_statusActive => 'نشطة';
+
+  @override
+  String get adjustments_statusApplied => 'مطبّقة';
+
+  @override
+  String get adjustments_statusVoided => 'ملغاة';
+
+  @override
+  String get adjustments_amount => 'المبلغ';
+
+  @override
+  String get adjustments_currency => 'العملة';
+
+  @override
+  String get adjustments_fxRate => 'سعر الصرف';
+
+  @override
+  String get adjustments_fxRateHint => 'وحدات العملة الأساسية لكل وحدة من العملة المختارة.';
+
+  @override
+  String get adjustments_businessDate => 'التاريخ';
+
+  @override
+  String get adjustments_method => 'طريقة الدفع';
+
+  @override
+  String get adjustments_methodCash => 'نقداً';
+
+  @override
+  String get adjustments_methodBankTransfer => 'حوالة بنكية';
+
+  @override
+  String get adjustments_methodOther => 'أخرى';
+
+  @override
+  String get adjustments_account => 'الحساب';
+
+  @override
+  String get adjustments_noAccount => 'بلا حساب';
+
+  @override
+  String get adjustments_noAccounts => 'لا يوجد حساب متاح.';
+
+  @override
+  String get adjustments_reason => 'السبب';
+
+  @override
+  String get adjustments_advanceOnly => 'طريقة الدفع والحساب للسلف فقط.';
+
+  @override
+  String get adjustments_save => 'تسجيل التسوية';
+
+  @override
+  String get adjustments_saved => 'سُجّلت التسوية.';
+
+  @override
+  String get adjustments_void => 'إلغاء التسوية';
+
+  @override
+  String get adjustments_voidTitle => 'إلغاء هذه التسوية؟';
+
+  @override
+  String get adjustments_voidBody => 'تُعكس التسوية ولن تُطبّق على الرواتب.';
+
+  @override
+  String get adjustments_voided => 'أُلغيت التسوية.';
+
+  @override
+  String get adjustments_voidReason => 'سبب الإلغاء';
+
+  @override
+  String get adjustments_worker => 'العامل';
+
+  @override
+  String get adjustments_allWorkers => 'كل العاملين';
+
+  @override
+  String get adjustments_anyDate => 'أي تاريخ';
+
+  @override
+  String get adjustments_period => 'الفترة';
+
+  @override
+  String get adjustments_from => 'من';
+
+  @override
+  String get adjustments_to => 'إلى';
+
+  @override
+  String get adjustments_clearFilters => 'مسح المرشحات';
+
+  @override
+  String get adjustments_needWorker => 'اختر عاملاً أولاً.';
+
+  @override
+  String get adjustments_needAmount => 'أدخل مبلغاً أكبر من صفر.';
+
+  @override
+  String get adjustments_needFx => 'أدخل سعر صرف أكبر من صفر.';
+
+  @override
+  String get adjustments_appliedHint => 'طُبّقت في الرواتب ولا يمكن إلغاؤها.';
+
+  @override
+  String get adjustments_voidedHint => 'هذه التسوية ملغاة.';
+
+  @override
+  String get adjustments_fxInvalid => 'أدخل سعر صرف بست منازل عشرية كحد أقصى.';
+
+  @override
+  String get adjustments_pickWorker => 'اختر عاملاً';
+
+  @override
+  String get adjustments_reasonTooLong => 'السبب طويل جداً.';
+
+  @override
+  String get adjustments_detail => 'التسوية';
+
+  @override
+  String get adjustments_searchWorker => 'ابحث عن عامل';
+
+  @override
+  String get adjustments_noWorker => 'لا يوجد عامل مطابق.';
+
+  @override
+  String get payroll_title => 'الرواتب';
+
+  @override
+  String get payroll_empty => 'لا توجد فترات رواتب بعد';
+
+  @override
+  String get payroll_emptyBody => 'افتح فترة لحساب الأجور.';
+
+  @override
+  String get payroll_new => 'فترة جديدة';
+
+  @override
+  String get payroll_create => 'فتح الفترة';
+
+  @override
+  String get payroll_created => 'فُتحت الفترة.';
+
+  @override
+  String get payroll_name => 'الاسم';
+
+  @override
+  String get payroll_startDate => 'تاريخ البداية';
+
+  @override
+  String get payroll_endDate => 'تاريخ النهاية';
+
+  @override
+  String get payroll_statusDraft => 'مسودة';
+
+  @override
+  String get payroll_statusCalculated => 'محسوبة';
+
+  @override
+  String get payroll_statusApproved => 'معتمدة';
+
+  @override
+  String get payroll_statusPaid => 'مدفوعة';
+
+  @override
+  String get payroll_statusCancelled => 'ملغاة';
+
+  @override
+  String get payroll_allStatuses => 'الكل';
+
+  @override
+  String get payroll_calculate => 'حساب';
+
+  @override
+  String get payroll_calculateTitle => 'حساب هذه الفترة؟';
+
+  @override
+  String get payroll_calculateBody =>
+      'تُبنى لقطة البنود مرة واحدة من العاملين النشطين وأجورهم وسجلات الحضور.';
+
+  @override
+  String get payroll_calculated => 'حُسبت الفترة.';
+
+  @override
+  String get payroll_fxTitle => 'أسعار الصرف';
+
+  @override
+  String get payroll_fxBody => 'أدخل سعر العملة الأساسية لكل عملة يُدفع بها عامل.';
+
+  @override
+  String payroll_fxRate(String currency) {
+    return 'سعر $currency';
+  }
+
+  @override
+  String get payroll_fxRateInvalid => 'أدخل سعراً أكبر من صفر بست منازل عشرية كحد أقصى.';
+
+  @override
+  String payroll_fxBaseNote(String currency) {
+    return 'العملة الأساسية: $currency (السعر 1).';
+  }
+
+  @override
+  String get payroll_noFx => 'كل العاملين النشطين يُدفعون بالعملة الأساسية.';
+
+  @override
+  String get payroll_approve => 'اعتماد';
+
+  @override
+  String get payroll_approveTitle => 'اعتماد هذه الفترة؟';
+
+  @override
+  String get payroll_approveBody =>
+      'يعتمد الاعتماد بنود الفترة المحسوبة ولا يمكن إعادة حسابها بعده.';
+
+  @override
+  String get payroll_approved => 'اعتمدت الفترة.';
+
+  @override
+  String get payroll_cancel => 'إلغاء الفترة';
+
+  @override
+  String get payroll_cancelTitle => 'إلغاء هذه الفترة؟';
+
+  @override
+  String get payroll_cancelBody => 'تُغلق الفترة ولا يمكن دفعها.';
+
+  @override
+  String get payroll_cancelled => 'أُلغيت الفترة.';
+
+  @override
+  String get payroll_confirm => 'تأكيد';
+
+  @override
+  String get payroll_cancelReason => 'سبب الإلغاء';
+
+  @override
+  String get payroll_items => 'البنود';
+
+  @override
+  String get payroll_itemsEmpty => 'لا توجد بنود بعد';
+
+  @override
+  String get payroll_itemsEmptyBody => 'احسب الفترة لبناء البنود.';
+
+  @override
+  String get payroll_worker => 'العامل';
+
+  @override
+  String get payroll_payType => 'نوع الأجر';
+
+  @override
+  String get payroll_rate => 'الأجر';
+
+  @override
+  String get payroll_fxUsed => 'سعر الصرف المستخدم';
+
+  @override
+  String get payroll_daysWorked => 'أيام العمل';
+
+  @override
+  String get payroll_gross => 'الإجمالي';
+
+  @override
+  String get payroll_overtime => 'الإضافي';
+
+  @override
+  String get payroll_bonus => 'المكافأة';
+
+  @override
+  String get payroll_deduction => 'الخصم';
+
+  @override
+  String get payroll_advance => 'السلفة المستردة';
+
+  @override
+  String get payroll_net => 'الصافي';
+
+  @override
+  String get payroll_netBase => 'الصافي بالعملة الأساسية';
+
+  @override
+  String get payroll_totals => 'الإجماليات';
+
+  @override
+  String get payroll_totalNetBase => 'إجمالي الصافي بالعملة الأساسية';
+
+  @override
+  String payroll_totalCurrency(String currency) {
+    return 'إجمالي الصافي ($currency)';
+  }
+
+  @override
+  String get payroll_itemPending => 'قيد الانتظار';
+
+  @override
+  String get payroll_itemPaid => 'مدفوع';
+
+  @override
+  String get payroll_needName => 'أدخل اسم الفترة.';
+
+  @override
+  String get payroll_invalidRange => 'يجب ألا يسبق تاريخ النهاية تاريخ البداية.';
+
+  @override
+  String get payroll_period => 'الفترة';
+
+  @override
+  String get payroll_version => 'الإصدار';
+
+  @override
+  String get payroll_confirmedAt => 'وقت الاعتماد';
+
+  @override
+  String get payroll_paidAt => 'وقت الدفع';
+
+  @override
+  String get payroll_waitingApproval => 'بانتظار الاعتماد';
+
+  @override
+  String get finance_accountsTitle => 'الحسابات';
+
+  @override
+  String get finance_accountsEmpty => 'لا توجد حسابات بعد';
+
+  @override
+  String get finance_accountsEmptyBody => 'افتح أول صندوق نقدي أو حساب مصرفي.';
+
+  @override
+  String get finance_newAccount => 'حساب جديد';
+
+  @override
+  String get finance_createTitle => 'فتح حساب';
+
+  @override
+  String get finance_balancesTitle => 'الأرصدة حسب العملة';
+
+  @override
+  String finance_totalCurrency(String currency) {
+    return 'الإجمالي ($currency)';
+  }
+
+  @override
+  String get finance_accountType => 'نوع الحساب';
+
+  @override
+  String get finance_typeCash => 'صندوق نقدي';
+
+  @override
+  String get finance_typeBank => 'حساب مصرفي';
+
+  @override
+  String get finance_balance => 'الرصيد';
+
+  @override
+  String get finance_code => 'الرمز';
+
+  @override
+  String get finance_name => 'الاسم';
+
+  @override
+  String get finance_currency => 'العملة';
+
+  @override
+  String get finance_openingBalance => 'الرصيد الافتتاحي';
+
+  @override
+  String get finance_openingDate => 'تاريخ الافتتاح';
+
+  @override
+  String get finance_isDefault => 'الحساب الافتراضي';
+
+  @override
+  String get finance_isDefaultHint => 'استخدم هذا الحساب كافتراضي لعملته.';
+
+  @override
+  String get finance_default => 'افتراضي';
+
+  @override
+  String get finance_inactive => 'غير مفعّل';
+
+  @override
+  String get finance_save => 'حفظ الحساب';
+
+  @override
+  String get finance_created => 'تم فتح الحساب.';
+
+  @override
+  String get finance_fieldRequired => 'هذا الحقل مطلوب.';
+
+  @override
+  String get finance_fieldCode =>
+      'استخدم من 1 إلى 20 حرفًا أو رقمًا أو نقطة أو شرطة أو شرطة سفلية.';
+
+  @override
+  String get finance_fieldName => 'استخدم 80 حرفًا كحد أقصى.';
+
+  @override
+  String get finance_fieldAmount => 'أدخل مبلغًا بمنزلتين عشريتين كحد أقصى.';
+
+  @override
+  String get payroll_pay => 'دفع';
+
+  @override
+  String get payroll_payTitle => 'دفع هذا البند؟';
+
+  @override
+  String get payroll_payBody => 'سيُسجّل الدفع ولا يمكن التراجع عنه هنا.';
+
+  @override
+  String get payroll_payMethod => 'طريقة الدفع';
+
+  @override
+  String get payroll_payAccount => 'الحساب';
+
+  @override
+  String get payroll_payNoAccount => 'بلا حساب';
+
+  @override
+  String get payroll_payReference => 'المرجع';
+
+  @override
+  String get payroll_payDate => 'تاريخ الدفع';
+
+  @override
+  String get payroll_payNote => 'ملاحظة';
+
+  @override
+  String get payroll_payConfirm => 'تأكيد الدفع';
+
+  @override
+  String get payroll_paidItem => 'تم تسجيل الدفع.';
+
+  @override
+  String get payroll_receiptTitle => 'إيصال دفع الأجر';
+
+  @override
+  String get payroll_receiptOpen => 'الإيصال';
+
+  @override
+  String get payroll_receiptShare => 'مشاركة الإيصال';
+
+  @override
+  String get payroll_receiptPeriod => 'فترة الرواتب';
+
+  @override
+  String get payroll_receiptMethod => 'طريقة الدفع';
+
+  @override
+  String get payroll_receiptAccount => 'الحساب';
+
+  @override
+  String get payroll_receiptReference => 'المرجع';
+
+  @override
+  String get payroll_receiptDate => 'تاريخ الدفع';
+
+  @override
+  String get payroll_receiptNet => 'صافي الأجر';
+
+  @override
+  String get payroll_receiptNetBase => 'صافي الأجر بالعملة الأساسية';
+
+  @override
+  String get payroll_receiptNote => 'ملاحظة';
 }
