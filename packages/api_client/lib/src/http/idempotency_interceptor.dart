@@ -8,6 +8,13 @@ import 'package:dio/dio.dart';
 /// tray) replay instead of posting twice. The interceptor only validates and
 /// forwards it — it never invents one, because a generated key on every retry
 /// would defeat the header.
+///
+/// The key travels twice: on `Options.extra` under [extraKey] for the
+/// interceptor to validate, and in the header for the wire. The generated
+/// `*_client.dart` methods only set the header, so a generated write sent
+/// through `BkdashDio`/`BkdashHttp` must also pass
+/// `options: Options(extra: {Idempotency.extraKey: key})`; hand-written
+/// repositories bundle both.
 abstract final class Idempotency {
   /// The header of the contract.
   static const String header = 'Idempotency-Key';

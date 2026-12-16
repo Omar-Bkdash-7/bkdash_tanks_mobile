@@ -1,3 +1,4 @@
+import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_money/bkdash_money.dart';
 import 'package:bkdash_staff/features/inventory/data/adjustments_repository.dart';
@@ -14,12 +15,20 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/inventory_fakes.dart';
 
-/// A Dio over the in-memory adapter: interceptors, decoding and the failure
-/// mapping still run, so a repository test takes the production path.
+/// A Dio over the in-memory adapter with the real [IdempotencyInterceptor], so
+/// a write that only sets the header fails before it reaches the adapter.
 Dio _dio(MockDioAdapter adapter) {
   final Dio dio = Dio(BaseOptions(baseUrl: 'https://api.example'));
+  dio.interceptors.add(IdempotencyInterceptor());
   dio.httpClientAdapter = adapter;
   return dio;
+}
+
+/// The key reaches the interceptor on `Options.extra` and the wire on the
+/// contract header.
+void _expectKey(RequestOptions request, String key) {
+  expect(request.headers[Idempotency.header], key);
+  expect(request.extra[Idempotency.extraKey], key);
 }
 
 Map<String, Object?> _page(
@@ -72,12 +81,12 @@ void main() {
       );
 
       final Item created = await ItemsRepository(_dio(adapter))
-          .create(write, idempotencyKey: 'key-1');
+          .create(write, idempotencyKey: 'key-0001');
 
       expect(created.itemId, 'i-new');
       final RequestOptions request = adapter.requests.single;
       expect(request.path, '/v1/items');
-      expect(request.headers['Idempotency-Key'], 'key-1');
+      _expectKey(request, 'key-0001');
       expect(request.data, write.toCreateJson());
     });
 
@@ -97,12 +106,12 @@ void main() {
       );
 
       final Item updated = await ItemsRepository(_dio(adapter))
-          .update('i-1', write, baseline: baseline, idempotencyKey: 'key-2');
+          .update('i-1', write, baseline: baseline, idempotencyKey: 'key-0002');
 
       expect(updated.name, 'Tank renamed');
       final RequestOptions request = adapter.requests.single;
       expect(request.path, '/v1/items/i-1');
-      expect(request.headers['Idempotency-Key'], 'key-2');
+      _expectKey(request, 'key-0002');
       expect(request.data, <String, Object?>{'name': 'Tank renamed'});
     });
 
@@ -110,12 +119,12 @@ void main() {
       final adapter = MockDioAdapter.json(<String, Object?>{'item': itemRow(isActive: false)});
 
       final Item archived = await ItemsRepository(_dio(adapter))
-          .archive('i-1', idempotencyKey: 'key-3');
+          .archive('i-1', idempotencyKey: 'key-0003');
 
       expect(archived.isActive, isFalse);
       final RequestOptions request = adapter.requests.single;
       expect(request.path, '/v1/items/i-1/archive');
-      expect(request.headers['Idempotency-Key'], 'key-3');
+      _expectKey(request, 'key-0003');
     });
 
     test('a body that is not an object fails instead of becoming an empty page', () async {
@@ -126,7 +135,7 @@ void main() {
     test('a write without an item fails loudly', () async {
       final dio = _dio(MockDioAdapter.json(<String, Object?>{}));
       await expectLater(
-        ItemsRepository(dio).archive('i-1', idempotencyKey: 'key'),
+        ItemsRepository(dio).archive('i-1', idempotencyKey: 'key-0000'),
         throwsFormatException,
       );
     });
@@ -239,12 +248,18 @@ void main() {
           ]);
 
       expect(result.allSufficient, isTrue);
-      expect(adapter.requests.single.path, '/v1/stock/availability');
-      expect(adapter.requests.single.data, <String, Object?>{
+      final RequestOptions request = adapter.requests.single;
+      expect(request.path, '/v1/stock/availability');
+      expect(request.data, <String, Object?>{
         'lines': <Map<String, Object?>>[
           <String, Object?>{'itemId': 'i-1', 'quantity': '3'},
         ],
       });
+      // The read-only POST is exempt: the interceptor needs the skip flag and
+      // the request must carry no idempotency key.
+      expect(request.extra[Idempotency.skipKey], isTrue);
+      expect(request.extra.containsKey(Idempotency.extraKey), isFalse);
+      expect(request.headers.containsKey(Idempotency.header), isFalse);
     });
 
     test('an unknown item is a business failure, not a zeroed page', () async {
@@ -308,10 +323,10 @@ void main() {
       });
 
       final ItemCategory category = await ReferenceRepository(_dio(adapter))
-          .createCategory(const CategoryWrite(name: 'Hoses'), idempotencyKey: 'key-1');
+          .createCategory(const CategoryWrite(name: 'Hoses'), idempotencyKey: 'key-0001');
 
       expect(category.categoryId, 'cat-3');
-      expect(adapter.requests.single.headers['Idempotency-Key'], 'key-1');
+      _expectKey(adapter.requests.single, 'key-0001');
       expect(adapter.requests.single.data, <String, Object?>{'name': 'Hoses', 'sortOrder': 0});
     });
 
@@ -341,7 +356,7 @@ void main() {
       final dio = _dio(MockDioAdapter.json(<String, Object?>{}));
       await expectLater(
         ReferenceRepository(dio)
-            .createCategory(const CategoryWrite(name: 'Hoses'), idempotencyKey: 'k'),
+            .createCategory(const CategoryWrite(name: 'Hoses'), idempotencyKey: 'k-000000'),
         throwsFormatException,
       );
     });
@@ -388,34 +403,34 @@ void main() {
             AdjustmentLineWrite(itemId: 'i-1', lineNo: 1, countedQty: Quantity.parse('8')),
           ],
         ),
-        idempotencyKey: 'key-1',
+        idempotencyKey: 'key-0001',
       );
       await repository.update(
         'a-1',
         const AdjustmentUpdate(expectedVersion: 3, lines: <AdjustmentLineWrite>[]),
-        idempotencyKey: 'key-2',
+        idempotencyKey: 'key-0002',
       );
-      await repository.confirm('a-1', idempotencyKey: 'key-3');
-      await repository.cancel('a-1', reason: 'wrong date', idempotencyKey: 'key-4');
+      await repository.confirm('a-1', idempotencyKey: 'key-0003');
+      await repository.cancel('a-1', reason: 'wrong date', idempotencyKey: 'key-0004');
 
       expect(adapter.requests, hasLength(4));
       expect(adapter.requests[0].path, '/v1/stock-adjustments');
-      expect(adapter.requests[0].headers['Idempotency-Key'], 'key-1');
+      _expectKey(adapter.requests[0], 'key-0001');
       expect((adapter.requests[0].data! as Map<String, Object?>)['type'], 'STOCKTAKE');
       expect(adapter.requests[1].path, '/v1/stock-adjustments/a-1');
-      expect(adapter.requests[1].headers['Idempotency-Key'], 'key-2');
+      _expectKey(adapter.requests[1], 'key-0002');
       expect((adapter.requests[1].data! as Map<String, Object?>)['expectedVersion'], 3);
       expect(adapter.requests[2].path, '/v1/stock-adjustments/a-1/confirm');
-      expect(adapter.requests[2].headers['Idempotency-Key'], 'key-3');
+      _expectKey(adapter.requests[2], 'key-0003');
       expect(adapter.requests[3].path, '/v1/stock-adjustments/a-1/cancel');
-      expect(adapter.requests[3].headers['Idempotency-Key'], 'key-4');
+      _expectKey(adapter.requests[3], 'key-0004');
       expect(adapter.requests[3].data, <String, Object?>{'reason': 'wrong date'});
     });
 
     test('a write without an adjustment is refused', () async {
       final dio = _dio(MockDioAdapter.json(<String, Object?>{}));
       await expectLater(
-        AdjustmentsRepository(dio).confirm('a-1', idempotencyKey: 'k'),
+        AdjustmentsRepository(dio).confirm('a-1', idempotencyKey: 'k-000000'),
         throwsFormatException,
       );
     });

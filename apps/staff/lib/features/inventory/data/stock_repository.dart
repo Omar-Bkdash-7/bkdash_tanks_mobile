@@ -1,3 +1,4 @@
+import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:dio/dio.dart';
 
@@ -98,6 +99,9 @@ final class StockRepository implements StockSource {
       data: <String, Object?>{
         'lines': <Map<String, Object?>>[for (final line in lines) line.toJson()],
       },
+      // The contract's exempt read-only POST: the interceptor rejects an unsafe
+      // request without a key unless it carries the explicit skip flag.
+      options: Options(extra: <String, Object?>{Idempotency.skipKey: true}),
     );
     final Object? data = response.data;
     if (data is! Map<String, Object?>) {

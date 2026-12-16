@@ -171,6 +171,20 @@ void main() {
       expect(adapter.requests, isEmpty);
     });
 
+    test('a header-only key is refused: the interceptor reads Options.extra', () async {
+      final (:http, :adapter, logger: _, sleeps: _) = buildHttp();
+
+      await expectLater(
+        http.dio.post<Map<String, Object?>>(
+          '/v1/orders',
+          data: <String, Object?>{},
+          options: Options(headers: <String, Object?>{Idempotency.header: 'order-123-key'}),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(adapter.requests, isEmpty);
+    });
+
     test('a key shorter than eight characters is refused', () async {
       final (:http, adapter: _, logger: _, sleeps: _) = buildHttp();
 

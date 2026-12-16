@@ -1,3 +1,4 @@
+import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:dio/dio.dart';
 
 import '../domain/item_write.dart';
@@ -21,6 +22,11 @@ final class ReferenceRepository implements ReferenceSource {
 
   final Dio _dio;
 
+  static Options _keyed(String idempotencyKey) => Options(
+    headers: <String, Object?>{Idempotency.header: idempotencyKey},
+    extra: <String, Object?>{Idempotency.extraKey: idempotencyKey},
+  );
+
   @override
   Future<CategoryPage> categories({bool includeArchived = false, int limit = 100}) async {
     final Response<dynamic> response = await _dio.get<dynamic>(
@@ -43,7 +49,7 @@ final class ReferenceRepository implements ReferenceSource {
     final Response<dynamic> response = await _dio.post<dynamic>(
       '/v1/categories',
       data: write.toJson(),
-      options: Options(headers: <String, Object?>{'Idempotency-Key': idempotencyKey}),
+      options: _keyed(idempotencyKey),
     );
     final Object? data = response.data;
     if (data is! Map<String, Object?> || data['category'] is! Map<String, Object?>) {

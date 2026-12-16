@@ -1,3 +1,4 @@
+import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:dio/dio.dart';
 
 import '../domain/account.dart';
@@ -27,8 +28,10 @@ final class SupplierPaymentsRepository implements SupplierPaymentsSource {
 
   final Dio _dio;
 
-  static Options _keyed(String idempotencyKey) =>
-      Options(headers: <String, Object?>{'Idempotency-Key': idempotencyKey});
+  static Options _keyed(String idempotencyKey) => Options(
+    headers: <String, Object?>{Idempotency.header: idempotencyKey},
+    extra: <String, Object?>{Idempotency.extraKey: idempotencyKey},
+  );
 
   @override
   Future<SupplierPaymentPage> list({String? supplierId, int limit = 20, int offset = 0}) async {

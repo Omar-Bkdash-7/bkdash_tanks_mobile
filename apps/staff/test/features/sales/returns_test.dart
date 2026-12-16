@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
@@ -131,10 +132,20 @@ final class _FakeAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+/// A Dio with the real [IdempotencyInterceptor], so a write that only sets the
+/// header fails before it reaches the adapter.
 Dio _dio(_FakeAdapter adapter) {
   final Dio dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+  dio.interceptors.add(IdempotencyInterceptor());
   dio.httpClientAdapter = adapter;
   return dio;
+}
+
+/// The key reaches the interceptor on `Options.extra` and the wire on the
+/// contract header.
+void _expectKey(RequestOptions request, String key) {
+  expect(request.headers[Idempotency.header], key);
+  expect(request.extra[Idempotency.extraKey], key);
 }
 
 final class _FakeReturns implements ReturnsSource {
@@ -406,13 +417,13 @@ void main() {
             ),
           ],
         ),
-        idempotencyKey: 'key-1',
+        idempotencyKey: 'key-0001',
       );
 
       final RequestOptions request = adapter.requests.single;
       final Map<String, Object?> body = request.data as Map<String, Object?>;
       expect(request.path, '/v1/returns');
-      expect(request.headers['Idempotency-Key'], 'key-1');
+      _expectKey(request, 'key-0001');
       expect(body['reason'], 'damaged');
       expect((body['lines']! as List<Object?>).single, isA<Map<String, Object?>>());
     });
@@ -420,10 +431,10 @@ void main() {
     test('retry posts the same route with its key', () async {
       final adapter = _FakeAdapter((_) => <String, Object?>{'salesReturn': returnBody()});
 
-      await ReturnsRepository(_dio(adapter)).retry('ret-1', idempotencyKey: 'key-2');
+      await ReturnsRepository(_dio(adapter)).retry('ret-1', idempotencyKey: 'key-0002');
 
       expect(adapter.requests.single.path, '/v1/returns/ret-1/retry');
-      expect(adapter.requests.single.headers['Idempotency-Key'], 'key-2');
+      _expectKey(adapter.requests.single, 'key-0002');
     });
   });
 

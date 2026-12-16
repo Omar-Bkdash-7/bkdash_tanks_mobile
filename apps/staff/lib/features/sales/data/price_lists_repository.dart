@@ -1,3 +1,4 @@
+import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:dio/dio.dart';
 
 import '../domain/price_list.dart';
@@ -48,8 +49,10 @@ final class PriceListsRepository implements PriceListsSource {
 
   final Dio _dio;
 
-  static Options _keyed(String idempotencyKey) =>
-      Options(headers: <String, Object?>{'Idempotency-Key': idempotencyKey});
+  static Options _keyed(String idempotencyKey) => Options(
+    headers: <String, Object?>{Idempotency.header: idempotencyKey},
+    extra: <String, Object?>{Idempotency.extraKey: idempotencyKey},
+  );
 
   @override
   Future<PriceListPage> list({

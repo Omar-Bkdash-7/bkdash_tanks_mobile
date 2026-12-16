@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_staff/features/procurement/data/purchase_invoices_repository.dart';
 import 'package:bkdash_staff/features/procurement/data/supplier_payments_repository.dart';
 import 'package:bkdash_staff/features/procurement/data/suppliers_repository.dart';
 import 'package:bkdash_staff/features/procurement/domain/purchase_invoice.dart';
+import 'package:bkdash_staff/features/procurement/domain/supplier.dart';
 import 'package:bkdash_staff/features/procurement/domain/supplier_payment.dart';
 import 'package:bkdash_staff/features/procurement/domain/supplier_statement.dart';
 import 'package:dio/dio.dart';
@@ -38,10 +40,20 @@ final class _FakeAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+/// A Dio with the real [IdempotencyInterceptor], so a write that only sets the
+/// header fails before it reaches the adapter.
 Dio _dio(_FakeAdapter adapter) {
   final Dio dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+  dio.interceptors.add(IdempotencyInterceptor());
   dio.httpClientAdapter = adapter;
   return dio;
+}
+
+/// The key reaches the interceptor on `Options.extra` and the wire on the
+/// contract header.
+void _expectKey(RequestOptions request, String key) {
+  expect(request.headers[Idempotency.header], key);
+  expect(request.extra[Idempotency.extraKey], key);
 }
 
 Map<String, Object?> _purchaseInvoiceBody() => <String, Object?>{
@@ -126,6 +138,38 @@ void main() {
       expect(request.path, '/v1/suppliers/sup-1/statement');
       expect(request.queryParameters, <String, Object?>{'currency': 'SYP'});
     });
+
+    test('create posts the master data with the key on extra and header', () async {
+      final _FakeAdapter adapter = _FakeAdapter(
+        (_) => <String, Object?>{
+          'supplier': <String, Object?>{
+            'supplierId': 'sup-1',
+            'code': 'SUP-1',
+            'name': 'Damascus Steel',
+            'contactName': null,
+            'phone': null,
+            'email': null,
+            'address': null,
+            'taxNumber': null,
+            'defaultCurrency': 'SYP',
+            'paymentTermsDays': null,
+            'notes': null,
+            'isActive': true,
+          },
+        },
+      );
+
+      await SuppliersRepository(_dio(adapter)).create(
+        const SupplierWrite(code: 'SUP-1', name: 'Damascus Steel', defaultCurrency: 'SYP'),
+        idempotencyKey: 'sup-key-0001',
+      );
+
+      final RequestOptions request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.path, '/v1/suppliers');
+      _expectKey(request, 'sup-key-0001');
+      expect((request.data as Map<String, Object?>)['code'], 'SUP-1');
+    });
   });
 
   group('PurchaseInvoicesRepository', () {
@@ -135,12 +179,12 @@ void main() {
       );
 
       final PurchaseInvoice invoice = await PurchaseInvoicesRepository(_dio(adapter))
-          .cancel('pi-1', reason: 'supplier sent the wrong goods', idempotencyKey: 'k-1');
+          .cancel('pi-1', reason: 'supplier sent the wrong goods', idempotencyKey: 'k-000001');
 
       final RequestOptions request = adapter.requests.single;
       expect(invoice.status, PurchaseInvoiceStatus.cancelled);
       expect(request.path, '/v1/purchase-invoices/pi-1/cancel');
-      expect(request.headers['Idempotency-Key'], 'k-1');
+      _expectKey(request, 'k-000001');
       expect((request.data as Map<String, Object?>)['reason'], 'supplier sent the wrong goods');
     });
 
@@ -149,9 +193,10 @@ void main() {
         (_) => <String, Object?>{'invoice': _purchaseInvoiceBody()},
       );
 
-      await PurchaseInvoicesRepository(_dio(adapter)).cancel('pi-1', idempotencyKey: 'k-2');
+      await PurchaseInvoicesRepository(_dio(adapter)).cancel('pi-1', idempotencyKey: 'k-000002');
 
       final RequestOptions request = adapter.requests.single;
+      _expectKey(request, 'k-000002');
       expect((request.data as Map<String, Object?>).containsKey('reason'), isFalse);
     });
   });
@@ -163,12 +208,12 @@ void main() {
       );
 
       final SupplierPayment payment = await SupplierPaymentsRepository(_dio(adapter))
-          .voidPayment('pay-1', reason: 'paid the wrong supplier', idempotencyKey: 'k-1');
+          .voidPayment('pay-1', reason: 'paid the wrong supplier', idempotencyKey: 'k-000001');
 
       final RequestOptions request = adapter.requests.single;
       expect(payment.isVoided, isTrue);
       expect(request.path, '/v1/supplier-payments/pay-1/void');
-      expect(request.headers['Idempotency-Key'], 'k-1');
+      _expectKey(request, 'k-000001');
       expect((request.data as Map<String, Object?>)['reason'], 'paid the wrong supplier');
     });
 
@@ -177,9 +222,11 @@ void main() {
         (_) => <String, Object?>{'payment': _supplierPaymentBody()},
       );
 
-      await SupplierPaymentsRepository(_dio(adapter)).voidPayment('pay-1', idempotencyKey: 'k-2');
+      await SupplierPaymentsRepository(_dio(adapter))
+          .voidPayment('pay-1', idempotencyKey: 'k-000002');
 
       final RequestOptions request = adapter.requests.single;
+      _expectKey(request, 'k-000002');
       expect((request.data as Map<String, Object?>).containsKey('reason'), isFalse);
     });
   });

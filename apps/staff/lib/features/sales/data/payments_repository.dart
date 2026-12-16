@@ -1,3 +1,4 @@
+import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:dio/dio.dart';
 
 import '../domain/cash_sale.dart';
@@ -40,8 +41,14 @@ final class PaymentsRepository implements PaymentsSource {
   /// The gateway header design/05 names, lower-case as Dio stores it.
   static const String deviationHeader = 'x-rate-deviation-warning';
 
-  static Options _keyed(String idempotencyKey, {bool required = true}) =>
-      Options(headers: <String, Object?>{'Idempotency-Key': ?(required ? idempotencyKey : null)});
+  /// A required write sends the key on `Options.extra` and the header; an
+  /// optional one is exempt through [Idempotency.skipKey].
+  static Options _keyed(String idempotencyKey, {bool required = true}) => required
+      ? Options(
+          headers: <String, Object?>{Idempotency.header: idempotencyKey},
+          extra: <String, Object?>{Idempotency.extraKey: idempotencyKey},
+        )
+      : Options(extra: <String, Object?>{Idempotency.skipKey: true});
 
   @override
   Future<PaymentPage> list({int limit = 20, int offset = 0}) async {
