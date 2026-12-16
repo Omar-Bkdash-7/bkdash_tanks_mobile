@@ -1,3 +1,4 @@
+import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:dio/dio.dart';
 
 import '../domain/invoice.dart';
@@ -50,6 +51,11 @@ final class InvoicesRepository implements InvoicesSource {
 
   final Dio _dio;
 
+  static Options _keyed(String idempotencyKey) => Options(
+    headers: <String, Object?>{Idempotency.header: idempotencyKey},
+    extra: <String, Object?>{Idempotency.extraKey: idempotencyKey},
+  );
+
   @override
   Future<InvoicePage> list({
     String? search,
@@ -87,7 +93,7 @@ final class InvoicesRepository implements InvoicesSource {
     final Response<dynamic> response = await _dio.post<dynamic>(
       '/v1/invoices',
       data: draft.toJson(),
-      options: Options(headers: <String, Object?>{'Idempotency-Key': idempotencyKey}),
+      options: _keyed(idempotencyKey),
     );
     return _invoice(response, 'POST /v1/invoices');
   }
@@ -105,7 +111,7 @@ final class InvoicesRepository implements InvoicesSource {
         if (overrideCredit) 'overrideCredit': true,
         'expectedVersion': ?expectedVersion,
       },
-      options: Options(headers: <String, Object?>{'Idempotency-Key': idempotencyKey}),
+      options: _keyed(idempotencyKey),
     );
     return _invoice(response, 'POST /v1/invoices/:id/confirm');
   }
@@ -120,7 +126,7 @@ final class InvoicesRepository implements InvoicesSource {
     final Response<dynamic> response = await _dio.post<dynamic>(
       '/v1/invoices/$invoiceId/cancel',
       data: <String, Object?>{'reason': ?reason, 'expectedVersion': ?expectedVersion},
-      options: Options(headers: <String, Object?>{'Idempotency-Key': idempotencyKey}),
+      options: _keyed(idempotencyKey),
     );
     return _invoice(response, 'POST /v1/invoices/:id/cancel');
   }

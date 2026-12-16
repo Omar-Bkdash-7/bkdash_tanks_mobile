@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
@@ -164,10 +165,20 @@ final class _FakeAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+/// A Dio with the real [IdempotencyInterceptor], so a write that only sets the
+/// header fails before it reaches the adapter.
 Dio _dio(_FakeAdapter adapter) {
   final Dio dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+  dio.interceptors.add(IdempotencyInterceptor());
   dio.httpClientAdapter = adapter;
   return dio;
+}
+
+/// The key reaches the interceptor on `Options.extra` and the wire on the
+/// contract header.
+void _expectKey(RequestOptions request, String key) {
+  expect(request.headers[Idempotency.header], key);
+  expect(request.extra[Idempotency.extraKey], key);
 }
 
 final class _FakePayments implements PaymentsSource {
@@ -536,12 +547,12 @@ void main() {
           settleCurrency: 'SYP',
           method: PaymentMethod.cash,
         ),
-        idempotencyKey: 'key-1',
+        idempotencyKey: 'key-0001',
       );
 
       final RequestOptions request = adapter.requests.single;
       expect(request.path, '/v1/payments');
-      expect(request.headers['Idempotency-Key'], 'key-1');
+      _expectKey(request, 'key-0001');
       expect((request.data as Map<String, Object?>).containsKey('allocations'), isFalse);
     });
 
@@ -557,9 +568,10 @@ void main() {
           method: PaymentMethod.cash,
           allocations: <AllocationInput>[AllocationInput(invoiceId: 'inv-1', amount: '72000')],
         ),
-        idempotencyKey: 'key-2',
+        idempotencyKey: 'key-0002',
       );
 
+      _expectKey(adapter.requests.single, 'key-0002');
       final List<Object?> rows =
           (adapter.requests.single.data as Map<String, Object?>)['allocations']! as List<Object?>;
       expect(rows, hasLength(1));
@@ -588,22 +600,23 @@ void main() {
           settleCurrency: 'SYP',
           method: PaymentMethod.cash,
         ),
-        idempotencyKey: 'key-3',
+        idempotencyKey: 'key-0003',
       );
 
       expect(result.deviationWarning, contains('10.34%'));
+      _expectKey(adapter.requests.single, 'key-0003');
     });
 
     test('void posts the reason with its key', () async {
       final adapter = _FakeAdapter((_) => <String, Object?>{'payment': paymentBody()});
 
       await PaymentsRepository(_dio(adapter))
-          .voidPayment('pay-1', reason: 'wrong customer', idempotencyKey: 'key-4');
+          .voidPayment('pay-1', reason: 'wrong customer', idempotencyKey: 'key-0004');
 
       final RequestOptions request = adapter.requests.single;
       expect(request.path, '/v1/payments/pay-1/void');
       expect((request.data as Map<String, Object?>)['reason'], 'wrong customer');
-      expect(request.headers['Idempotency-Key'], 'key-4');
+      _expectKey(request, 'key-0004');
     });
 
     test('a cash sale reads the invoice and the payment', () async {
@@ -619,12 +632,13 @@ void main() {
           tenderAmount: '72000',
           lines: <CashSaleLine>[],
         ),
-        idempotencyKey: 'key-5',
+        idempotencyKey: 'key-0005',
       );
 
       expect(result.invoice.invoiceNo, 'INV-1');
       expect(result.payment.receiptNo, 'RCP-1');
       expect(adapter.requests.single.path, '/v1/payments/cash-sale');
+      _expectKey(adapter.requests.single, 'key-0005');
     });
   });
 

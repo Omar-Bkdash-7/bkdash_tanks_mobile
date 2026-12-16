@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_money/bkdash_money.dart';
 import 'package:bkdash_staff/features/sales/data/catalogue_repository.dart';
@@ -47,10 +48,20 @@ final class _FakeAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+/// A Dio with the real [IdempotencyInterceptor], so a write that only sets the
+/// header fails before it reaches the adapter.
 Dio _dio(_FakeAdapter adapter) {
   final Dio dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+  dio.interceptors.add(IdempotencyInterceptor());
   dio.httpClientAdapter = adapter;
   return dio;
+}
+
+/// The key reaches the interceptor on `Options.extra` and the wire on the
+/// contract header.
+void _expectKey(RequestOptions request, String key) {
+  expect(request.headers[Idempotency.header], key);
+  expect(request.extra[Idempotency.extraKey], key);
 }
 
 Map<String, Object?> _customerBody({String id = 'c-1', String status = 'ACTIVE'}) =>
@@ -221,12 +232,12 @@ void main() {
 
       await CustomersRepository(_dio(adapter)).create(
         const CustomerWrite(code: 'C-2', type: CustomerType.retail, name: 'New'),
-        idempotencyKey: 'key-1',
+        idempotencyKey: 'key-0001',
       );
 
       final RequestOptions request = adapter.requests.single;
       expect(request.method, 'POST');
-      expect(request.headers['Idempotency-Key'], 'key-1');
+      _expectKey(request, 'key-0001');
       expect((request.data as Map<String, Object?>)['code'], 'C-2');
       expect((request.data as Map<String, Object?>).containsKey('notes'), isFalse);
     });
@@ -237,25 +248,29 @@ void main() {
       await CustomersRepository(_dio(adapter)).update(
         'c-1',
         const CustomerWrite(code: 'C-1', type: CustomerType.wholesale, name: 'Renamed'),
-        idempotencyKey: 'key-2',
+        idempotencyKey: 'key-0002',
       );
 
       final RequestOptions request = adapter.requests.single;
       expect(request.method, 'PATCH');
       expect(request.path, '/v1/customers/c-1');
       expect((request.data as Map<String, Object?>).containsKey('phone'), isTrue);
-      expect(request.headers['Idempotency-Key'], 'key-2');
+      _expectKey(request, 'key-0002');
     });
 
     test('approve posts the type, the locale and the price list', () async {
       final adapter = _FakeAdapter((_) => <String, Object?>{'customer': _customerBody()});
 
-      await CustomersRepository(
-        _dio(adapter),
-      ).approve('c-1', type: CustomerType.wholesale, priceListId: 'pl-1', idempotencyKey: 'key-3');
+      await CustomersRepository(_dio(adapter)).approve(
+        'c-1',
+        type: CustomerType.wholesale,
+        priceListId: 'pl-1',
+        idempotencyKey: 'key-0003',
+      );
 
       final Map<String, Object?> body = adapter.requests.single.data as Map<String, Object?>;
       expect(adapter.requests.single.path, '/v1/customers/c-1/approve');
+      _expectKey(adapter.requests.single, 'key-0003');
       expect(body['type'], 'WHOLESALE');
       expect(body['priceListId'], 'pl-1');
       expect(body['locale'], 'ar');
@@ -270,11 +285,12 @@ void main() {
       );
 
       final CustomerMergeResult result = await CustomersRepository(_dio(adapter))
-          .merge('c-1', intoCustomerId: 'c-2', idempotencyKey: 'key-4');
+          .merge('c-1', intoCustomerId: 'c-2', idempotencyKey: 'key-0004');
 
       expect(result.customer.customerId, 'c-2');
       expect(result.merged.status, CustomerStatus.merged);
       expect(adapter.requests.single.path, '/v1/customers/c-1/merge');
+      _expectKey(adapter.requests.single, 'key-0004');
     });
 
     test('openingBalance posts one entry and reads it back', () async {
@@ -299,11 +315,12 @@ void main() {
       final StatementEntry entry = await CustomersRepository(_dio(adapter)).openingBalance(
         'c-1',
         OpeningBalanceWrite(currency: 'SYP', amount: '100', businessDate: BusinessDate(2026, 1, 2)),
-        idempotencyKey: 'key-5',
+        idempotencyKey: 'key-0005',
       );
 
       expect(entry.amount, '100');
       expect(adapter.requests.single.path, '/v1/customers/c-1/opening-balance');
+      _expectKey(adapter.requests.single, 'key-0005');
     });
 
     test('statement sends the currency, window and format', () async {
@@ -383,12 +400,12 @@ void main() {
           deliveryMethod: DeliveryMethod.pickup,
           lines: <OrderLineInput>[OrderLineInput(itemId: 'i-1', quantity: Quantity.parse('12'))],
         ),
-        idempotencyKey: 'key-1',
+        idempotencyKey: 'key-0001',
       );
 
       final RequestOptions request = adapter.requests.single;
       expect(request.method, 'POST');
-      expect(request.headers['Idempotency-Key'], 'key-1');
+      _expectKey(request, 'key-0001');
       expect((request.data as Map<String, Object?>)['customerId'], 'c-1');
     });
 
@@ -396,15 +413,18 @@ void main() {
       final adapter = _FakeAdapter((_) => <String, Object?>{'order': _orderBody()});
       final OrdersRepository repository = OrdersRepository(_dio(adapter));
 
-      await repository.confirm('o-1', idempotencyKey: 'k1');
-      await repository.reject('o-1', reason: 'no stock', idempotencyKey: 'k2');
-      await repository.cancel('o-1', reason: 'changed', idempotencyKey: 'k3');
+      await repository.confirm('o-1', idempotencyKey: 'k-000001');
+      await repository.reject('o-1', reason: 'no stock', idempotencyKey: 'k-000002');
+      await repository.cancel('o-1', reason: 'changed', idempotencyKey: 'k-000003');
 
       expect(adapter.requests.map((r) => r.path).toList(), <String>[
         '/v1/orders/o-1/confirm',
         '/v1/orders/o-1/reject',
         '/v1/orders/o-1/cancel',
       ]);
+      _expectKey(adapter.requests[0], 'k-000001');
+      _expectKey(adapter.requests[1], 'k-000002');
+      _expectKey(adapter.requests[2], 'k-000003');
       expect((adapter.requests[1].data as Map<String, Object?>)['reason'], 'no stock');
       expect((adapter.requests[2].data as Map<String, Object?>)['reason'], 'changed');
     });
@@ -459,11 +479,11 @@ void main() {
             InvoiceLineInput(itemId: 'i-1', quantity: Quantity.parse('12')),
           ],
         ),
-        idempotencyKey: 'key-1',
+        idempotencyKey: 'key-0001',
       );
 
       final RequestOptions request = adapter.requests.single;
-      expect(request.headers['Idempotency-Key'], 'key-1');
+      _expectKey(request, 'key-0001');
       expect((request.data as Map<String, Object?>)['currency'], 'SYP');
     });
 
@@ -475,12 +495,14 @@ void main() {
         'inv-1',
         overrideCredit: true,
         expectedVersion: 3,
-        idempotencyKey: 'k1',
+        idempotencyKey: 'k-000001',
       );
-      await repository.cancel('inv-1', reason: 'wrong', idempotencyKey: 'k2');
+      await repository.cancel('inv-1', reason: 'wrong', idempotencyKey: 'k-000002');
 
       final Map<String, Object?> confirmBody = adapter.requests[0].data as Map<String, Object?>;
       expect(adapter.requests[0].path, '/v1/invoices/inv-1/confirm');
+      _expectKey(adapter.requests[0], 'k-000001');
+      _expectKey(adapter.requests[1], 'k-000002');
       expect(confirmBody['overrideCredit'], isTrue);
       expect(confirmBody['expectedVersion'], 3);
       expect((adapter.requests[1].data as Map<String, Object?>)['reason'], 'wrong');
@@ -525,11 +547,11 @@ void main() {
       final adapter = _FakeAdapter((_) => <String, Object?>{'priceList': _priceListDetail()});
 
       await PriceListsRepository(_dio(adapter))
-          .create(code: 'RETAIL', name: 'Retail', isDefault: true, idempotencyKey: 'key-1');
+          .create(code: 'RETAIL', name: 'Retail', isDefault: true, idempotencyKey: 'key-0001');
 
       final RequestOptions request = adapter.requests.single;
       expect(request.method, 'POST');
-      expect(request.headers['Idempotency-Key'], 'key-1');
+      _expectKey(request, 'key-0001');
       expect((request.data as Map<String, Object?>)['code'], 'RETAIL');
       expect((request.data as Map<String, Object?>)['isDefault'], true);
     });
@@ -538,10 +560,11 @@ void main() {
       final adapter = _FakeAdapter((_) => <String, Object?>{'priceList': _priceListDetail()});
 
       await PriceListsRepository(_dio(adapter))
-          .update('pl-1', name: 'Renamed', idempotencyKey: 'key-2');
+          .update('pl-1', name: 'Renamed', idempotencyKey: 'key-0002');
 
       final RequestOptions request = adapter.requests.single;
       expect(request.method, 'PATCH');
+      _expectKey(request, 'key-0002');
       expect((request.data as Map<String, Object?>).containsKey('code'), isFalse);
       expect((request.data as Map<String, Object?>)['name'], 'Renamed');
     });
@@ -556,21 +579,24 @@ void main() {
           minQty: Quantity.parse('1'),
           unitPrice: UnitPrice.parse('1250.5', 'SYP'),
         ),
-      ], idempotencyKey: 'key-3');
+      ], idempotencyKey: 'key-0003');
 
       final RequestOptions request = adapter.requests.single;
       expect(request.path, '/v1/price-lists/pl-1/items');
+      _expectKey(request, 'key-0003');
       expect((request.data as Map<String, Object?>)['items'], isA<List<Object?>>());
     });
 
     test('removeItem sends the tier identity as the query', () async {
       final adapter = _FakeAdapter((_) => <String, Object?>{'priceList': _priceListDetail()});
 
-      await PriceListsRepository(_dio(adapter))
-          .removeItem('pl-1', itemId: 'i-1', currency: 'SYP', minQty: '1', idempotencyKey: 'key-4');
+      await PriceListsRepository(
+        _dio(adapter),
+      ).removeItem('pl-1', itemId: 'i-1', currency: 'SYP', minQty: '1', idempotencyKey: 'key-0004');
 
       final RequestOptions request = adapter.requests.single;
       expect(request.method, 'DELETE');
+      _expectKey(request, 'key-0004');
       expect(request.path, '/v1/price-lists/pl-1/items/i-1');
       expect(request.queryParameters['currency'], 'SYP');
       expect(request.queryParameters['minQty'], '1');
