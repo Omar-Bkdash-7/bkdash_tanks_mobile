@@ -137,11 +137,14 @@ void main() {
 
     testWidgets('the calendar starts on the local plan day and sends it', (tester) async {
       final FakeRuns runs = FakeRuns();
+      final DateTime instant = DateTime.utc(2026, 12, 14, 22, 30);
+      final DateTime local = instant.toLocal();
+      final BusinessDate localDay = BusinessDate(local.year, local.month, local.day);
       await pumpProduction(
         tester,
         location: '/production/runs/new',
         runs: runs,
-        clock: FixedClock(DateTime.utc(2026, 12, 14, 22, 30)),
+        clock: FixedClock(instant),
         boms: FakeBoms(rows: <Map<String, Object?>>[bomBody(status: 'ACTIVE')]),
       );
 
@@ -159,14 +162,14 @@ void main() {
       // calendar must open on the plan's own local day.
       final DateTime initial = dialog.initialDate!;
       expect(initial.isUtc, isFalse);
-      expect(initial, DateTime(2026, 12, 14));
+      expect(initial, DateTime(localDay.year, localDay.month, localDay.day));
 
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('run_save')));
       await tester.pumpAndSettle();
 
-      expect(runs.lastPlan!.plannedDate, BusinessDate(2026, 12, 14));
+      expect(runs.lastPlan!.plannedDate, localDay);
     });
 
     testWidgets('a plan without a recipe never leaves the device', (tester) async {
