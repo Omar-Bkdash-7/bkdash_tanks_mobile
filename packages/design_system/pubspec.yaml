@@ -18,7 +18,7 @@ dependencies:
     path: ../l10n
   # C1.6: the onboarding and auth illustrations are vector assets, so they
   # stay sharp at every density and follow the brand palette.
-  flutter_svg: ^2.2.3
+  flutter_svg: ^2.6.0
 
 dev_dependencies:
   flutter_test:
