@@ -1,7 +1,6 @@
 import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:dio/dio.dart';
 
-import '../domain/account.dart';
 import '../domain/supplier_payment.dart';
 
 /// What the supplier payment screens need from the network.
@@ -95,40 +94,5 @@ final class SupplierPaymentsRepository implements SupplierPaymentsSource {
       throw FormatException('$route must carry a payment');
     }
     return SupplierPayment.fromJson(payment);
-  }
-}
-
-/// The financial accounts a payment can name.
-abstract interface class AccountsSource {
-  Future<List<FinanceAccount>> list();
-}
-
-/// `GET /v1/accounts`: the cashboxes and bank accounts with their balances.
-///
-/// The payment form needs the identity, the currency and the active flag; the
-/// balance is not read, because a payment is not limited by it.
-final class AccountsRepository implements AccountsSource {
-  AccountsRepository(this._dio);
-
-  final Dio _dio;
-
-  @override
-  Future<List<FinanceAccount>> list() async {
-    final Response<dynamic> response = await _dio.get<dynamic>('/v1/accounts');
-    final Object? data = response.data;
-    if (data is! Map<String, Object?>) {
-      throw const FormatException('GET /v1/accounts must answer a JSON object');
-    }
-    final Object? rows = data['accounts'];
-    if (rows is! List<Object?>) {
-      throw const FormatException('accounts must be a list');
-    }
-    return <FinanceAccount>[
-      for (final row in rows)
-        if (row is Map<String, Object?>)
-          FinanceAccount.fromJson(row)
-        else
-          throw const FormatException('an account row must be an object'),
-    ];
   }
 }

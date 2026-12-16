@@ -4172,4 +4172,769 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reports_emptyBody => 'No rows in this period.';
+
+  @override
+  String get hr_title => 'HR';
+
+  @override
+  String get hr_workers => 'Workers';
+
+  @override
+  String get hr_attendance => 'Attendance';
+
+  @override
+  String get hr_adjustments => 'Wage adjustments';
+
+  @override
+  String get hr_payroll => 'Payroll';
+
+  @override
+  String get workers_searchHint => 'Search workers';
+
+  @override
+  String get workers_empty => 'No workers yet';
+
+  @override
+  String get workers_emptyBody => 'Add the first worker to start the roll-call.';
+
+  @override
+  String get workers_new => 'New worker';
+
+  @override
+  String get workers_edit => 'Edit worker';
+
+  @override
+  String get workers_detail => 'Worker';
+
+  @override
+  String get workers_save => 'Save worker';
+
+  @override
+  String get workers_created => 'The worker was added.';
+
+  @override
+  String get workers_updated => 'The worker was saved.';
+
+  @override
+  String get workers_code => 'Code';
+
+  @override
+  String get workers_fullName => 'Full name';
+
+  @override
+  String get workers_phone => 'Phone';
+
+  @override
+  String get workers_jobTitle => 'Job title';
+
+  @override
+  String get workers_hireDate => 'Hire date';
+
+  @override
+  String get workers_terminationDate => 'Termination date';
+
+  @override
+  String get workers_status => 'Status';
+
+  @override
+  String get workers_payType => 'Pay type';
+
+  @override
+  String get workers_payTypeDaily => 'Daily';
+
+  @override
+  String get workers_payTypeMonthly => 'Monthly';
+
+  @override
+  String get workers_payCurrency => 'Pay currency';
+
+  @override
+  String get workers_notes => 'Notes';
+
+  @override
+  String get workers_statusActive => 'Active';
+
+  @override
+  String get workers_statusInactive => 'Inactive';
+
+  @override
+  String get workers_statusTerminated => 'Terminated';
+
+  @override
+  String get workers_rates => 'Pay history';
+
+  @override
+  String get workers_ratesEmpty => 'No rate recorded';
+
+  @override
+  String get workers_ratesEmptyBody => 'Add the first rate so payroll can pay this worker.';
+
+  @override
+  String get workers_addRate => 'Add rate';
+
+  @override
+  String get workers_rate => 'Rate';
+
+  @override
+  String get workers_rateCurrency => 'Currency';
+
+  @override
+  String get workers_effectiveFrom => 'From';
+
+  @override
+  String get workers_effectiveTo => 'To';
+
+  @override
+  String get workers_rateOpenEnded => 'Still in force';
+
+  @override
+  String get workers_rateSaved => 'The rate was added.';
+
+  @override
+  String get workers_rateOverlap => 'This period overlaps an existing rate period.';
+
+  @override
+  String get workers_rateInvalidPeriod => 'The end date must not be before the start date.';
+
+  @override
+  String get workers_fieldRequired => 'This field is required.';
+
+  @override
+  String get workers_fieldCode => 'Use 1 to 20 letters, digits, dot, dash or underscore.';
+
+  @override
+  String get workers_fieldName => 'Enter the worker\'s name.';
+
+  @override
+  String get workers_fieldJobTitle => 'Enter a job title of at most 80 characters.';
+
+  @override
+  String get workers_fieldPhone => 'Enter a phone number of at most 20 characters.';
+
+  @override
+  String get workers_fieldDate => 'Enter a date.';
+
+  @override
+  String get workers_pickDate => 'Pick date';
+
+  @override
+  String get workers_clearDate => 'Clear date';
+
+  @override
+  String get workers_rateInvalid => 'Enter an amount above zero with at most two decimals.';
+
+  @override
+  String get workers_noDate => 'No date';
+
+  @override
+  String get attendance_title => 'Attendance';
+
+  @override
+  String get attendance_previousDay => 'Previous day';
+
+  @override
+  String get attendance_nextDay => 'Next day';
+
+  @override
+  String get attendance_pickDate => 'Pick a day';
+
+  @override
+  String get attendance_present => 'Present';
+
+  @override
+  String get attendance_absent => 'Absent';
+
+  @override
+  String get attendance_halfDay => 'Half day';
+
+  @override
+  String get attendance_paidLeave => 'Paid leave';
+
+  @override
+  String get attendance_unpaidLeave => 'Unpaid leave';
+
+  @override
+  String get attendance_holiday => 'Holiday';
+
+  @override
+  String get attendance_summaryPresent => 'Present';
+
+  @override
+  String get attendance_summaryAbsent => 'Absent';
+
+  @override
+  String get attendance_summaryOther => 'Other';
+
+  @override
+  String get attendance_summaryUnmarked => 'Not marked';
+
+  @override
+  String get attendance_recorded => 'Recorded';
+
+  @override
+  String get attendance_saveOne => 'Save this worker';
+
+  @override
+  String get attendance_details => 'Overtime and note';
+
+  @override
+  String get attendance_correct => 'Correct record';
+
+  @override
+  String get attendance_overtime => 'Overtime hours';
+
+  @override
+  String get attendance_overtimeInvalid => 'Enter hours up to 999 with at most two decimals.';
+
+  @override
+  String get attendance_note => 'Note';
+
+  @override
+  String get attendance_submit => 'Save the day';
+
+  @override
+  String get attendance_confirmTitle => 'Save the roll-call?';
+
+  @override
+  String attendance_confirmBody(int count) {
+    return '$count records will be saved.';
+  }
+
+  @override
+  String attendance_saved(int count) {
+    return '$count records were saved.';
+  }
+
+  @override
+  String get attendance_savedOne => 'The record was saved.';
+
+  @override
+  String get attendance_empty => 'No active workers';
+
+  @override
+  String get attendance_emptyBody => 'Add or reactivate a worker before the roll-call.';
+
+  @override
+  String get attendance_needStatus => 'Mark at least one worker first.';
+
+  @override
+  String get attendance_duplicate => 'A record already exists for this worker and day.';
+
+  @override
+  String get attendance_correctBody =>
+      'A second record for the same worker and day is refused by the server.';
+
+  @override
+  String get attendance_draftRestored => 'An unfinished draft for this day was restored.';
+
+  @override
+  String attendance_overtimeShort(String hours) {
+    return 'Overtime $hours h';
+  }
+
+  @override
+  String get attendance_readOnly => 'You can view the roll-call but not record it.';
+
+  @override
+  String get attendance_sheetTitle => 'Details';
+
+  @override
+  String get attendance_worker => 'Worker';
+
+  @override
+  String get attendance_status => 'Status';
+
+  @override
+  String get adjustments_title => 'Wage adjustments';
+
+  @override
+  String get adjustments_empty => 'No adjustments yet';
+
+  @override
+  String get adjustments_emptyBody => 'Record an advance, deduction or bonus.';
+
+  @override
+  String get adjustments_new => 'New adjustment';
+
+  @override
+  String get adjustments_kind => 'Type';
+
+  @override
+  String get adjustments_kindAdvance => 'Advance';
+
+  @override
+  String get adjustments_kindDeduction => 'Deduction';
+
+  @override
+  String get adjustments_kindBonus => 'Bonus';
+
+  @override
+  String get adjustments_kindOvertimePay => 'Overtime pay';
+
+  @override
+  String get adjustments_statusActive => 'Active';
+
+  @override
+  String get adjustments_statusApplied => 'Applied';
+
+  @override
+  String get adjustments_statusVoided => 'Voided';
+
+  @override
+  String get adjustments_amount => 'Amount';
+
+  @override
+  String get adjustments_currency => 'Currency';
+
+  @override
+  String get adjustments_fxRate => 'Exchange rate';
+
+  @override
+  String get adjustments_fxRateHint => 'Base units per one unit of the chosen currency.';
+
+  @override
+  String get adjustments_businessDate => 'Date';
+
+  @override
+  String get adjustments_method => 'Payment method';
+
+  @override
+  String get adjustments_methodCash => 'Cash';
+
+  @override
+  String get adjustments_methodBankTransfer => 'Bank transfer';
+
+  @override
+  String get adjustments_methodOther => 'Other';
+
+  @override
+  String get adjustments_account => 'Account';
+
+  @override
+  String get adjustments_noAccount => 'No account';
+
+  @override
+  String get adjustments_noAccounts => 'No account is available.';
+
+  @override
+  String get adjustments_reason => 'Reason';
+
+  @override
+  String get adjustments_advanceOnly => 'The method and account apply to advances.';
+
+  @override
+  String get adjustments_save => 'Record adjustment';
+
+  @override
+  String get adjustments_saved => 'The adjustment was recorded.';
+
+  @override
+  String get adjustments_void => 'Void adjustment';
+
+  @override
+  String get adjustments_voidTitle => 'Void this adjustment?';
+
+  @override
+  String get adjustments_voidBody =>
+      'The adjustment is reversed and will not be applied to payroll.';
+
+  @override
+  String get adjustments_voided => 'The adjustment was voided.';
+
+  @override
+  String get adjustments_voidReason => 'Void reason';
+
+  @override
+  String get adjustments_worker => 'Worker';
+
+  @override
+  String get adjustments_allWorkers => 'All workers';
+
+  @override
+  String get adjustments_anyDate => 'Any date';
+
+  @override
+  String get adjustments_period => 'Period';
+
+  @override
+  String get adjustments_from => 'From';
+
+  @override
+  String get adjustments_to => 'To';
+
+  @override
+  String get adjustments_clearFilters => 'Clear filters';
+
+  @override
+  String get adjustments_needWorker => 'Choose a worker first.';
+
+  @override
+  String get adjustments_needAmount => 'Enter an amount above zero.';
+
+  @override
+  String get adjustments_needFx => 'Enter an exchange rate above zero.';
+
+  @override
+  String get adjustments_appliedHint => 'Applied by payroll and cannot be voided.';
+
+  @override
+  String get adjustments_voidedHint => 'This adjustment is voided.';
+
+  @override
+  String get adjustments_fxInvalid => 'Enter an exchange rate with at most six decimals.';
+
+  @override
+  String get adjustments_pickWorker => 'Choose worker';
+
+  @override
+  String get adjustments_reasonTooLong => 'The reason is too long.';
+
+  @override
+  String get adjustments_detail => 'Adjustment';
+
+  @override
+  String get adjustments_searchWorker => 'Search workers';
+
+  @override
+  String get adjustments_noWorker => 'No matching worker.';
+
+  @override
+  String get payroll_title => 'Payroll';
+
+  @override
+  String get payroll_empty => 'No payroll periods yet';
+
+  @override
+  String get payroll_emptyBody => 'Open a period to calculate wages.';
+
+  @override
+  String get payroll_new => 'New period';
+
+  @override
+  String get payroll_create => 'Open period';
+
+  @override
+  String get payroll_created => 'The period was opened.';
+
+  @override
+  String get payroll_name => 'Name';
+
+  @override
+  String get payroll_startDate => 'Start date';
+
+  @override
+  String get payroll_endDate => 'End date';
+
+  @override
+  String get payroll_statusDraft => 'Draft';
+
+  @override
+  String get payroll_statusCalculated => 'Calculated';
+
+  @override
+  String get payroll_statusApproved => 'Approved';
+
+  @override
+  String get payroll_statusPaid => 'Paid';
+
+  @override
+  String get payroll_statusCancelled => 'Cancelled';
+
+  @override
+  String get payroll_allStatuses => 'All';
+
+  @override
+  String get payroll_calculate => 'Calculate';
+
+  @override
+  String get payroll_calculateTitle => 'Calculate this period?';
+
+  @override
+  String get payroll_calculateBody =>
+      'The items snapshot is built once from the active workers, their rates and the day records.';
+
+  @override
+  String get payroll_calculated => 'The period was calculated.';
+
+  @override
+  String get payroll_fxTitle => 'Exchange rates';
+
+  @override
+  String get payroll_fxBody => 'Enter the base-currency rate for every worker currency.';
+
+  @override
+  String payroll_fxRate(String currency) {
+    return '$currency rate';
+  }
+
+  @override
+  String get payroll_fxRateInvalid => 'Enter a rate above zero with at most six decimals.';
+
+  @override
+  String payroll_fxBaseNote(String currency) {
+    return 'Base currency: $currency (rate 1).';
+  }
+
+  @override
+  String get payroll_noFx => 'All active workers are paid in the base currency.';
+
+  @override
+  String get payroll_approve => 'Approve';
+
+  @override
+  String get payroll_approveTitle => 'Approve this period?';
+
+  @override
+  String get payroll_approveBody =>
+      'Approval freezes the calculated items. The period cannot be recalculated after this.';
+
+  @override
+  String get payroll_approved => 'The period was approved.';
+
+  @override
+  String get payroll_cancel => 'Cancel period';
+
+  @override
+  String get payroll_cancelTitle => 'Cancel this period?';
+
+  @override
+  String get payroll_cancelBody => 'The period is closed and cannot be paid.';
+
+  @override
+  String get payroll_cancelled => 'The period was cancelled.';
+
+  @override
+  String get payroll_confirm => 'Confirm';
+
+  @override
+  String get payroll_cancelReason => 'Cancel reason';
+
+  @override
+  String get payroll_items => 'Items';
+
+  @override
+  String get payroll_itemsEmpty => 'No items yet';
+
+  @override
+  String get payroll_itemsEmptyBody => 'Calculate the period to build the items.';
+
+  @override
+  String get payroll_worker => 'Worker';
+
+  @override
+  String get payroll_payType => 'Pay type';
+
+  @override
+  String get payroll_rate => 'Rate';
+
+  @override
+  String get payroll_fxUsed => 'Rate used';
+
+  @override
+  String get payroll_daysWorked => 'Days worked';
+
+  @override
+  String get payroll_gross => 'Gross';
+
+  @override
+  String get payroll_overtime => 'Overtime';
+
+  @override
+  String get payroll_bonus => 'Bonus';
+
+  @override
+  String get payroll_deduction => 'Deduction';
+
+  @override
+  String get payroll_advance => 'Advance recovered';
+
+  @override
+  String get payroll_net => 'Net pay';
+
+  @override
+  String get payroll_netBase => 'Net in base currency';
+
+  @override
+  String get payroll_totals => 'Totals';
+
+  @override
+  String get payroll_totalNetBase => 'Total net in the base currency';
+
+  @override
+  String payroll_totalCurrency(String currency) {
+    return 'Total net ($currency)';
+  }
+
+  @override
+  String get payroll_itemPending => 'Pending';
+
+  @override
+  String get payroll_itemPaid => 'Paid';
+
+  @override
+  String get payroll_needName => 'Enter a period name.';
+
+  @override
+  String get payroll_invalidRange => 'The end date must not be before the start date.';
+
+  @override
+  String get payroll_period => 'Period';
+
+  @override
+  String get payroll_version => 'Version';
+
+  @override
+  String get payroll_confirmedAt => 'Approved at';
+
+  @override
+  String get payroll_paidAt => 'Paid at';
+
+  @override
+  String get payroll_waitingApproval => 'Waiting for approval';
+
+  @override
+  String get finance_accountsTitle => 'Accounts';
+
+  @override
+  String get finance_accountsEmpty => 'No accounts yet';
+
+  @override
+  String get finance_accountsEmptyBody => 'Open the first cashbox or bank account.';
+
+  @override
+  String get finance_newAccount => 'New account';
+
+  @override
+  String get finance_createTitle => 'Open account';
+
+  @override
+  String get finance_balancesTitle => 'Balances by currency';
+
+  @override
+  String finance_totalCurrency(String currency) {
+    return 'Total ($currency)';
+  }
+
+  @override
+  String get finance_accountType => 'Account type';
+
+  @override
+  String get finance_typeCash => 'Cashbox';
+
+  @override
+  String get finance_typeBank => 'Bank account';
+
+  @override
+  String get finance_balance => 'Balance';
+
+  @override
+  String get finance_code => 'Code';
+
+  @override
+  String get finance_name => 'Name';
+
+  @override
+  String get finance_currency => 'Currency';
+
+  @override
+  String get finance_openingBalance => 'Opening balance';
+
+  @override
+  String get finance_openingDate => 'Opening date';
+
+  @override
+  String get finance_isDefault => 'Default account';
+
+  @override
+  String get finance_isDefaultHint => 'Use this account as the default for its currency.';
+
+  @override
+  String get finance_default => 'Default';
+
+  @override
+  String get finance_inactive => 'Inactive';
+
+  @override
+  String get finance_save => 'Save account';
+
+  @override
+  String get finance_created => 'The account was opened.';
+
+  @override
+  String get finance_fieldRequired => 'This field is required.';
+
+  @override
+  String get finance_fieldCode => 'Use 1 to 20 letters, digits, dot, dash or underscore.';
+
+  @override
+  String get finance_fieldName => 'Use at most 80 characters.';
+
+  @override
+  String get finance_fieldAmount => 'Enter an amount of at most two decimals.';
+
+  @override
+  String get payroll_pay => 'Pay';
+
+  @override
+  String get payroll_payTitle => 'Pay this item?';
+
+  @override
+  String get payroll_payBody => 'The payment is recorded and cannot be undone here.';
+
+  @override
+  String get payroll_payMethod => 'Payment method';
+
+  @override
+  String get payroll_payAccount => 'Account';
+
+  @override
+  String get payroll_payNoAccount => 'No account';
+
+  @override
+  String get payroll_payReference => 'Reference';
+
+  @override
+  String get payroll_payDate => 'Payment date';
+
+  @override
+  String get payroll_payNote => 'Note';
+
+  @override
+  String get payroll_payConfirm => 'Confirm payment';
+
+  @override
+  String get payroll_paidItem => 'The payment was recorded.';
+
+  @override
+  String get payroll_receiptTitle => 'Wage payment receipt';
+
+  @override
+  String get payroll_receiptOpen => 'Receipt';
+
+  @override
+  String get payroll_receiptShare => 'Share the receipt';
+
+  @override
+  String get payroll_receiptPeriod => 'Payroll period';
+
+  @override
+  String get payroll_receiptMethod => 'Payment method';
+
+  @override
+  String get payroll_receiptAccount => 'Account';
+
+  @override
+  String get payroll_receiptReference => 'Reference';
+
+  @override
+  String get payroll_receiptDate => 'Payment date';
+
+  @override
+  String get payroll_receiptNet => 'Net pay';
+
+  @override
+  String get payroll_receiptNetBase => 'Net pay in the base currency';
+
+  @override
+  String get payroll_receiptNote => 'Note';
 }

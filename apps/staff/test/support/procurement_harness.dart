@@ -4,6 +4,9 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:bkdash_staff/app/bootstrap.dart';
+import 'package:bkdash_staff/features/finance/application/accounts_controller.dart';
+import 'package:bkdash_staff/features/finance/data/accounts_repository.dart';
+import 'package:bkdash_staff/features/finance/domain/account.dart';
 import 'package:bkdash_staff/features/inventory/application/inventory_providers.dart';
 import 'package:bkdash_staff/features/inventory/data/items_repository.dart';
 import 'package:bkdash_staff/features/inventory/domain/item.dart';
@@ -14,7 +17,6 @@ import 'package:bkdash_staff/features/procurement/application/suppliers_controll
 import 'package:bkdash_staff/features/procurement/data/purchase_invoices_repository.dart';
 import 'package:bkdash_staff/features/procurement/data/supplier_payments_repository.dart';
 import 'package:bkdash_staff/features/procurement/data/suppliers_repository.dart';
-import 'package:bkdash_staff/features/procurement/domain/account.dart';
 import 'package:bkdash_staff/features/procurement/domain/purchase_invoice.dart';
 import 'package:bkdash_staff/features/procurement/domain/supplier.dart';
 import 'package:bkdash_staff/features/procurement/domain/supplier_payment.dart';
@@ -327,29 +329,67 @@ final class FakePickerItems implements ItemsSource {
       throw UnimplementedError();
 }
 
-/// Two accounts, one per currency, for the payment form.
+/// Two accounts, one per currency, for the payment and pay forms.
 final class FakeAccounts implements AccountsSource {
   @override
-  Future<List<FinanceAccount>> list() async => <FinanceAccount>[
-    FinanceAccount.fromJson(<String, Object?>{
-      'accountId': 'acc-1',
-      'code': 'CASH-SYP',
-      'name': 'Main cashbox',
-      'type': 'CASH',
-      'currency': 'SYP',
-      'isActive': true,
-      'isDefault': true,
-    }),
-    FinanceAccount.fromJson(<String, Object?>{
-      'accountId': 'acc-2',
-      'code': 'BANK-USD',
-      'name': 'Bank in USD',
-      'type': 'BANK',
-      'currency': 'USD',
-      'isActive': true,
-      'isDefault': false,
-    }),
-  ];
+  Future<FinanceAccountPage> list({
+    String? currency,
+    FinanceAccountType? type,
+    bool? isActive,
+    int limit = 20,
+    int offset = 0,
+  }) async {
+    final List<FinanceAccount> all = <FinanceAccount>[
+      FinanceAccount.fromJson(<String, Object?>{
+        'accountId': 'acc-1',
+        'code': 'CASH-SYP',
+        'name': 'Main cashbox',
+        'type': 'CASH',
+        'currency': 'SYP',
+        'openingBalance': '1000000.00',
+        'openingDate': '2026-01-01',
+        'isActive': true,
+        'isDefault': true,
+        'balance': '1500000.00',
+        'createdAt': '2026-01-01T09:00:00.000Z',
+        'updatedAt': '2026-01-01T09:00:00.000Z',
+      }),
+      FinanceAccount.fromJson(<String, Object?>{
+        'accountId': 'acc-2',
+        'code': 'BANK-USD',
+        'name': 'Bank in USD',
+        'type': 'BANK',
+        'currency': 'USD',
+        'openingBalance': '100.00',
+        'openingDate': '2026-01-01',
+        'isActive': true,
+        'isDefault': false,
+        'balance': '250.00',
+        'createdAt': '2026-01-01T09:00:00.000Z',
+        'updatedAt': '2026-01-01T09:00:00.000Z',
+      }),
+    ];
+    final List<FinanceAccount> matched = all
+        .where(
+          (account) =>
+              (currency == null || account.currency == currency) &&
+              (type == null || account.type == type) &&
+              (isActive == null || account.isActive == isActive),
+        )
+        .toList();
+    return FinanceAccountPage(
+      accounts: matched.skip(offset).take(limit).toList(),
+      total: matched.length,
+      limit: limit,
+      offset: offset,
+    );
+  }
+
+  @override
+  Future<FinanceAccount> create(
+    FinanceAccountCreateWrite write, {
+    required String idempotencyKey,
+  }) => throw UnimplementedError();
 }
 
 /// The default payment source: no payments.

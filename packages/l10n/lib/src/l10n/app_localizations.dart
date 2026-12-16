@@ -7952,6 +7952,1500 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا توجد أسطر في هذه الفترة.'**
   String get reports_emptyBody;
+
+  /// No description provided for @hr_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموارد البشرية'**
+  String get hr_title;
+
+  /// No description provided for @hr_workers.
+  ///
+  /// In ar, this message translates to:
+  /// **'العاملون'**
+  String get hr_workers;
+
+  /// No description provided for @hr_attendance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحضور'**
+  String get hr_attendance;
+
+  /// No description provided for @hr_adjustments.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسويات الأجور'**
+  String get hr_adjustments;
+
+  /// No description provided for @hr_payroll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرواتب'**
+  String get hr_payroll;
+
+  /// No description provided for @workers_searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن عامل'**
+  String get workers_searchHint;
+
+  /// No description provided for @workers_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد عاملون بعد'**
+  String get workers_empty;
+
+  /// No description provided for @workers_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف أول عامل لبدء الحضور اليومي.'**
+  String get workers_emptyBody;
+
+  /// No description provided for @workers_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'عامل جديد'**
+  String get workers_new;
+
+  /// No description provided for @workers_edit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل العامل'**
+  String get workers_edit;
+
+  /// No description provided for @workers_detail.
+  ///
+  /// In ar, this message translates to:
+  /// **'العامل'**
+  String get workers_detail;
+
+  /// No description provided for @workers_save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ العامل'**
+  String get workers_save;
+
+  /// No description provided for @workers_created.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف العامل.'**
+  String get workers_created;
+
+  /// No description provided for @workers_updated.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ العامل.'**
+  String get workers_updated;
+
+  /// No description provided for @workers_code.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز'**
+  String get workers_code;
+
+  /// No description provided for @workers_fullName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الكامل'**
+  String get workers_fullName;
+
+  /// No description provided for @workers_phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهاتف'**
+  String get workers_phone;
+
+  /// No description provided for @workers_jobTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسمى الوظيفي'**
+  String get workers_jobTitle;
+
+  /// No description provided for @workers_hireDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ التعيين'**
+  String get workers_hireDate;
+
+  /// No description provided for @workers_terminationDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ إنهاء الخدمة'**
+  String get workers_terminationDate;
+
+  /// No description provided for @workers_status.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get workers_status;
+
+  /// No description provided for @workers_payType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الأجر'**
+  String get workers_payType;
+
+  /// No description provided for @workers_payTypeDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'يومي'**
+  String get workers_payTypeDaily;
+
+  /// No description provided for @workers_payTypeMonthly.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهري'**
+  String get workers_payTypeMonthly;
+
+  /// No description provided for @workers_payCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'عملة الأجر'**
+  String get workers_payCurrency;
+
+  /// No description provided for @workers_notes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات'**
+  String get workers_notes;
+
+  /// No description provided for @workers_statusActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get workers_statusActive;
+
+  /// No description provided for @workers_statusInactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير نشط'**
+  String get workers_statusInactive;
+
+  /// No description provided for @workers_statusTerminated.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتهي الخدمة'**
+  String get workers_statusTerminated;
+
+  /// No description provided for @workers_rates.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الأجور'**
+  String get workers_rates;
+
+  /// No description provided for @workers_ratesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد أجر مسجّل'**
+  String get workers_ratesEmpty;
+
+  /// No description provided for @workers_ratesEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف أول أجر حتى تستطيع الرواتب دفع هذا العامل.'**
+  String get workers_ratesEmptyBody;
+
+  /// No description provided for @workers_addRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة أجر'**
+  String get workers_addRate;
+
+  /// No description provided for @workers_rate.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجر'**
+  String get workers_rate;
+
+  /// No description provided for @workers_rateCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get workers_rateCurrency;
+
+  /// No description provided for @workers_effectiveFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من'**
+  String get workers_effectiveFrom;
+
+  /// No description provided for @workers_effectiveTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى'**
+  String get workers_effectiveTo;
+
+  /// No description provided for @workers_rateOpenEnded.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساري حتى الآن'**
+  String get workers_rateOpenEnded;
+
+  /// No description provided for @workers_rateSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف الأجر.'**
+  String get workers_rateSaved;
+
+  /// No description provided for @workers_rateOverlap.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الفترة تتداخل مع فترة أجر موجودة.'**
+  String get workers_rateOverlap;
+
+  /// No description provided for @workers_rateInvalidPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب ألا يسبق تاريخ النهاية تاريخ البداية.'**
+  String get workers_rateInvalidPeriod;
+
+  /// No description provided for @workers_fieldRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحقل مطلوب.'**
+  String get workers_fieldRequired;
+
+  /// No description provided for @workers_fieldCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم 1 إلى 20 حرفاً أو رقماً أو نقطة أو شرطة أو شرطة سفلية.'**
+  String get workers_fieldCode;
+
+  /// No description provided for @workers_fieldName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل اسم العامل.'**
+  String get workers_fieldName;
+
+  /// No description provided for @workers_fieldJobTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل مسمى وظيفي لا يتجاوز 80 حرفاً.'**
+  String get workers_fieldJobTitle;
+
+  /// No description provided for @workers_fieldPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم هاتف لا يتجاوز 20 خانة.'**
+  String get workers_fieldPhone;
+
+  /// No description provided for @workers_fieldDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل تاريخاً صحيحاً.'**
+  String get workers_fieldDate;
+
+  /// No description provided for @workers_pickDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر التاريخ'**
+  String get workers_pickDate;
+
+  /// No description provided for @workers_clearDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح التاريخ'**
+  String get workers_clearDate;
+
+  /// No description provided for @workers_rateInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل مبلغاً أكبر من صفر وبمنزلتين عشريتين كحد أقصى.'**
+  String get workers_rateInvalid;
+
+  /// No description provided for @workers_noDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا تاريخ'**
+  String get workers_noDate;
+
+  /// No description provided for @attendance_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحضور'**
+  String get attendance_title;
+
+  /// No description provided for @attendance_previousDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم السابق'**
+  String get attendance_previousDay;
+
+  /// No description provided for @attendance_nextDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم التالي'**
+  String get attendance_nextDay;
+
+  /// No description provided for @attendance_pickDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر يوماً'**
+  String get attendance_pickDate;
+
+  /// No description provided for @attendance_present.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاضر'**
+  String get attendance_present;
+
+  /// No description provided for @attendance_absent.
+  ///
+  /// In ar, this message translates to:
+  /// **'غائب'**
+  String get attendance_absent;
+
+  /// No description provided for @attendance_halfDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصف يوم'**
+  String get attendance_halfDay;
+
+  /// No description provided for @attendance_paidLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجازة مدفوعة'**
+  String get attendance_paidLeave;
+
+  /// No description provided for @attendance_unpaidLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجازة غير مدفوعة'**
+  String get attendance_unpaidLeave;
+
+  /// No description provided for @attendance_holiday.
+  ///
+  /// In ar, this message translates to:
+  /// **'عطلة'**
+  String get attendance_holiday;
+
+  /// No description provided for @attendance_summaryPresent.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاضر'**
+  String get attendance_summaryPresent;
+
+  /// No description provided for @attendance_summaryAbsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'غائب'**
+  String get attendance_summaryAbsent;
+
+  /// No description provided for @attendance_summaryOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get attendance_summaryOther;
+
+  /// No description provided for @attendance_summaryUnmarked.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدد'**
+  String get attendance_summaryUnmarked;
+
+  /// No description provided for @attendance_recorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسجّل'**
+  String get attendance_recorded;
+
+  /// No description provided for @attendance_saveOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ هذا العامل'**
+  String get attendance_saveOne;
+
+  /// No description provided for @attendance_details.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت الإضافي والملاحظة'**
+  String get attendance_details;
+
+  /// No description provided for @attendance_correct.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصحيح السجل'**
+  String get attendance_correct;
+
+  /// No description provided for @attendance_overtime.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعات العمل الإضافي'**
+  String get attendance_overtime;
+
+  /// No description provided for @attendance_overtimeInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل ساعات حتى 999 وبمنزلتين عشريتين كحد أقصى.'**
+  String get attendance_overtimeInvalid;
+
+  /// No description provided for @attendance_note.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get attendance_note;
+
+  /// No description provided for @attendance_submit.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ اليوم'**
+  String get attendance_submit;
+
+  /// No description provided for @attendance_confirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ سجل الحضور؟'**
+  String get attendance_confirmTitle;
+
+  /// No description provided for @attendance_confirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحفظ {count} سجلات.'**
+  String attendance_confirmBody(int count);
+
+  /// No description provided for @attendance_saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت {count} سجلات.'**
+  String attendance_saved(int count);
+
+  /// No description provided for @attendance_savedOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ السجل.'**
+  String get attendance_savedOne;
+
+  /// No description provided for @attendance_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد عاملون نشطون'**
+  String get attendance_empty;
+
+  /// No description provided for @attendance_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف عاملاً نشطاً أو أعد تفعيله قبل الحضور.'**
+  String get attendance_emptyBody;
+
+  /// No description provided for @attendance_needStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد حالة عامل واحد على الأقل أولاً.'**
+  String get attendance_needStatus;
+
+  /// No description provided for @attendance_duplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد سجل لهذا العامل في هذا اليوم بالفعل.'**
+  String get attendance_duplicate;
+
+  /// No description provided for @attendance_correctBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرفض الخادم تسجيل سجل ثانٍ للعامل نفسه في اليوم نفسه.'**
+  String get attendance_correctBody;
+
+  /// No description provided for @attendance_draftRestored.
+  ///
+  /// In ar, this message translates to:
+  /// **'استُرجع مسودة غير مكتملة لهذا اليوم.'**
+  String get attendance_draftRestored;
+
+  /// No description provided for @attendance_overtimeShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافي {hours} س'**
+  String attendance_overtimeShort(String hours);
+
+  /// No description provided for @attendance_readOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك عرض الحضور دون تسجيله.'**
+  String get attendance_readOnly;
+
+  /// No description provided for @attendance_sheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل'**
+  String get attendance_sheetTitle;
+
+  /// No description provided for @attendance_worker.
+  ///
+  /// In ar, this message translates to:
+  /// **'العامل'**
+  String get attendance_worker;
+
+  /// No description provided for @attendance_status.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get attendance_status;
+
+  /// No description provided for @adjustments_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسويات الأجور'**
+  String get adjustments_title;
+
+  /// No description provided for @adjustments_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تسويات بعد'**
+  String get adjustments_empty;
+
+  /// No description provided for @adjustments_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل سلفة أو خصماً أو مكافأة.'**
+  String get adjustments_emptyBody;
+
+  /// No description provided for @adjustments_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوية جديدة'**
+  String get adjustments_new;
+
+  /// No description provided for @adjustments_kind.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get adjustments_kind;
+
+  /// No description provided for @adjustments_kindAdvance.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلفة'**
+  String get adjustments_kindAdvance;
+
+  /// No description provided for @adjustments_kindDeduction.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم'**
+  String get adjustments_kindDeduction;
+
+  /// No description provided for @adjustments_kindBonus.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكافأة'**
+  String get adjustments_kindBonus;
+
+  /// No description provided for @adjustments_kindOvertimePay.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجر إضافي'**
+  String get adjustments_kindOvertimePay;
+
+  /// No description provided for @adjustments_statusActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشطة'**
+  String get adjustments_statusActive;
+
+  /// No description provided for @adjustments_statusApplied.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطبّقة'**
+  String get adjustments_statusApplied;
+
+  /// No description provided for @adjustments_statusVoided.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get adjustments_statusVoided;
+
+  /// No description provided for @adjustments_amount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get adjustments_amount;
+
+  /// No description provided for @adjustments_currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get adjustments_currency;
+
+  /// No description provided for @adjustments_fxRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الصرف'**
+  String get adjustments_fxRate;
+
+  /// No description provided for @adjustments_fxRateHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'وحدات العملة الأساسية لكل وحدة من العملة المختارة.'**
+  String get adjustments_fxRateHint;
+
+  /// No description provided for @adjustments_businessDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get adjustments_businessDate;
+
+  /// No description provided for @adjustments_method.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get adjustments_method;
+
+  /// No description provided for @adjustments_methodCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقداً'**
+  String get adjustments_methodCash;
+
+  /// No description provided for @adjustments_methodBankTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوالة بنكية'**
+  String get adjustments_methodBankTransfer;
+
+  /// No description provided for @adjustments_methodOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get adjustments_methodOther;
+
+  /// No description provided for @adjustments_account.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get adjustments_account;
+
+  /// No description provided for @adjustments_noAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا حساب'**
+  String get adjustments_noAccount;
+
+  /// No description provided for @adjustments_noAccounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد حساب متاح.'**
+  String get adjustments_noAccounts;
+
+  /// No description provided for @adjustments_reason.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب'**
+  String get adjustments_reason;
+
+  /// No description provided for @adjustments_advanceOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع والحساب للسلف فقط.'**
+  String get adjustments_advanceOnly;
+
+  /// No description provided for @adjustments_save.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل التسوية'**
+  String get adjustments_save;
+
+  /// No description provided for @adjustments_saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُجّلت التسوية.'**
+  String get adjustments_saved;
+
+  /// No description provided for @adjustments_void.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التسوية'**
+  String get adjustments_void;
+
+  /// No description provided for @adjustments_voidTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء هذه التسوية؟'**
+  String get adjustments_voidTitle;
+
+  /// No description provided for @adjustments_voidBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُعكس التسوية ولن تُطبّق على الرواتب.'**
+  String get adjustments_voidBody;
+
+  /// No description provided for @adjustments_voided.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغيت التسوية.'**
+  String get adjustments_voided;
+
+  /// No description provided for @adjustments_voidReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الإلغاء'**
+  String get adjustments_voidReason;
+
+  /// No description provided for @adjustments_worker.
+  ///
+  /// In ar, this message translates to:
+  /// **'العامل'**
+  String get adjustments_worker;
+
+  /// No description provided for @adjustments_allWorkers.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل العاملين'**
+  String get adjustments_allWorkers;
+
+  /// No description provided for @adjustments_anyDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي تاريخ'**
+  String get adjustments_anyDate;
+
+  /// No description provided for @adjustments_period.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة'**
+  String get adjustments_period;
+
+  /// No description provided for @adjustments_from.
+  ///
+  /// In ar, this message translates to:
+  /// **'من'**
+  String get adjustments_from;
+
+  /// No description provided for @adjustments_to.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى'**
+  String get adjustments_to;
+
+  /// No description provided for @adjustments_clearFilters.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح المرشحات'**
+  String get adjustments_clearFilters;
+
+  /// No description provided for @adjustments_needWorker.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر عاملاً أولاً.'**
+  String get adjustments_needWorker;
+
+  /// No description provided for @adjustments_needAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل مبلغاً أكبر من صفر.'**
+  String get adjustments_needAmount;
+
+  /// No description provided for @adjustments_needFx.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سعر صرف أكبر من صفر.'**
+  String get adjustments_needFx;
+
+  /// No description provided for @adjustments_appliedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'طُبّقت في الرواتب ولا يمكن إلغاؤها.'**
+  String get adjustments_appliedHint;
+
+  /// No description provided for @adjustments_voidedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه التسوية ملغاة.'**
+  String get adjustments_voidedHint;
+
+  /// No description provided for @adjustments_fxInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سعر صرف بست منازل عشرية كحد أقصى.'**
+  String get adjustments_fxInvalid;
+
+  /// No description provided for @adjustments_pickWorker.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر عاملاً'**
+  String get adjustments_pickWorker;
+
+  /// No description provided for @adjustments_reasonTooLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب طويل جداً.'**
+  String get adjustments_reasonTooLong;
+
+  /// No description provided for @adjustments_detail.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسوية'**
+  String get adjustments_detail;
+
+  /// No description provided for @adjustments_searchWorker.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن عامل'**
+  String get adjustments_searchWorker;
+
+  /// No description provided for @adjustments_noWorker.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد عامل مطابق.'**
+  String get adjustments_noWorker;
+
+  /// No description provided for @payroll_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرواتب'**
+  String get payroll_title;
+
+  /// No description provided for @payroll_empty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فترات رواتب بعد'**
+  String get payroll_empty;
+
+  /// No description provided for @payroll_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح فترة لحساب الأجور.'**
+  String get payroll_emptyBody;
+
+  /// No description provided for @payroll_new.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة جديدة'**
+  String get payroll_new;
+
+  /// No description provided for @payroll_create.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الفترة'**
+  String get payroll_create;
+
+  /// No description provided for @payroll_created.
+  ///
+  /// In ar, this message translates to:
+  /// **'فُتحت الفترة.'**
+  String get payroll_created;
+
+  /// No description provided for @payroll_name.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get payroll_name;
+
+  /// No description provided for @payroll_startDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ البداية'**
+  String get payroll_startDate;
+
+  /// No description provided for @payroll_endDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ النهاية'**
+  String get payroll_endDate;
+
+  /// No description provided for @payroll_statusDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودة'**
+  String get payroll_statusDraft;
+
+  /// No description provided for @payroll_statusCalculated.
+  ///
+  /// In ar, this message translates to:
+  /// **'محسوبة'**
+  String get payroll_statusCalculated;
+
+  /// No description provided for @payroll_statusApproved.
+  ///
+  /// In ar, this message translates to:
+  /// **'معتمدة'**
+  String get payroll_statusApproved;
+
+  /// No description provided for @payroll_statusPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعة'**
+  String get payroll_statusPaid;
+
+  /// No description provided for @payroll_statusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get payroll_statusCancelled;
+
+  /// No description provided for @payroll_allStatuses.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get payroll_allStatuses;
+
+  /// No description provided for @payroll_calculate.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب'**
+  String get payroll_calculate;
+
+  /// No description provided for @payroll_calculateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب هذه الفترة؟'**
+  String get payroll_calculateTitle;
+
+  /// No description provided for @payroll_calculateBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُبنى لقطة البنود مرة واحدة من العاملين النشطين وأجورهم وسجلات الحضور.'**
+  String get payroll_calculateBody;
+
+  /// No description provided for @payroll_calculated.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُسبت الفترة.'**
+  String get payroll_calculated;
+
+  /// No description provided for @payroll_fxTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسعار الصرف'**
+  String get payroll_fxTitle;
+
+  /// No description provided for @payroll_fxBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سعر العملة الأساسية لكل عملة يُدفع بها عامل.'**
+  String get payroll_fxBody;
+
+  /// No description provided for @payroll_fxRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر {currency}'**
+  String payroll_fxRate(String currency);
+
+  /// No description provided for @payroll_fxRateInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سعراً أكبر من صفر بست منازل عشرية كحد أقصى.'**
+  String get payroll_fxRateInvalid;
+
+  /// No description provided for @payroll_fxBaseNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة الأساسية: {currency} (السعر 1).'**
+  String payroll_fxBaseNote(String currency);
+
+  /// No description provided for @payroll_noFx.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل العاملين النشطين يُدفعون بالعملة الأساسية.'**
+  String get payroll_noFx;
+
+  /// No description provided for @payroll_approve.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتماد'**
+  String get payroll_approve;
+
+  /// No description provided for @payroll_approveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتماد هذه الفترة؟'**
+  String get payroll_approveTitle;
+
+  /// No description provided for @payroll_approveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يعتمد الاعتماد بنود الفترة المحسوبة ولا يمكن إعادة حسابها بعده.'**
+  String get payroll_approveBody;
+
+  /// No description provided for @payroll_approved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتمدت الفترة.'**
+  String get payroll_approved;
+
+  /// No description provided for @payroll_cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الفترة'**
+  String get payroll_cancel;
+
+  /// No description provided for @payroll_cancelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء هذه الفترة؟'**
+  String get payroll_cancelTitle;
+
+  /// No description provided for @payroll_cancelBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُغلق الفترة ولا يمكن دفعها.'**
+  String get payroll_cancelBody;
+
+  /// No description provided for @payroll_cancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغيت الفترة.'**
+  String get payroll_cancelled;
+
+  /// No description provided for @payroll_confirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get payroll_confirm;
+
+  /// No description provided for @payroll_cancelReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الإلغاء'**
+  String get payroll_cancelReason;
+
+  /// No description provided for @payroll_items.
+  ///
+  /// In ar, this message translates to:
+  /// **'البنود'**
+  String get payroll_items;
+
+  /// No description provided for @payroll_itemsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد بنود بعد'**
+  String get payroll_itemsEmpty;
+
+  /// No description provided for @payroll_itemsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'احسب الفترة لبناء البنود.'**
+  String get payroll_itemsEmptyBody;
+
+  /// No description provided for @payroll_worker.
+  ///
+  /// In ar, this message translates to:
+  /// **'العامل'**
+  String get payroll_worker;
+
+  /// No description provided for @payroll_payType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الأجر'**
+  String get payroll_payType;
+
+  /// No description provided for @payroll_rate.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجر'**
+  String get payroll_rate;
+
+  /// No description provided for @payroll_fxUsed.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الصرف المستخدم'**
+  String get payroll_fxUsed;
+
+  /// No description provided for @payroll_daysWorked.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام العمل'**
+  String get payroll_daysWorked;
+
+  /// No description provided for @payroll_gross.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get payroll_gross;
+
+  /// No description provided for @payroll_overtime.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإضافي'**
+  String get payroll_overtime;
+
+  /// No description provided for @payroll_bonus.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكافأة'**
+  String get payroll_bonus;
+
+  /// No description provided for @payroll_deduction.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم'**
+  String get payroll_deduction;
+
+  /// No description provided for @payroll_advance.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلفة المستردة'**
+  String get payroll_advance;
+
+  /// No description provided for @payroll_net.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصافي'**
+  String get payroll_net;
+
+  /// No description provided for @payroll_netBase.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصافي بالعملة الأساسية'**
+  String get payroll_netBase;
+
+  /// No description provided for @payroll_totals.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجماليات'**
+  String get payroll_totals;
+
+  /// No description provided for @payroll_totalNetBase.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الصافي بالعملة الأساسية'**
+  String get payroll_totalNetBase;
+
+  /// No description provided for @payroll_totalCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الصافي ({currency})'**
+  String payroll_totalCurrency(String currency);
+
+  /// No description provided for @payroll_itemPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الانتظار'**
+  String get payroll_itemPending;
+
+  /// No description provided for @payroll_itemPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع'**
+  String get payroll_itemPaid;
+
+  /// No description provided for @payroll_needName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل اسم الفترة.'**
+  String get payroll_needName;
+
+  /// No description provided for @payroll_invalidRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب ألا يسبق تاريخ النهاية تاريخ البداية.'**
+  String get payroll_invalidRange;
+
+  /// No description provided for @payroll_period.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة'**
+  String get payroll_period;
+
+  /// No description provided for @payroll_version.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار'**
+  String get payroll_version;
+
+  /// No description provided for @payroll_confirmedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الاعتماد'**
+  String get payroll_confirmedAt;
+
+  /// No description provided for @payroll_paidAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الدفع'**
+  String get payroll_paidAt;
+
+  /// No description provided for @payroll_waitingApproval.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار الاعتماد'**
+  String get payroll_waitingApproval;
+
+  /// No description provided for @finance_accountsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسابات'**
+  String get finance_accountsTitle;
+
+  /// No description provided for @finance_accountsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد حسابات بعد'**
+  String get finance_accountsEmpty;
+
+  /// No description provided for @finance_accountsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح أول صندوق نقدي أو حساب مصرفي.'**
+  String get finance_accountsEmptyBody;
+
+  /// No description provided for @finance_newAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب جديد'**
+  String get finance_newAccount;
+
+  /// No description provided for @finance_createTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح حساب'**
+  String get finance_createTitle;
+
+  /// No description provided for @finance_balancesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرصدة حسب العملة'**
+  String get finance_balancesTitle;
+
+  /// No description provided for @finance_totalCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي ({currency})'**
+  String finance_totalCurrency(String currency);
+
+  /// No description provided for @finance_accountType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الحساب'**
+  String get finance_accountType;
+
+  /// No description provided for @finance_typeCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'صندوق نقدي'**
+  String get finance_typeCash;
+
+  /// No description provided for @finance_typeBank.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب مصرفي'**
+  String get finance_typeBank;
+
+  /// No description provided for @finance_balance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد'**
+  String get finance_balance;
+
+  /// No description provided for @finance_code.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز'**
+  String get finance_code;
+
+  /// No description provided for @finance_name.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get finance_name;
+
+  /// No description provided for @finance_currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get finance_currency;
+
+  /// No description provided for @finance_openingBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الافتتاحي'**
+  String get finance_openingBalance;
+
+  /// No description provided for @finance_openingDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الافتتاح'**
+  String get finance_openingDate;
+
+  /// No description provided for @finance_isDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب الافتراضي'**
+  String get finance_isDefault;
+
+  /// No description provided for @finance_isDefaultHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم هذا الحساب كافتراضي لعملته.'**
+  String get finance_isDefaultHint;
+
+  /// No description provided for @finance_default.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتراضي'**
+  String get finance_default;
+
+  /// No description provided for @finance_inactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مفعّل'**
+  String get finance_inactive;
+
+  /// No description provided for @finance_save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الحساب'**
+  String get finance_save;
+
+  /// No description provided for @finance_created.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم فتح الحساب.'**
+  String get finance_created;
+
+  /// No description provided for @finance_fieldRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحقل مطلوب.'**
+  String get finance_fieldRequired;
+
+  /// No description provided for @finance_fieldCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم من 1 إلى 20 حرفًا أو رقمًا أو نقطة أو شرطة أو شرطة سفلية.'**
+  String get finance_fieldCode;
+
+  /// No description provided for @finance_fieldName.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم 80 حرفًا كحد أقصى.'**
+  String get finance_fieldName;
+
+  /// No description provided for @finance_fieldAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل مبلغًا بمنزلتين عشريتين كحد أقصى.'**
+  String get finance_fieldAmount;
+
+  /// No description provided for @payroll_pay.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع'**
+  String get payroll_pay;
+
+  /// No description provided for @payroll_payTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع هذا البند؟'**
+  String get payroll_payTitle;
+
+  /// No description provided for @payroll_payBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُسجّل الدفع ولا يمكن التراجع عنه هنا.'**
+  String get payroll_payBody;
+
+  /// No description provided for @payroll_payMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get payroll_payMethod;
+
+  /// No description provided for @payroll_payAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get payroll_payAccount;
+
+  /// No description provided for @payroll_payNoAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا حساب'**
+  String get payroll_payNoAccount;
+
+  /// No description provided for @payroll_payReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرجع'**
+  String get payroll_payReference;
+
+  /// No description provided for @payroll_payDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الدفع'**
+  String get payroll_payDate;
+
+  /// No description provided for @payroll_payNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get payroll_payNote;
+
+  /// No description provided for @payroll_payConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الدفع'**
+  String get payroll_payConfirm;
+
+  /// No description provided for @payroll_paidItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل الدفع.'**
+  String get payroll_paidItem;
+
+  /// No description provided for @payroll_receiptTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيصال دفع الأجر'**
+  String get payroll_receiptTitle;
+
+  /// No description provided for @payroll_receiptOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيصال'**
+  String get payroll_receiptOpen;
+
+  /// No description provided for @payroll_receiptShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الإيصال'**
+  String get payroll_receiptShare;
+
+  /// No description provided for @payroll_receiptPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة الرواتب'**
+  String get payroll_receiptPeriod;
+
+  /// No description provided for @payroll_receiptMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get payroll_receiptMethod;
+
+  /// No description provided for @payroll_receiptAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get payroll_receiptAccount;
+
+  /// No description provided for @payroll_receiptReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرجع'**
+  String get payroll_receiptReference;
+
+  /// No description provided for @payroll_receiptDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الدفع'**
+  String get payroll_receiptDate;
+
+  /// No description provided for @payroll_receiptNet.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي الأجر'**
+  String get payroll_receiptNet;
+
+  /// No description provided for @payroll_receiptNetBase.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي الأجر بالعملة الأساسية'**
+  String get payroll_receiptNetBase;
+
+  /// No description provided for @payroll_receiptNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get payroll_receiptNote;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
