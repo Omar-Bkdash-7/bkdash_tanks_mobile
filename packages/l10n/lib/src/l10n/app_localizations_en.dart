@@ -3630,4 +3630,546 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supplierPayments_date => 'Payment date';
+
+  @override
+  String get production_title => 'Production';
+
+  @override
+  String get production_equipment => 'Equipment';
+
+  @override
+  String get production_boms => 'Recipes';
+
+  @override
+  String get production_runs => 'Runs';
+
+  @override
+  String get production_fuel => 'Fuel';
+
+  @override
+  String get production_reports => 'Reports';
+
+  @override
+  String get production_pickItem => 'Choose an item';
+
+  @override
+  String get production_noItems => 'No item matches.';
+
+  @override
+  String get equipment_title => 'Equipment';
+
+  @override
+  String get equipment_searchHint => 'Search equipment';
+
+  @override
+  String get equipment_empty => 'No equipment yet';
+
+  @override
+  String get equipment_emptyBody => 'Add the first kiln or machine so runs can name it.';
+
+  @override
+  String get equipment_new => 'New equipment';
+
+  @override
+  String get equipment_edit => 'Edit equipment';
+
+  @override
+  String get equipment_code => 'Code';
+
+  @override
+  String get equipment_name => 'Name';
+
+  @override
+  String get equipment_type => 'Type';
+
+  @override
+  String get equipment_status => 'Status';
+
+  @override
+  String get equipment_defaultFuel => 'Default fuel item';
+
+  @override
+  String get equipment_noFuel => 'No fuel item';
+
+  @override
+  String get equipment_fuelSet => 'Fuel item set';
+
+  @override
+  String get equipment_clearFuel => 'Clear the fuel item';
+
+  @override
+  String get equipment_notes => 'Notes';
+
+  @override
+  String get equipment_save => 'Save';
+
+  @override
+  String get equipment_created => 'The equipment was added.';
+
+  @override
+  String get equipment_updated => 'The equipment was updated.';
+
+  @override
+  String get equipment_needCode => 'Enter a code.';
+
+  @override
+  String get equipment_needName => 'Enter a name.';
+
+  @override
+  String get equipment_fieldCode => 'Use 1 to 20 letters, digits, dot, dash or underscore.';
+
+  @override
+  String get equipment_showRetired => 'Show retired';
+
+  @override
+  String get equipment_typeMachine => 'Machine';
+
+  @override
+  String get equipment_typeGenerator => 'Generator';
+
+  @override
+  String get equipment_typeMold => 'Mold';
+
+  @override
+  String get equipment_typeVehicle => 'Vehicle';
+
+  @override
+  String get equipment_typeOther => 'Other';
+
+  @override
+  String get equipment_statusActive => 'Active';
+
+  @override
+  String get equipment_statusMaintenance => 'Maintenance';
+
+  @override
+  String get equipment_statusRetired => 'Retired';
+
+  @override
+  String get bom_title => 'Recipe';
+
+  @override
+  String get bom_empty => 'No recipes yet';
+
+  @override
+  String get bom_emptyBody => 'A recipe lists the materials one finished item needs.';
+
+  @override
+  String get bom_new => 'New recipe';
+
+  @override
+  String get bom_edit => 'Edit recipe';
+
+  @override
+  String get bom_finishedItem => 'Finished item';
+
+  @override
+  String get bom_needItem => 'Choose the finished item.';
+
+  @override
+  String get bom_name => 'Recipe name';
+
+  @override
+  String get bom_notes => 'Notes';
+
+  @override
+  String get bom_components => 'Components';
+
+  @override
+  String get bom_addComponent => 'Add component';
+
+  @override
+  String get bom_quantityPerUnit => 'Quantity per unit';
+
+  @override
+  String get bom_wastePercent => 'Waste %';
+
+  @override
+  String get bom_removeComponent => 'Remove component';
+
+  @override
+  String get bom_save => 'Save';
+
+  @override
+  String get bom_created => 'The recipe was created.';
+
+  @override
+  String get bom_updated => 'The recipe was updated.';
+
+  @override
+  String get bom_activated => 'The recipe is active.';
+
+  @override
+  String get bom_activate => 'Activate recipe';
+
+  @override
+  String get bom_activateTitle => 'Activate this recipe?';
+
+  @override
+  String get bom_activateBody =>
+      'The active recipe of this item is archived. New runs use this recipe.';
+
+  @override
+  String get bom_needComponents => 'Add at least one component with a quantity above zero.';
+
+  @override
+  String get bom_duplicate => 'This component is already in the recipe.';
+
+  @override
+  String get bom_version => 'Version';
+
+  @override
+  String get bom_activatedAt => 'Activated';
+
+  @override
+  String get bom_cancel => 'Cancel';
+
+  @override
+  String get bom_confirm => 'Activate';
+
+  @override
+  String get bom_statusDraft => 'Draft';
+
+  @override
+  String get bom_statusActive => 'Active';
+
+  @override
+  String get bom_statusArchived => 'Archived';
+
+  @override
+  String get run_title => 'Run';
+
+  @override
+  String get run_new => 'Plan run';
+
+  @override
+  String get run_empty => 'No runs yet';
+
+  @override
+  String get run_emptyBody => 'Plan a run to consume a recipe\'s components.';
+
+  @override
+  String get run_needsResend => 'Needs resend';
+
+  @override
+  String get run_statusPlanned => 'Planned';
+
+  @override
+  String get run_statusInProgress => 'In progress';
+
+  @override
+  String get run_statusCompleted => 'Completed';
+
+  @override
+  String get run_statusCancelled => 'Cancelled';
+
+  @override
+  String get run_statusReversed => 'Reversed';
+
+  @override
+  String get run_inventory => 'Stock posting';
+
+  @override
+  String get run_inventoryNotRequired => 'No stock required';
+
+  @override
+  String get run_inventoryPending => 'Stock posting in progress';
+
+  @override
+  String get run_inventoryApplied => 'Stock posted';
+
+  @override
+  String get run_inventoryFailed => 'Stock posting failed';
+
+  @override
+  String get run_inventoryFailedTitle => 'The stock posting failed';
+
+  @override
+  String get run_bom => 'Recipe';
+
+  @override
+  String get run_pickBom => 'Choose an active recipe';
+
+  @override
+  String get run_selectBom => 'Choose an active recipe';
+
+  @override
+  String get run_noBoms => 'No active recipe yet. Activate one first.';
+
+  @override
+  String get run_goodQty => 'Good quantity';
+
+  @override
+  String get run_rejectQty => 'Rejected quantity';
+
+  @override
+  String get run_equipment => 'Equipment';
+
+  @override
+  String get run_pickEquipment => 'Choose equipment';
+
+  @override
+  String get run_shift => 'Shift';
+
+  @override
+  String get run_plannedDate => 'Planned date';
+
+  @override
+  String get run_businessDate => 'Business date';
+
+  @override
+  String get run_note => 'Note';
+
+  @override
+  String get run_planSave => 'Plan the run';
+
+  @override
+  String get run_needOutput => 'Choose a recipe and a quantity above zero.';
+
+  @override
+  String get run_planned => 'The run is planned.';
+
+  @override
+  String get run_outputs => 'Output';
+
+  @override
+  String get run_materials => 'Components';
+
+  @override
+  String get run_actual => 'Actual';
+
+  @override
+  String get run_variance => 'Variance';
+
+  @override
+  String get run_costs => 'Costs';
+
+  @override
+  String get run_materialCost => 'Material cost';
+
+  @override
+  String get run_extraCost => 'Extra cost';
+
+  @override
+  String get run_totalCost => 'Total cost';
+
+  @override
+  String get run_start => 'Start';
+
+  @override
+  String get run_complete => 'Complete';
+
+  @override
+  String get run_completeTitle => 'Complete the run';
+
+  @override
+  String get run_completeBody =>
+      'Enter what you counted. The stock posting starts when you confirm.';
+
+  @override
+  String get run_needActual => 'Enter a valid quantity on every line.';
+
+  @override
+  String get run_started => 'The run started.';
+
+  @override
+  String get run_completed => 'The run is complete.';
+
+  @override
+  String get run_cancel => 'Cancel run';
+
+  @override
+  String get run_cancelBody => 'The run stops. A started run cannot continue.';
+
+  @override
+  String get run_cancelled => 'The run is cancelled.';
+
+  @override
+  String get run_cancelReason => 'Cancellation reason';
+
+  @override
+  String get run_resend => 'Resend stock posting';
+
+  @override
+  String get run_resendTitle => 'Resend the stock posting?';
+
+  @override
+  String get run_resendBody =>
+      'The server posts the run\'s stock effects again with the same record.';
+
+  @override
+  String get run_resent => 'The stock posting was sent again.';
+
+  @override
+  String get run_reverse => 'Reverse run';
+
+  @override
+  String get run_reverseTitle => 'Reverse this run?';
+
+  @override
+  String get run_reverseBody =>
+      'The stock movement is undone and the run is closed. This cannot be undone.';
+
+  @override
+  String get run_reversed => 'The run is reversed.';
+
+  @override
+  String get run_continue => 'Continue';
+
+  @override
+  String get run_startedAt => 'Started';
+
+  @override
+  String get run_completedAt => 'Completed';
+
+  @override
+  String get fuel_title => 'Fuel';
+
+  @override
+  String get fuel_new => 'Record fuel';
+
+  @override
+  String get fuel_empty => 'No fuel records yet';
+
+  @override
+  String get fuel_emptyBody => 'Record diesel or petrol against a machine to keep its cost honest.';
+
+  @override
+  String get fuel_equipment => 'Equipment';
+
+  @override
+  String get fuel_item => 'Fuel item';
+
+  @override
+  String get fuel_quantity => 'Quantity';
+
+  @override
+  String get fuel_date => 'Business date';
+
+  @override
+  String get fuel_hours => 'Hours run';
+
+  @override
+  String get fuel_note => 'Note';
+
+  @override
+  String get fuel_save => 'Record';
+
+  @override
+  String get fuel_recorded => 'The fuel record was saved.';
+
+  @override
+  String get fuel_void => 'Void record';
+
+  @override
+  String get fuel_voidBody =>
+      'The record is voided and its stock effect is undone. Give the reason.';
+
+  @override
+  String get fuel_voided => 'The fuel record was voided.';
+
+  @override
+  String get fuel_voidReason => 'Void reason';
+
+  @override
+  String get fuel_reasonHint => 'Why is this record voided?';
+
+  @override
+  String get fuel_unitCost => 'Unit cost';
+
+  @override
+  String get fuel_statusConfirmed => 'Confirmed';
+
+  @override
+  String get fuel_statusVoided => 'Voided';
+
+  @override
+  String get fuel_needEquipment => 'Choose the equipment and the fuel item.';
+
+  @override
+  String get fuel_needQuantity => 'Enter a valid quantity.';
+
+  @override
+  String get reports_title => 'Production reports';
+
+  @override
+  String get reports_waste => 'Waste';
+
+  @override
+  String get reports_output => 'Output';
+
+  @override
+  String get reports_fuel => 'Fuel';
+
+  @override
+  String get reports_thisWeek => 'This week';
+
+  @override
+  String get reports_thisMonth => 'This month';
+
+  @override
+  String get reports_lastMonth => 'Last month';
+
+  @override
+  String get reports_chooseRange => 'Choose a date range';
+
+  @override
+  String get reports_planned => 'Planned';
+
+  @override
+  String get reports_actual => 'Actual';
+
+  @override
+  String get reports_wasteQty => 'Waste';
+
+  @override
+  String get reports_wastePercent => 'Waste %';
+
+  @override
+  String get reports_good => 'Good';
+
+  @override
+  String get reports_reject => 'Rejected';
+
+  @override
+  String get reports_runs => 'Runs';
+
+  @override
+  String get reports_cost => 'Cost';
+
+  @override
+  String get reports_quantity => 'Quantity';
+
+  @override
+  String get reports_logs => 'Records';
+
+  @override
+  String get reports_equipment => 'Equipment';
+
+  @override
+  String get reports_material => 'Material';
+
+  @override
+  String get reports_item => 'Item';
+
+  @override
+  String get reports_run => 'Run';
+
+  @override
+  String get reports_rows => 'Rows';
+
+  @override
+  String get reports_share => 'Share CSV';
+
+  @override
+  String get reports_chartWaste => 'Waste per material: planned and actual';
+
+  @override
+  String get reports_chartOutput => 'Output per item: good and rejected';
+
+  @override
+  String get reports_chartFuel => 'Fuel per equipment';
+
+  @override
+  String get reports_emptyBody => 'No rows in this period.';
 }

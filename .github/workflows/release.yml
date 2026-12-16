@@ -135,8 +135,8 @@ jobs:
           sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           apksigner="$(find "$sdk/build-tools" -name apksigner | sort -V | tail -1)"
           "$apksigner" verify --print-certs "$apk" | tee signature.txt
-          grep -q "CN=BKDash" signature.txt || (
-            echo "the APK is not signed with the BKDash upload key; refusing to publish" && exit 1
+          grep -q "CN=Bkdash" signature.txt || (
+            echo "the APK is not signed with the Bkdash upload key; refusing to publish" && exit 1
           )
 
       - name: Size report

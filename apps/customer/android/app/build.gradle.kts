@@ -61,16 +61,16 @@ android {
             applicationIdSuffix = ".dev"
             // `res/values/strings.xml` in the main set holds the production
             // name; each flavor overrides the one string the launcher shows.
-            resValue("string", "app_name", "BKDash Dev")
+            resValue("string", "app_name", "Bkdash Dev")
         }
         create("staging") {
             dimension = "environment"
             applicationIdSuffix = ".staging"
-            resValue("string", "app_name", "BKDash Staging")
+            resValue("string", "app_name", "Bkdash Staging")
         }
         create("prod") {
             dimension = "environment"
-            resValue("string", "app_name", "BKDash")
+            resValue("string", "app_name", "Bkdash")
         }
     }
 

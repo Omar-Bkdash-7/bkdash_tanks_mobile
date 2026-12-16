@@ -55,7 +55,7 @@ flutter build apk --release --flavor prod \
 Gradle's `release` build type reads `android/key.properties` (see
 `apps/*/android/app/build.gradle.kts`), enables R8 and resource shrinking, and
 falls back to the debug key only when the file is absent — the release workflow
-checks that the resulting APK carries `CN=BKDash` and refuses to publish
+checks that the resulting APK carries `CN=Bkdash` and refuses to publish
 otherwise.
 
 ## Release a version
