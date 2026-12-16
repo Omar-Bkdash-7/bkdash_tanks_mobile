@@ -121,7 +121,7 @@ flutter {
 
 dependencies {
     // Import the Firebase BoM
-    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
 
     // Firebase Crashlytics for P2.7
     implementation("com.google.firebase:firebase-crashlytics")
