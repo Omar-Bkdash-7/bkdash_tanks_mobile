@@ -31,6 +31,8 @@ import 'package:bkdash_staff/features/hr/presentation/workers_screen.dart';
 import 'package:bkdash_staff/features/privacy/application/privacy_providers.dart';
 import 'package:bkdash_staff/features/privacy/data/screen_privacy.dart';
 import 'package:bkdash_staff/features/privacy/presentation/sensitive_screen.dart';
+import 'package:bkdash_staff/features/sales/application/invoices_controller.dart';
+import 'package:bkdash_staff/features/sales/data/exchange_rates_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -800,6 +802,26 @@ final class RecordingScreenPrivacy implements ScreenPrivacy {
 /// Mounts the HR routes over a real session, theme, localizations and an
 /// in-memory draft store, so permissions, routing and pulls behave as in the
 /// app.
+OfficialRates _hrDefaultRates() => OfficialRates.fromJson(<String, Object?>{
+  'baseCurrency': 'SYP',
+  'rates': <Map<String, Object?>>[
+    <String, Object?>{
+      'currency': 'USD',
+      'rate': '12500',
+      'effectiveAt': '2026-01-01T00:00:00.000Z',
+    },
+  ],
+});
+
+final class _FakeExchangeRates implements ExchangeRatesSource {
+  _FakeExchangeRates(this.rates);
+
+  final OfficialRates rates;
+
+  @override
+  Future<OfficialRates> current() async => rates;
+}
+
 Future<GoRouter> pumpHr(
   WidgetTester tester, {
   String location = '/more/hr',
@@ -808,6 +830,7 @@ Future<GoRouter> pumpHr(
   FakeAdjustments? adjustments,
   FakePayroll? payroll,
   AccountsSource? accounts,
+  OfficialRates? rates,
   SystemConfig? config,
   List<String> permissions = const <String>['hr:read', 'hr:write'],
   Size size = const Size(900, 2400),
@@ -906,6 +929,9 @@ Future<GoRouter> pumpHr(
         wageAdjustmentsRepositoryProvider.overrideWithValue(adjustments ?? FakeAdjustments()),
         payrollRepositoryProvider.overrideWithValue(payroll ?? FakePayroll()),
         accountsRepositoryProvider.overrideWith((ref) => accounts ?? FakeAccounts()),
+        exchangeRatesRepositoryProvider.overrideWithValue(
+          _FakeExchangeRates(rates ?? _hrDefaultRates()),
+        ),
         systemConfigProvider.overrideWith((ref) async => config ?? staffTestConfig()),
         clockProvider.overrideWithValue(FixedClock(now ?? DateTime.utc(2026, 5, 10, 9))),
         screenPrivacyProvider.overrideWithValue(recording),

@@ -14,6 +14,8 @@ import '../../../app/routes.dart';
 import '../../inventory/application/inventory_providers.dart';
 import '../../inventory/domain/item.dart';
 import '../../permissions/application/permissions_controller.dart';
+import '../../sales/application/invoices_controller.dart';
+import '../../sales/data/exchange_rates_repository.dart';
 import '../application/purchase_invoices_controller.dart';
 import '../application/suppliers_controller.dart';
 import '../domain/purchase_invoice.dart';
@@ -125,12 +127,13 @@ class _FormState extends ConsumerState<_Form> {
     text: widget.invoice?.supplierInvoiceNo,
   );
   late final TextEditingController _fxRate = TextEditingController(
-    text: widget.invoice?.fxRate ?? '1',
+    text: widget.invoice?.fxRate ?? '',
   );
   late final TextEditingController _tax = TextEditingController(text: widget.invoice?.taxAmount);
   late final TextEditingController _note = TextEditingController(text: widget.invoice?.note);
 
   String? _currency;
+  String? _rateCurrency;
   String? _supplierId;
   String? _supplierName;
   late DateTime _date = widget.invoice == null
@@ -186,6 +189,18 @@ class _FormState extends ConsumerState<_Form> {
     final String currency = currencies.contains(_currency)
         ? _currency!
         : config?.baseCurrency ?? currencies.first;
+    final String baseCurrency = config?.baseCurrency ?? currencies.first;
+    final OfficialRates rates = switch (ref.watch(officialRatesProvider)) {
+      AsyncData<OfficialRates>(:final value) => value,
+      _ => OfficialRates.empty,
+    };
+    final String? officialRate = currency == baseCurrency ? '1' : rates.rateOf(currency);
+    // Prefill once per currency, and again if the official rates arrive after
+    // the currency was picked. A typed rate is never overwritten.
+    if (_rateCurrency != currency && officialRate != null && _fxRate.text.trim().isEmpty) {
+      _fxRate.text = officialRate;
+      _rateCurrency = currency;
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text(_isEdit ? l10n.purchase_edit : l10n.purchase_new)),
@@ -260,7 +275,7 @@ class _FormState extends ConsumerState<_Form> {
                   BkdCurrencySwitch(
                     currencies: currencies,
                     selected: currency,
-                    onChanged: (value) => setState(() => _currency = value),
+                    onChanged: (value) => _onCurrencyChanged(value, baseCurrency),
                   ),
                   const SizedBox(height: BkdSpacing.sm),
                   BkdCard(
@@ -270,6 +285,9 @@ class _FormState extends ConsumerState<_Form> {
                           key: const Key('purchase_fx_rate'),
                           controller: _fxRate,
                           label: l10n.purchase_fxRate,
+                          helperText: officialRate == null
+                              ? null
+                              : l10n.invoices_officialRate(officialRate),
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           inputFormatters: <TextInputFormatter>[
                             FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
@@ -335,6 +353,16 @@ class _FormState extends ConsumerState<_Form> {
         ),
       ),
     );
+  }
+
+  void _onCurrencyChanged(String value, String baseCurrency) {
+    if (value == _currency) return;
+    setState(() {
+      _currency = value;
+      _rateCurrency = null;
+      _fxRate.text = value == baseCurrency ? '1' : '';
+      if (value == baseCurrency) _rateCurrency = value;
+    });
   }
 
   Future<void> _pickDate({required bool due}) async {

@@ -170,6 +170,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
                 BkdSectionHeader(title: l10n.payments_tenderTitle),
                 const SizedBox(height: BkdSpacing.xs),
                 SalesCurrencySwitch(
+                  key: const Key('payment_tender_currency_switch'),
                   label: l10n.payments_tenderCurrency,
                   currencies: currencies,
                   selected: tenderCurrency,
@@ -192,12 +193,16 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
                 BkdSectionHeader(title: l10n.payments_settleAmount),
                 const SizedBox(height: BkdSpacing.xs),
                 SalesCurrencySwitch(
+                  key: const Key('payment_settle_currency_switch'),
                   label: l10n.payments_settleCurrency,
                   currencies: currencies,
                   selected: settleCurrency,
                   onChanged: (value) => setState(() {
                     _settleCurrency = value;
                     _ratePrefilled = false;
+                    // The rate belongs to the old settlement currency; clear
+                    // it so the new currency prefills its own rate.
+                    _fxRate.clear();
                   }),
                 ),
                 const SizedBox(height: BkdSpacing.sm),

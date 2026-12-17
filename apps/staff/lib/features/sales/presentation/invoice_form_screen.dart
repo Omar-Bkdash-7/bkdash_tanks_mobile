@@ -151,6 +151,10 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
                   onCurrencyChanged: (value) => setState(() {
                     _currency = value;
                     _ratePrefilled = false;
+                    // The rate belongs to the old currency; clear it so the
+                    // new currency prefills its own official rate (or stays
+                    // empty when none is recorded).
+                    _fxRate.clear();
                   }),
                   fxRate: _fxRate,
                   officialRate: officialRate,

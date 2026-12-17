@@ -167,9 +167,24 @@ abstract final class AppRoutes {
   static String payrollPeriod(String periodId) => '$payroll/$periodId';
 
   /// The finance branch opens on the accounts and balances list (S8.1); the
-  /// create form hangs off it.
+  /// create form hangs off it, the expenses list with its record form and
+  /// detail (S8.2), the transfers list with its form and detail (S8.3), and
+  /// the exchange rates screen with its record form (S8.4).
   static const finance = '/more/finance';
   static const accountNew = '$finance/new';
+  static const expenses = '$finance/expenses';
+  static const expenseNew = '$expenses/new';
+  static String expense(String expenseId) => '$expenses/$expenseId';
+  static const transfers = '$finance/transfers';
+  static const transferNew = '$transfers/new';
+  static String transfer(String transferId) => '$transfers/$transferId';
+  static const rates = '$finance/rates';
+  static const rateNew = '$rates/new';
+
+  /// The financial reports of S8.5 (`reports:read`), reached from finance and
+  /// the More module card. The constant is not `reports`: that name already
+  /// belongs to the production reports of S6.5.
+  static const financeReports = '$finance/reports';
 
   static const admin = '/more/admin';
 
@@ -243,6 +258,13 @@ abstract final class AppRoutes {
     payrollNew,
     finance,
     accountNew,
+    expenses,
+    expenseNew,
+    transfers,
+    transferNew,
+    rates,
+    rateNew,
+    financeReports,
     admin,
     pendingSubmissions,
     documentKit,
@@ -302,6 +324,13 @@ abstract final class AppRoutes {
     payrollNew,
     finance,
     accountNew,
+    expenses,
+    expenseNew,
+    transfers,
+    transferNew,
+    rates,
+    rateNew,
+    financeReports,
     admin,
     pendingSubmissions,
     documentKit,
@@ -324,6 +353,7 @@ abstract final class AppRoutes {
     '$procurement/',
     '$production/',
     '$hr/',
+    '$finance/',
   };
 
   /// Every static route this app defines, used to tell an unknown deep link

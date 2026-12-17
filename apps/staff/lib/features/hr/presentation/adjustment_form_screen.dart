@@ -12,7 +12,9 @@ import '../../../app/routes.dart';
 import '../../finance/application/accounts_controller.dart';
 import '../../finance/domain/account.dart';
 import '../../permissions/application/permissions_controller.dart';
+import '../../sales/application/invoices_controller.dart';
 import '../../sales/application/sales_config.dart';
+import '../../sales/data/exchange_rates_repository.dart';
 import '../application/adjustments_controller.dart';
 import '../domain/wage_adjustment.dart';
 import '../domain/worker.dart';
@@ -44,6 +46,7 @@ class _AdjustmentFormScreenState extends ConsumerState<AdjustmentFormScreen> {
   WageAdjustmentKind _kind = WageAdjustmentKind.advance;
   WagePaymentMethod _method = WagePaymentMethod.cash;
   String? _currency;
+  String? _prefilledFor;
   String _accountId = '';
   late BusinessDate _date = currentBusinessDate(ref.read(clockProvider).now());
 
@@ -68,6 +71,18 @@ class _AdjustmentFormScreenState extends ConsumerState<AdjustmentFormScreen> {
     final List<String> currencies = hrCurrencies(ref);
     final String baseCurrency = config?.baseCurrency ?? currencies.first;
     final String currency = _selectedCurrency(currencies, baseCurrency);
+    final OfficialRates rates = switch (ref.watch(officialRatesProvider)) {
+      AsyncData<OfficialRates>(:final value) => value,
+      _ => OfficialRates.empty,
+    };
+    final String? officialRate = currency == baseCurrency ? null : rates.rateOf(currency);
+    if (currency != baseCurrency &&
+        _prefilledFor != currency &&
+        officialRate != null &&
+        _fxRate.text.trim().isEmpty) {
+      _fxRate.text = officialRate;
+      _prefilledFor = currency;
+    }
     final List<FinanceAccount> accounts = switch (ref.watch(accountsProvider)) {
       AsyncData<List<FinanceAccount>>(:final value) =>
         value
@@ -153,7 +168,9 @@ class _AdjustmentFormScreenState extends ConsumerState<AdjustmentFormScreen> {
                           key: const Key('adjustment_fx_rate'),
                           controller: _fxRate,
                           label: l10n.adjustments_fxRate,
-                          helperText: l10n.adjustments_fxRateHint,
+                          helperText: officialRate == null
+                              ? l10n.adjustments_fxRateHint
+                              : l10n.invoices_officialRate(officialRate),
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           inputFormatters: <TextInputFormatter>[
                             FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
@@ -263,12 +280,13 @@ class _AdjustmentFormScreenState extends ConsumerState<AdjustmentFormScreen> {
     final SalesConfig? config = ref.read(salesConfigProvider);
     final String base = config?.baseCurrency ?? 'SYP';
     setState(() {
-      final String? previous = _currency;
       _currency = next;
       _accountId = '';
+      _prefilledFor = null;
       if (next == base) {
         _fxRate.text = '1';
-      } else if (previous == null || previous == base) {
+        _prefilledFor = next;
+      } else {
         _fxRate.clear();
       }
     });

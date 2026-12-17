@@ -9315,6 +9315,558 @@ abstract class AppLocalizations {
   /// **'أدخل مبلغًا بمنزلتين عشريتين كحد أقصى.'**
   String get finance_fieldAmount;
 
+  /// No description provided for @finance_expensesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصروفات'**
+  String get finance_expensesTitle;
+
+  /// No description provided for @finance_expensesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مصروفات بعد'**
+  String get finance_expensesEmpty;
+
+  /// No description provided for @finance_expensesEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل أول مصروف ليظهر هنا.'**
+  String get finance_expensesEmptyBody;
+
+  /// No description provided for @finance_newExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف جديد'**
+  String get finance_newExpense;
+
+  /// No description provided for @finance_expenseCreateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل مصروف'**
+  String get finance_expenseCreateTitle;
+
+  /// No description provided for @finance_expenseDetailTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل المصروف'**
+  String get finance_expenseDetailTitle;
+
+  /// No description provided for @finance_expenseCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفئة'**
+  String get finance_expenseCategory;
+
+  /// No description provided for @finance_expenseChooseCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الفئة'**
+  String get finance_expenseChooseCategory;
+
+  /// No description provided for @finance_expenseNoCategories.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فئات مصروفات متاحة.'**
+  String get finance_expenseNoCategories;
+
+  /// No description provided for @finance_expenseAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get finance_expenseAccount;
+
+  /// No description provided for @finance_expenseChooseAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الحساب'**
+  String get finance_expenseChooseAccount;
+
+  /// No description provided for @finance_expenseNoAccounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد حساب مفعّل بهذه العملة.'**
+  String get finance_expenseNoAccounts;
+
+  /// No description provided for @finance_expenseAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get finance_expenseAmount;
+
+  /// No description provided for @finance_expenseDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ المصروف'**
+  String get finance_expenseDate;
+
+  /// No description provided for @finance_expenseNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملاحظة'**
+  String get finance_expenseNote;
+
+  /// No description provided for @finance_expenseSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المصروف'**
+  String get finance_expenseSave;
+
+  /// No description provided for @finance_expenseCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل المصروف.'**
+  String get finance_expenseCreated;
+
+  /// No description provided for @finance_expenseNoteTooLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم 2000 حرف كحد أقصى.'**
+  String get finance_expenseNoteTooLong;
+
+  /// No description provided for @finance_expenseAllCategories.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الفئات'**
+  String get finance_expenseAllCategories;
+
+  /// No description provided for @finance_expenseAllAccounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الحسابات'**
+  String get finance_expenseAllAccounts;
+
+  /// No description provided for @finance_expenseAllStatuses.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الحالات'**
+  String get finance_expenseAllStatuses;
+
+  /// No description provided for @finance_expenseAnyDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي تاريخ'**
+  String get finance_expenseAnyDate;
+
+  /// No description provided for @finance_expenseClearFilters.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الفلاتر'**
+  String get finance_expenseClearFilters;
+
+  /// No description provided for @finance_expensePayee.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستفيد'**
+  String get finance_expensePayee;
+
+  /// No description provided for @finance_expenseReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرجع'**
+  String get finance_expenseReference;
+
+  /// No description provided for @finance_expenseEquipment.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدة'**
+  String get finance_expenseEquipment;
+
+  /// No description provided for @finance_expenseAmountBase.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ بالعملة الأساسية'**
+  String get finance_expenseAmountBase;
+
+  /// No description provided for @finance_expenseFxRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الصرف'**
+  String get finance_expenseFxRate;
+
+  /// No description provided for @finance_expenseVoidedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الإلغاء'**
+  String get finance_expenseVoidedAt;
+
+  /// No description provided for @finance_statusConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكد'**
+  String get finance_statusConfirmed;
+
+  /// No description provided for @finance_statusVoided.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغى'**
+  String get finance_statusVoided;
+
+  /// No description provided for @finance_transfersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويلات'**
+  String get finance_transfersTitle;
+
+  /// No description provided for @finance_transfersEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تحويلات بعد'**
+  String get finance_transfersEmpty;
+
+  /// No description provided for @finance_transfersEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل أول تحويل ليظهر هنا.'**
+  String get finance_transfersEmptyBody;
+
+  /// No description provided for @finance_newTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل جديد'**
+  String get finance_newTransfer;
+
+  /// No description provided for @finance_transferCreateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل تحويل'**
+  String get finance_transferCreateTitle;
+
+  /// No description provided for @finance_transferDetailTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل التحويل'**
+  String get finance_transferDetailTitle;
+
+  /// No description provided for @finance_transferFromAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الحساب'**
+  String get finance_transferFromAccount;
+
+  /// No description provided for @finance_transferToAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى الحساب'**
+  String get finance_transferToAccount;
+
+  /// No description provided for @finance_transferChooseAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الحساب'**
+  String get finance_transferChooseAccount;
+
+  /// No description provided for @finance_transferNoAccounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد حساب مفعّل متاح.'**
+  String get finance_transferNoAccounts;
+
+  /// No description provided for @finance_transferAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get finance_transferAmount;
+
+  /// No description provided for @finance_transferFromAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المُرسل'**
+  String get finance_transferFromAmount;
+
+  /// No description provided for @finance_transferToAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المستلم'**
+  String get finance_transferToAmount;
+
+  /// No description provided for @finance_transferRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الصرف'**
+  String get finance_transferRate;
+
+  /// No description provided for @finance_transferRateRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سعر الصرف لهذا التحويل.'**
+  String get finance_transferRateRequired;
+
+  /// No description provided for @finance_transferRateInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سعر صرف موجبًا بست منازل عشرية كحد أقصى.'**
+  String get finance_transferRateInvalid;
+
+  /// No description provided for @finance_transferOfficialRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الرسمي: {rate}'**
+  String finance_transferOfficialRate(String rate);
+
+  /// No description provided for @finance_transferNoOfficialRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد سعر رسمي متاح؛ أدخله.'**
+  String get finance_transferNoOfficialRate;
+
+  /// No description provided for @finance_transferRateValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'1 {foreign} = {rate} {base}'**
+  String finance_transferRateValue(String foreign, String rate, String base);
+
+  /// No description provided for @finance_transferImpliedRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الضمني'**
+  String get finance_transferImpliedRate;
+
+  /// No description provided for @finance_transferImpliedRateValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'1 {from} = {rate} {to}'**
+  String finance_transferImpliedRateValue(String from, String rate, String to);
+
+  /// No description provided for @finance_transferNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملاحظة'**
+  String get finance_transferNote;
+
+  /// No description provided for @finance_transferNoteTooLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم 2000 حرف كحد أقصى.'**
+  String get finance_transferNoteTooLong;
+
+  /// No description provided for @finance_transferDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ التحويل'**
+  String get finance_transferDate;
+
+  /// No description provided for @finance_transferSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل التحويل'**
+  String get finance_transferSave;
+
+  /// No description provided for @finance_transferCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل التحويل.'**
+  String get finance_transferCreated;
+
+  /// No description provided for @finance_transferConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل هذا التحويل؟'**
+  String get finance_transferConfirmTitle;
+
+  /// No description provided for @finance_transferConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get finance_transferConfirm;
+
+  /// No description provided for @finance_transferSameAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب المصدر والوجهة نفسه'**
+  String get finance_transferSameAccount;
+
+  /// No description provided for @finance_transferUnsupportedCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن يكون أحد طرفي التحويل بالعملة الأساسية.'**
+  String get finance_transferUnsupportedCurrency;
+
+  /// No description provided for @finance_transferAllAccounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الحسابات'**
+  String get finance_transferAllAccounts;
+
+  /// No description provided for @finance_transferAllStatuses.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الحالات'**
+  String get finance_transferAllStatuses;
+
+  /// No description provided for @finance_transferAnyDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي تاريخ'**
+  String get finance_transferAnyDate;
+
+  /// No description provided for @finance_transferClearFilters.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الفلاتر'**
+  String get finance_transferClearFilters;
+
+  /// No description provided for @finance_transferVoidedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الإلغاء'**
+  String get finance_transferVoidedAt;
+
+  /// No description provided for @finance_ratesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسعار الصرف'**
+  String get finance_ratesTitle;
+
+  /// No description provided for @finance_newRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر جديد'**
+  String get finance_newRate;
+
+  /// No description provided for @finance_rateCreateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل سعر الصرف'**
+  String get finance_rateCreateTitle;
+
+  /// No description provided for @finance_currentRatesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسعار الحالية'**
+  String get finance_currentRatesTitle;
+
+  /// No description provided for @finance_rateHistoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الأسعار'**
+  String get finance_rateHistoryTitle;
+
+  /// No description provided for @finance_baseCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة الأساسية'**
+  String get finance_baseCurrency;
+
+  /// No description provided for @finance_rateValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'1 {currency} = {rate} {base}'**
+  String finance_rateValue(String currency, String rate, String base);
+
+  /// No description provided for @finance_rateMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد سعر مسجل'**
+  String get finance_rateMissing;
+
+  /// No description provided for @finance_rateEffectiveAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساري من {at}'**
+  String finance_rateEffectiveAt(String at);
+
+  /// No description provided for @finance_rateScheduled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجدول'**
+  String get finance_rateScheduled;
+
+  /// No description provided for @finance_rateHistoryEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أسعار مسجلة بعد.'**
+  String get finance_rateHistoryEmpty;
+
+  /// No description provided for @finance_rateLoadMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل المزيد'**
+  String get finance_rateLoadMore;
+
+  /// No description provided for @finance_rateLoadMoreError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل المزيد من الأسعار.'**
+  String get finance_rateLoadMoreError;
+
+  /// No description provided for @finance_rateCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get finance_rateCurrency;
+
+  /// No description provided for @finance_rateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get finance_rateLabel;
+
+  /// No description provided for @finance_rateCurrentHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الرسمي الحالي: {rate}'**
+  String finance_rateCurrentHint(String rate);
+
+  /// No description provided for @finance_rateNoCurrentHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد سعر رسمي حالي؛ أدخل سعراً.'**
+  String get finance_rateNoCurrentHint;
+
+  /// No description provided for @finance_rateRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل السعر.'**
+  String get finance_rateRequired;
+
+  /// No description provided for @finance_rateInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سعراً موجباً بست منازل عشرية كحد أقصى.'**
+  String get finance_rateInvalid;
+
+  /// No description provided for @finance_rateEffectiveDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ السريان'**
+  String get finance_rateEffectiveDate;
+
+  /// No description provided for @finance_rateConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل سعر الصرف هذا؟'**
+  String get finance_rateConfirmTitle;
+
+  /// No description provided for @finance_rateConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُستخدم هذا السعر للمستندات الجديدة من تاريخ سريانه.'**
+  String get finance_rateConfirmBody;
+
+  /// No description provided for @finance_rateConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get finance_rateConfirm;
+
+  /// No description provided for @finance_rateSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل السعر'**
+  String get finance_rateSave;
+
+  /// No description provided for @finance_rateCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل سعر الصرف.'**
+  String get finance_rateCreated;
+
+  /// No description provided for @finance_rateNoCurrencies.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عملات غير أساسية مهيأة.'**
+  String get finance_rateNoCurrencies;
+
   /// No description provided for @payroll_pay.
   ///
   /// In ar, this message translates to:
@@ -9446,6 +9998,312 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ملاحظة'**
   String get payroll_receiptNote;
+
+  /// No description provided for @finance_reportsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقارير المالية'**
+  String get finance_reportsTitle;
+
+  /// No description provided for @finance_reportProfitLoss.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرباح والخسائر'**
+  String get finance_reportProfitLoss;
+
+  /// No description provided for @finance_reportCashFlow.
+  ///
+  /// In ar, this message translates to:
+  /// **'التدفق النقدي'**
+  String get finance_reportCashFlow;
+
+  /// No description provided for @finance_reportExpenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصروفات حسب الفئة'**
+  String get finance_reportExpenses;
+
+  /// No description provided for @finance_reportTankCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكلفة الخزان'**
+  String get finance_reportTankCost;
+
+  /// No description provided for @finance_reportThisMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الشهر'**
+  String get finance_reportThisMonth;
+
+  /// No description provided for @finance_reportLastMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر الماضي'**
+  String get finance_reportLastMonth;
+
+  /// No description provided for @finance_reportThisYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه السنة'**
+  String get finance_reportThisYear;
+
+  /// No description provided for @finance_reportChooseRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر نطاقاً زمنياً'**
+  String get finance_reportChooseRange;
+
+  /// No description provided for @finance_reportPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة'**
+  String get finance_reportPeriod;
+
+  /// No description provided for @finance_reportPeriodRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {from} إلى {to}'**
+  String finance_reportPeriodRange(String from, String to);
+
+  /// No description provided for @finance_reportCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get finance_reportCurrency;
+
+  /// No description provided for @finance_reportCurrencyAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل العملات'**
+  String get finance_reportCurrencyAll;
+
+  /// No description provided for @finance_reportAsOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {at}'**
+  String finance_reportAsOf(String at);
+
+  /// No description provided for @finance_reportBaseOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا التقرير متاح بالعملة الأساسية ({currency}) فقط؛ تُعرض المبالغ بعملة {currency}.'**
+  String finance_reportBaseOnly(String currency);
+
+  /// No description provided for @finance_reportNoRows.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أسطر في هذه الفترة.'**
+  String get finance_reportNoRows;
+
+  /// No description provided for @finance_reportShareCsv.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة CSV'**
+  String get finance_reportShareCsv;
+
+  /// No description provided for @finance_reportSharePdf.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة PDF'**
+  String get finance_reportSharePdf;
+
+  /// No description provided for @finance_reportShared.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت مشاركة التقرير.'**
+  String get finance_reportShared;
+
+  /// No description provided for @finance_reportShareFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت مشاركة التقرير.'**
+  String get finance_reportShareFailed;
+
+  /// No description provided for @finance_reportCsvMetric.
+  ///
+  /// In ar, this message translates to:
+  /// **'البند'**
+  String get finance_reportCsvMetric;
+
+  /// No description provided for @finance_reportCsvAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get finance_reportCsvAmount;
+
+  /// No description provided for @finance_plRevenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيرادات'**
+  String get finance_plRevenue;
+
+  /// No description provided for @finance_plReturns.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرتجعات'**
+  String get finance_plReturns;
+
+  /// No description provided for @finance_plCostOfGoods.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكلفة البضاعة المباعة'**
+  String get finance_plCostOfGoods;
+
+  /// No description provided for @finance_plGrossProfit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الربح'**
+  String get finance_plGrossProfit;
+
+  /// No description provided for @finance_plExpenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصروفات'**
+  String get finance_plExpenses;
+
+  /// No description provided for @finance_plWages.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجور'**
+  String get finance_plWages;
+
+  /// No description provided for @finance_plNetProfit.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي الربح'**
+  String get finance_plNetProfit;
+
+  /// No description provided for @finance_cashOpening.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الافتتاحي'**
+  String get finance_cashOpening;
+
+  /// No description provided for @finance_cashInflow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الداخل'**
+  String get finance_cashInflow;
+
+  /// No description provided for @finance_cashOutflow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخارج'**
+  String get finance_cashOutflow;
+
+  /// No description provided for @finance_cashNet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصافي'**
+  String get finance_cashNet;
+
+  /// No description provided for @finance_cashNetBase.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصافي بالعملة الأساسية'**
+  String get finance_cashNetBase;
+
+  /// No description provided for @finance_cashClosing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الختامي'**
+  String get finance_cashClosing;
+
+  /// No description provided for @finance_cashNetBaseTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الصافي بالعملة الأساسية'**
+  String get finance_cashNetBaseTotal;
+
+  /// No description provided for @finance_cashByCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب العملة'**
+  String get finance_cashByCurrency;
+
+  /// No description provided for @finance_cashAccounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسابات'**
+  String get finance_cashAccounts;
+
+  /// No description provided for @finance_expenseReportTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي المصروفات'**
+  String get finance_expenseReportTotal;
+
+  /// No description provided for @finance_tankGoodUnits.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدات السليمة'**
+  String get finance_tankGoodUnits;
+
+  /// No description provided for @finance_tankMaterials.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكلفة المواد'**
+  String get finance_tankMaterials;
+
+  /// No description provided for @finance_tankFuel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكلفة الوقود'**
+  String get finance_tankFuel;
+
+  /// No description provided for @finance_tankWages.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكلفة الأجور'**
+  String get finance_tankWages;
+
+  /// No description provided for @finance_tankTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكلفة الإجمالية'**
+  String get finance_tankTotal;
+
+  /// No description provided for @finance_tankTotals.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجماليات التكلفة'**
+  String get finance_tankTotals;
+
+  /// No description provided for @finance_tankUnitCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكلفة الوحدة'**
+  String get finance_tankUnitCost;
+
+  /// No description provided for @finance_tankItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف المنتَج'**
+  String get finance_tankItem;
+
+  /// No description provided for @finance_chartProfitLoss.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرباح والخسائر'**
+  String get finance_chartProfitLoss;
+
+  /// No description provided for @finance_chartCashFlow.
+  ///
+  /// In ar, this message translates to:
+  /// **'التدفق النقدي حسب الحساب'**
+  String get finance_chartCashFlow;
+
+  /// No description provided for @finance_chartExpenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصروفات حسب الفئة'**
+  String get finance_chartExpenses;
+
+  /// No description provided for @finance_chartTankCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكلفة الخزان حسب الصنف'**
+  String get finance_chartTankCost;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

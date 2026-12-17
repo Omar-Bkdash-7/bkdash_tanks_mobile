@@ -3026,5 +3026,232 @@
         "type": "String"
       }
     }
-  }
+  },
+  "finance_expensesTitle": "Expenses",
+  "finance_expensesEmpty": "No expenses yet",
+  "finance_expensesEmptyBody": "Record the first expense to see it here.",
+  "finance_newExpense": "New expense",
+  "finance_expenseCreateTitle": "Record expense",
+  "finance_expenseDetailTitle": "Expense details",
+  "finance_expenseCategory": "Category",
+  "finance_expenseChooseCategory": "Choose a category",
+  "finance_expenseNoCategories": "No expense categories available.",
+  "finance_expenseAccount": "Account",
+  "finance_expenseChooseAccount": "Choose an account",
+  "finance_expenseNoAccounts": "No active account in this currency.",
+  "finance_expenseAmount": "Amount",
+  "finance_expenseDate": "Expense date",
+  "finance_expenseNote": "Note",
+  "finance_expenseSave": "Save expense",
+  "finance_expenseCreated": "The expense was recorded.",
+  "finance_expenseNoteTooLong": "Use at most 2000 characters.",
+  "finance_expenseAllCategories": "All categories",
+  "finance_expenseAllAccounts": "All accounts",
+  "finance_expenseAllStatuses": "All statuses",
+  "finance_expenseAnyDate": "Any date",
+  "finance_expenseClearFilters": "Clear filters",
+  "finance_expensePayee": "Payee",
+  "finance_expenseReference": "Reference",
+  "finance_expenseEquipment": "Equipment",
+  "finance_expenseAmountBase": "Amount (base currency)",
+  "finance_expenseFxRate": "Exchange rate",
+  "finance_expenseVoidedAt": "Voided at",
+  "finance_statusConfirmed": "Confirmed",
+  "finance_statusVoided": "Voided",
+  "finance_transfersTitle": "Transfers",
+  "finance_transfersEmpty": "No transfers yet",
+  "finance_transfersEmptyBody": "Record the first transfer to see it here.",
+  "finance_newTransfer": "New transfer",
+  "finance_transferCreateTitle": "Record transfer",
+  "finance_transferDetailTitle": "Transfer details",
+  "finance_transferFromAccount": "From account",
+  "finance_transferToAccount": "To account",
+  "finance_transferChooseAccount": "Choose an account",
+  "finance_transferNoAccounts": "No active account is available.",
+  "finance_transferAmount": "Amount",
+  "finance_transferFromAmount": "Amount sent",
+  "finance_transferToAmount": "Amount received",
+  "finance_transferRate": "Exchange rate",
+  "finance_transferRateRequired": "Enter an exchange rate for this transfer.",
+  "finance_transferRateInvalid": "Enter a positive rate of at most six decimals.",
+  "finance_transferOfficialRate": "Official rate: {rate}",
+  "@finance_transferOfficialRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_transferNoOfficialRate": "No official rate is available; enter one.",
+  "finance_transferRateValue": "1 {foreign} = {rate} {base}",
+  "@finance_transferRateValue": {
+    "placeholders": {
+      "foreign": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_transferImpliedRate": "Implied rate",
+  "finance_transferImpliedRateValue": "1 {from} = {rate} {to}",
+  "@finance_transferImpliedRateValue": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_transferNote": "Note",
+  "finance_transferNoteTooLong": "Use at most 2000 characters.",
+  "finance_transferDate": "Transfer date",
+  "finance_transferSave": "Record transfer",
+  "finance_transferCreated": "The transfer was recorded.",
+  "finance_transferConfirmTitle": "Record this transfer?",
+  "finance_transferConfirm": "Confirm",
+  "finance_transferSameAccount": "The source and destination accounts are the same",
+  "finance_transferUnsupportedCurrency": "One side of a currency exchange must be the base currency.",
+  "finance_transferAllAccounts": "All accounts",
+  "finance_transferAllStatuses": "All statuses",
+  "finance_transferAnyDate": "Any date",
+  "finance_transferClearFilters": "Clear filters",
+  "finance_transferVoidedAt": "Voided at",
+  "finance_ratesTitle": "Exchange rates",
+  "finance_newRate": "New rate",
+  "finance_rateCreateTitle": "Record exchange rate",
+  "finance_currentRatesTitle": "Current rates",
+  "finance_rateHistoryTitle": "Rate history",
+  "finance_baseCurrency": "Base currency",
+  "finance_rateValue": "1 {currency} = {rate} {base}",
+  "@finance_rateValue": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_rateMissing": "No rate recorded",
+  "finance_rateEffectiveAt": "Effective from {at}",
+  "@finance_rateEffectiveAt": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_rateScheduled": "Scheduled",
+  "finance_rateHistoryEmpty": "No rates recorded yet.",
+  "finance_rateLoadMore": "Load more",
+  "finance_rateLoadMoreError": "Could not load more rates.",
+  "finance_rateCurrency": "Currency",
+  "finance_rateLabel": "Rate",
+  "finance_rateCurrentHint": "Current official rate: {rate}",
+  "@finance_rateCurrentHint": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_rateNoCurrentHint": "No current official rate is available; enter one.",
+  "finance_rateRequired": "Enter a rate.",
+  "finance_rateInvalid": "Enter a positive rate of at most six decimals.",
+  "finance_rateEffectiveDate": "Effective date",
+  "finance_rateConfirmTitle": "Record this exchange rate?",
+  "finance_rateConfirmBody": "This rate will be used for new documents from its effective date.",
+  "finance_rateConfirm": "Confirm",
+  "finance_rateSave": "Record rate",
+  "finance_rateCreated": "The exchange rate was recorded.",
+  "finance_rateNoCurrencies": "No non-base currencies are configured.",
+  "finance_reportsTitle": "Financial reports",
+  "finance_reportProfitLoss": "Profit & loss",
+  "finance_reportCashFlow": "Cash flow",
+  "finance_reportExpenses": "Expenses by category",
+  "finance_reportTankCost": "Tank cost",
+  "finance_reportThisMonth": "This month",
+  "finance_reportLastMonth": "Last month",
+  "finance_reportThisYear": "This year",
+  "finance_reportChooseRange": "Choose a date range",
+  "finance_reportPeriod": "Period",
+  "finance_reportPeriodRange": "From {from} to {to}",
+  "@finance_reportPeriodRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_reportCurrency": "Currency",
+  "finance_reportCurrencyAll": "All currencies",
+  "finance_reportAsOf": "As of {at}",
+  "@finance_reportAsOf": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_reportBaseOnly": "This report is only available in the base currency ({currency}); amounts are shown in {currency}.",
+  "@finance_reportBaseOnly": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_reportNoRows": "No rows in this period.",
+  "finance_reportShareCsv": "Share CSV",
+  "finance_reportSharePdf": "Share PDF",
+  "finance_reportShared": "The report was shared.",
+  "finance_reportShareFailed": "Could not share the report.",
+  "finance_reportCsvMetric": "Metric",
+  "finance_reportCsvAmount": "Amount",
+  "finance_plRevenue": "Revenue",
+  "finance_plReturns": "Returns",
+  "finance_plCostOfGoods": "Cost of goods sold",
+  "finance_plGrossProfit": "Gross profit",
+  "finance_plExpenses": "Expenses",
+  "finance_plWages": "Wages",
+  "finance_plNetProfit": "Net profit",
+  "finance_cashOpening": "Opening balance",
+  "finance_cashInflow": "Inflow",
+  "finance_cashOutflow": "Outflow",
+  "finance_cashNet": "Net",
+  "finance_cashNetBase": "Net (base currency)",
+  "finance_cashClosing": "Closing balance",
+  "finance_cashNetBaseTotal": "Net total (base currency)",
+  "finance_cashByCurrency": "By currency",
+  "finance_cashAccounts": "Accounts",
+  "finance_expenseReportTotal": "Total expenses",
+  "finance_tankGoodUnits": "Good units",
+  "finance_tankMaterials": "Materials cost",
+  "finance_tankFuel": "Fuel cost",
+  "finance_tankWages": "Wages cost",
+  "finance_tankTotal": "Total cost",
+  "finance_tankTotals": "Cost totals",
+  "finance_tankUnitCost": "Unit cost",
+  "finance_tankItem": "Produced item",
+  "finance_chartProfitLoss": "Profit and loss",
+  "finance_chartCashFlow": "Cash flow by account",
+  "finance_chartExpenses": "Expenses by category",
+  "finance_chartTankCost": "Tank cost by item"
 }

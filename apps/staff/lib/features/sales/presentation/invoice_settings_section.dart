@@ -37,6 +37,7 @@ final class InvoiceSettingsSection extends StatelessWidget {
         BkdSectionHeader(title: l10n.invoices_currency),
         const SizedBox(height: BkdSpacing.xs),
         SalesCurrencySwitch(
+          key: const Key('invoice_currency_switch'),
           currencies: currencies,
           selected: currency,
           onChanged: onCurrencyChanged,

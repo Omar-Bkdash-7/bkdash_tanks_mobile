@@ -403,5 +403,43 @@ void main() {
 
       expect(adjustments.lastCreate!.businessDate.iso8601, expected);
     });
+
+    testWidgets('prefills the official rate for a secondary currency and resets on a switch', (
+      tester,
+    ) async {
+      final FakeAdjustments adjustments = FakeAdjustments();
+      await pumpHr(
+        tester,
+        workers: _workers(),
+        adjustments: adjustments,
+        location: '/more/hr/adjustments/new',
+      );
+      String rateText() => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const Key('adjustment_fx_rate')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text;
+
+      expect(rateText(), '1');
+      await tester.tap(find.text('USD'));
+      await tester.pumpAndSettle();
+      expect(rateText(), '12500');
+      expect(find.text('Official rate: 12500'), findsOneWidget);
+
+      await tester.tap(find.text('SYP'));
+      await tester.pumpAndSettle();
+      expect(rateText(), '1');
+
+      await tester.tap(find.text('USD'));
+      await tester.pumpAndSettle();
+      expect(rateText(), '12500');
+      await tester.enterText(find.byKey(const Key('adjustment_fx_rate')), '13000');
+      await tester.pump();
+      expect(rateText(), '13000');
+    });
   });
 }

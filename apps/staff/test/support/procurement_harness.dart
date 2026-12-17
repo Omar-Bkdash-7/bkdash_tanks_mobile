@@ -31,6 +31,8 @@ import 'package:bkdash_staff/features/procurement/presentation/supplier_payment_
 import 'package:bkdash_staff/features/procurement/presentation/supplier_payments_screen.dart';
 import 'package:bkdash_staff/features/procurement/presentation/supplier_statement_screen.dart';
 import 'package:bkdash_staff/features/procurement/presentation/suppliers_screen.dart';
+import 'package:bkdash_staff/features/sales/application/invoices_controller.dart';
+import 'package:bkdash_staff/features/sales/data/exchange_rates_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -453,6 +455,26 @@ final class _NoPurchases implements PurchaseInvoicesSource {
       throw UnimplementedError();
 }
 
+OfficialRates _procurementDefaultRates() => OfficialRates.fromJson(<String, Object?>{
+  'baseCurrency': 'SYP',
+  'rates': <Map<String, Object?>>[
+    <String, Object?>{
+      'currency': 'USD',
+      'rate': '12500',
+      'effectiveAt': '2026-01-01T00:00:00.000Z',
+    },
+  ],
+});
+
+final class _FakeExchangeRates implements ExchangeRatesSource {
+  _FakeExchangeRates(this.rates);
+
+  final OfficialRates rates;
+
+  @override
+  Future<OfficialRates> current() async => rates;
+}
+
 Future<GoRouter> pumpProcurement(
   WidgetTester tester, {
   String location = '/more/procurement',
@@ -460,6 +482,7 @@ Future<GoRouter> pumpProcurement(
   PurchaseInvoicesSource? purchases,
   SupplierPaymentsSource? payments,
   AccountsSource? accounts,
+  OfficialRates? rates,
   SystemConfig? config,
   List<String> permissions = const <String>['procurement:read', 'procurement:write'],
   Size size = const Size(900, 2200),
@@ -560,6 +583,9 @@ Future<GoRouter> pumpProcurement(
         supplierPaymentsRepositoryProvider.overrideWith((ref) => payments ?? _NoPayments()),
         accountsRepositoryProvider.overrideWith((ref) => accounts ?? FakeAccounts()),
         itemsRepositoryProvider.overrideWithValue(FakePickerItems()),
+        exchangeRatesRepositoryProvider.overrideWithValue(
+          _FakeExchangeRates(rates ?? _procurementDefaultRates()),
+        ),
         systemConfigProvider.overrideWith((ref) async => config ?? staffTestConfig()),
       ],
       child: MaterialApp.router(

@@ -14,6 +14,8 @@ import '../../../app/routes.dart';
 import '../../finance/application/accounts_controller.dart';
 import '../../finance/domain/account.dart';
 import '../../permissions/application/permissions_controller.dart';
+import '../../sales/application/invoices_controller.dart';
+import '../../sales/data/exchange_rates_repository.dart';
 import '../../sales/presentation/amount_text.dart';
 import '../application/purchase_invoices_controller.dart';
 import '../application/supplier_payments_controller.dart';
@@ -61,6 +63,7 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
   SupplierPaymentMethod _method = SupplierPaymentMethod.cash;
   String? _tenderCurrency;
   String? _settleCurrency;
+  String? _rateCurrency;
   DateTime? _date;
 
   /// The per-invoice amounts the user typed, by invoice id.
@@ -118,10 +121,20 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
     final List<String> currencies = config == null
         ? const <String>['SYP']
         : <String>[config.baseCurrency, config.secondaryCurrency];
-    final String tender = currencies.contains(_tenderCurrency)
-        ? _tenderCurrency!
-        : config?.baseCurrency ?? currencies.first;
+    final String baseCurrency = config?.baseCurrency ?? currencies.first;
+    final String tender = currencies.contains(_tenderCurrency) ? _tenderCurrency! : baseCurrency;
     final String settle = currencies.contains(_settleCurrency) ? _settleCurrency! : tender;
+    final OfficialRates rates = switch (ref.watch(officialRatesProvider)) {
+      AsyncData<OfficialRates>(:final value) => value,
+      _ => OfficialRates.empty,
+    };
+    final String? officialRate = tender == baseCurrency ? '1' : rates.rateOf(tender);
+    // The rate is base units per tender unit: 1 for a base tender, the current
+    // official rate for a secondary one. A typed rate is never overwritten.
+    if (_rateCurrency != tender && officialRate != null && _fxRate.text.trim().isEmpty) {
+      _fxRate.text = officialRate;
+      _rateCurrency = tender;
+    }
     final List<FinanceAccount> accounts = switch (ref.watch(accountsProvider)) {
       AsyncData<List<FinanceAccount>>(:final value) => value.where((a) => a.isActive).toList(),
       _ => const <FinanceAccount>[],
@@ -210,9 +223,10 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
                   const SizedBox(height: BkdSpacing.md),
                   BkdSectionHeader(title: l10n.supplierPayments_tender),
                   BkdCurrencySwitch(
+                    key: const Key('supplier_payment_tender_currency'),
                     currencies: currencies,
                     selected: tender,
-                    onChanged: (value) => setState(() => _tenderCurrency = value),
+                    onChanged: (value) => _onTenderChanged(value, baseCurrency),
                   ),
                   const SizedBox(height: BkdSpacing.sm),
                   BkdTextField(
@@ -229,6 +243,7 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
                   const SizedBox(height: BkdSpacing.md),
                   BkdSectionHeader(title: l10n.supplierPayments_settle),
                   BkdCurrencySwitch(
+                    key: const Key('supplier_payment_settle_currency'),
                     currencies: currencies,
                     selected: settle,
                     onChanged: (value) => setState(() => _settleCurrency = value),
@@ -250,12 +265,20 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
                     key: const Key('supplier_payment_fx'),
                     controller: _fxRate,
                     label: l10n.purchase_fxRate,
+                    helperText: officialRate == null
+                        ? null
+                        : l10n.invoices_officialRate(officialRate),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                       LengthLimitingTextInputFormatter(20),
                     ],
-                    validator: (value) => _validateFx(l10n, value),
+                    validator: (value) => _validateFx(
+                      l10n,
+                      value,
+                      tender: _tenderCurrency ?? baseCurrency,
+                      baseCurrency: baseCurrency,
+                    ),
                   ),
                   const SizedBox(height: BkdSpacing.sm),
                   BkdCard(
@@ -314,6 +337,19 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
     );
   }
 
+  void _onTenderChanged(String value, String baseCurrency) {
+    final OfficialRates rates = switch (ref.read(officialRatesProvider)) {
+      AsyncData<OfficialRates>(:final value) => value,
+      _ => OfficialRates.empty,
+    };
+    final String? official = value == baseCurrency ? '1' : rates.rateOf(value);
+    setState(() {
+      _tenderCurrency = value;
+      _rateCurrency = official == null ? null : value;
+      _fxRate.text = official ?? '';
+    });
+  }
+
   Future<void> _pickDate() async {
     final DateTime now = ref.read(clockProvider).now();
     final DateTime? picked = await showDatePicker(
@@ -362,9 +398,19 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
     return double.tryParse(text) == 0 ? l10n.purchase_fieldCost : null;
   }
 
-  String? _validateFx(AppLocalizations l10n, String? value) {
+  String? _validateFx(
+    AppLocalizations l10n,
+    String? value, {
+    required String tender,
+    required String baseCurrency,
+  }) {
     final String text = value?.trim() ?? '';
-    if (text.isEmpty) return null;
+    if (tender == baseCurrency) {
+      // The contract pins a base tender's rate to 1, or accepts it omitted.
+      if (text.isEmpty) return null;
+      return text == '1' ? null : l10n.purchase_fieldFx;
+    }
+    if (text.isEmpty) return l10n.purchase_fieldFx;
     if (!RegExp(r'^\d{1,10}(\.\d{1,6})?$').hasMatch(text)) return l10n.purchase_fieldFx;
     return double.tryParse(text) == 0 ? l10n.purchase_fieldFx : null;
   }

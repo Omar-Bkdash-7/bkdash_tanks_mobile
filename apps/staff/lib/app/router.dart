@@ -12,6 +12,15 @@ import '../features/auth/presentation/staff_only_screen.dart';
 import '../features/document_kit/presentation/document_kit_screen.dart';
 import '../features/finance/presentation/account_form_screen.dart';
 import '../features/finance/presentation/accounts_screen.dart';
+import '../features/finance/presentation/expense_detail_screen.dart';
+import '../features/finance/presentation/expense_form_screen.dart';
+import '../features/finance/presentation/expenses_screen.dart';
+import '../features/finance/presentation/financial_reports_screen.dart';
+import '../features/finance/presentation/rate_form_screen.dart';
+import '../features/finance/presentation/rates_screen.dart';
+import '../features/finance/presentation/transfer_detail_screen.dart';
+import '../features/finance/presentation/transfer_form_screen.dart';
+import '../features/finance/presentation/transfers_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/hr/presentation/adjustment_form_screen.dart';
 import '../features/hr/presentation/adjustments_screen.dart';
@@ -556,6 +565,64 @@ final routerProvider = Provider<GoRouter>((ref) {
                         path: 'new',
                         builder: (context, state) =>
                             const SensitiveScreen(child: AccountFormScreen()),
+                      ),
+                      GoRoute(
+                        path: 'expenses',
+                        builder: (context, state) => const SensitiveScreen(child: ExpensesScreen()),
+                        routes: <RouteBase>[
+                          GoRoute(
+                            path: 'new',
+                            builder: (context, state) =>
+                                const SensitiveScreen(child: ExpenseFormScreen()),
+                          ),
+                          GoRoute(
+                            path: ':expenseId',
+                            builder: (context, state) => SensitiveScreen(
+                              child: ExpenseDetailScreen(
+                                expenseId: state.pathParameters['expenseId']!,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      GoRoute(
+                        path: 'transfers',
+                        builder: (context, state) =>
+                            const SensitiveScreen(child: TransfersScreen()),
+                        routes: <RouteBase>[
+                          GoRoute(
+                            path: 'new',
+                            builder: (context, state) =>
+                                const SensitiveScreen(child: TransferFormScreen()),
+                          ),
+                          GoRoute(
+                            path: ':transferId',
+                            builder: (context, state) => SensitiveScreen(
+                              child: TransferDetailScreen(
+                                transferId: state.pathParameters['transferId']!,
+                                deviationWarning: state.extra is String
+                                    ? state.extra! as String
+                                    : null,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      GoRoute(
+                        path: 'rates',
+                        builder: (context, state) => const SensitiveScreen(child: RatesScreen()),
+                        routes: <RouteBase>[
+                          GoRoute(
+                            path: 'new',
+                            builder: (context, state) =>
+                                const SensitiveScreen(child: RateFormScreen()),
+                          ),
+                        ],
+                      ),
+                      GoRoute(
+                        path: 'reports',
+                        builder: (context, state) =>
+                            const SensitiveScreen(child: FinancialReportsScreen()),
                       ),
                     ],
                   ),
