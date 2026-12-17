@@ -3200,6 +3200,158 @@
   "finance_fieldCode": "استخدم من 1 إلى 20 حرفًا أو رقمًا أو نقطة أو شرطة أو شرطة سفلية.",
   "finance_fieldName": "استخدم 80 حرفًا كحد أقصى.",
   "finance_fieldAmount": "أدخل مبلغًا بمنزلتين عشريتين كحد أقصى.",
+  "finance_expensesTitle": "المصروفات",
+  "finance_expensesEmpty": "لا توجد مصروفات بعد",
+  "finance_expensesEmptyBody": "سجّل أول مصروف ليظهر هنا.",
+  "finance_newExpense": "مصروف جديد",
+  "finance_expenseCreateTitle": "تسجيل مصروف",
+  "finance_expenseDetailTitle": "تفاصيل المصروف",
+  "finance_expenseCategory": "الفئة",
+  "finance_expenseChooseCategory": "اختر الفئة",
+  "finance_expenseNoCategories": "لا توجد فئات مصروفات متاحة.",
+  "finance_expenseAccount": "الحساب",
+  "finance_expenseChooseAccount": "اختر الحساب",
+  "finance_expenseNoAccounts": "لا يوجد حساب مفعّل بهذه العملة.",
+  "finance_expenseAmount": "المبلغ",
+  "finance_expenseDate": "تاريخ المصروف",
+  "finance_expenseNote": "الملاحظة",
+  "finance_expenseSave": "حفظ المصروف",
+  "finance_expenseCreated": "تم تسجيل المصروف.",
+  "finance_expenseNoteTooLong": "استخدم 2000 حرف كحد أقصى.",
+  "finance_expenseAllCategories": "كل الفئات",
+  "finance_expenseAllAccounts": "كل الحسابات",
+  "finance_expenseAllStatuses": "كل الحالات",
+  "finance_expenseAnyDate": "أي تاريخ",
+  "finance_expenseClearFilters": "مسح الفلاتر",
+  "finance_expensePayee": "المستفيد",
+  "finance_expenseReference": "المرجع",
+  "finance_expenseEquipment": "المعدة",
+  "finance_expenseAmountBase": "المبلغ بالعملة الأساسية",
+  "finance_expenseFxRate": "سعر الصرف",
+  "finance_expenseVoidedAt": "وقت الإلغاء",
+  "finance_statusConfirmed": "مؤكد",
+  "finance_statusVoided": "ملغى",
+  "finance_transfersTitle": "التحويلات",
+  "finance_transfersEmpty": "لا توجد تحويلات بعد",
+  "finance_transfersEmptyBody": "سجّل أول تحويل ليظهر هنا.",
+  "finance_newTransfer": "تحويل جديد",
+  "finance_transferCreateTitle": "تسجيل تحويل",
+  "finance_transferDetailTitle": "تفاصيل التحويل",
+  "finance_transferFromAccount": "من الحساب",
+  "finance_transferToAccount": "إلى الحساب",
+  "finance_transferChooseAccount": "اختر الحساب",
+  "finance_transferNoAccounts": "لا يوجد حساب مفعّل متاح.",
+  "finance_transferAmount": "المبلغ",
+  "finance_transferFromAmount": "المبلغ المُرسل",
+  "finance_transferToAmount": "المبلغ المستلم",
+  "finance_transferRate": "سعر الصرف",
+  "finance_transferRateRequired": "أدخل سعر الصرف لهذا التحويل.",
+  "finance_transferRateInvalid": "أدخل سعر صرف موجبًا بست منازل عشرية كحد أقصى.",
+  "finance_transferOfficialRate": "السعر الرسمي: {rate}",
+  "@finance_transferOfficialRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_transferNoOfficialRate": "لا يوجد سعر رسمي متاح؛ أدخله.",
+  "finance_transferRateValue": "1 {foreign} = {rate} {base}",
+  "@finance_transferRateValue": {
+    "placeholders": {
+      "foreign": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_transferImpliedRate": "السعر الضمني",
+  "finance_transferImpliedRateValue": "1 {from} = {rate} {to}",
+  "@finance_transferImpliedRateValue": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_transferNote": "الملاحظة",
+  "finance_transferNoteTooLong": "استخدم 2000 حرف كحد أقصى.",
+  "finance_transferDate": "تاريخ التحويل",
+  "finance_transferSave": "تسجيل التحويل",
+  "finance_transferCreated": "تم تسجيل التحويل.",
+  "finance_transferConfirmTitle": "تسجيل هذا التحويل؟",
+  "finance_transferConfirm": "تأكيد",
+  "finance_transferSameAccount": "حساب المصدر والوجهة نفسه",
+  "finance_transferUnsupportedCurrency": "يجب أن يكون أحد طرفي التحويل بالعملة الأساسية.",
+  "finance_transferAllAccounts": "كل الحسابات",
+  "finance_transferAllStatuses": "كل الحالات",
+  "finance_transferAnyDate": "أي تاريخ",
+  "finance_transferClearFilters": "مسح الفلاتر",
+  "finance_transferVoidedAt": "وقت الإلغاء",
+  "finance_ratesTitle": "أسعار الصرف",
+  "finance_newRate": "سعر جديد",
+  "finance_rateCreateTitle": "تسجيل سعر الصرف",
+  "finance_currentRatesTitle": "الأسعار الحالية",
+  "finance_rateHistoryTitle": "سجل الأسعار",
+  "finance_baseCurrency": "العملة الأساسية",
+  "finance_rateValue": "1 {currency} = {rate} {base}",
+  "@finance_rateValue": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_rateMissing": "لا يوجد سعر مسجل",
+  "finance_rateEffectiveAt": "ساري من {at}",
+  "@finance_rateEffectiveAt": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_rateScheduled": "مجدول",
+  "finance_rateHistoryEmpty": "لا توجد أسعار مسجلة بعد.",
+  "finance_rateLoadMore": "تحميل المزيد",
+  "finance_rateLoadMoreError": "تعذّر تحميل المزيد من الأسعار.",
+  "finance_rateCurrency": "العملة",
+  "finance_rateLabel": "السعر",
+  "finance_rateCurrentHint": "السعر الرسمي الحالي: {rate}",
+  "@finance_rateCurrentHint": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_rateNoCurrentHint": "لا يوجد سعر رسمي حالي؛ أدخل سعراً.",
+  "finance_rateRequired": "أدخل السعر.",
+  "finance_rateInvalid": "أدخل سعراً موجباً بست منازل عشرية كحد أقصى.",
+  "finance_rateEffectiveDate": "تاريخ السريان",
+  "finance_rateConfirmTitle": "تسجيل سعر الصرف هذا؟",
+  "finance_rateConfirmBody": "سيُستخدم هذا السعر للمستندات الجديدة من تاريخ سريانه.",
+  "finance_rateConfirm": "تأكيد",
+  "finance_rateSave": "تسجيل السعر",
+  "finance_rateCreated": "تم تسجيل سعر الصرف.",
+  "finance_rateNoCurrencies": "لا توجد عملات غير أساسية مهيأة.",
   "payroll_pay": "دفع",
   "payroll_payTitle": "دفع هذا البند؟",
   "payroll_payBody": "سيُسجّل الدفع ولا يمكن التراجع عنه هنا.",
@@ -3228,5 +3380,80 @@
         "type": "String"
       }
     }
-  }
+  },
+  "finance_reportsTitle": "التقارير المالية",
+  "finance_reportProfitLoss": "الأرباح والخسائر",
+  "finance_reportCashFlow": "التدفق النقدي",
+  "finance_reportExpenses": "المصروفات حسب الفئة",
+  "finance_reportTankCost": "تكلفة الخزان",
+  "finance_reportThisMonth": "هذا الشهر",
+  "finance_reportLastMonth": "الشهر الماضي",
+  "finance_reportThisYear": "هذه السنة",
+  "finance_reportChooseRange": "اختر نطاقاً زمنياً",
+  "finance_reportPeriod": "الفترة",
+  "finance_reportPeriodRange": "من {from} إلى {to}",
+  "@finance_reportPeriodRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_reportCurrency": "العملة",
+  "finance_reportCurrencyAll": "كل العملات",
+  "finance_reportAsOf": "حتى {at}",
+  "@finance_reportAsOf": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_reportBaseOnly": "هذا التقرير متاح بالعملة الأساسية ({currency}) فقط؛ تُعرض المبالغ بعملة {currency}.",
+  "@finance_reportBaseOnly": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "finance_reportNoRows": "لا توجد أسطر في هذه الفترة.",
+  "finance_reportShareCsv": "مشاركة CSV",
+  "finance_reportSharePdf": "مشاركة PDF",
+  "finance_reportShared": "تمت مشاركة التقرير.",
+  "finance_reportShareFailed": "تعذّرت مشاركة التقرير.",
+  "finance_reportCsvMetric": "البند",
+  "finance_reportCsvAmount": "المبلغ",
+  "finance_plRevenue": "الإيرادات",
+  "finance_plReturns": "المرتجعات",
+  "finance_plCostOfGoods": "تكلفة البضاعة المباعة",
+  "finance_plGrossProfit": "إجمالي الربح",
+  "finance_plExpenses": "المصروفات",
+  "finance_plWages": "الأجور",
+  "finance_plNetProfit": "صافي الربح",
+  "finance_cashOpening": "الرصيد الافتتاحي",
+  "finance_cashInflow": "الداخل",
+  "finance_cashOutflow": "الخارج",
+  "finance_cashNet": "الصافي",
+  "finance_cashNetBase": "الصافي بالعملة الأساسية",
+  "finance_cashClosing": "الرصيد الختامي",
+  "finance_cashNetBaseTotal": "إجمالي الصافي بالعملة الأساسية",
+  "finance_cashByCurrency": "حسب العملة",
+  "finance_cashAccounts": "الحسابات",
+  "finance_expenseReportTotal": "إجمالي المصروفات",
+  "finance_tankGoodUnits": "الوحدات السليمة",
+  "finance_tankMaterials": "تكلفة المواد",
+  "finance_tankFuel": "تكلفة الوقود",
+  "finance_tankWages": "تكلفة الأجور",
+  "finance_tankTotal": "التكلفة الإجمالية",
+  "finance_tankTotals": "إجماليات التكلفة",
+  "finance_tankUnitCost": "تكلفة الوحدة",
+  "finance_tankItem": "الصنف المنتَج",
+  "finance_chartProfitLoss": "الأرباح والخسائر",
+  "finance_chartCashFlow": "التدفق النقدي حسب الحساب",
+  "finance_chartExpenses": "المصروفات حسب الفئة",
+  "finance_chartTankCost": "تكلفة الخزان حسب الصنف"
 }

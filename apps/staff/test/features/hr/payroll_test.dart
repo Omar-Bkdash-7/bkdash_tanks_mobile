@@ -223,6 +223,40 @@ void main() {
       expect(payroll.keys, hasLength(1));
     });
 
+    testWidgets('calculate prefills the official rate for a worker currency', (tester) async {
+      final FakePayroll payroll = FakePayroll();
+      await pumpHr(
+        tester,
+        workers: FakeWorkers(
+          rows: <Map<String, Object?>>[
+            workerBody(),
+            workerBody(id: 'w-2', code: 'W-002', fullName: 'Sara Ali', payCurrency: 'USD'),
+          ],
+        ),
+        payroll: payroll,
+        location: '/more/hr/payroll/pp-1',
+        permissions: const <String>['hr:read', 'hr:write'],
+      );
+
+      await tester.tap(find.byKey(const Key('payroll_calculate')));
+      await tester.pumpAndSettle();
+      final String rate = tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const Key('payroll_fx_USD')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text;
+      expect(rate, '12500');
+      expect(find.text('Official rate: 12500'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('payroll_calculate_confirm')));
+      await tester.pumpAndSettle();
+      expect(payroll.lastFxRates, <String, String>{'USD': '12500'});
+    });
+
     testWidgets('approve confirms once with a key and a payroll:approve account', (tester) async {
       final FakePayroll payroll = FakePayroll(
         periods: <Map<String, Object?>>[payrollPeriodBody(status: 'CALCULATED')],

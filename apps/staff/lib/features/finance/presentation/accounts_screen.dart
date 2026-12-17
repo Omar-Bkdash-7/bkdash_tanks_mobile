@@ -34,10 +34,44 @@ class AccountsScreen extends ConsumerWidget {
     );
     final bool canRead = permissions?.can(Permission.financeRead) ?? false;
     final bool canWrite = permissions?.can(Permission.financeWrite) ?? false;
+    final bool canReports = permissions?.can(Permission.reportsRead) ?? false;
     final Map<String, String> totals = financeTotalsByCurrency(state.items);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.finance_accountsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.finance_accountsTitle),
+        actions: <Widget>[
+          if (canRead) ...<Widget>[
+            IconButton(
+              key: const Key('finance_expenses_open'),
+              tooltip: l10n.finance_expensesTitle,
+              icon: const Icon(Icons.receipt_long_outlined),
+              onPressed: () => context.push(AppRoutes.expenses),
+            ),
+            IconButton(
+              key: const Key('finance_transfers_open'),
+              tooltip: l10n.finance_transfersTitle,
+              icon: const Icon(Icons.swap_horiz),
+              onPressed: () => context.push(AppRoutes.transfers),
+            ),
+            IconButton(
+              key: const Key('finance_rates_open'),
+              tooltip: l10n.finance_ratesTitle,
+              icon: const Icon(Icons.currency_exchange),
+              onPressed: () => context.push(AppRoutes.rates),
+            ),
+          ],
+          // Reports are their own permission (`reports:read`): an account that
+          // may read them but not accounts still needs the entry point.
+          if (canReports)
+            IconButton(
+              key: const Key('finance_reports_open'),
+              tooltip: l10n.finance_reportsTitle,
+              icon: const Icon(Icons.assessment_outlined),
+              onPressed: () => context.push(AppRoutes.financeReports),
+            ),
+        ],
+      ),
       floatingActionButton: canRead && canWrite
           ? FloatingActionButton.extended(
               key: const Key('finance_account_new'),

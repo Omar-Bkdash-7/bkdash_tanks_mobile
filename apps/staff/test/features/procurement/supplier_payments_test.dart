@@ -451,6 +451,54 @@ void main() {
       expect(find.text('CASH-SYP · Main cashbox (SYP)'), findsWidgets);
       expect(find.text('BANK-USD · Bank in USD (USD)'), findsOneWidget);
     });
+
+    testWidgets('prefills the tender rate from the official rate and resets on a switch', (
+      tester,
+    ) async {
+      final FakePayments payments = FakePayments();
+      await pumpProcurement(
+        tester,
+        payments: payments,
+        location: '/more/procurement/payments/new?supplierId=sup-1',
+        permissions: const <String>['procurement:read', 'procurement:pay'],
+      );
+      String rateText() => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const Key('supplier_payment_fx')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text;
+
+      Finder tenderCurrency(String code) => find.descendant(
+        of: find.byKey(const Key('supplier_payment_tender_currency')),
+        matching: find.text(code),
+      );
+
+      expect(rateText(), '1');
+      await tester.tap(tenderCurrency('USD'));
+      await tester.pumpAndSettle();
+      expect(rateText(), '12500');
+      expect(find.text('Official rate: 12500'), findsOneWidget);
+
+      await tester.tap(tenderCurrency('SYP'));
+      await tester.pumpAndSettle();
+      expect(rateText(), '1');
+
+      await tester.tap(tenderCurrency('USD'));
+      await tester.pumpAndSettle();
+      expect(rateText(), '12500');
+
+      await _pickAccount(tester);
+      await tester.enterText(find.byKey(const Key('supplier_payment_amount')), '100');
+      await tester.tap(find.byKey(const Key('supplier_payment_save')));
+      await tester.pumpAndSettle();
+      final Map<String, Object?> body = payments.lastCreate!.toJson();
+      expect(body['tenderCurrency'], 'USD');
+      expect(body['fxRate'], '12500');
+    });
   });
 
   group('supplier payment detail', () {

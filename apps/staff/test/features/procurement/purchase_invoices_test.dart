@@ -497,6 +497,42 @@ void main() {
 
       expect(purchases.lastUpdate!.currency, 'USD');
     });
+
+    testWidgets('prefills the official rate on a currency switch without overwriting edits', (
+      tester,
+    ) async {
+      final FakePurchaseInvoices purchases = FakePurchaseInvoices();
+      await pumpProcurement(
+        tester,
+        purchases: purchases,
+        location: '/more/procurement/invoices/new?supplierId=sup-1',
+      );
+      String rateText() => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const Key('purchase_fx_rate')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text;
+
+      expect(rateText(), '1');
+      await tester.tap(find.text('USD'));
+      await tester.pumpAndSettle();
+      expect(rateText(), '12500');
+      expect(find.text('Official rate: 12500'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('purchase_fx_rate')), '13000');
+      await tester.pump();
+      await tester.tap(find.text('SYP'));
+      await tester.pumpAndSettle();
+      expect(rateText(), '1');
+
+      await tester.tap(find.text('USD'));
+      await tester.pumpAndSettle();
+      expect(rateText(), '12500');
+    });
   });
 
   group('pending tray seams', () {

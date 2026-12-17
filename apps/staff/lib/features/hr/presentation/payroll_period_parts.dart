@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../sales/application/invoices_controller.dart';
+import '../../sales/data/exchange_rates_repository.dart';
 import '../../sales/presentation/amount_text.dart';
 import '../domain/payroll.dart';
 import 'hr_labels.dart';
@@ -84,18 +86,19 @@ final class PayrollItemCard extends ConsumerWidget {
 
 /// Collects the base-currency rate for every currency the active workers are
 /// paid in; the base currency itself is implicit (rate 1).
-final class PayrollCalculateSheet extends StatefulWidget {
+final class PayrollCalculateSheet extends ConsumerStatefulWidget {
   const PayrollCalculateSheet({super.key, required this.currencies, required this.baseCurrency});
 
   final List<String> currencies;
   final String baseCurrency;
 
   @override
-  State<PayrollCalculateSheet> createState() => _PayrollCalculateSheetState();
+  ConsumerState<PayrollCalculateSheet> createState() => _PayrollCalculateSheetState();
 }
 
-class _PayrollCalculateSheetState extends State<PayrollCalculateSheet> {
+class _PayrollCalculateSheetState extends ConsumerState<PayrollCalculateSheet> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final Set<String> _prefilled = <String>{};
   late final Map<String, TextEditingController> _rates = <String, TextEditingController>{
     for (final currency in widget.currencies) currency: TextEditingController(),
   };
@@ -111,6 +114,19 @@ class _PayrollCalculateSheetState extends State<PayrollCalculateSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final OfficialRates officialRates = switch (ref.watch(officialRatesProvider)) {
+      AsyncData<OfficialRates>(:final value) => value,
+      _ => OfficialRates.empty,
+    };
+    for (final currency in widget.currencies) {
+      final String? official = officialRates.rateOf(currency);
+      if (official != null &&
+          !_prefilled.contains(currency) &&
+          _rates[currency]!.text.trim().isEmpty) {
+        _prefilled.add(currency);
+        _rates[currency]!.text = official;
+      }
+    }
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
@@ -135,6 +151,9 @@ class _PayrollCalculateSheetState extends State<PayrollCalculateSheet> {
                     key: Key('payroll_fx_$currency'),
                     controller: _rates[currency],
                     label: l10n.payroll_fxRate(currency),
+                    helperText: officialRates.rateOf(currency) == null
+                        ? null
+                        : l10n.invoices_officialRate(officialRates.rateOf(currency)!),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),

@@ -817,6 +817,38 @@ void main() {
 
       expect(find.textContaining('10.34%'), findsOneWidget);
     });
+
+    testWidgets('switching settle currency clears the old rate and prefills the new one', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(900, 2200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final _FakePayments source = _FakePayments();
+      await _pump(tester, source);
+      String rateText() => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const Key('payment_fx_rate')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text;
+      Finder settleCurrency(String code) => find.descendant(
+        of: find.byKey(const Key('payment_settle_currency_switch')),
+        matching: find.text(code),
+      );
+
+      expect(rateText(), '1');
+      await tester.tap(settleCurrency('USD'));
+      await tester.pumpAndSettle();
+      expect(rateText(), '12500');
+
+      await tester.tap(settleCurrency('SYP'));
+      await tester.pumpAndSettle();
+      expect(rateText(), '1');
+    });
   });
 
   group('PaymentDetailScreen void', () {

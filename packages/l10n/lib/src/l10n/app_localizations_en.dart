@@ -4873,6 +4873,296 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finance_fieldAmount => 'Enter an amount of at most two decimals.';
 
   @override
+  String get finance_expensesTitle => 'Expenses';
+
+  @override
+  String get finance_expensesEmpty => 'No expenses yet';
+
+  @override
+  String get finance_expensesEmptyBody => 'Record the first expense to see it here.';
+
+  @override
+  String get finance_newExpense => 'New expense';
+
+  @override
+  String get finance_expenseCreateTitle => 'Record expense';
+
+  @override
+  String get finance_expenseDetailTitle => 'Expense details';
+
+  @override
+  String get finance_expenseCategory => 'Category';
+
+  @override
+  String get finance_expenseChooseCategory => 'Choose a category';
+
+  @override
+  String get finance_expenseNoCategories => 'No expense categories available.';
+
+  @override
+  String get finance_expenseAccount => 'Account';
+
+  @override
+  String get finance_expenseChooseAccount => 'Choose an account';
+
+  @override
+  String get finance_expenseNoAccounts => 'No active account in this currency.';
+
+  @override
+  String get finance_expenseAmount => 'Amount';
+
+  @override
+  String get finance_expenseDate => 'Expense date';
+
+  @override
+  String get finance_expenseNote => 'Note';
+
+  @override
+  String get finance_expenseSave => 'Save expense';
+
+  @override
+  String get finance_expenseCreated => 'The expense was recorded.';
+
+  @override
+  String get finance_expenseNoteTooLong => 'Use at most 2000 characters.';
+
+  @override
+  String get finance_expenseAllCategories => 'All categories';
+
+  @override
+  String get finance_expenseAllAccounts => 'All accounts';
+
+  @override
+  String get finance_expenseAllStatuses => 'All statuses';
+
+  @override
+  String get finance_expenseAnyDate => 'Any date';
+
+  @override
+  String get finance_expenseClearFilters => 'Clear filters';
+
+  @override
+  String get finance_expensePayee => 'Payee';
+
+  @override
+  String get finance_expenseReference => 'Reference';
+
+  @override
+  String get finance_expenseEquipment => 'Equipment';
+
+  @override
+  String get finance_expenseAmountBase => 'Amount (base currency)';
+
+  @override
+  String get finance_expenseFxRate => 'Exchange rate';
+
+  @override
+  String get finance_expenseVoidedAt => 'Voided at';
+
+  @override
+  String get finance_statusConfirmed => 'Confirmed';
+
+  @override
+  String get finance_statusVoided => 'Voided';
+
+  @override
+  String get finance_transfersTitle => 'Transfers';
+
+  @override
+  String get finance_transfersEmpty => 'No transfers yet';
+
+  @override
+  String get finance_transfersEmptyBody => 'Record the first transfer to see it here.';
+
+  @override
+  String get finance_newTransfer => 'New transfer';
+
+  @override
+  String get finance_transferCreateTitle => 'Record transfer';
+
+  @override
+  String get finance_transferDetailTitle => 'Transfer details';
+
+  @override
+  String get finance_transferFromAccount => 'From account';
+
+  @override
+  String get finance_transferToAccount => 'To account';
+
+  @override
+  String get finance_transferChooseAccount => 'Choose an account';
+
+  @override
+  String get finance_transferNoAccounts => 'No active account is available.';
+
+  @override
+  String get finance_transferAmount => 'Amount';
+
+  @override
+  String get finance_transferFromAmount => 'Amount sent';
+
+  @override
+  String get finance_transferToAmount => 'Amount received';
+
+  @override
+  String get finance_transferRate => 'Exchange rate';
+
+  @override
+  String get finance_transferRateRequired => 'Enter an exchange rate for this transfer.';
+
+  @override
+  String get finance_transferRateInvalid => 'Enter a positive rate of at most six decimals.';
+
+  @override
+  String finance_transferOfficialRate(String rate) {
+    return 'Official rate: $rate';
+  }
+
+  @override
+  String get finance_transferNoOfficialRate => 'No official rate is available; enter one.';
+
+  @override
+  String finance_transferRateValue(String foreign, String rate, String base) {
+    return '1 $foreign = $rate $base';
+  }
+
+  @override
+  String get finance_transferImpliedRate => 'Implied rate';
+
+  @override
+  String finance_transferImpliedRateValue(String from, String rate, String to) {
+    return '1 $from = $rate $to';
+  }
+
+  @override
+  String get finance_transferNote => 'Note';
+
+  @override
+  String get finance_transferNoteTooLong => 'Use at most 2000 characters.';
+
+  @override
+  String get finance_transferDate => 'Transfer date';
+
+  @override
+  String get finance_transferSave => 'Record transfer';
+
+  @override
+  String get finance_transferCreated => 'The transfer was recorded.';
+
+  @override
+  String get finance_transferConfirmTitle => 'Record this transfer?';
+
+  @override
+  String get finance_transferConfirm => 'Confirm';
+
+  @override
+  String get finance_transferSameAccount => 'The source and destination accounts are the same';
+
+  @override
+  String get finance_transferUnsupportedCurrency =>
+      'One side of a currency exchange must be the base currency.';
+
+  @override
+  String get finance_transferAllAccounts => 'All accounts';
+
+  @override
+  String get finance_transferAllStatuses => 'All statuses';
+
+  @override
+  String get finance_transferAnyDate => 'Any date';
+
+  @override
+  String get finance_transferClearFilters => 'Clear filters';
+
+  @override
+  String get finance_transferVoidedAt => 'Voided at';
+
+  @override
+  String get finance_ratesTitle => 'Exchange rates';
+
+  @override
+  String get finance_newRate => 'New rate';
+
+  @override
+  String get finance_rateCreateTitle => 'Record exchange rate';
+
+  @override
+  String get finance_currentRatesTitle => 'Current rates';
+
+  @override
+  String get finance_rateHistoryTitle => 'Rate history';
+
+  @override
+  String get finance_baseCurrency => 'Base currency';
+
+  @override
+  String finance_rateValue(String currency, String rate, String base) {
+    return '1 $currency = $rate $base';
+  }
+
+  @override
+  String get finance_rateMissing => 'No rate recorded';
+
+  @override
+  String finance_rateEffectiveAt(String at) {
+    return 'Effective from $at';
+  }
+
+  @override
+  String get finance_rateScheduled => 'Scheduled';
+
+  @override
+  String get finance_rateHistoryEmpty => 'No rates recorded yet.';
+
+  @override
+  String get finance_rateLoadMore => 'Load more';
+
+  @override
+  String get finance_rateLoadMoreError => 'Could not load more rates.';
+
+  @override
+  String get finance_rateCurrency => 'Currency';
+
+  @override
+  String get finance_rateLabel => 'Rate';
+
+  @override
+  String finance_rateCurrentHint(String rate) {
+    return 'Current official rate: $rate';
+  }
+
+  @override
+  String get finance_rateNoCurrentHint => 'No current official rate is available; enter one.';
+
+  @override
+  String get finance_rateRequired => 'Enter a rate.';
+
+  @override
+  String get finance_rateInvalid => 'Enter a positive rate of at most six decimals.';
+
+  @override
+  String get finance_rateEffectiveDate => 'Effective date';
+
+  @override
+  String get finance_rateConfirmTitle => 'Record this exchange rate?';
+
+  @override
+  String get finance_rateConfirmBody =>
+      'This rate will be used for new documents from its effective date.';
+
+  @override
+  String get finance_rateConfirm => 'Confirm';
+
+  @override
+  String get finance_rateSave => 'Record rate';
+
+  @override
+  String get finance_rateCreated => 'The exchange rate was recorded.';
+
+  @override
+  String get finance_rateNoCurrencies => 'No non-base currencies are configured.';
+
+  @override
   String get payroll_pay => 'Pay';
 
   @override
@@ -4937,4 +5227,163 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payroll_receiptNote => 'Note';
+
+  @override
+  String get finance_reportsTitle => 'Financial reports';
+
+  @override
+  String get finance_reportProfitLoss => 'Profit & loss';
+
+  @override
+  String get finance_reportCashFlow => 'Cash flow';
+
+  @override
+  String get finance_reportExpenses => 'Expenses by category';
+
+  @override
+  String get finance_reportTankCost => 'Tank cost';
+
+  @override
+  String get finance_reportThisMonth => 'This month';
+
+  @override
+  String get finance_reportLastMonth => 'Last month';
+
+  @override
+  String get finance_reportThisYear => 'This year';
+
+  @override
+  String get finance_reportChooseRange => 'Choose a date range';
+
+  @override
+  String get finance_reportPeriod => 'Period';
+
+  @override
+  String finance_reportPeriodRange(String from, String to) {
+    return 'From $from to $to';
+  }
+
+  @override
+  String get finance_reportCurrency => 'Currency';
+
+  @override
+  String get finance_reportCurrencyAll => 'All currencies';
+
+  @override
+  String finance_reportAsOf(String at) {
+    return 'As of $at';
+  }
+
+  @override
+  String finance_reportBaseOnly(String currency) {
+    return 'This report is only available in the base currency ($currency); amounts are shown in $currency.';
+  }
+
+  @override
+  String get finance_reportNoRows => 'No rows in this period.';
+
+  @override
+  String get finance_reportShareCsv => 'Share CSV';
+
+  @override
+  String get finance_reportSharePdf => 'Share PDF';
+
+  @override
+  String get finance_reportShared => 'The report was shared.';
+
+  @override
+  String get finance_reportShareFailed => 'Could not share the report.';
+
+  @override
+  String get finance_reportCsvMetric => 'Metric';
+
+  @override
+  String get finance_reportCsvAmount => 'Amount';
+
+  @override
+  String get finance_plRevenue => 'Revenue';
+
+  @override
+  String get finance_plReturns => 'Returns';
+
+  @override
+  String get finance_plCostOfGoods => 'Cost of goods sold';
+
+  @override
+  String get finance_plGrossProfit => 'Gross profit';
+
+  @override
+  String get finance_plExpenses => 'Expenses';
+
+  @override
+  String get finance_plWages => 'Wages';
+
+  @override
+  String get finance_plNetProfit => 'Net profit';
+
+  @override
+  String get finance_cashOpening => 'Opening balance';
+
+  @override
+  String get finance_cashInflow => 'Inflow';
+
+  @override
+  String get finance_cashOutflow => 'Outflow';
+
+  @override
+  String get finance_cashNet => 'Net';
+
+  @override
+  String get finance_cashNetBase => 'Net (base currency)';
+
+  @override
+  String get finance_cashClosing => 'Closing balance';
+
+  @override
+  String get finance_cashNetBaseTotal => 'Net total (base currency)';
+
+  @override
+  String get finance_cashByCurrency => 'By currency';
+
+  @override
+  String get finance_cashAccounts => 'Accounts';
+
+  @override
+  String get finance_expenseReportTotal => 'Total expenses';
+
+  @override
+  String get finance_tankGoodUnits => 'Good units';
+
+  @override
+  String get finance_tankMaterials => 'Materials cost';
+
+  @override
+  String get finance_tankFuel => 'Fuel cost';
+
+  @override
+  String get finance_tankWages => 'Wages cost';
+
+  @override
+  String get finance_tankTotal => 'Total cost';
+
+  @override
+  String get finance_tankTotals => 'Cost totals';
+
+  @override
+  String get finance_tankUnitCost => 'Unit cost';
+
+  @override
+  String get finance_tankItem => 'Produced item';
+
+  @override
+  String get finance_chartProfitLoss => 'Profit and loss';
+
+  @override
+  String get finance_chartCashFlow => 'Cash flow by account';
+
+  @override
+  String get finance_chartExpenses => 'Expenses by category';
+
+  @override
+  String get finance_chartTankCost => 'Tank cost by item';
 }

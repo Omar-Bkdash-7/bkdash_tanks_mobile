@@ -746,5 +746,43 @@ void main() {
       expect(source.lastDraft, isNull);
       expect(find.text('Write the reason for the manual price'), findsOneWidget);
     });
+
+    testWidgets('switching currency clears the old rate and prefills the official one', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(900, 2200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final _FakeInvoices source = _FakeInvoices();
+      await _pump(tester, source, initialLocation: '/sales/invoices/new');
+      String rateText() => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const Key('invoice_fx_rate')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text;
+      Finder currency(String code) => find.descendant(
+        of: find.byKey(const Key('invoice_currency_switch')),
+        matching: find.text(code),
+      );
+
+      expect(rateText(), isEmpty, reason: 'the base currency keeps no rate');
+
+      await tester.tap(currency('USD'));
+      await tester.pumpAndSettle();
+      expect(rateText(), '12500');
+
+      // The old USD rate must not survive a switch back to the base currency.
+      await tester.tap(currency('SYP'));
+      await tester.pumpAndSettle();
+      expect(rateText(), isEmpty);
+
+      await tester.tap(currency('USD'));
+      await tester.pumpAndSettle();
+      expect(rateText(), '12500');
+    });
   });
 }

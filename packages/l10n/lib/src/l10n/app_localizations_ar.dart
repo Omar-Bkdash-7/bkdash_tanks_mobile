@@ -4847,6 +4847,295 @@ class AppLocalizationsAr extends AppLocalizations {
   String get finance_fieldAmount => 'أدخل مبلغًا بمنزلتين عشريتين كحد أقصى.';
 
   @override
+  String get finance_expensesTitle => 'المصروفات';
+
+  @override
+  String get finance_expensesEmpty => 'لا توجد مصروفات بعد';
+
+  @override
+  String get finance_expensesEmptyBody => 'سجّل أول مصروف ليظهر هنا.';
+
+  @override
+  String get finance_newExpense => 'مصروف جديد';
+
+  @override
+  String get finance_expenseCreateTitle => 'تسجيل مصروف';
+
+  @override
+  String get finance_expenseDetailTitle => 'تفاصيل المصروف';
+
+  @override
+  String get finance_expenseCategory => 'الفئة';
+
+  @override
+  String get finance_expenseChooseCategory => 'اختر الفئة';
+
+  @override
+  String get finance_expenseNoCategories => 'لا توجد فئات مصروفات متاحة.';
+
+  @override
+  String get finance_expenseAccount => 'الحساب';
+
+  @override
+  String get finance_expenseChooseAccount => 'اختر الحساب';
+
+  @override
+  String get finance_expenseNoAccounts => 'لا يوجد حساب مفعّل بهذه العملة.';
+
+  @override
+  String get finance_expenseAmount => 'المبلغ';
+
+  @override
+  String get finance_expenseDate => 'تاريخ المصروف';
+
+  @override
+  String get finance_expenseNote => 'الملاحظة';
+
+  @override
+  String get finance_expenseSave => 'حفظ المصروف';
+
+  @override
+  String get finance_expenseCreated => 'تم تسجيل المصروف.';
+
+  @override
+  String get finance_expenseNoteTooLong => 'استخدم 2000 حرف كحد أقصى.';
+
+  @override
+  String get finance_expenseAllCategories => 'كل الفئات';
+
+  @override
+  String get finance_expenseAllAccounts => 'كل الحسابات';
+
+  @override
+  String get finance_expenseAllStatuses => 'كل الحالات';
+
+  @override
+  String get finance_expenseAnyDate => 'أي تاريخ';
+
+  @override
+  String get finance_expenseClearFilters => 'مسح الفلاتر';
+
+  @override
+  String get finance_expensePayee => 'المستفيد';
+
+  @override
+  String get finance_expenseReference => 'المرجع';
+
+  @override
+  String get finance_expenseEquipment => 'المعدة';
+
+  @override
+  String get finance_expenseAmountBase => 'المبلغ بالعملة الأساسية';
+
+  @override
+  String get finance_expenseFxRate => 'سعر الصرف';
+
+  @override
+  String get finance_expenseVoidedAt => 'وقت الإلغاء';
+
+  @override
+  String get finance_statusConfirmed => 'مؤكد';
+
+  @override
+  String get finance_statusVoided => 'ملغى';
+
+  @override
+  String get finance_transfersTitle => 'التحويلات';
+
+  @override
+  String get finance_transfersEmpty => 'لا توجد تحويلات بعد';
+
+  @override
+  String get finance_transfersEmptyBody => 'سجّل أول تحويل ليظهر هنا.';
+
+  @override
+  String get finance_newTransfer => 'تحويل جديد';
+
+  @override
+  String get finance_transferCreateTitle => 'تسجيل تحويل';
+
+  @override
+  String get finance_transferDetailTitle => 'تفاصيل التحويل';
+
+  @override
+  String get finance_transferFromAccount => 'من الحساب';
+
+  @override
+  String get finance_transferToAccount => 'إلى الحساب';
+
+  @override
+  String get finance_transferChooseAccount => 'اختر الحساب';
+
+  @override
+  String get finance_transferNoAccounts => 'لا يوجد حساب مفعّل متاح.';
+
+  @override
+  String get finance_transferAmount => 'المبلغ';
+
+  @override
+  String get finance_transferFromAmount => 'المبلغ المُرسل';
+
+  @override
+  String get finance_transferToAmount => 'المبلغ المستلم';
+
+  @override
+  String get finance_transferRate => 'سعر الصرف';
+
+  @override
+  String get finance_transferRateRequired => 'أدخل سعر الصرف لهذا التحويل.';
+
+  @override
+  String get finance_transferRateInvalid => 'أدخل سعر صرف موجبًا بست منازل عشرية كحد أقصى.';
+
+  @override
+  String finance_transferOfficialRate(String rate) {
+    return 'السعر الرسمي: $rate';
+  }
+
+  @override
+  String get finance_transferNoOfficialRate => 'لا يوجد سعر رسمي متاح؛ أدخله.';
+
+  @override
+  String finance_transferRateValue(String foreign, String rate, String base) {
+    return '1 $foreign = $rate $base';
+  }
+
+  @override
+  String get finance_transferImpliedRate => 'السعر الضمني';
+
+  @override
+  String finance_transferImpliedRateValue(String from, String rate, String to) {
+    return '1 $from = $rate $to';
+  }
+
+  @override
+  String get finance_transferNote => 'الملاحظة';
+
+  @override
+  String get finance_transferNoteTooLong => 'استخدم 2000 حرف كحد أقصى.';
+
+  @override
+  String get finance_transferDate => 'تاريخ التحويل';
+
+  @override
+  String get finance_transferSave => 'تسجيل التحويل';
+
+  @override
+  String get finance_transferCreated => 'تم تسجيل التحويل.';
+
+  @override
+  String get finance_transferConfirmTitle => 'تسجيل هذا التحويل؟';
+
+  @override
+  String get finance_transferConfirm => 'تأكيد';
+
+  @override
+  String get finance_transferSameAccount => 'حساب المصدر والوجهة نفسه';
+
+  @override
+  String get finance_transferUnsupportedCurrency =>
+      'يجب أن يكون أحد طرفي التحويل بالعملة الأساسية.';
+
+  @override
+  String get finance_transferAllAccounts => 'كل الحسابات';
+
+  @override
+  String get finance_transferAllStatuses => 'كل الحالات';
+
+  @override
+  String get finance_transferAnyDate => 'أي تاريخ';
+
+  @override
+  String get finance_transferClearFilters => 'مسح الفلاتر';
+
+  @override
+  String get finance_transferVoidedAt => 'وقت الإلغاء';
+
+  @override
+  String get finance_ratesTitle => 'أسعار الصرف';
+
+  @override
+  String get finance_newRate => 'سعر جديد';
+
+  @override
+  String get finance_rateCreateTitle => 'تسجيل سعر الصرف';
+
+  @override
+  String get finance_currentRatesTitle => 'الأسعار الحالية';
+
+  @override
+  String get finance_rateHistoryTitle => 'سجل الأسعار';
+
+  @override
+  String get finance_baseCurrency => 'العملة الأساسية';
+
+  @override
+  String finance_rateValue(String currency, String rate, String base) {
+    return '1 $currency = $rate $base';
+  }
+
+  @override
+  String get finance_rateMissing => 'لا يوجد سعر مسجل';
+
+  @override
+  String finance_rateEffectiveAt(String at) {
+    return 'ساري من $at';
+  }
+
+  @override
+  String get finance_rateScheduled => 'مجدول';
+
+  @override
+  String get finance_rateHistoryEmpty => 'لا توجد أسعار مسجلة بعد.';
+
+  @override
+  String get finance_rateLoadMore => 'تحميل المزيد';
+
+  @override
+  String get finance_rateLoadMoreError => 'تعذّر تحميل المزيد من الأسعار.';
+
+  @override
+  String get finance_rateCurrency => 'العملة';
+
+  @override
+  String get finance_rateLabel => 'السعر';
+
+  @override
+  String finance_rateCurrentHint(String rate) {
+    return 'السعر الرسمي الحالي: $rate';
+  }
+
+  @override
+  String get finance_rateNoCurrentHint => 'لا يوجد سعر رسمي حالي؛ أدخل سعراً.';
+
+  @override
+  String get finance_rateRequired => 'أدخل السعر.';
+
+  @override
+  String get finance_rateInvalid => 'أدخل سعراً موجباً بست منازل عشرية كحد أقصى.';
+
+  @override
+  String get finance_rateEffectiveDate => 'تاريخ السريان';
+
+  @override
+  String get finance_rateConfirmTitle => 'تسجيل سعر الصرف هذا؟';
+
+  @override
+  String get finance_rateConfirmBody => 'سيُستخدم هذا السعر للمستندات الجديدة من تاريخ سريانه.';
+
+  @override
+  String get finance_rateConfirm => 'تأكيد';
+
+  @override
+  String get finance_rateSave => 'تسجيل السعر';
+
+  @override
+  String get finance_rateCreated => 'تم تسجيل سعر الصرف.';
+
+  @override
+  String get finance_rateNoCurrencies => 'لا توجد عملات غير أساسية مهيأة.';
+
+  @override
   String get payroll_pay => 'دفع';
 
   @override
@@ -4911,4 +5200,163 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get payroll_receiptNote => 'ملاحظة';
+
+  @override
+  String get finance_reportsTitle => 'التقارير المالية';
+
+  @override
+  String get finance_reportProfitLoss => 'الأرباح والخسائر';
+
+  @override
+  String get finance_reportCashFlow => 'التدفق النقدي';
+
+  @override
+  String get finance_reportExpenses => 'المصروفات حسب الفئة';
+
+  @override
+  String get finance_reportTankCost => 'تكلفة الخزان';
+
+  @override
+  String get finance_reportThisMonth => 'هذا الشهر';
+
+  @override
+  String get finance_reportLastMonth => 'الشهر الماضي';
+
+  @override
+  String get finance_reportThisYear => 'هذه السنة';
+
+  @override
+  String get finance_reportChooseRange => 'اختر نطاقاً زمنياً';
+
+  @override
+  String get finance_reportPeriod => 'الفترة';
+
+  @override
+  String finance_reportPeriodRange(String from, String to) {
+    return 'من $from إلى $to';
+  }
+
+  @override
+  String get finance_reportCurrency => 'العملة';
+
+  @override
+  String get finance_reportCurrencyAll => 'كل العملات';
+
+  @override
+  String finance_reportAsOf(String at) {
+    return 'حتى $at';
+  }
+
+  @override
+  String finance_reportBaseOnly(String currency) {
+    return 'هذا التقرير متاح بالعملة الأساسية ($currency) فقط؛ تُعرض المبالغ بعملة $currency.';
+  }
+
+  @override
+  String get finance_reportNoRows => 'لا توجد أسطر في هذه الفترة.';
+
+  @override
+  String get finance_reportShareCsv => 'مشاركة CSV';
+
+  @override
+  String get finance_reportSharePdf => 'مشاركة PDF';
+
+  @override
+  String get finance_reportShared => 'تمت مشاركة التقرير.';
+
+  @override
+  String get finance_reportShareFailed => 'تعذّرت مشاركة التقرير.';
+
+  @override
+  String get finance_reportCsvMetric => 'البند';
+
+  @override
+  String get finance_reportCsvAmount => 'المبلغ';
+
+  @override
+  String get finance_plRevenue => 'الإيرادات';
+
+  @override
+  String get finance_plReturns => 'المرتجعات';
+
+  @override
+  String get finance_plCostOfGoods => 'تكلفة البضاعة المباعة';
+
+  @override
+  String get finance_plGrossProfit => 'إجمالي الربح';
+
+  @override
+  String get finance_plExpenses => 'المصروفات';
+
+  @override
+  String get finance_plWages => 'الأجور';
+
+  @override
+  String get finance_plNetProfit => 'صافي الربح';
+
+  @override
+  String get finance_cashOpening => 'الرصيد الافتتاحي';
+
+  @override
+  String get finance_cashInflow => 'الداخل';
+
+  @override
+  String get finance_cashOutflow => 'الخارج';
+
+  @override
+  String get finance_cashNet => 'الصافي';
+
+  @override
+  String get finance_cashNetBase => 'الصافي بالعملة الأساسية';
+
+  @override
+  String get finance_cashClosing => 'الرصيد الختامي';
+
+  @override
+  String get finance_cashNetBaseTotal => 'إجمالي الصافي بالعملة الأساسية';
+
+  @override
+  String get finance_cashByCurrency => 'حسب العملة';
+
+  @override
+  String get finance_cashAccounts => 'الحسابات';
+
+  @override
+  String get finance_expenseReportTotal => 'إجمالي المصروفات';
+
+  @override
+  String get finance_tankGoodUnits => 'الوحدات السليمة';
+
+  @override
+  String get finance_tankMaterials => 'تكلفة المواد';
+
+  @override
+  String get finance_tankFuel => 'تكلفة الوقود';
+
+  @override
+  String get finance_tankWages => 'تكلفة الأجور';
+
+  @override
+  String get finance_tankTotal => 'التكلفة الإجمالية';
+
+  @override
+  String get finance_tankTotals => 'إجماليات التكلفة';
+
+  @override
+  String get finance_tankUnitCost => 'تكلفة الوحدة';
+
+  @override
+  String get finance_tankItem => 'الصنف المنتَج';
+
+  @override
+  String get finance_chartProfitLoss => 'الأرباح والخسائر';
+
+  @override
+  String get finance_chartCashFlow => 'التدفق النقدي حسب الحساب';
+
+  @override
+  String get finance_chartExpenses => 'المصروفات حسب الفئة';
+
+  @override
+  String get finance_chartTankCost => 'تكلفة الخزان حسب الصنف';
 }

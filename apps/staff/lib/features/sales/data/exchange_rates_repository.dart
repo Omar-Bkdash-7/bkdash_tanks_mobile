@@ -36,7 +36,7 @@ final class OfficialRates {
   String? rateOf(String currency) => currency == baseCurrency ? null : rates[currency];
 }
 
-/// `GET /v1/exchange-rates`, which needs `finance:read`.
+/// `GET /v1/exchange-rates/current`, which needs `finance:read`.
 ///
 /// A sales account may not hold it. The invoice form treats that as "no
 /// prefill" and asks for the rate, never as an error: the rate is a convenience,
@@ -52,10 +52,10 @@ final class ExchangeRatesRepository implements ExchangeRatesSource {
 
   @override
   Future<OfficialRates> current() async {
-    final Response<dynamic> response = await _dio.get<dynamic>('/v1/exchange-rates');
+    final Response<dynamic> response = await _dio.get<dynamic>('/v1/exchange-rates/current');
     final Object? data = response.data;
     if (data is! Map<String, Object?>) {
-      throw const FormatException('GET /v1/exchange-rates must answer an object');
+      throw const FormatException('GET /v1/exchange-rates/current must answer an object');
     }
     return OfficialRates.fromJson(data);
   }
