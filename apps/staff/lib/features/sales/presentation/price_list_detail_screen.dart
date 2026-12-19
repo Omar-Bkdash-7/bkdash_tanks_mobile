@@ -13,6 +13,7 @@ import '../application/sales_config.dart';
 import '../domain/catalogue_item.dart';
 import '../domain/price_list.dart';
 import 'price_list_form_sheet.dart';
+import 'sales_failure_message.dart';
 
 /// One price list and every tier it holds (S2.3).
 ///
@@ -199,7 +200,7 @@ class _BodyState extends ConsumerState<_Body> {
     setState(() => _removing = tier.key);
     try {
       await ref
-          .read(priceListsRepositoryProvider)
+          .read(priceListWritesProvider)
           .removeItem(
             _detail.list.priceListId,
             itemId: tier.itemId,
@@ -209,13 +210,9 @@ class _BodyState extends ConsumerState<_Body> {
           );
       if (!mounted) return;
       BkdSnackBars.success(context, l10n.priceLists_tierRemoved);
-      ref.invalidate(priceListProvider(_detail.list.priceListId));
     } on Object catch (error) {
       if (!mounted) return;
-      BkdSnackBars.error(
-        context,
-        error is AppFailure && error.message != null ? error.message! : l10n.error_unexpected,
-      );
+      BkdSnackBars.error(context, salesFailureMessage(l10n, error));
     } finally {
       if (mounted) setState(() => _removing = null);
     }
@@ -378,14 +375,12 @@ class _TierSheetState extends ConsumerState<_TierSheet> {
       _error = null;
     });
     try {
-      final CataloguePage page = await ref
-          .read(catalogueRepositoryProvider)
-          .list(search: term, limit: 20);
+      final List<CatalogueItem> items = await ref.read(catalogueSearchProvider)(term);
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _items = page.items;
-        _error = page.items.isEmpty ? l10n.priceLists_noItem : null;
+        _items = items;
+        _error = items.isEmpty ? l10n.priceLists_noItem : null;
       });
     } on ForbiddenFailure {
       if (!mounted) return;
@@ -397,9 +392,7 @@ class _TierSheetState extends ConsumerState<_TierSheet> {
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _error = error is AppFailure && error.message != null
-            ? error.message!
-            : l10n.error_unexpected;
+        _error = salesFailureMessage(l10n, error);
       });
     }
   }
@@ -423,7 +416,7 @@ class _TierSheetState extends ConsumerState<_TierSheet> {
       _error = null;
     });
     try {
-      await ref.read(priceListsRepositoryProvider).upsertItems(
+      await ref.read(priceListWritesProvider).upsertItems(
         widget.list.priceListId,
         <PriceListItemInput>[
           PriceListItemInput(
@@ -437,15 +430,11 @@ class _TierSheetState extends ConsumerState<_TierSheet> {
       );
       if (!mounted) return;
       BkdSnackBars.success(context, l10n.priceLists_tierSaved);
-      ref.invalidate(priceListProvider(widget.list.priceListId));
       Navigator.of(context).pop();
     } on Object catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
-      BkdSnackBars.error(
-        context,
-        error is AppFailure && error.message != null ? error.message! : l10n.error_unexpected,
-      );
+      BkdSnackBars.error(context, salesFailureMessage(l10n, error));
     }
   }
 }

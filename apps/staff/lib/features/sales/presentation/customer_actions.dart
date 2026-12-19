@@ -11,6 +11,7 @@ import '../application/customers_controller.dart';
 import '../application/sales_config.dart';
 import '../domain/customer.dart';
 import 'customer_labels.dart';
+import 'sales_failure_message.dart';
 
 /// Asks for the approval of a `PENDING_APPROVAL` customer (S2.2).
 ///
@@ -43,10 +44,6 @@ Future<bool> showOpeningBalanceSheet(BuildContext context, {required Customer cu
   );
   return posted ?? false;
 }
-
-/// A sheet's failure line: the server's wording when it has one.
-String _failureText(AppLocalizations l10n, Object error) =>
-    error is AppFailure && error.message != null ? error.message! : l10n.error_unexpected;
 
 abstract class _SheetBody extends ConsumerStatefulWidget {
   const _SheetBody({required this.customer});
@@ -159,7 +156,7 @@ class _ApproveSheetState extends ConsumerState<_ApproveSheet> {
       Navigator.of(context).pop(true);
     } on Object catch (error) {
       if (!mounted) return;
-      BkdSnackBars.error(context, _failureText(l10n, error));
+      BkdSnackBars.error(context, salesFailureMessage(l10n, error));
       rethrow;
     }
   }
@@ -293,23 +290,20 @@ class _MergeSheetState extends ConsumerState<_MergeSheet> {
       _searchError = null;
     });
     try {
-      final CustomerPage page = await ref
-          .read(customersRepositoryProvider)
-          .list(search: term, limit: 10);
+      final List<Customer> rows = await ref.read(customerSearchProvider)(term);
       if (!mounted) return;
       setState(() {
         _searching = false;
         _candidates = <Customer>[
-          for (final row in page.customers)
-            if (row.customerId != widget.customer.customerId && row.status != CustomerStatus.merged)
-              row,
+          for (final row in rows)
+            if (row.customerId != widget.customer.customerId) row,
         ];
       });
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _searchError = _failureText(l10n, error);
+        _searchError = salesFailureMessage(l10n, error);
       });
     }
   }
@@ -331,7 +325,7 @@ class _MergeSheetState extends ConsumerState<_MergeSheet> {
       Navigator.of(context).pop(true);
     } on Object catch (error) {
       if (!mounted) return;
-      BkdSnackBars.error(context, _failureText(l10n, error));
+      BkdSnackBars.error(context, salesFailureMessage(l10n, error));
       rethrow;
     }
   }
@@ -479,7 +473,7 @@ class _OpeningBalanceSheetState extends ConsumerState<_OpeningBalanceSheet> {
       Navigator.of(context).pop(true);
     } on Object catch (error) {
       if (!mounted) return;
-      BkdSnackBars.error(context, _failureText(l10n, error));
+      BkdSnackBars.error(context, salesFailureMessage(l10n, error));
       rethrow;
     }
   }

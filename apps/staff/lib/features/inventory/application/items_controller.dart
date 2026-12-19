@@ -6,6 +6,19 @@ import '../domain/item.dart';
 import 'inventory_providers.dart';
 import 'paged_list.dart';
 
+/// The items matching a scan or search term, one page for the pickers and
+/// the availability check.
+typedef ItemSearch = Future<List<Item>> Function(String term, {int limit});
+
+final itemSearchProvider = Provider<ItemSearch>((ref) {
+  return (String term, {int limit = 20}) async {
+    final ItemPage page = await ref
+        .read(itemsRepositoryProvider)
+        .list(search: term.trim(), limit: limit);
+    return page.items;
+  };
+});
+
 /// The filters the items list sends.
 final class ItemsQuery {
   const ItemsQuery({this.search = '', this.type, this.categoryId});

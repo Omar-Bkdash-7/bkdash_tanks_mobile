@@ -11,6 +11,7 @@ import '../../../app/routes.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../application/customers_controller.dart';
 import '../application/invoices_controller.dart';
+import '../application/official_rates.dart';
 import '../application/orders_controller.dart';
 import '../application/sales_config.dart';
 import '../domain/catalogue_item.dart';
@@ -25,6 +26,7 @@ import 'invoice_settings_section.dart';
 import 'invoice_totals_section.dart';
 import 'order_form_screen.dart' show showItemPickerSheet;
 import 'sales_customer_picker.dart';
+import 'sales_failure_message.dart';
 
 /// The invoice create form (S2.5): direct, or from an order.
 ///
@@ -95,10 +97,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
 
     if (_fromOrder) _prefillFromOrder();
 
-    final OfficialRates rates = switch (ref.watch(officialRatesProvider)) {
-      AsyncData<OfficialRates>(:final value) => value,
-      _ => OfficialRates.empty,
-    };
+    final OfficialRates rates = officialRatesValue(ref.watch(officialRatesProvider));
     final String? officialRate = rates.rateOf(currency);
     if (!_ratePrefilled && officialRate != null && _fxRate.text.isEmpty) {
       _ratePrefilled = true;
@@ -239,25 +238,18 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
       _searchError = null;
     });
     try {
-      final CustomerPage page = await ref
-          .read(customersRepositoryProvider)
-          .list(search: term, limit: 10);
+      final List<Customer> customers = await ref.read(customerSearchProvider)(term);
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _customers = <Customer>[
-          for (final row in page.customers)
-            if (row.status != CustomerStatus.merged) row,
-        ];
+        _customers = customers;
         _searchError = _customers.isEmpty ? l10n.orders_noCustomer : null;
       });
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _searchError = error is AppFailure && error.message != null
-            ? error.message!
-            : l10n.error_unexpected;
+        _searchError = salesFailureMessage(l10n, error);
       });
     }
   }
@@ -331,10 +323,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
       context.pushReplacement(AppRoutes.invoice(invoice.invoiceId));
     } on Object catch (error) {
       if (!mounted) return;
-      BkdSnackBars.error(
-        context,
-        error is AppFailure && error.message != null ? error.message! : l10n.error_unexpected,
-      );
+      BkdSnackBars.error(context, salesFailureMessage(l10n, error));
       rethrow;
     }
   }

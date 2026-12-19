@@ -4,7 +4,7 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
-import '../../sales/application/invoices_controller.dart';
+import '../../sales/application/official_rates.dart';
 import '../data/rates_repository.dart';
 import '../domain/exchange_rate.dart';
 

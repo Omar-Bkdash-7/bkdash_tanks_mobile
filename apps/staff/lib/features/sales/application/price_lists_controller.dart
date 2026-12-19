@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../data/catalogue_repository.dart';
 import '../data/price_lists_repository.dart';
+import '../domain/catalogue_item.dart';
 import '../domain/price_list.dart';
 
 /// The price-list screens' network and the item picker's catalogue.
@@ -190,3 +193,107 @@ final class PriceListsController extends Notifier<PriceListsState> {
 final priceListProvider = FutureProvider.autoDispose.family<PriceListDetail, String>((ref, id) {
   return ref.watch(priceListsRepositoryProvider).get(id);
 });
+
+/// Reads one price list with its tiers for the counter's price preview.
+typedef PriceListLookup = Future<PriceListDetail> Function(String priceListId);
+
+final priceListLookupProvider = Provider<PriceListLookup>((ref) {
+  return ref.watch(priceListsRepositoryProvider).get;
+});
+
+/// Searches the catalogue for the item pickers.
+typedef CatalogueSearch = Future<List<CatalogueItem>> Function(String term);
+
+final catalogueSearchProvider = Provider<CatalogueSearch>((ref) {
+  final CatalogueSource source = ref.watch(catalogueRepositoryProvider);
+  return (String term) async {
+    final CataloguePage page = await source.list(search: term.trim(), limit: 20);
+    return page.items;
+  };
+});
+
+/// The create, edit and tier writes, each with the caller's key.
+final class PriceListWrites {
+  PriceListWrites(this._ref);
+
+  final Ref _ref;
+
+  PriceListsSource get _source => _ref.read(priceListsRepositoryProvider);
+
+  Future<PriceListDetail> create({
+    required String code,
+    required String name,
+    bool isDefault = false,
+    bool isActive = true,
+    required String idempotencyKey,
+  }) async {
+    final PriceListDetail detail = await _source.create(
+      code: code,
+      name: name,
+      isDefault: isDefault,
+      isActive: isActive,
+      idempotencyKey: idempotencyKey,
+    );
+    _after(detail.list.priceListId);
+    return detail;
+  }
+
+  Future<PriceListDetail> update(
+    String priceListId, {
+    String? code,
+    String? name,
+    bool? isDefault,
+    bool? isActive,
+    required String idempotencyKey,
+  }) async {
+    final PriceListDetail detail = await _source.update(
+      priceListId,
+      code: code,
+      name: name,
+      isDefault: isDefault,
+      isActive: isActive,
+      idempotencyKey: idempotencyKey,
+    );
+    _after(detail.list.priceListId);
+    return detail;
+  }
+
+  Future<PriceListDetail> upsertItems(
+    String priceListId,
+    List<PriceListItemInput> items, {
+    required String idempotencyKey,
+  }) async {
+    final PriceListDetail detail = await _source.upsertItems(
+      priceListId,
+      items,
+      idempotencyKey: idempotencyKey,
+    );
+    _after(detail.list.priceListId);
+    return detail;
+  }
+
+  Future<PriceListDetail> removeItem(
+    String priceListId, {
+    required String itemId,
+    required String currency,
+    required String minQty,
+    required String idempotencyKey,
+  }) async {
+    final PriceListDetail detail = await _source.removeItem(
+      priceListId,
+      itemId: itemId,
+      currency: currency,
+      minQty: minQty,
+      idempotencyKey: idempotencyKey,
+    );
+    _after(detail.list.priceListId);
+    return detail;
+  }
+
+  void _after(String priceListId) {
+    _ref.invalidate(priceListProvider(priceListId));
+    unawaited(_ref.read(priceListsControllerProvider.notifier).refresh());
+  }
+}
+
+final priceListWritesProvider = Provider<PriceListWrites>(PriceListWrites.new);

@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../permissions/application/permissions_controller.dart';
 import '../application/availability_controller.dart';
-import '../application/inventory_providers.dart';
+import '../application/items_controller.dart';
 import '../domain/item.dart';
 import '../domain/stock.dart';
 import 'quantity_text.dart';
@@ -287,23 +287,23 @@ class _AvailabilityScreenState extends ConsumerState<AvailabilityScreen> {
       _matches = const <Item>[];
     });
     try {
-      final ItemPage page = await ref.read(itemsRepositoryProvider).list(search: term, limit: 10);
+      final List<Item> items = await ref.read(itemSearchProvider)(term, limit: 10);
       if (!mounted) return;
-      if (page.items.isEmpty) {
+      if (items.isEmpty) {
         setState(() {
           _searching = false;
           _searchMessage = l10n.inventory_scanUnknown(term);
         });
         return;
       }
-      if (page.items.length == 1) {
+      if (items.length == 1) {
         setState(() => _searching = false);
-        _add(page.items.single);
+        _add(items.single);
         return;
       }
       setState(() {
         _searching = false;
-        _matches = page.items;
+        _matches = items;
       });
     } on AppFailure catch (failure) {
       if (!mounted) return;

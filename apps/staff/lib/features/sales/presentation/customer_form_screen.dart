@@ -13,6 +13,7 @@ import '../application/customer_writes.dart';
 import '../application/customers_controller.dart';
 import '../domain/customer.dart';
 import 'customer_labels.dart';
+import 'sales_failure_message.dart';
 
 /// The create and edit form of S2.2 (design/03: "forms with contract
 /// validation").
@@ -321,10 +322,7 @@ class _FormState extends ConsumerState<_Form> {
       }
     } on Object catch (failure) {
       if (!mounted) return;
-      BkdSnackBars.error(
-        context,
-        failure is AppFailure && failure.message != null ? failure.message! : l10n.error_unexpected,
-      );
+      BkdSnackBars.error(context, salesFailureMessage(l10n, failure));
       rethrow;
     }
   }

@@ -100,6 +100,17 @@ final equipmentProvider = FutureProvider.autoDispose.family<Equipment, String>((
   return ref.watch(equipmentRepositoryProvider).get(equipmentId);
 });
 
+/// Searches equipment for the picker sheets.
+typedef EquipmentSearch = Future<List<Equipment>> Function(String term);
+
+final equipmentSearchProvider = Provider<EquipmentSearch>((ref) {
+  final EquipmentSource source = ref.watch(equipmentRepositoryProvider);
+  return (String term) async {
+    final EquipmentPage page = await source.list(search: term.trim(), limit: 50);
+    return page.equipment;
+  };
+});
+
 /// The equipment writes, each followed by a list refresh.
 final class EquipmentWrites {
   EquipmentWrites(this._ref);

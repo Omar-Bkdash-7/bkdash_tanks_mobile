@@ -14,7 +14,7 @@ import '../../../app/routes.dart';
 import '../../finance/application/accounts_controller.dart';
 import '../../finance/domain/account.dart';
 import '../../permissions/application/permissions_controller.dart';
-import '../../sales/application/invoices_controller.dart';
+import '../../sales/application/official_rates.dart';
 import '../../sales/domain/official_rates.dart';
 import '../../sales/presentation/amount_text.dart';
 import '../application/purchase_invoices_controller.dart';
@@ -85,7 +85,7 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
       });
       if (_supplierId == null) return;
       try {
-        final Supplier supplier = await ref.read(suppliersRepositoryProvider).get(_supplierId!);
+        final Supplier supplier = await ref.read(supplierProvider(_supplierId!).future);
         if (!mounted) return;
         setState(() => _supplierName = supplier.name);
       } on Object {
@@ -124,10 +124,7 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
     final String baseCurrency = config?.baseCurrency ?? currencies.first;
     final String tender = currencies.contains(_tenderCurrency) ? _tenderCurrency! : baseCurrency;
     final String settle = currencies.contains(_settleCurrency) ? _settleCurrency! : tender;
-    final OfficialRates rates = switch (ref.watch(officialRatesProvider)) {
-      AsyncData<OfficialRates>(:final value) => value,
-      _ => OfficialRates.empty,
-    };
+    final OfficialRates rates = officialRatesValue(ref.watch(officialRatesProvider));
     final String? officialRate = tender == baseCurrency ? '1' : rates.rateOf(tender);
     // The rate is base units per tender unit: 1 for a base tender, the current
     // official rate for a secondary one. A typed rate is never overwritten.
@@ -338,10 +335,7 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
   }
 
   void _onTenderChanged(String value, String baseCurrency) {
-    final OfficialRates rates = switch (ref.read(officialRatesProvider)) {
-      AsyncData<OfficialRates>(:final value) => value,
-      _ => OfficialRates.empty,
-    };
+    final OfficialRates rates = officialRatesValue(ref.read(officialRatesProvider));
     final String? official = value == baseCurrency ? '1' : rates.rateOf(value);
     setState(() {
       _tenderCurrency = value;
@@ -524,7 +518,9 @@ final class _Allocations extends ConsumerWidget {
     final String? supplierId = this.supplierId;
     if (supplierId == null) return const SizedBox.shrink();
 
-    final AsyncValue<PurchaseInvoicePage> page = ref.watch(_openInvoicesProvider(supplierId));
+    final AsyncValue<PurchaseInvoicePage> page = ref.watch(
+      openPurchaseInvoicesProvider(supplierId),
+    );
     return switch (page) {
       AsyncData<PurchaseInvoicePage>(:final value) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -556,25 +552,3 @@ final class _Allocations extends ConsumerWidget {
     };
   }
 }
-
-/// The invoices of one supplier that money can still settle.
-final _openInvoicesProvider = FutureProvider.autoDispose.family<PurchaseInvoicePage, String>((
-  ref,
-  supplierId,
-) async {
-  final PurchaseInvoicePage page = await ref
-      .read(purchaseInvoicesRepositoryProvider)
-      .list(supplierId: supplierId, limit: 20);
-  return PurchaseInvoicePage(
-    invoices: page.invoices
-        .where(
-          (invoice) =>
-              invoice.status == PurchaseInvoiceStatus.confirmed &&
-              invoice.paymentStatus != PurchasePaymentStatus.paid,
-        )
-        .toList(growable: false),
-    total: page.total,
-    limit: page.limit,
-    offset: page.offset,
-  );
-});

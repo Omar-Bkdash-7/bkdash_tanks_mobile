@@ -6,8 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/price_lists_controller.dart';
-import '../data/price_lists_repository.dart';
 import '../domain/price_list.dart';
+import 'sales_failure_message.dart';
 
 /// Creates a price list, or renames and toggles one (S2.3).
 ///
@@ -123,36 +123,29 @@ class _PriceListFormSheetState extends ConsumerState<_PriceListFormSheet> {
     final l10n = AppLocalizations.of(context);
     setState(() => _saving = true);
     try {
-      final PriceListsSource source = ref.read(priceListsRepositoryProvider);
+      final PriceListWrites writes = ref.read(priceListWritesProvider);
       final PriceList existing = widget.existing == null
-          ? await source
-                .create(
-                  code: _code.text.trim(),
-                  name: _name.text.trim(),
-                  isDefault: _isDefault,
-                  isActive: _isActive,
-                  idempotencyKey: _keys.newKey(),
-                )
-                .then((PriceListDetail detail) => detail.list)
-          : await source
-                .update(
-                  widget.existing!.priceListId,
-                  name: _name.text.trim(),
-                  isDefault: _isDefault,
-                  isActive: _isActive,
-                  idempotencyKey: _keys.newKey(),
-                )
-                .then((PriceListDetail detail) => detail.list);
+          ? (await writes.create(
+              code: _code.text.trim(),
+              name: _name.text.trim(),
+              isDefault: _isDefault,
+              isActive: _isActive,
+              idempotencyKey: _keys.newKey(),
+            )).list
+          : (await writes.update(
+              widget.existing!.priceListId,
+              name: _name.text.trim(),
+              isDefault: _isDefault,
+              isActive: _isActive,
+              idempotencyKey: _keys.newKey(),
+            )).list;
       if (!mounted) return;
       BkdSnackBars.success(context, l10n.priceLists_saved);
       Navigator.of(context).pop(existing.priceListId);
     } on Object catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
-      BkdSnackBars.error(
-        context,
-        error is AppFailure && error.message != null ? error.message! : l10n.error_unexpected,
-      );
+      BkdSnackBars.error(context, salesFailureMessage(l10n, error));
     }
   }
 }

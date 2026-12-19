@@ -11,9 +11,9 @@ import '../../../app/providers.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../application/customers_controller.dart';
 import '../application/invoices_controller.dart';
+import '../application/official_rates.dart';
 import '../application/payments_controller.dart';
 import '../application/sales_config.dart';
-import '../data/payments_repository.dart';
 import '../domain/customer.dart';
 import '../domain/invoice.dart';
 import '../domain/official_rates.dart';
@@ -25,6 +25,7 @@ import 'payment_preview.dart';
 import 'payment_result_body.dart';
 import 'sales_currency_switch.dart';
 import 'sales_customer_picker.dart';
+import 'sales_failure_message.dart';
 
 /// The record-payment form of design/03 (S3.1).
 ///
@@ -106,10 +107,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
       );
     }
 
-    final OfficialRates rates = switch (ref.watch(officialRatesProvider)) {
-      AsyncData<OfficialRates>(:final value) => value,
-      _ => OfficialRates.empty,
-    };
+    final OfficialRates rates = officialRatesValue(ref.watch(officialRatesProvider));
     final String? officialRate = PaymentRules.sameCurrency(settleCurrency, base)
         ? '1'
         : rates.rateOf(settleCurrency);
@@ -365,25 +363,18 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
       _searchError = null;
     });
     try {
-      final CustomerPage page = await ref
-          .read(customersRepositoryProvider)
-          .list(search: term, limit: 10);
+      final List<Customer> customers = await ref.read(customerSearchProvider)(term);
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _customers = <Customer>[
-          for (final row in page.customers)
-            if (row.status != CustomerStatus.merged) row,
-        ];
+        _customers = customers;
         _searchError = _customers.isEmpty ? l10n.payments_noCustomer : null;
       });
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _searchError = error is AppFailure && error.message != null
-            ? error.message!
-            : l10n.error_unexpected;
+        _searchError = salesFailureMessage(l10n, error);
       });
     }
   }
@@ -417,16 +408,11 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
       _invoicesError = null;
     });
     try {
-      final InvoicePage page = await ref
-          .read(invoicesRepositoryProvider)
-          .list(customerId: customer.customerId, status: InvoiceStatus.confirmed, limit: 50);
+      final List<Invoice> invoices = await ref.read(openInvoiceLookupProvider)(customer.customerId);
       if (!mounted) return;
       setState(() {
         _loadingInvoices = false;
-        _invoices = <Invoice>[
-          for (final invoice in page.invoices)
-            if (invoice.paymentStatus != InvoicePaymentStatus.paid) invoice,
-        ];
+        _invoices = invoices;
         for (final invoice in _invoices) {
           _allocationAmounts.putIfAbsent(invoice.invoiceId, TextEditingController.new);
         }
@@ -435,9 +421,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
       if (!mounted) return;
       setState(() {
         _loadingInvoices = false;
-        _invoicesError = error is AppFailure && error.message != null
-            ? error.message!
-            : l10n.error_unexpected;
+        _invoicesError = salesFailureMessage(l10n, error);
       });
     }
   }

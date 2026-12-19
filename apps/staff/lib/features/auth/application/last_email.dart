@@ -24,42 +24,26 @@ final class LastEmail {
   final BkdashLogger _logger;
 
   Future<String?> read() async {
-    try {
-      return await _store.read();
-    } on Object catch (error, stackTrace) {
-      _logger.log(
-        LogLevel.warning,
-        'the last email could not be read',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return null;
-    }
+    String? email;
+    await _guard(() async {
+      email = await _store.read();
+    }, 'the last email could not be read');
+    return email;
   }
 
-  Future<void> remember(String email) async {
-    try {
-      await _store.write(email);
-    } on Object catch (error, stackTrace) {
-      _logger.log(
-        LogLevel.warning,
-        'the last email could not be stored',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
+  Future<void> remember(String email) {
+    return _guard(() => _store.write(email), 'the last email could not be stored');
   }
 
-  Future<void> clear() async {
+  Future<void> clear() {
+    return _guard(_store.clear, 'the last email could not be cleared on sign-out');
+  }
+
+  Future<void> _guard(Future<void> Function() action, String message) async {
     try {
-      await _store.clear();
+      await action();
     } on Object catch (error, stackTrace) {
-      _logger.log(
-        LogLevel.warning,
-        'the last email could not be cleared on sign-out',
-        error: error,
-        stackTrace: stackTrace,
-      );
+      _logger.log(LogLevel.warning, message, error: error, stackTrace: stackTrace);
     }
   }
 }

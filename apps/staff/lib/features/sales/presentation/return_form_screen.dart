@@ -18,6 +18,7 @@ import '../domain/invoice.dart';
 import '../domain/sales_return.dart';
 import 'amount_text.dart';
 import 'return_labels.dart';
+import 'sales_failure_message.dart';
 
 /// The create-return form of design/03 (S3.4): pick a confirmed invoice, the
 /// lines and quantities, a condition per line and one reason.
@@ -246,22 +247,18 @@ class _ReturnFormScreenState extends ConsumerState<ReturnFormScreen> {
       _searchError = null;
     });
     try {
-      final InvoicePage page = await ref
-          .read(invoicesRepositoryProvider)
-          .list(search: term, status: InvoiceStatus.confirmed, limit: 20);
+      final List<Invoice> invoices = await ref.read(confirmedInvoiceSearchProvider)(term);
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _invoices = page.invoices;
-        _searchError = page.invoices.isEmpty ? l10n.returns_noInvoice : null;
+        _invoices = invoices;
+        _searchError = invoices.isEmpty ? l10n.returns_noInvoice : null;
       });
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _searchError = error is AppFailure && error.message != null
-            ? error.message!
-            : l10n.error_unexpected;
+        _searchError = salesFailureMessage(l10n, error);
       });
     }
   }
@@ -273,7 +270,7 @@ class _ReturnFormScreenState extends ConsumerState<ReturnFormScreen> {
       _searchError = null;
     });
     try {
-      final Invoice invoice = await ref.read(invoicesRepositoryProvider).get(invoiceId);
+      final Invoice invoice = await ref.read(invoiceLookupProvider)(invoiceId);
       if (!mounted) return;
       for (final controller in _quantities.values) {
         controller.dispose();
@@ -293,9 +290,7 @@ class _ReturnFormScreenState extends ConsumerState<ReturnFormScreen> {
       if (!mounted) return;
       setState(() {
         _loadingInvoice = false;
-        _searchError = error is AppFailure && error.message != null
-            ? error.message!
-            : l10n.error_unexpected;
+        _searchError = salesFailureMessage(l10n, error);
       });
     }
   }

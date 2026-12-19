@@ -32,9 +32,9 @@ import 'package:bkdash_staff/features/finance/presentation/transfer_detail_scree
 import 'package:bkdash_staff/features/finance/presentation/transfer_form_screen.dart';
 import 'package:bkdash_staff/features/finance/presentation/transfers_screen.dart';
 import 'package:bkdash_staff/features/privacy/application/privacy_providers.dart';
-import 'package:bkdash_staff/features/privacy/data/screen_privacy.dart';
+import 'package:bkdash_staff/features/privacy/domain/screen_privacy.dart';
 import 'package:bkdash_staff/features/privacy/presentation/sensitive_screen.dart';
-import 'package:bkdash_staff/features/sales/application/invoices_controller.dart';
+import 'package:bkdash_staff/features/sales/application/official_rates.dart';
 import 'package:bkdash_staff/features/sales/data/exchange_rates_repository.dart';
 import 'package:bkdash_staff/features/sales/domain/official_rates.dart';
 import 'package:flutter/material.dart';

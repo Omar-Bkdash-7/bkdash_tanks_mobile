@@ -75,6 +75,27 @@ final purchaseInvoiceProvider = FutureProvider.autoDispose.family<PurchaseInvoic
   return ref.watch(purchaseInvoicesRepositoryProvider).get(invoiceId);
 });
 
+/// The invoices of one supplier that money can still settle.
+final openPurchaseInvoicesProvider = FutureProvider.autoDispose.family<PurchaseInvoicePage, String>(
+  (ref, supplierId) async {
+    final PurchaseInvoicePage page = await ref
+        .watch(purchaseInvoicesRepositoryProvider)
+        .list(supplierId: supplierId, limit: 20);
+    return PurchaseInvoicePage(
+      invoices: page.invoices
+          .where(
+            (invoice) =>
+                invoice.status == PurchaseInvoiceStatus.confirmed &&
+                invoice.paymentStatus != PurchasePaymentStatus.paid,
+          )
+          .toList(growable: false),
+      total: page.total,
+      limit: page.limit,
+      offset: page.offset,
+    );
+  },
+);
+
 /// The draft create and the draft edit.
 final class PurchaseInvoiceWrites {
   PurchaseInvoiceWrites(this._ref);

@@ -1,5 +1,5 @@
 import 'package:bkdash_staff/features/privacy/application/privacy_providers.dart';
-import 'package:bkdash_staff/features/privacy/data/screen_privacy.dart';
+import 'package:bkdash_staff/features/privacy/domain/screen_privacy.dart';
 import 'package:bkdash_staff/features/privacy/presentation/sensitive_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

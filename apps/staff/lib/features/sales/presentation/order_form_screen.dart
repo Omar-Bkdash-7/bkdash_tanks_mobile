@@ -19,6 +19,7 @@ import '../domain/customer.dart';
 import '../domain/sales_order.dart';
 import 'customer_labels.dart';
 import 'order_labels.dart';
+import 'sales_failure_message.dart';
 
 /// One line the user is building: an item and the quantity asked for.
 final class _DraftLine {
@@ -247,25 +248,18 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
       _searchError = null;
     });
     try {
-      final CustomerPage page = await ref
-          .read(customersRepositoryProvider)
-          .list(search: term, limit: 10);
+      final List<Customer> customers = await ref.read(customerSearchProvider)(term);
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _customers = <Customer>[
-          for (final row in page.customers)
-            if (row.status != CustomerStatus.merged) row,
-        ];
+        _customers = customers;
         _searchError = _customers.isEmpty ? l10n.orders_noCustomer : null;
       });
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _searchError = error is AppFailure && error.message != null
-            ? error.message!
-            : l10n.error_unexpected;
+        _searchError = salesFailureMessage(l10n, error);
       });
     }
   }
@@ -313,10 +307,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
       context.pushReplacement(AppRoutes.order(order.orderId));
     } on Object catch (error) {
       if (!mounted) return;
-      BkdSnackBars.error(
-        context,
-        error is AppFailure && error.message != null ? error.message! : l10n.error_unexpected,
-      );
+      BkdSnackBars.error(context, salesFailureMessage(l10n, error));
       rethrow;
     }
   }
@@ -423,14 +414,12 @@ class _ItemPickerSheetState extends ConsumerState<_ItemPickerSheet> {
       _error = null;
     });
     try {
-      final CataloguePage page = await ref
-          .read(catalogueRepositoryProvider)
-          .list(search: term, limit: 20);
+      final List<CatalogueItem> items = await ref.read(catalogueSearchProvider)(term);
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _items = page.items;
-        _error = page.items.isEmpty ? l10n.priceLists_noItem : null;
+        _items = items;
+        _error = items.isEmpty ? l10n.priceLists_noItem : null;
       });
     } on ForbiddenFailure {
       if (!mounted) return;
@@ -442,9 +431,7 @@ class _ItemPickerSheetState extends ConsumerState<_ItemPickerSheet> {
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _error = error is AppFailure && error.message != null
-            ? error.message!
-            : l10n.error_unexpected;
+        _error = salesFailureMessage(l10n, error);
       });
     }
   }

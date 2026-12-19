@@ -239,3 +239,32 @@ final class CustomersController extends Notifier<CustomersState> {
 final customerProvider = FutureProvider.autoDispose.family<Customer, String>((ref, customerId) {
   return ref.watch(customersRepositoryProvider).get(customerId);
 });
+
+/// Searches customers for the sales pickers, dropping merged records.
+typedef CustomerSearch = Future<List<Customer>> Function(String term);
+
+final customerSearchProvider = Provider<CustomerSearch>((ref) {
+  final CustomersSource source = ref.watch(customersRepositoryProvider);
+  return (String term) async {
+    final CustomerPage page = await source.list(search: term.trim(), limit: 10);
+    return <Customer>[
+      for (final row in page.customers)
+        if (row.status != CustomerStatus.merged) row,
+    ];
+  };
+});
+
+/// The walk-in customer the counter flow preselects.
+typedef WalkInCustomerLookup = Future<Customer?> Function();
+
+final walkInCustomerLookupProvider = Provider<WalkInCustomerLookup>((ref) {
+  final CustomersSource source = ref.watch(customersRepositoryProvider);
+  return () async {
+    final CustomerPage page = await source.list(
+      type: CustomerType.walkIn,
+      status: CustomerStatus.active,
+      limit: 1,
+    );
+    return page.customers.isEmpty ? null : page.customers.first;
+  };
+});

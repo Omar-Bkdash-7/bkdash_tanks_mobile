@@ -14,6 +14,7 @@ import '../domain/invoice.dart';
 import 'amount_text.dart';
 import 'invoice_labels.dart';
 import 'order_labels.dart';
+import 'sales_failure_message.dart';
 
 /// One invoice with its lines, totals and the S2.6 transitions.
 ///
@@ -252,9 +253,7 @@ class _ConfirmingBannerState extends ConsumerState<_ConfirmingBanner> {
 
   /// True once the invoice left `CONFIRMING`; the detail is re-read then.
   Future<bool> _check() async {
-    final Invoice invoice = await ref
-        .read(invoicesRepositoryProvider)
-        .get(widget.invoice.invoiceId);
+    final Invoice invoice = await ref.read(invoiceLookupProvider)(widget.invoice.invoiceId);
     if (invoice.status == InvoiceStatus.confirming) return false;
     ref.invalidate(invoiceProvider(widget.invoice.invoiceId));
     return true;
@@ -361,7 +360,7 @@ class _ActionsState extends ConsumerState<_Actions> {
       BkdSnackBars.success(context, l10n.invoices_confirming);
     } on Object catch (error) {
       if (!mounted) return;
-      BkdSnackBars.error(context, _failureText(l10n, error));
+      BkdSnackBars.error(context, salesFailureMessage(l10n, error));
       rethrow;
     }
   }
@@ -391,10 +390,7 @@ class _ActionsState extends ConsumerState<_Actions> {
       BkdSnackBars.success(context, l10n.invoices_cancelled);
     } on Object catch (error) {
       if (!mounted) return;
-      BkdSnackBars.error(context, _failureText(l10n, error));
+      BkdSnackBars.error(context, salesFailureMessage(l10n, error));
     }
   }
-
-  String _failureText(AppLocalizations l10n, Object error) =>
-      error is AppFailure && error.message != null ? error.message! : l10n.error_unexpected;
 }

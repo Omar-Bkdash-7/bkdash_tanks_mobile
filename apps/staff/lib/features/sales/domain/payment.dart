@@ -264,6 +264,21 @@ final class PaymentResult {
   final String? deviationWarning;
 }
 
+/// The money rules the payment form shares with the server, kept in one place
+/// so a screen cannot invent a different shape.
+abstract final class PaymentRules {
+  /// The contract's amount shape: a decimal string with at most six places.
+  static final RegExp amount = RegExp(r'^\d{1,16}(\.\d{1,6})?$');
+
+  /// The contract's rate shape: a positive decimal string.
+  static final RegExp rate = RegExp(r'^\d{1,16}(\.\d{1,8})?$');
+
+  /// Whether the two codes name the same currency; a same-currency receipt
+  /// needs no rate and settles the tender amount exactly.
+  static bool sameCurrency(String left, String right) =>
+      left.trim().toUpperCase() == right.trim().toUpperCase();
+}
+
 String _string(Map<String, Object?> map, String key) {
   final Object? value = map[key];
   if (value is String && value.isNotEmpty) return value;

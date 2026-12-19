@@ -55,13 +55,10 @@ class _WorkerPickerSheetState extends ConsumerState<_WorkerPickerSheet> {
       _failure = null;
     });
     try {
-      final String trimmed = term.trim();
-      final WorkerPage page = await ref
-          .read(workersRepositoryProvider)
-          .list(search: trimmed.isEmpty ? null : trimmed, limit: 50, offset: 0);
+      final List<Worker> workers = await ref.read(workerSearchProvider)(term);
       if (!mounted) return;
       setState(() {
-        _workers = page.workers;
+        _workers = workers;
         _loading = false;
       });
     } on AppFailure catch (failure) {

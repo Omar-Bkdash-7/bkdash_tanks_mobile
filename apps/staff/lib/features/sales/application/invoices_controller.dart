@@ -4,29 +4,11 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
-import '../data/exchange_rates_repository.dart';
 import '../data/invoices_repository.dart';
 import '../domain/invoice.dart';
-import '../domain/official_rates.dart';
 
 final invoicesRepositoryProvider = Provider<InvoicesSource>((ref) {
   return InvoicesRepository(ref.watch(authStackProvider).http.dio);
-});
-
-final exchangeRatesRepositoryProvider = Provider<ExchangeRatesSource>((ref) {
-  return ExchangeRatesRepository(ref.watch(authStackProvider).http.dio);
-});
-
-/// The official rates, or [OfficialRates.empty] when the account cannot read
-/// them. The form then asks for the rate instead of blocking on a 403.
-final officialRatesProvider = FutureProvider<OfficialRates>((ref) async {
-  try {
-    return await ref.watch(exchangeRatesRepositoryProvider).current();
-  } on ForbiddenFailure {
-    return OfficialRates.empty;
-  } on AppFailure {
-    return OfficialRates.empty;
-  }
 });
 
 /// The filters the invoices list sends.
@@ -266,6 +248,46 @@ final class InvoicesController extends Notifier<InvoicesState> {
 /// One invoice with its lines; a write re-reads it.
 final invoiceProvider = FutureProvider.autoDispose.family<Invoice, String>((ref, invoiceId) {
   return ref.watch(invoicesRepositoryProvider).get(invoiceId);
+});
+
+/// Reads one invoice straight from the source, for the confirming poller.
+typedef InvoiceLookup = Future<Invoice> Function(String invoiceId);
+
+final invoiceLookupProvider = Provider<InvoiceLookup>((ref) {
+  return ref.watch(invoicesRepositoryProvider).get;
+});
+
+/// Searches the confirmed invoices the return form can pick.
+typedef ConfirmedInvoiceSearch = Future<List<Invoice>> Function(String term);
+
+final confirmedInvoiceSearchProvider = Provider<ConfirmedInvoiceSearch>((ref) {
+  final InvoicesSource source = ref.watch(invoicesRepositoryProvider);
+  return (String term) async {
+    final InvoicePage page = await source.list(
+      search: term.trim(),
+      status: InvoiceStatus.confirmed,
+      limit: 20,
+    );
+    return page.invoices;
+  };
+});
+
+/// Reads the confirmed, not fully paid invoices a manual allocation can settle.
+typedef OpenInvoiceLookup = Future<List<Invoice>> Function(String customerId);
+
+final openInvoiceLookupProvider = Provider<OpenInvoiceLookup>((ref) {
+  final InvoicesSource source = ref.watch(invoicesRepositoryProvider);
+  return (String customerId) async {
+    final InvoicePage page = await source.list(
+      customerId: customerId,
+      status: InvoiceStatus.confirmed,
+      limit: 50,
+    );
+    return <Invoice>[
+      for (final invoice in page.invoices)
+        if (invoice.paymentStatus != InvoicePaymentStatus.paid) invoice,
+    ];
+  };
 });
 
 /// The create, with the caller's key.
