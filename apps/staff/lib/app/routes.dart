@@ -186,7 +186,11 @@ abstract final class AppRoutes {
   /// belongs to the production reports of S6.5.
   static const financeReports = '$finance/reports';
 
+  /// The user administration branch of S9.1: the users list, the create form
+  /// and one staff user's permission editor.
   static const admin = '/more/admin';
+  static const adminNew = '$admin/new';
+  static String adminUserPermissions(String userId) => '$admin/$userId/permissions';
 
   /// The persisted unresolved postings and the S0.4 component sample.
   static const pendingSubmissions = '/more/pending';
@@ -266,6 +270,7 @@ abstract final class AppRoutes {
     rateNew,
     financeReports,
     admin,
+    adminNew,
     pendingSubmissions,
     documentKit,
     settings,
@@ -332,6 +337,7 @@ abstract final class AppRoutes {
     rateNew,
     financeReports,
     admin,
+    adminNew,
     pendingSubmissions,
     documentKit,
     settings,
@@ -354,6 +360,7 @@ abstract final class AppRoutes {
     '$production/',
     '$hr/',
     '$finance/',
+    '$admin/',
   };
 
   /// Every static route this app defines, used to tell an unknown deep link

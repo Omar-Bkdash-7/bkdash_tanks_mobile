@@ -485,6 +485,20 @@ void main() {
       final RequestOptions request = adapter.requests.single;
       _expectKey(request, 'key-0001');
       expect((request.data as Map<String, Object?>)['currency'], 'SYP');
+      expect(request.data as Map<String, Object?>, contains('lines'));
+    });
+
+    test('a draft from an order sends the order without lines', () {
+      final InvoiceDraft draft = InvoiceDraft(
+        orderId: 'o-1',
+        currency: 'SYP',
+        deliveryMethod: DeliveryMethod.pickup,
+        lines: <InvoiceLineInput>[InvoiceLineInput(itemId: 'i-1', quantity: Quantity.parse('12'))],
+      );
+
+      final Map<String, Object?> body = draft.toJson();
+      expect(body['orderId'], 'o-1');
+      expect(body.containsKey('lines'), isFalse);
     });
 
     test('confirm sends the override and the version, cancel sends the reason', () async {

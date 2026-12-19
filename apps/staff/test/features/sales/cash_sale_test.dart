@@ -522,7 +522,9 @@ void main() {
     expect(draft.lines.single.itemId, 'i-1');
     expect(draft.lines.single.quantity.toApiString(), '1');
     expect(draft.tenderCurrency, 'SYP');
-    expect(draft.tenderAmount, '10000');
+    // A same-currency full payment sends the settle amount the server accepts;
+    // the change stays the counter calculation from the cash received.
+    expect(draft.tenderAmount, '6000.00');
     expect(draft.tenderFxRate, '1');
     expect(draft.method, PaymentMethod.cash);
     expect(backend.payments.keys, hasLength(1));
@@ -555,6 +557,18 @@ void main() {
       tester.widget<BkdTextField>(find.byKey(const Key('cash_sale_qty_i-1'))).controller!.text,
       '2',
     );
+  });
+
+  testWidgets('a tender below the total is refused before the write', (tester) async {
+    final _Backend backend = _Backend();
+    await _pump(tester, backend);
+
+    await _addItem(tester);
+    await _enterTender(tester, '5000');
+    await _post(tester);
+
+    expect(find.text('The amount is less than the total.'), findsOneWidget);
+    expect(backend.payments.keys, isEmpty);
   });
 
   testWidgets('an item with no tier is refused before the write', (tester) async {
@@ -690,7 +704,8 @@ void main() {
     expect(draft.currency, 'USD');
     expect(draft.fxRate, '12500');
     expect(draft.tenderCurrency, 'USD');
-    expect(draft.tenderAmount, '5');
+    // Same currency as the sale: the settle total travels, not the 5 received.
+    expect(draft.tenderAmount, '4.00');
     expect(draft.tenderFxRate, '12500');
     expect(draft.lines.single.quantity.toApiString(), '1');
   });

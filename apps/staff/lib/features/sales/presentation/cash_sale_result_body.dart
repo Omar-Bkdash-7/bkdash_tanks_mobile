@@ -18,10 +18,15 @@ final class CashSaleResultBody extends ConsumerWidget {
     required this.result,
     required this.change,
     required this.onNewSale,
+    this.received,
   });
 
   final CashSaleResult result;
   final Money? change;
+
+  /// What the clerk took at the counter, when it is not the settled amount
+  /// (same-currency sales send the total so the server accepts the payment).
+  final Money? received;
   final VoidCallback onNewSale;
 
   @override
@@ -44,7 +49,11 @@ final class CashSaleResultBody extends ConsumerWidget {
         ),
         BkdKeyValueRow(
           label: l10n.cashSale_tenderAmount,
-          value: formatAmountWithCurrency(ref, payment.tenderAmount, payment.tenderCurrency),
+          value: formatAmountWithCurrency(
+            ref,
+            received?.toApiString() ?? payment.tenderAmount,
+            payment.tenderCurrency,
+          ),
         ),
         BkdKeyValueRow(
           label: l10n.cashSale_change,

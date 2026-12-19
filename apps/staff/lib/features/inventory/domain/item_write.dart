@@ -1,6 +1,64 @@
 import 'item.dart';
 import 'stock.dart';
 
+/// The shape of a tank (`tank_specs.shape`).
+enum TankShape {
+  verticalCylinder('VERTICAL_CYLINDER'),
+  horizontalCylinder('HORIZONTAL_CYLINDER'),
+  rectangular('RECTANGULAR'),
+  conical('CONICAL'),
+  other('OTHER');
+
+  const TankShape(this.wireName);
+
+  /// The contract's spelling, sent in `tankSpec.shape`.
+  final String wireName;
+}
+
+/// The tank specification a `FINISHED_GOOD` carries (`tankSpec`).
+///
+/// The gateway requires [capacityLiters], [shape] and [color] on every
+/// finished-good create; the remaining dimensions are optional and omitted
+/// when null.
+final class TankSpecWrite {
+  const TankSpecWrite({
+    required this.capacityLiters,
+    required this.shape,
+    required this.color,
+    this.layers,
+    this.heightMm,
+    this.diameterMm,
+    this.lengthMm,
+    this.widthMm,
+    this.weightKg,
+    this.warrantyMonths,
+  });
+
+  final int capacityLiters;
+  final TankShape shape;
+  final String color;
+  final int? layers;
+  final int? heightMm;
+  final int? diameterMm;
+  final int? lengthMm;
+  final int? widthMm;
+  final String? weightKg;
+  final int? warrantyMonths;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'capacityLiters': capacityLiters,
+    'shape': shape.wireName,
+    'color': color,
+    if (layers != null) 'layers': layers,
+    if (heightMm != null) 'heightMm': heightMm,
+    if (diameterMm != null) 'diameterMm': diameterMm,
+    if (lengthMm != null) 'lengthMm': lengthMm,
+    if (widthMm != null) 'widthMm': widthMm,
+    if (weightKg != null) 'weightKg': weightKg,
+    if (warrantyMonths != null) 'warrantyMonths': warrantyMonths,
+  };
+}
+
 /// The writable shape of an item (`POST /v1/items` and `PATCH /v1/items/:id`).
 ///
 /// One value object serves both routes, and [toJson] decides what travels:
@@ -25,6 +83,7 @@ final class ItemWrite {
     this.categoryId,
     this.groupCode,
     this.minStockLevel,
+    this.tankSpec,
   });
 
   final String sku;
@@ -40,6 +99,10 @@ final class ItemWrite {
   /// A decimal string at up to three places, or null for "no level".
   final String? minStockLevel;
 
+  /// Required by the contract when [type] is [ItemType.finishedGood] and
+  /// forbidden for every other kind.
+  final TankSpecWrite? tankSpec;
+
   /// The create body: every set field, nothing empty.
   Map<String, Object?> toCreateJson() => <String, Object?>{
     'sku': sku,
@@ -52,6 +115,7 @@ final class ItemWrite {
     'categoryId': ?_value(categoryId),
     'groupCode': ?_value(groupCode),
     'minStockLevel': ?_value(minStockLevel),
+    'tankSpec': ?tankSpec?.toJson(),
   };
 
   /// The edit body: the same fields, minus the ones [baseline] already holds.
@@ -70,6 +134,7 @@ final class ItemWrite {
     if (_value(categoryId) != null) 'categoryId': _value(categoryId),
     if (_value(groupCode) != null) 'groupCode': _value(groupCode),
     if (_value(minStockLevel) != null) 'minStockLevel': _value(minStockLevel),
+    if (tankSpec != null) 'tankSpec': tankSpec!.toJson(),
   };
 
   static String? _value(String? raw) {

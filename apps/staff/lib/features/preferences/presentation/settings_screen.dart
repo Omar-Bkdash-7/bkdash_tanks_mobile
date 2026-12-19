@@ -1,11 +1,20 @@
+import 'package:bkdash_api_client/bkdash_api_client.dart';
+import 'package:bkdash_auth/bkdash_auth.dart';
+import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/bootstrap.dart';
+import '../../../app/diagnostics.dart';
+import '../../auth/presentation/sign_out_action.dart';
+import '../../navigation/presentation/module_labels.dart';
+import '../../permissions/application/permissions_controller.dart';
 import '../application/preferences_controller.dart';
 import '../domain/app_lock_preferences.dart';
 import '../domain/app_preferences.dart';
+import 'staff_diagnostics.dart';
 
 /// Language and appearance, the two choices the user owns (C1.6).
 ///
@@ -22,6 +31,10 @@ class SettingsScreen extends ConsumerWidget {
     final ThemeData theme = Theme.of(context);
     final AppPreferences preferences = ref.watch(preferencesProvider);
     final PreferencesController controller = ref.read(preferencesProvider.notifier);
+    final Permissions? permissions = ref.watch(permissionsProvider);
+    final Bootstrap? bootstrap = ref.watch(bootstrapProvider).value;
+    final SystemConfig? config = bootstrap?.systemConfig;
+    final bool updateAvailable = bootstrap?.update == UpdateRequirement.soft;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.staff_more_settings)),
@@ -149,6 +162,83 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
+                const SizedBox(height: BkdSpacing.xl),
+                Text(l10n.settings_sessions, style: theme.textTheme.titleMedium),
+                const SizedBox(height: BkdSpacing.xxs),
+                Text(
+                  l10n.settings_sessions_helper,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: BkdSpacing.sm),
+                BkdCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      if (permissions != null)
+                        BkdKeyValueRow(
+                          label: l10n.staff_more_account,
+                          value: l10n.settings_signed_in_as(staffRoleLabel(l10n, permissions.role)),
+                        ),
+                      BkdListTile(
+                        key: const Key('settings_sign_out'),
+                        leading: const Icon(Icons.logout),
+                        title: l10n.staff_sign_out,
+                        onTap: () => confirmStaffSignOut(context, ref),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: BkdSpacing.xl),
+                Text(l10n.settings_diagnostics, style: theme.textTheme.titleMedium),
+                const SizedBox(height: BkdSpacing.xxs),
+                Text(
+                  l10n.settings_diagnostics_helper,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: BkdSpacing.sm),
+                BkdCard(
+                  padding: EdgeInsets.zero,
+                  child: BkdListTile(
+                    key: const Key('settings_diagnostics'),
+                    leading: const Icon(Icons.bug_report_outlined),
+                    title: l10n.diagnostics_action,
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => openStaffDiagnostics(context, ref),
+                  ),
+                ),
+                const SizedBox(height: BkdSpacing.xl),
+                Text(l10n.settings_about, style: theme.textTheme.titleMedium),
+                const SizedBox(height: BkdSpacing.sm),
+                BkdCard(
+                  key: const Key('settings_about_card'),
+                  child: Column(
+                    children: <Widget>[
+                      BkdKeyValueRow(label: l10n.diagnostics_app, value: l10n.staff_app_title),
+                      BkdKeyValueRow(
+                        label: l10n.settings_version,
+                        value: '$appVersion+$buildNumber',
+                      ),
+                      if (config != null && config.contractVersion.isNotEmpty)
+                        BkdKeyValueRow(
+                          label: l10n.settings_contract,
+                          value: config.contractVersion,
+                        ),
+                      if (updateAvailable)
+                        BkdKeyValueRow(
+                          key: const Key('settings_update_available'),
+                          label: l10n.settings_updates,
+                          value: l10n.settings_update_available(
+                            config?.latestAppVersion ?? '—',
+                            appVersion,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),

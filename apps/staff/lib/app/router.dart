@@ -6,6 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/admin/domain/staff_user.dart';
+import '../features/admin/presentation/user_form_screen.dart';
+import '../features/admin/presentation/user_permissions_screen.dart';
+import '../features/admin/presentation/users_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/otp_screen.dart';
 import '../features/auth/presentation/staff_only_screen.dart';
@@ -43,8 +47,6 @@ import '../features/inventory/presentation/item_form_screen.dart';
 import '../features/inventory/presentation/items_screen.dart';
 import '../features/inventory/presentation/ledger_screen.dart';
 import '../features/inventory/presentation/stocktake_screen.dart';
-import '../features/navigation/domain/staff_module.dart';
-import '../features/navigation/presentation/module_placeholder_screen.dart';
 import '../features/navigation/presentation/more_screen.dart';
 import '../features/navigation/presentation/not_allowed_screen.dart';
 import '../features/navigation/presentation/staff_shell.dart';
@@ -180,9 +182,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     routes: <RouteBase>[
                       GoRoute(
                         path: 'statement',
-                        builder: (context, state) => CustomerStatementScreen(
-                          customerId: state.pathParameters['customerId']!,
-                          initialCurrency: state.uri.queryParameters['currency'],
+                        builder: (context, state) => SensitiveScreen(
+                          child: CustomerStatementScreen(
+                            customerId: state.pathParameters['customerId']!,
+                            initialCurrency: state.uri.queryParameters['currency'],
+                          ),
                         ),
                       ),
                     ],
@@ -226,17 +230,25 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'payments',
-                    builder: (context, state) => const PaymentsScreen(),
+                    builder: (context, state) => const SensitiveScreen(child: PaymentsScreen()),
                     routes: <RouteBase>[
-                      GoRoute(path: 'new', builder: (context, state) => const PaymentFormScreen()),
+                      GoRoute(
+                        path: 'new',
+                        builder: (context, state) =>
+                            const SensitiveScreen(child: PaymentFormScreen()),
+                      ),
                       GoRoute(
                         path: ':paymentId',
-                        builder: (context, state) =>
-                            PaymentDetailScreen(paymentId: state.pathParameters['paymentId']!),
+                        builder: (context, state) => SensitiveScreen(
+                          child: PaymentDetailScreen(paymentId: state.pathParameters['paymentId']!),
+                        ),
                       ),
                     ],
                   ),
-                  GoRoute(path: 'cash-sale', builder: (context, state) => const CashSaleScreen()),
+                  GoRoute(
+                    path: 'cash-sale',
+                    builder: (context, state) => const SensitiveScreen(child: CashSaleScreen()),
+                  ),
                   GoRoute(
                     path: 'returns',
                     builder: (context, state) => ReturnsScreen(
@@ -450,21 +462,27 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                       GoRoute(
                         path: 'payments',
-                        builder: (context, state) => SupplierPaymentsScreen(
-                          supplierId: state.uri.queryParameters['supplierId'],
+                        builder: (context, state) => SensitiveScreen(
+                          child: SupplierPaymentsScreen(
+                            supplierId: state.uri.queryParameters['supplierId'],
+                          ),
                         ),
                         routes: <RouteBase>[
                           GoRoute(
                             path: 'new',
-                            builder: (context, state) => SupplierPaymentFormScreen(
-                              supplierId: state.uri.queryParameters['supplierId'],
-                              invoiceId: state.uri.queryParameters['invoiceId'],
+                            builder: (context, state) => SensitiveScreen(
+                              child: SupplierPaymentFormScreen(
+                                supplierId: state.uri.queryParameters['supplierId'],
+                                invoiceId: state.uri.queryParameters['invoiceId'],
+                              ),
                             ),
                           ),
                           GoRoute(
                             path: ':paymentId',
-                            builder: (context, state) => SupplierPaymentDetailScreen(
-                              paymentId: state.pathParameters['paymentId']!,
+                            builder: (context, state) => SensitiveScreen(
+                              child: SupplierPaymentDetailScreen(
+                                paymentId: state.pathParameters['paymentId']!,
+                              ),
                             ),
                           ),
                         ],
@@ -481,9 +499,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                           ),
                           GoRoute(
                             path: 'statement',
-                            builder: (context, state) => SupplierStatementScreen(
-                              supplierId: state.pathParameters['supplierId']!,
-                              initialCurrency: state.uri.queryParameters['currency'],
+                            builder: (context, state) => SensitiveScreen(
+                              child: SupplierStatementScreen(
+                                supplierId: state.pathParameters['supplierId']!,
+                                initialCurrency: state.uri.queryParameters['currency'],
+                              ),
                             ),
                           ),
                         ],
@@ -628,9 +648,24 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'admin',
-                    builder: (context, state) => const SensitiveScreen(
-                      child: ModulePlaceholderScreen(module: StaffModuleId.admin),
-                    ),
+                    builder: (context, state) => const SensitiveScreen(child: UsersScreen()),
+                    routes: <RouteBase>[
+                      // The static segment comes before the dynamic ones that
+                      // would otherwise swallow it.
+                      GoRoute(
+                        path: 'new',
+                        builder: (context, state) => const SensitiveScreen(child: UserFormScreen()),
+                      ),
+                      GoRoute(
+                        path: ':userId/permissions',
+                        builder: (context, state) => SensitiveScreen(
+                          child: UserPermissionsScreen(
+                            userId: state.pathParameters['userId']!,
+                            user: state.extra is AdminUser ? state.extra! as AdminUser : null,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'pending',

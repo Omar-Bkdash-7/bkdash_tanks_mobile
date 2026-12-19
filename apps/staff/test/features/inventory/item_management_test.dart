@@ -106,6 +106,32 @@ void main() {
       expect(body['type'], 'FINISHED_GOOD');
       expect(body.containsKey('barcode'), isFalse);
       expect(body.containsKey('description'), isFalse);
+      expect(body.containsKey('tankSpec'), isFalse);
+    });
+
+    test('a finished-good create carries the required tank spec', () {
+      const ItemWrite write = ItemWrite(
+        sku: 'TANK-2000',
+        type: ItemType.finishedGood,
+        name: 'Tank 2000 L',
+        unitCode: 'PCS',
+        tankSpec: TankSpecWrite(
+          capacityLiters: 2000,
+          shape: TankShape.verticalCylinder,
+          color: 'blue',
+          layers: 2,
+          weightKg: '120.50',
+        ),
+      );
+
+      final Map<String, Object?> body = write.toCreateJson();
+      expect(body['tankSpec'], <String, Object?>{
+        'capacityLiters': 2000,
+        'shape': 'VERTICAL_CYLINDER',
+        'color': 'blue',
+        'layers': 2,
+        'weightKg': '120.50',
+      });
     });
 
     test('an edit sends only what differs, never an empty field', () {

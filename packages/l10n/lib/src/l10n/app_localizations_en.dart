@@ -5386,4 +5386,332 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finance_chartTankCost => 'Tank cost by item';
+
+  @override
+  String get admin_title => 'Users';
+
+  @override
+  String get admin_newUser => 'New user';
+
+  @override
+  String get admin_emptyTitle => 'No users';
+
+  @override
+  String get admin_emptyBody => 'No user matches these filters.';
+
+  @override
+  String get admin_filterPending => 'Pending';
+
+  @override
+  String get admin_filterActive => 'Active';
+
+  @override
+  String get admin_filterSuspended => 'Suspended';
+
+  @override
+  String get admin_filterAdmin => 'Administrators';
+
+  @override
+  String get admin_filterStaff => 'Staff';
+
+  @override
+  String get admin_filterCustomer => 'Customers';
+
+  @override
+  String admin_lastLogin(String at) {
+    return 'Last login: $at';
+  }
+
+  @override
+  String get admin_editPermissions => 'Permissions';
+
+  @override
+  String get admin_ownAccount => 'This is your account';
+
+  @override
+  String get admin_statusPending => 'Pending';
+
+  @override
+  String get admin_statusActive => 'Active';
+
+  @override
+  String get admin_statusSuspended => 'Suspended';
+
+  @override
+  String get admin_suspend => 'Suspend';
+
+  @override
+  String get admin_activate => 'Activate';
+
+  @override
+  String admin_suspendTitle(String name) {
+    return 'Suspend $name?';
+  }
+
+  @override
+  String get admin_suspendBody => 'The account loses access at once and all its sessions end.';
+
+  @override
+  String get admin_suspendConfirm => 'Suspend';
+
+  @override
+  String admin_activateTitle(String name) {
+    return 'Activate $name?';
+  }
+
+  @override
+  String get admin_activateBody => 'The account can sign in again.';
+
+  @override
+  String get admin_activateConfirm => 'Activate';
+
+  @override
+  String get admin_suspended => 'The user was suspended.';
+
+  @override
+  String get admin_activated => 'The user was activated.';
+
+  @override
+  String get admin_selfProtected =>
+      'You cannot suspend your own account or change its permissions.';
+
+  @override
+  String get admin_createTitle => 'New user';
+
+  @override
+  String get admin_fullName => 'Full name';
+
+  @override
+  String get admin_email => 'Email';
+
+  @override
+  String get admin_phone => 'Phone (international, e.g. +963...)';
+
+  @override
+  String get admin_role => 'Role';
+
+  @override
+  String get admin_locale => 'Language';
+
+  @override
+  String get admin_localeAr => 'Arabic';
+
+  @override
+  String get admin_localeEn => 'English';
+
+  @override
+  String get admin_permissionsTitle => 'Permissions';
+
+  @override
+  String get admin_permissionsHint => 'Choose a preset, then adjust it as you need.';
+
+  @override
+  String get admin_permissionsAdminNote => 'Administrators hold every permission automatically.';
+
+  @override
+  String admin_selectedCount(int count) {
+    return 'Selected: $count';
+  }
+
+  @override
+  String get admin_save => 'Save permissions';
+
+  @override
+  String get admin_created => 'The user was created. They receive a sign-in invitation.';
+
+  @override
+  String get admin_permissionsSaved => 'The permissions were saved.';
+
+  @override
+  String get admin_fieldRequired => 'This field is required.';
+
+  @override
+  String get admin_fieldName => 'Enter a name of at most 120 characters.';
+
+  @override
+  String get admin_fieldEmail => 'Enter a valid email address.';
+
+  @override
+  String get admin_fieldPhone => 'Enter a phone number in international format, e.g. +963...';
+
+  @override
+  String get admin_noPermissionEdit =>
+      'Open a staff user from the users list to change permissions.';
+
+  @override
+  String get admin_errorSelf => 'You cannot do this to your own account.';
+
+  @override
+  String get admin_moduleUsers => 'Users';
+
+  @override
+  String get admin_moduleInventory => 'Inventory';
+
+  @override
+  String get admin_moduleProcurement => 'Procurement';
+
+  @override
+  String get admin_moduleProduction => 'Production';
+
+  @override
+  String get admin_moduleSales => 'Sales';
+
+  @override
+  String get admin_moduleHr => 'HR';
+
+  @override
+  String get admin_moduleFinance => 'Finance';
+
+  @override
+  String get admin_moduleReports => 'Reports';
+
+  @override
+  String get admin_permUsersManage => 'Manage users';
+
+  @override
+  String get admin_permInventoryRead => 'View inventory';
+
+  @override
+  String get admin_permInventoryWrite => 'Manage items and categories';
+
+  @override
+  String get admin_permInventoryAdjust => 'Stocktakes and adjustments';
+
+  @override
+  String get admin_permProcurementRead => 'View procurement';
+
+  @override
+  String get admin_permProcurementWrite => 'Manage suppliers and purchase invoices';
+
+  @override
+  String get admin_permProcurementPay => 'Pay suppliers';
+
+  @override
+  String get admin_permProductionRead => 'View production';
+
+  @override
+  String get admin_permProductionWrite => 'Manage equipment, recipes, runs and fuel';
+
+  @override
+  String get admin_permSalesRead => 'View sales';
+
+  @override
+  String get admin_permSalesWrite => 'Manage customers and orders';
+
+  @override
+  String get admin_permSalesConfirm => 'Confirm orders and invoices';
+
+  @override
+  String get admin_permSalesPay => 'Record payments';
+
+  @override
+  String get admin_permSalesVoid => 'Void invoices and returns';
+
+  @override
+  String get admin_permSalesOverrideCredit => 'Override credit limit';
+
+  @override
+  String get admin_permSalesOverridePrice => 'Override price';
+
+  @override
+  String get admin_permHrRead => 'View HR';
+
+  @override
+  String get admin_permHrWrite => 'Manage workers, attendance and adjustments';
+
+  @override
+  String get admin_permPayrollApprove => 'Approve payroll';
+
+  @override
+  String get admin_permPayrollPay => 'Pay payroll';
+
+  @override
+  String get admin_permFinanceRead => 'View accounts';
+
+  @override
+  String get admin_permFinanceWrite => 'Manage accounts, expenses and transfers';
+
+  @override
+  String get admin_permRatesWrite => 'Set exchange rates';
+
+  @override
+  String get admin_permReportsRead => 'View reports';
+
+  @override
+  String get admin_permCostsRead => 'View costs';
+
+  @override
+  String get admin_permAuditRead => 'View audit log';
+
+  @override
+  String get admin_presetSalesClerk => 'Sales clerk';
+
+  @override
+  String get admin_presetWarehouse => 'Warehouse keeper';
+
+  @override
+  String get admin_presetProduction => 'Production supervisor';
+
+  @override
+  String get admin_presetHr => 'HR officer';
+
+  @override
+  String get admin_presetAccountant => 'Accountant';
+
+  @override
+  String get admin_presetReadOnly => 'Read-only overview';
+
+  @override
+  String get settings_sessions => 'Session and sign-out';
+
+  @override
+  String get settings_sessions_helper =>
+      'Signing out ends this session on this device. A session revoked elsewhere ends on the next request.';
+
+  @override
+  String settings_signed_in_as(String role) {
+    return 'Signed in as $role';
+  }
+
+  @override
+  String get settings_diagnostics => 'Diagnostics';
+
+  @override
+  String get settings_diagnostics_helper =>
+      'Share the app, build and support codes with support. The report has no personal data.';
+
+  @override
+  String get settings_about => 'About';
+
+  @override
+  String get settings_version => 'Version';
+
+  @override
+  String get settings_contract => 'Contract version';
+
+  @override
+  String get settings_updates => 'Updates';
+
+  @override
+  String settings_update_available(String latest, String current) {
+    return 'Version $latest is available. You have $current.';
+  }
+
+  @override
+  String get update_soft_title => 'Update available';
+
+  @override
+  String update_soft_body(String latest, String current) {
+    return 'Version $latest is available. You have $current. Install the new version when you can.';
+  }
+
+  @override
+  String get update_soft_later => 'Later';
+
+  @override
+  String get device_root_warning_title => 'This device appears to be rooted';
+
+  @override
+  String get device_root_warning_body =>
+      'This is only a warning. The app still works, and the server keeps checking every action. For payroll and payment work, use a phone that is not rooted.';
 }

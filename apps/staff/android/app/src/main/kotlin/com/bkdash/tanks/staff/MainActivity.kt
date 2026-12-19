@@ -7,6 +7,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
     private val privacyChannel = "com.bkdash.tanks.staff/privacy"
+    private val integrityChannel = "com.bkdash.tanks.staff/device_integrity"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -23,6 +24,14 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                         result.success(null)
                     }
+                    else -> result.notImplemented()
+                }
+            }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, integrityChannel)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "isRooted" -> result.success(DeviceIntegrity.isRooted())
                     else -> result.notImplemented()
                 }
             }

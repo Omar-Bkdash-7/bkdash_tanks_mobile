@@ -83,8 +83,7 @@ void main() {
     await tester.tap(find.text('Admin'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Admin'), findsWidgets);
-    expect(find.textContaining('later task'), findsOneWidget);
+    expect(find.text('Users'), findsOneWidget);
   });
 
   testWidgets('a customer code is refused with the staff-only explanation', (tester) async {
