@@ -5,8 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap.dart';
-import '../../../app/diagnostics.dart';
-import '../../../app/providers.dart';
+import '../../../app/diagnostics_launcher.dart';
 import '../../../app/routes.dart';
 import '../../legal/presentation/legal_links_row.dart';
 
@@ -18,7 +17,6 @@ class WelcomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final config = ref.watch(effectiveAppConfigProvider);
     // Only the bootstrap-gated screens read the system config; Welcome is one,
     // so the legal row appears as soon as the config does and stays hidden when
     // the deployment publishes no pages.
@@ -73,18 +71,7 @@ class WelcomeScreen extends ConsumerWidget {
                   TextButton.icon(
                     icon: const Icon(Icons.bug_report_outlined, size: 18),
                     label: Text(l10n.account_diagnostics),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => BkdDiagnosticsScreen(
-                          report: diagnosticsReport(
-                            config,
-                            systemConfig: systemConfig,
-                            generatedAt: ref.read(clockProvider).now(),
-                            correlationIds: ref.read(correlationHistoryProvider).codes,
-                          ),
-                        ),
-                      ),
-                    ),
+                    onPressed: () => openCustomerDiagnostics(context, ref),
                   ),
                   LegalLinksRow(links: systemConfig?.legal),
                 ],
