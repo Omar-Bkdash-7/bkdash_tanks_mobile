@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap.dart';
-import '../../../app/providers.dart';
+import '../../../app/external_links.dart';
 
 /// The deployment's support contact, as `/v1/config` publishes it.
 ///
@@ -50,16 +50,6 @@ class SupportContactActions extends ConsumerWidget {
   }
 
   Future<void> _open(BuildContext context, WidgetRef ref, Uri url) async {
-    var opened = false;
-    try {
-      opened = await ref.read(urlOpenerProvider)(url);
-    } on Object {
-      // A missing dialler or mail app is a message, not a crash.
-      opened = false;
-    }
-    if (!opened && context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).support_open_failed)));
-    }
+    await openExternalUrl(context, ref, url, AppLocalizations.of(context).support_open_failed);
   }
 }
