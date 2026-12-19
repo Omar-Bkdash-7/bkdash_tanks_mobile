@@ -13,7 +13,6 @@ import '../application/customers_controller.dart';
 import '../application/invoices_controller.dart';
 import '../application/payments_controller.dart';
 import '../application/sales_config.dart';
-import '../data/payments_repository.dart';
 import '../domain/customer.dart';
 import '../domain/invoice.dart';
 import '../domain/official_rates.dart';
@@ -365,16 +364,11 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
       _searchError = null;
     });
     try {
-      final CustomerPage page = await ref
-          .read(customersRepositoryProvider)
-          .list(search: term, limit: 10);
+      final List<Customer> customers = await ref.read(customerSearchProvider)(term);
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _customers = <Customer>[
-          for (final row in page.customers)
-            if (row.status != CustomerStatus.merged) row,
-        ];
+        _customers = customers;
         _searchError = _customers.isEmpty ? l10n.payments_noCustomer : null;
       });
     } on Object catch (error) {
@@ -417,16 +411,11 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
       _invoicesError = null;
     });
     try {
-      final InvoicePage page = await ref
-          .read(invoicesRepositoryProvider)
-          .list(customerId: customer.customerId, status: InvoiceStatus.confirmed, limit: 50);
+      final List<Invoice> invoices = await ref.read(openInvoiceLookupProvider)(customer.customerId);
       if (!mounted) return;
       setState(() {
         _loadingInvoices = false;
-        _invoices = <Invoice>[
-          for (final invoice in page.invoices)
-            if (invoice.paymentStatus != InvoicePaymentStatus.paid) invoice,
-        ];
+        _invoices = invoices;
         for (final invoice in _invoices) {
           _allocationAmounts.putIfAbsent(invoice.invoiceId, TextEditingController.new);
         }

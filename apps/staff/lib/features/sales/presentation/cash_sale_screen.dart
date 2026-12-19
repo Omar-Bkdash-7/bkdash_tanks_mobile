@@ -9,13 +9,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../../permissions/application/permissions_controller.dart';
+import '../application/cash_sale_preferences_provider.dart';
 import '../application/customers_controller.dart';
 import '../application/invoices_controller.dart';
 import '../application/payments_controller.dart';
 import '../application/price_lists_controller.dart';
 import '../application/sales_config.dart';
-import '../data/cash_sale_preferences.dart';
-import '../data/payments_repository.dart';
 import '../domain/cash_sale.dart';
 import '../domain/catalogue_item.dart';
 import '../domain/customer.dart';
@@ -97,11 +96,9 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
       setState(() => _tenderCurrency = last);
     }
     try {
-      final CustomerPage page = await ref
-          .read(customersRepositoryProvider)
-          .list(type: CustomerType.walkIn, status: CustomerStatus.active, limit: 1);
-      if (!mounted || page.customers.isEmpty) return;
-      setState(() => _customer = page.customers.first);
+      final Customer? customer = await ref.read(walkInCustomerLookupProvider)();
+      if (!mounted || customer == null) return;
+      setState(() => _customer = customer);
       await _loadPrices();
     } on Object {
       // A walk-in lookup is a convenience; the clerk can still search.
@@ -329,16 +326,11 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
       _customerError = null;
     });
     try {
-      final CustomerPage page = await ref
-          .read(customersRepositoryProvider)
-          .list(search: term, limit: 10);
+      final List<Customer> customers = await ref.read(customerSearchProvider)(term);
       if (!mounted) return;
       setState(() {
         _searchingCustomers = false;
-        _customers = <Customer>[
-          for (final row in page.customers)
-            if (row.status != CustomerStatus.merged) row,
-        ];
+        _customers = customers;
         _customerError = _customers.isEmpty ? l10n.payments_noCustomer : null;
       });
     } on Object catch (error) {
@@ -373,7 +365,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
       return;
     }
     try {
-      final PriceListDetail detail = await ref.read(priceListsRepositoryProvider).get(priceListId);
+      final PriceListDetail detail = await ref.read(priceListLookupProvider)(priceListId);
       if (!mounted) return;
       setState(() {
         _prices = detail;
@@ -399,14 +391,12 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
       _itemError = null;
     });
     try {
-      final CataloguePage page = await ref
-          .read(catalogueRepositoryProvider)
-          .list(search: term, limit: 20);
+      final List<CatalogueItem> items = await ref.read(catalogueSearchProvider)(term);
       if (!mounted) return;
       setState(() {
         _searchingItems = false;
-        _items = page.items;
-        _itemError = page.items.isEmpty ? l10n.cashSale_itemNotFound : null;
+        _items = items;
+        _itemError = items.isEmpty ? l10n.cashSale_itemNotFound : null;
       });
     } on ForbiddenFailure {
       if (!mounted) return;

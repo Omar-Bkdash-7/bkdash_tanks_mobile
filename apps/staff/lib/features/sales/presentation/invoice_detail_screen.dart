@@ -252,9 +252,7 @@ class _ConfirmingBannerState extends ConsumerState<_ConfirmingBanner> {
 
   /// True once the invoice left `CONFIRMING`; the detail is re-read then.
   Future<bool> _check() async {
-    final Invoice invoice = await ref
-        .read(invoicesRepositoryProvider)
-        .get(widget.invoice.invoiceId);
+    final Invoice invoice = await ref.read(invoiceLookupProvider)(widget.invoice.invoiceId);
     if (invoice.status == InvoiceStatus.confirming) return false;
     ref.invalidate(invoiceProvider(widget.invoice.invoiceId));
     return true;

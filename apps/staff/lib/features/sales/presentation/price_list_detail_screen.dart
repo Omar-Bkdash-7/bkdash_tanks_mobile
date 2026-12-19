@@ -199,7 +199,7 @@ class _BodyState extends ConsumerState<_Body> {
     setState(() => _removing = tier.key);
     try {
       await ref
-          .read(priceListsRepositoryProvider)
+          .read(priceListWritesProvider)
           .removeItem(
             _detail.list.priceListId,
             itemId: tier.itemId,
@@ -209,7 +209,6 @@ class _BodyState extends ConsumerState<_Body> {
           );
       if (!mounted) return;
       BkdSnackBars.success(context, l10n.priceLists_tierRemoved);
-      ref.invalidate(priceListProvider(_detail.list.priceListId));
     } on Object catch (error) {
       if (!mounted) return;
       BkdSnackBars.error(
@@ -378,14 +377,12 @@ class _TierSheetState extends ConsumerState<_TierSheet> {
       _error = null;
     });
     try {
-      final CataloguePage page = await ref
-          .read(catalogueRepositoryProvider)
-          .list(search: term, limit: 20);
+      final List<CatalogueItem> items = await ref.read(catalogueSearchProvider)(term);
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _items = page.items;
-        _error = page.items.isEmpty ? l10n.priceLists_noItem : null;
+        _items = items;
+        _error = items.isEmpty ? l10n.priceLists_noItem : null;
       });
     } on ForbiddenFailure {
       if (!mounted) return;
@@ -423,7 +420,7 @@ class _TierSheetState extends ConsumerState<_TierSheet> {
       _error = null;
     });
     try {
-      await ref.read(priceListsRepositoryProvider).upsertItems(
+      await ref.read(priceListWritesProvider).upsertItems(
         widget.list.priceListId,
         <PriceListItemInput>[
           PriceListItemInput(
@@ -437,7 +434,6 @@ class _TierSheetState extends ConsumerState<_TierSheet> {
       );
       if (!mounted) return;
       BkdSnackBars.success(context, l10n.priceLists_tierSaved);
-      ref.invalidate(priceListProvider(widget.list.priceListId));
       Navigator.of(context).pop();
     } on Object catch (error) {
       if (!mounted) return;

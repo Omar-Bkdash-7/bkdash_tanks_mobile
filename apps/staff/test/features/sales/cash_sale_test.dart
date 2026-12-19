@@ -4,6 +4,7 @@ import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:bkdash_staff/app/bootstrap.dart';
 import 'package:bkdash_staff/app/providers.dart';
+import 'package:bkdash_staff/features/sales/application/cash_sale_preferences_provider.dart';
 import 'package:bkdash_staff/features/sales/application/customers_controller.dart';
 import 'package:bkdash_staff/features/sales/application/invoices_controller.dart';
 import 'package:bkdash_staff/features/sales/application/payments_controller.dart';

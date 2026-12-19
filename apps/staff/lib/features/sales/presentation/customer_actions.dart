@@ -293,16 +293,13 @@ class _MergeSheetState extends ConsumerState<_MergeSheet> {
       _searchError = null;
     });
     try {
-      final CustomerPage page = await ref
-          .read(customersRepositoryProvider)
-          .list(search: term, limit: 10);
+      final List<Customer> rows = await ref.read(customerSearchProvider)(term);
       if (!mounted) return;
       setState(() {
         _searching = false;
         _candidates = <Customer>[
-          for (final row in page.customers)
-            if (row.customerId != widget.customer.customerId && row.status != CustomerStatus.merged)
-              row,
+          for (final row in rows)
+            if (row.customerId != widget.customer.customerId) row,
         ];
       });
     } on Object catch (error) {

@@ -246,14 +246,12 @@ class _ReturnFormScreenState extends ConsumerState<ReturnFormScreen> {
       _searchError = null;
     });
     try {
-      final InvoicePage page = await ref
-          .read(invoicesRepositoryProvider)
-          .list(search: term, status: InvoiceStatus.confirmed, limit: 20);
+      final List<Invoice> invoices = await ref.read(confirmedInvoiceSearchProvider)(term);
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _invoices = page.invoices;
-        _searchError = page.invoices.isEmpty ? l10n.returns_noInvoice : null;
+        _invoices = invoices;
+        _searchError = invoices.isEmpty ? l10n.returns_noInvoice : null;
       });
     } on Object catch (error) {
       if (!mounted) return;
@@ -273,7 +271,7 @@ class _ReturnFormScreenState extends ConsumerState<ReturnFormScreen> {
       _searchError = null;
     });
     try {
-      final Invoice invoice = await ref.read(invoicesRepositoryProvider).get(invoiceId);
+      final Invoice invoice = await ref.read(invoiceLookupProvider)(invoiceId);
       if (!mounted) return;
       for (final controller in _quantities.values) {
         controller.dispose();

@@ -239,16 +239,11 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
       _searchError = null;
     });
     try {
-      final CustomerPage page = await ref
-          .read(customersRepositoryProvider)
-          .list(search: term, limit: 10);
+      final List<Customer> customers = await ref.read(customerSearchProvider)(term);
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _customers = <Customer>[
-          for (final row in page.customers)
-            if (row.status != CustomerStatus.merged) row,
-        ];
+        _customers = customers;
         _searchError = _customers.isEmpty ? l10n.orders_noCustomer : null;
       });
     } on Object catch (error) {

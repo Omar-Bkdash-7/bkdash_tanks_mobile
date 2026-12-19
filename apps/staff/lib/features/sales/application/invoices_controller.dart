@@ -268,6 +268,46 @@ final invoiceProvider = FutureProvider.autoDispose.family<Invoice, String>((ref,
   return ref.watch(invoicesRepositoryProvider).get(invoiceId);
 });
 
+/// Reads one invoice straight from the source, for the confirming poller.
+typedef InvoiceLookup = Future<Invoice> Function(String invoiceId);
+
+final invoiceLookupProvider = Provider<InvoiceLookup>((ref) {
+  return ref.watch(invoicesRepositoryProvider).get;
+});
+
+/// Searches the confirmed invoices the return form can pick.
+typedef ConfirmedInvoiceSearch = Future<List<Invoice>> Function(String term);
+
+final confirmedInvoiceSearchProvider = Provider<ConfirmedInvoiceSearch>((ref) {
+  final InvoicesSource source = ref.watch(invoicesRepositoryProvider);
+  return (String term) async {
+    final InvoicePage page = await source.list(
+      search: term.trim(),
+      status: InvoiceStatus.confirmed,
+      limit: 20,
+    );
+    return page.invoices;
+  };
+});
+
+/// Reads the confirmed, not fully paid invoices a manual allocation can settle.
+typedef OpenInvoiceLookup = Future<List<Invoice>> Function(String customerId);
+
+final openInvoiceLookupProvider = Provider<OpenInvoiceLookup>((ref) {
+  final InvoicesSource source = ref.watch(invoicesRepositoryProvider);
+  return (String customerId) async {
+    final InvoicePage page = await source.list(
+      customerId: customerId,
+      status: InvoiceStatus.confirmed,
+      limit: 50,
+    );
+    return <Invoice>[
+      for (final invoice in page.invoices)
+        if (invoice.paymentStatus != InvoicePaymentStatus.paid) invoice,
+    ];
+  };
+});
+
 /// The create, with the caller's key.
 final class InvoiceWrites {
   InvoiceWrites(this._ref);
