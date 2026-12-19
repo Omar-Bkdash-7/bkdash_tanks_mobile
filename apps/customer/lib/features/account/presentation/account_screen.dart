@@ -1,6 +1,5 @@
 import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_auth/bkdash_auth.dart';
-import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
@@ -8,8 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap.dart';
-import '../../../app/diagnostics.dart';
-import '../../../app/providers.dart';
+import '../../../app/diagnostics_launcher.dart';
 import '../../../app/routes.dart';
 import '../../legal/presentation/legal_links_row.dart';
 import '../../support/presentation/support_contact_actions.dart';
@@ -49,21 +47,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     }
   }
 
-  void _openDiagnostics() {
-    final AppConfig config = ref.read(effectiveAppConfigProvider);
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => BkdDiagnosticsScreen(
-          report: diagnosticsReport(
-            config,
-            systemConfig: ref.read(systemConfigProvider).value,
-            generatedAt: ref.read(clockProvider).now(),
-            correlationIds: ref.read(correlationHistoryProvider).codes,
-          ),
-        ),
-      ),
-    );
-  }
+  void _openDiagnostics() => openCustomerDiagnostics(context, ref);
 
   @override
   Widget build(BuildContext context) {

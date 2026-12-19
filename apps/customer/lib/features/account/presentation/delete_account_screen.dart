@@ -18,6 +18,7 @@ import '../application/account_controller.dart';
 import '../application/delete_account_service.dart';
 import '../domain/account_profile.dart';
 import '../domain/account_state.dart';
+import 'delete_account_confirm_dialog.dart';
 import 'delete_account_form.dart';
 
 /// Explains what deletion erases, proves the person owns the account with an
@@ -238,7 +239,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     }
 
     if (!_verified && !_confirmed) {
-      if (!await _confirm()) return;
+      if (!await confirmAccountDeletion(context)) return;
       if (!mounted) return;
       _confirmed = true;
     }
@@ -345,35 +346,6 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     });
     _focusCode();
     return false;
-  }
-
-  Future<bool> _confirm() async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        final ThemeData theme = Theme.of(dialogContext);
-        return AlertDialog(
-          key: const Key('delete_account_dialog'),
-          title: Text(l10n.account_delete_confirm_title),
-          content: Text(l10n.account_delete_confirm_body),
-          actions: <Widget>[
-            TextButton(
-              key: const Key('delete_account_cancel'),
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.common_actionCancel),
-            ),
-            TextButton(
-              key: const Key('delete_account_confirm'),
-              style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.account_delete_confirm_action),
-            ),
-          ],
-        );
-      },
-    );
-    return confirmed ?? false;
   }
 
   /// The user id inside a verified code's access token, or null when this build
