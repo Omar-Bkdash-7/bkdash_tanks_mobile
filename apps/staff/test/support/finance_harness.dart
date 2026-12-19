@@ -36,6 +36,7 @@ import 'package:bkdash_staff/features/privacy/data/screen_privacy.dart';
 import 'package:bkdash_staff/features/privacy/presentation/sensitive_screen.dart';
 import 'package:bkdash_staff/features/sales/application/invoices_controller.dart';
 import 'package:bkdash_staff/features/sales/data/exchange_rates_repository.dart';
+import 'package:bkdash_staff/features/sales/domain/official_rates.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';

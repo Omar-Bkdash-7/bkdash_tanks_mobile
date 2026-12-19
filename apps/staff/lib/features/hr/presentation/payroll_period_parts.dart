@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../sales/application/invoices_controller.dart';
-import '../../sales/data/exchange_rates_repository.dart';
+import '../../sales/domain/official_rates.dart';
 import '../../sales/presentation/amount_text.dart';
 import '../domain/payroll.dart';
 import 'hr_labels.dart';

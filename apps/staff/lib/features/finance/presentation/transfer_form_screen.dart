@@ -14,7 +14,7 @@ import '../../../app/routes.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../../sales/application/invoices_controller.dart';
 import '../../sales/application/sales_config.dart';
-import '../../sales/data/exchange_rates_repository.dart';
+import '../../sales/domain/official_rates.dart';
 import '../application/accounts_controller.dart';
 import '../application/transfers_controller.dart';
 import '../domain/account.dart';
