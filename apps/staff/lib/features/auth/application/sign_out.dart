@@ -18,16 +18,7 @@ final staffSignOutProvider = Provider<Future<void> Function()>((ref) {
   return () async {
     final BkdashLogger logger = ref.read(loggerProvider);
 
-    try {
-      await ref.read(lastEmailStoreProvider).clear();
-    } on Object catch (error, stackTrace) {
-      logger.log(
-        LogLevel.warning,
-        'the last email could not be cleared on sign-out',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
+    await ref.read(lastEmailProvider).clear();
 
     try {
       await ref.read(otpCooldownStoreProvider).write(null);

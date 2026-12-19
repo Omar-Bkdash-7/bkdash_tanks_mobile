@@ -13,7 +13,6 @@ import '../../../app/providers.dart';
 import '../../../app/routes.dart';
 import '../application/last_email.dart';
 import '../application/otp_service.dart';
-import '../data/last_email_store.dart';
 import '../domain/otp_code.dart';
 import '../domain/otp_cooldown.dart';
 import 'otp_code_step.dart';
@@ -203,21 +202,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   /// later can pre-fill the login form: after [signIn] the router may already
   /// have replaced this screen, and the screen's `ref` must not be read then.
   Future<void> _openSession(TokenPair tokens) async {
-    final LastEmailStore lastEmail = ref.read(lastEmailStoreProvider);
-    final BkdashLogger logger = ref.read(loggerProvider);
     final SessionController controller = ref.read(authModuleProvider).controller;
 
-    try {
-      await lastEmail.write(_email);
-    } on Object catch (error, stackTrace) {
-      // A convenience record must not block the sign-in the code just earned.
-      logger.log(
-        LogLevel.warning,
-        'the last email could not be stored',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
+    // A convenience record must not block the sign-in the code just earned.
+    await ref.read(lastEmailProvider).remember(_email);
 
     try {
       await controller.signIn(tokens);
