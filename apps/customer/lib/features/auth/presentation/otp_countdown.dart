@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bkdash_l10n/bkdash_l10n.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
@@ -17,15 +18,15 @@ mixin OtpCountdownTimer<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   String? limitCode;
 
   /// The seconds left on the resend wait, or null when a resend is allowed.
-  int? get cooldownSeconds => secondsLeft(cooldownUntil);
+  int? get cooldownSeconds => _secondsLeft(cooldownUntil);
 
   /// The seconds left on a 429 or lockout, or null when none applies.
-  int? get limitedSeconds => secondsLeft(limitedUntil);
+  int? get limitedSeconds => _secondsLeft(limitedUntil);
 
   /// Whether a server wait currently blocks the action.
   bool get rateLimited => limitedSeconds != null;
 
-  int? secondsLeft(DateTime? until) {
+  int? _secondsLeft(DateTime? until) {
     if (until == null) return null;
     final int left = until.difference(ref.read(clockProvider).now()).inMilliseconds;
     if (left <= 0) return null;
@@ -47,6 +48,13 @@ mixin OtpCountdownTimer<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     cooldownUntil = null;
     limitedUntil = null;
     limitCode = null;
+  }
+
+  /// Focuses [node] once the next frame has laid out the code field.
+  void focusCodeAfterFrame(FocusNode node) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) node.requestFocus();
+    });
   }
 
   void _onCountdownTick() {
@@ -76,4 +84,18 @@ mixin OtpCountdownTimer<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 /// The localised sentence for a server wait (`otp_locked` or a plain 429).
 String otpLimitText(AppLocalizations l10n, String? code, int seconds) {
   return code == 'otp_locked' ? l10n.auth_otp_locked(seconds) : l10n.auth_otp_rate_limited(seconds);
+}
+
+/// The localised sentence for a rejected code; the server's attempts left are
+/// used when it sent them, and the generic code text otherwise.
+String otpRejectedText(AppLocalizations l10n, int? attemptsLeft) {
+  return attemptsLeft == null
+      ? ErrorMessageResolver(l10n).forCode('invalid_code')
+      : l10n.auth_otp_attempts_left(attemptsLeft);
+}
+
+/// The wait a limited response imposes; a zero `Retry-After` still blocks the
+/// action for one second so the next tap is not immediate.
+Duration otpRetryWait(Duration retryAfter) {
+  return retryAfter <= Duration.zero ? const Duration(seconds: 1) : retryAfter;
 }

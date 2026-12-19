@@ -188,7 +188,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with OtpCountdownTimer<Ot
     if (active != null) {
       setState(() => cooldownUntil = active.notBefore);
       startCountdownTicker();
-      _focusCode();
+      focusCodeAfterFrame(_codeFocus);
       return;
     }
     await _request();
@@ -210,7 +210,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with OtpCountdownTimer<Ot
           limitCode = null;
         });
         startCountdownTicker();
-        _focusCode();
+        focusCodeAfterFrame(_codeFocus);
       case OtpRequestLimited(:final failure, :final cooldown):
         setState(() {
           cooldownUntil = cooldown.notBefore;
@@ -253,18 +253,11 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with OtpCountdownTimer<Ot
         await _openSession(tokens);
       case OtpCodeRejected(:final attemptsLeft):
         _code.clear();
-        setState(() {
-          _codeError = attemptsLeft == null
-              ? ErrorMessageResolver(l10n).forCode('invalid_code')
-              : l10n.auth_otp_attempts_left(attemptsLeft);
-        });
-        _focusCode();
+        setState(() => _codeError = otpRejectedText(l10n, attemptsLeft));
+        focusCodeAfterFrame(_codeFocus);
       case OtpVerifyLimited(:final failure):
-        final Duration wait = failure.retryAfter <= Duration.zero
-            ? const Duration(seconds: 1)
-            : failure.retryAfter;
         setState(() {
-          limitedUntil = ref.read(clockProvider).now().add(wait);
+          limitedUntil = ref.read(clockProvider).now().add(otpRetryWait(failure.retryAfter));
           limitCode = failure.businessCode;
         });
         startCountdownTicker();
@@ -306,12 +299,6 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with OtpCountdownTimer<Ot
         const UnknownFailure(message: 'the session could not be stored'),
       );
     }
-  }
-
-  void _focusCode() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _codeFocus.requestFocus();
-    });
   }
 
   void _changeEmail() {
