@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap.dart';
+import '../../../app/failure_messages.dart';
 import '../../../app/formatting.dart';
 import '../../../app/providers.dart';
 import '../../orders/domain/checkout_rules.dart';
@@ -91,7 +92,7 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
                   ),
                   sliver: SliverToBoxAdapter(
                     child: StatementHeader(
-                      config: config,
+                      currencies: currencies,
                       currency: currency,
                       onCurrency: (value) => setState(() => _currency = value),
                       preset: _preset,
@@ -109,21 +110,16 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
                   ),
                 ),
                 ...switch (statement) {
-                  AsyncData<CustomerStatement>(:final value) => _statementSlivers(
-                    context,
-                    ref,
-                    query,
-                    value,
-                  ),
+                  AsyncData<CustomerStatement>(:final value) => _statementSlivers(query, value),
                   AsyncError<CustomerStatement>(:final error) => <Widget>[
                     SliverPadding(
                       padding: const EdgeInsets.all(BkdSpacing.md),
                       sliver: SliverToBoxAdapter(
                         child: BkdErrorState(
                           title: l10n.statement_loadFailed,
-                          message: ErrorMessageResolver(l10n).forFailure(
+                          message: failureMessage(
+                            l10n,
                             error is AppFailure ? error : const UnknownFailure(),
-                            includeSupportCode: false,
                           ),
                           supportCode: error is AppFailure ? error.correlationId : null,
                           onRetry: () => ref.invalidate(statementProvider(query)),
@@ -147,12 +143,7 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
   }
 
   /// The balances and the lazy list of entries, or the empty-range state.
-  List<Widget> _statementSlivers(
-    BuildContext context,
-    WidgetRef ref,
-    StatementQuery query,
-    CustomerStatement statement,
-  ) {
+  List<Widget> _statementSlivers(StatementQuery query, CustomerStatement statement) {
     final l10n = AppLocalizations.of(context);
     final MoneyScale scale = ref.watch(moneyScaleProvider);
     final MoneyFormatter formatter = ref.watch(moneyFormatterProvider);
