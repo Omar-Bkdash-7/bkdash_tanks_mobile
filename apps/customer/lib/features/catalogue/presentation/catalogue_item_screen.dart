@@ -5,6 +5,7 @@ import 'package:bkdash_money/bkdash_money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/failure_messages.dart';
 import '../../../app/formatting.dart';
 import '../../../app/quantity_input.dart';
 import '../../cart/application/cart_controller.dart';
@@ -141,9 +142,7 @@ class _CatalogueItemScreenState extends ConsumerState<CatalogueItemScreen> {
 
   String _message(AppLocalizations l10n, Object error) {
     if (error is NotFoundFailure) return l10n.catalogue_itemUnavailable;
-    if (error is AppFailure) {
-      return ErrorMessageResolver(l10n).forFailure(error, includeSupportCode: false);
-    }
+    if (error is AppFailure) return failureMessage(l10n, error);
     return l10n.error_unexpected;
   }
 }
