@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../account/application/account_controller.dart';
-import '../../account/application/session_cleanup.dart';
 import '../../account/presentation/sign_out_dialog.dart';
 import '../../support/presentation/support_contact_actions.dart';
 import 'gate_screen.dart';
@@ -16,11 +15,6 @@ import 'gate_screen.dart';
 class BlockedScreen extends ConsumerWidget {
   const BlockedScreen({super.key});
 
-  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
-    if (!await confirmSignOut(context) || !context.mounted) return;
-    await ref.read(sessionSignOutProvider).run();
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -30,7 +24,7 @@ class BlockedScreen extends ConsumerWidget {
       title: l10n.gate_blocked_title,
       message: l10n.gate_blocked_body,
       actionLabel: l10n.account_sign_out,
-      onAction: () => unawaited(_signOut(context, ref)),
+      onAction: () => unawaited(signOutAfterConfirm(context, ref)),
       secondaryActionLabel: l10n.gate_check_again,
       onSecondaryAction: () => unawaited(ref.read(accountProfileProvider.notifier).refresh()),
       onRefresh: () => ref.read(accountProfileProvider.notifier).refresh(),
