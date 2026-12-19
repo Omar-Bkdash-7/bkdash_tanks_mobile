@@ -39,6 +39,49 @@ final workforceProvider = FutureProvider.autoDispose<List<Worker>>((ref) async {
   return all;
 });
 
+/// The distinct pay currencies of the active workers other than [baseCurrency],
+/// sorted for the payroll calculate sheet's rate fields.
+typedef ActivePayCurrencies = Future<List<String>> Function(String baseCurrency);
+
+final activePayCurrenciesProvider = Provider<ActivePayCurrencies>((ref) {
+  final WorkersSource source = ref.watch(workersRepositoryProvider);
+  return (String baseCurrency) async {
+    final List<Worker> active = <Worker>[];
+    int offset = 0;
+    while (true) {
+      final WorkerPage page = await source.list(
+        status: WorkerStatus.active,
+        limit: 200,
+        offset: offset,
+      );
+      active.addAll(page.workers);
+      offset += page.workers.length;
+      if (page.workers.isEmpty || offset >= page.total) break;
+    }
+    final Set<String> currencies = <String>{
+      for (final worker in active)
+        if (worker.payCurrency != baseCurrency) worker.payCurrency,
+    };
+    return currencies.toList(growable: false)..sort();
+  };
+});
+
+/// Searches workers for the picker sheets, one page at a time.
+typedef WorkerSearch = Future<List<Worker>> Function(String term);
+
+final workerSearchProvider = Provider<WorkerSearch>((ref) {
+  final WorkersSource source = ref.watch(workersRepositoryProvider);
+  return (String term) async {
+    final String trimmed = term.trim();
+    final WorkerPage page = await source.list(
+      search: trimmed.isEmpty ? null : trimmed,
+      limit: 50,
+      offset: 0,
+    );
+    return page.workers;
+  };
+});
+
 /// The workers list reads one search term at a time.
 final class WorkersQuery {
   const WorkersQuery({this.search = '', this.status, this.payType});

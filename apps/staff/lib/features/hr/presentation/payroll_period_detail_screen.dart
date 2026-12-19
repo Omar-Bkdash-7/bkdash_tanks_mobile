@@ -11,7 +11,6 @@ import '../../sales/presentation/amount_text.dart';
 import '../../sales/presentation/receipt_screen.dart';
 import '../application/payroll_controller.dart';
 import '../application/workers_controller.dart';
-import '../data/workers_repository.dart';
 import '../domain/payroll.dart';
 import '../domain/worker.dart';
 import 'hr_form_support.dart';
@@ -288,7 +287,7 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
     final String base = ref.read(salesConfigProvider)?.baseCurrency ?? 'SYP';
     final List<String> currencies;
     try {
-      currencies = await _neededCurrencies(base);
+      currencies = await ref.read(activePayCurrenciesProvider)(base);
     } on Object catch (failure) {
       if (!mounted) return;
       BkdSnackBars.error(context, hrFailureMessage(l10n, failure));
@@ -318,27 +317,6 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  Future<List<String>> _neededCurrencies(String base) async {
-    final WorkersSource source = ref.read(workersRepositoryProvider);
-    final List<Worker> active = <Worker>[];
-    int offset = 0;
-    while (true) {
-      final WorkerPage page = await source.list(
-        status: WorkerStatus.active,
-        limit: 200,
-        offset: offset,
-      );
-      active.addAll(page.workers);
-      offset += page.workers.length;
-      if (page.workers.isEmpty || offset >= page.total) break;
-    }
-    final Set<String> currencies = <String>{
-      for (final worker in active)
-        if (worker.payCurrency != base) worker.payCurrency,
-    };
-    return currencies.toList(growable: false)..sort();
   }
 
   Future<void> _approve() async {
