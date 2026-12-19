@@ -54,12 +54,12 @@ class _EquipmentPickerState extends ConsumerState<_EquipmentPicker> {
       _failed = false;
     });
     try {
-      final EquipmentPage page = await ref
-          .read(equipmentRepositoryProvider)
-          .list(search: _search.text.trim(), limit: 50);
+      final List<Equipment> equipment = await ref.read(equipmentSearchProvider)(
+        _search.text.trim(),
+      );
       if (!mounted || generation != _generation) return;
       setState(() {
-        _rows = page.equipment;
+        _rows = equipment;
         _loading = false;
       });
     } on Object {
@@ -154,12 +154,10 @@ class _BomPickerState extends ConsumerState<_BomPicker> {
 
   Future<void> _load() async {
     try {
-      final BomPage page = await ref
-          .read(bomsRepositoryProvider)
-          .list(status: BomStatus.active, limit: 50);
+      final List<Bom> boms = await ref.read(activeBomSearchProvider)();
       if (!mounted) return;
       setState(() {
-        _rows = page.boms;
+        _rows = boms;
         _loading = false;
       });
     } on Object {

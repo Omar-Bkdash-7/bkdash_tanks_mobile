@@ -290,9 +290,7 @@ class _StockPostingState extends ConsumerState<_StockPosting> {
   }
 
   Future<bool> _check() async {
-    final ProductionRun run = await ref
-        .read(productionRunsRepositoryProvider)
-        .get(widget.run.runId);
+    final ProductionRun run = await ref.read(runLookupProvider)(widget.run.runId);
     if (run.status == RunStatus.completed && run.inventoryStatus == RunInventoryStatus.pending) {
       return false;
     }

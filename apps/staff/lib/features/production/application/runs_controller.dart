@@ -78,6 +78,13 @@ final runProvider = FutureProvider.autoDispose.family<ProductionRun, String>((re
   return ref.watch(productionRunsRepositoryProvider).get(runId);
 });
 
+/// Reads one run straight from the source, for the stock-posting poller.
+typedef RunLookup = Future<ProductionRun> Function(String runId);
+
+final runLookupProvider = Provider<RunLookup>((ref) {
+  return ref.watch(productionRunsRepositoryProvider).get;
+});
+
 /// The run writes, each followed by a list and detail refresh.
 final class RunWrites {
   RunWrites(this._ref);

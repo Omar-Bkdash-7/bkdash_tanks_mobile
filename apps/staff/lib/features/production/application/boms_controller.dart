@@ -66,6 +66,17 @@ final bomProvider = FutureProvider.autoDispose.family<Bom, String>((ref, bomId) 
   return ref.watch(bomsRepositoryProvider).get(bomId);
 });
 
+/// The active recipes the plan form's picker offers.
+typedef ActiveBomSearch = Future<List<Bom>> Function();
+
+final activeBomSearchProvider = Provider<ActiveBomSearch>((ref) {
+  final BomsSource source = ref.watch(bomsRepositoryProvider);
+  return () async {
+    final BomPage page = await source.list(status: BomStatus.active, limit: 50);
+    return page.boms;
+  };
+});
+
 /// The recipe writes, each followed by a list refresh.
 final class BomWrites {
   BomWrites(this._ref);
