@@ -11,7 +11,7 @@ import '../../../app/providers.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../application/cash_sale_preferences_provider.dart';
 import '../application/customers_controller.dart';
-import '../application/invoices_controller.dart';
+import '../application/official_rates.dart';
 import '../application/payments_controller.dart';
 import '../application/price_lists_controller.dart';
 import '../application/sales_config.dart';
@@ -27,6 +27,7 @@ import 'cash_sale_items_section.dart';
 import 'cash_sale_result_body.dart';
 import 'cash_sale_totals_section.dart';
 import 'sales_customer_picker.dart';
+import 'sales_failure_message.dart';
 
 /// The counter flow of design/03 (S3.3): scan/search → quantities → dual total
 /// → tender → change → confirm → receipt.
@@ -140,10 +141,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
       );
     }
 
-    final OfficialRates rates = switch (ref.watch(officialRatesProvider)) {
-      AsyncData<OfficialRates>(:final value) => value,
-      _ => OfficialRates.empty,
-    };
+    final OfficialRates rates = officialRatesValue(ref.watch(officialRatesProvider));
     final String? saleRate = PaymentRules.sameCurrency(currency, base)
         ? '1'
         : rates.rateOf(currency);
@@ -337,9 +335,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
       if (!mounted) return;
       setState(() {
         _searchingCustomers = false;
-        _customerError = error is AppFailure && error.message != null
-            ? error.message!
-            : l10n.error_unexpected;
+        _customerError = salesFailureMessage(l10n, error);
       });
     }
   }
@@ -375,9 +371,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
       if (!mounted) return;
       setState(() {
         _prices = null;
-        _pricesError = error is AppFailure && error.message != null
-            ? error.message!
-            : l10n.error_unexpected;
+        _pricesError = salesFailureMessage(l10n, error);
       });
     }
   }
@@ -408,9 +402,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
       if (!mounted) return;
       setState(() {
         _searchingItems = false;
-        _itemError = error is AppFailure && error.message != null
-            ? error.message!
-            : l10n.error_unexpected;
+        _itemError = salesFailureMessage(l10n, error);
       });
     }
   }

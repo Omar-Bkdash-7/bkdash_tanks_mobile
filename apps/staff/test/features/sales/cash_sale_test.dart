@@ -6,7 +6,7 @@ import 'package:bkdash_staff/app/bootstrap.dart';
 import 'package:bkdash_staff/app/providers.dart';
 import 'package:bkdash_staff/features/sales/application/cash_sale_preferences_provider.dart';
 import 'package:bkdash_staff/features/sales/application/customers_controller.dart';
-import 'package:bkdash_staff/features/sales/application/invoices_controller.dart';
+import 'package:bkdash_staff/features/sales/application/official_rates.dart';
 import 'package:bkdash_staff/features/sales/application/payments_controller.dart';
 import 'package:bkdash_staff/features/sales/application/price_lists_controller.dart';
 import 'package:bkdash_staff/features/sales/data/cash_sale_preferences.dart';

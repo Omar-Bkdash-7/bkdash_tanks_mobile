@@ -10,7 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/providers.dart';
 import '../../../app/routes.dart';
 import '../../permissions/application/permissions_controller.dart';
-import '../../sales/application/invoices_controller.dart';
+import '../../sales/application/official_rates.dart';
 import '../../sales/application/sales_config.dart';
 import '../../sales/domain/official_rates.dart';
 import '../application/rates_controller.dart';
@@ -85,10 +85,7 @@ class _RateFormScreenState extends ConsumerState<RateFormScreen> {
     final String currency = _currency != null && choices.contains(_currency)
         ? _currency!
         : choices.firstOrNull ?? '';
-    final OfficialRates rates = switch (ref.watch(officialRatesProvider)) {
-      AsyncData<OfficialRates>(:final value) => value,
-      _ => OfficialRates.empty,
-    };
+    final OfficialRates rates = officialRatesValue(ref.watch(officialRatesProvider));
     final String? officialRate = currency.isEmpty ? null : rates.rateOf(currency);
     if (currency.isNotEmpty &&
         _prefilledFor != currency &&

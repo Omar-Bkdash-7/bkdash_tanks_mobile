@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/price_lists_controller.dart';
 import '../domain/price_list.dart';
+import 'sales_failure_message.dart';
 
 /// Creates a price list, or renames and toggles one (S2.3).
 ///
@@ -144,10 +145,7 @@ class _PriceListFormSheetState extends ConsumerState<_PriceListFormSheet> {
     } on Object catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
-      BkdSnackBars.error(
-        context,
-        error is AppFailure && error.message != null ? error.message! : l10n.error_unexpected,
-      );
+      BkdSnackBars.error(context, salesFailureMessage(l10n, error));
     }
   }
 }

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../sales/application/invoices_controller.dart';
+import '../../sales/application/official_rates.dart';
 import '../../sales/domain/official_rates.dart';
 import '../../sales/presentation/amount_text.dart';
 import '../domain/payroll.dart';
@@ -114,10 +114,7 @@ class _PayrollCalculateSheetState extends ConsumerState<PayrollCalculateSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final OfficialRates officialRates = switch (ref.watch(officialRatesProvider)) {
-      AsyncData<OfficialRates>(:final value) => value,
-      _ => OfficialRates.empty,
-    };
+    final OfficialRates officialRates = officialRatesValue(ref.watch(officialRatesProvider));
     for (final currency in widget.currencies) {
       final String? official = officialRates.rateOf(currency);
       if (official != null &&

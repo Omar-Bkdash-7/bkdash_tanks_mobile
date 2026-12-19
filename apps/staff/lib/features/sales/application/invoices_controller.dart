@@ -4,29 +4,11 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
-import '../data/exchange_rates_repository.dart';
 import '../data/invoices_repository.dart';
 import '../domain/invoice.dart';
-import '../domain/official_rates.dart';
 
 final invoicesRepositoryProvider = Provider<InvoicesSource>((ref) {
   return InvoicesRepository(ref.watch(authStackProvider).http.dio);
-});
-
-final exchangeRatesRepositoryProvider = Provider<ExchangeRatesSource>((ref) {
-  return ExchangeRatesRepository(ref.watch(authStackProvider).http.dio);
-});
-
-/// The official rates, or [OfficialRates.empty] when the account cannot read
-/// them. The form then asks for the rate instead of blocking on a 403.
-final officialRatesProvider = FutureProvider<OfficialRates>((ref) async {
-  try {
-    return await ref.watch(exchangeRatesRepositoryProvider).current();
-  } on ForbiddenFailure {
-    return OfficialRates.empty;
-  } on AppFailure {
-    return OfficialRates.empty;
-  }
 });
 
 /// The filters the invoices list sends.

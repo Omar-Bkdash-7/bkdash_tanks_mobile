@@ -3,7 +3,9 @@ import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_staff/app/routes.dart';
 import 'package:bkdash_staff/features/finance/application/rates_controller.dart';
 import 'package:bkdash_staff/features/finance/domain/exchange_rate.dart';
-import 'package:bkdash_staff/features/sales/application/invoices_controller.dart';
+import 'package:bkdash_staff/features/sales/application/official_rates.dart';
+import 'package:bkdash_staff/features/sales/data/exchange_rates_repository.dart';
+import 'package:bkdash_staff/features/sales/domain/official_rates.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -303,6 +305,39 @@ void main() {
       expect(state.history.first.id, 'rate-new-1');
       expect(state.history.first.rate, '13500');
     });
+  });
+
+  group('Official rates', () {
+    test('officialRatesValue reads loaded data and treats loading or error as empty', () {
+      const OfficialRates rates = OfficialRates(
+        baseCurrency: 'SYP',
+        rates: <String, String>{'USD': '12500'},
+      );
+
+      expect(officialRatesValue(const AsyncData<OfficialRates>(rates)), same(rates));
+      expect(officialRatesValue(const AsyncLoading<OfficialRates>()), same(OfficialRates.empty));
+      expect(
+        officialRatesValue(AsyncError<OfficialRates>(const NetworkFailure(), StackTrace.empty)),
+        same(OfficialRates.empty),
+      );
+    });
+
+    for (final AppFailure failure in <AppFailure>[
+      const ForbiddenFailure(),
+      const NetworkFailure(),
+    ]) {
+      test('officialRatesProvider treats ${failure.code} as no official rates', () async {
+        final ProviderContainer container = ProviderContainer(
+          overrides: <Override>[
+            exchangeRatesRepositoryProvider.overrideWithValue(_FailingRates(failure)),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.listen(officialRatesProvider, (_, _) {});
+
+        expect(await container.read(officialRatesProvider.future), same(OfficialRates.empty));
+      });
+    }
   });
 
   group('RatesScreen', () {
@@ -612,4 +647,13 @@ void main() {
       expect(find.text('Official rate: 13000'), findsOneWidget);
     });
   });
+}
+
+final class _FailingRates implements ExchangeRatesSource {
+  const _FailingRates(this.failure);
+
+  final AppFailure failure;
+
+  @override
+  Future<OfficialRates> current() async => throw failure;
 }

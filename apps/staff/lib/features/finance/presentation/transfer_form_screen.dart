@@ -12,7 +12,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/providers.dart';
 import '../../../app/routes.dart';
 import '../../permissions/application/permissions_controller.dart';
-import '../../sales/application/invoices_controller.dart';
+import '../../sales/application/official_rates.dart';
 import '../../sales/application/sales_config.dart';
 import '../../sales/domain/official_rates.dart';
 import '../application/accounts_controller.dart';
@@ -77,10 +77,7 @@ class _TransferFormScreenState extends ConsumerState<TransferFormScreen> {
   }
 
   OfficialRates _officialRates() {
-    return switch (ref.read(officialRatesProvider)) {
-      AsyncData<OfficialRates>(:final value) => value,
-      _ => OfficialRates.empty,
-    };
+    return officialRatesValue(ref.read(officialRatesProvider));
   }
 
   TransferFormSelection _selection({
@@ -140,10 +137,7 @@ class _TransferFormScreenState extends ConsumerState<TransferFormScreen> {
       AsyncData<List<FinanceAccount>>(:final value) => value,
       _ => const <FinanceAccount>[],
     });
-    final OfficialRates rates = switch (ref.watch(officialRatesProvider)) {
-      AsyncData<OfficialRates>(:final value) => value,
-      _ => OfficialRates.empty,
-    };
+    final OfficialRates rates = officialRatesValue(ref.watch(officialRatesProvider));
     final SalesConfig? config = ref.watch(salesConfigProvider);
     final String amountText = _amount.text.trim();
     final String rateText = _rate.text.trim();

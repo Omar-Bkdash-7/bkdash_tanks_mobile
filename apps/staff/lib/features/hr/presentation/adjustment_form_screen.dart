@@ -12,7 +12,7 @@ import '../../../app/routes.dart';
 import '../../finance/application/accounts_controller.dart';
 import '../../finance/domain/account.dart';
 import '../../permissions/application/permissions_controller.dart';
-import '../../sales/application/invoices_controller.dart';
+import '../../sales/application/official_rates.dart';
 import '../../sales/application/sales_config.dart';
 import '../../sales/domain/official_rates.dart';
 import '../application/adjustments_controller.dart';
@@ -71,10 +71,7 @@ class _AdjustmentFormScreenState extends ConsumerState<AdjustmentFormScreen> {
     final List<String> currencies = hrCurrencies(ref);
     final String baseCurrency = config?.baseCurrency ?? currencies.first;
     final String currency = _selectedCurrency(currencies, baseCurrency);
-    final OfficialRates rates = switch (ref.watch(officialRatesProvider)) {
-      AsyncData<OfficialRates>(:final value) => value,
-      _ => OfficialRates.empty,
-    };
+    final OfficialRates rates = officialRatesValue(ref.watch(officialRatesProvider));
     final String? officialRate = currency == baseCurrency ? null : rates.rateOf(currency);
     if (currency != baseCurrency &&
         _prefilledFor != currency &&

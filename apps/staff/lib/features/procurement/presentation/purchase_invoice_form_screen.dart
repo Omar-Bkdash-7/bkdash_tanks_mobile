@@ -14,7 +14,7 @@ import '../../../app/routes.dart';
 import '../../inventory/application/items_controller.dart';
 import '../../inventory/domain/item.dart';
 import '../../permissions/application/permissions_controller.dart';
-import '../../sales/application/invoices_controller.dart';
+import '../../sales/application/official_rates.dart';
 import '../../sales/domain/official_rates.dart';
 import '../application/purchase_invoices_controller.dart';
 import '../application/suppliers_controller.dart';
@@ -190,10 +190,7 @@ class _FormState extends ConsumerState<_Form> {
         ? _currency!
         : config?.baseCurrency ?? currencies.first;
     final String baseCurrency = config?.baseCurrency ?? currencies.first;
-    final OfficialRates rates = switch (ref.watch(officialRatesProvider)) {
-      AsyncData<OfficialRates>(:final value) => value,
-      _ => OfficialRates.empty,
-    };
+    final OfficialRates rates = officialRatesValue(ref.watch(officialRatesProvider));
     final String? officialRate = currency == baseCurrency ? '1' : rates.rateOf(currency);
     // Prefill once per currency, and again if the official rates arrive after
     // the currency was picked. A typed rate is never overwritten.

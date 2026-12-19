@@ -8,6 +8,7 @@ import 'package:bkdash_staff/features/pending/data/pending_submission_store.dart
 import 'package:bkdash_staff/features/sales/application/customers_controller.dart';
 import 'package:bkdash_staff/features/sales/application/invoice_transitions.dart';
 import 'package:bkdash_staff/features/sales/application/invoices_controller.dart';
+import 'package:bkdash_staff/features/sales/application/official_rates.dart';
 import 'package:bkdash_staff/features/sales/application/price_lists_controller.dart';
 import 'package:bkdash_staff/features/sales/data/catalogue_repository.dart';
 import 'package:bkdash_staff/features/sales/data/customers_repository.dart';

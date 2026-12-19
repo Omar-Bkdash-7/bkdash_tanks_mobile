@@ -12,6 +12,7 @@ import '../application/orders_controller.dart';
 import '../domain/sales_order.dart';
 import 'amount_text.dart';
 import 'order_labels.dart';
+import 'sales_failure_message.dart';
 
 /// One order with its lines and the transitions design/03 allows (S2.4).
 ///
@@ -288,10 +289,7 @@ class _BodyState extends ConsumerState<_Body> {
       });
     } on Object catch (error) {
       if (!mounted) return;
-      BkdSnackBars.error(
-        context,
-        error is AppFailure && error.message != null ? error.message! : l10n.error_unexpected,
-      );
+      BkdSnackBars.error(context, salesFailureMessage(l10n, error));
       rethrow;
     }
   }

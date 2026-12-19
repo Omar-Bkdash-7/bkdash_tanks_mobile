@@ -19,6 +19,7 @@ import '../domain/customer.dart';
 import '../domain/sales_order.dart';
 import 'customer_labels.dart';
 import 'order_labels.dart';
+import 'sales_failure_message.dart';
 
 /// One line the user is building: an item and the quantity asked for.
 final class _DraftLine {
@@ -258,9 +259,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _searchError = error is AppFailure && error.message != null
-            ? error.message!
-            : l10n.error_unexpected;
+        _searchError = salesFailureMessage(l10n, error);
       });
     }
   }
@@ -308,10 +307,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
       context.pushReplacement(AppRoutes.order(order.orderId));
     } on Object catch (error) {
       if (!mounted) return;
-      BkdSnackBars.error(
-        context,
-        error is AppFailure && error.message != null ? error.message! : l10n.error_unexpected,
-      );
+      BkdSnackBars.error(context, salesFailureMessage(l10n, error));
       rethrow;
     }
   }
@@ -435,9 +431,7 @@ class _ItemPickerSheetState extends ConsumerState<_ItemPickerSheet> {
       if (!mounted) return;
       setState(() {
         _searching = false;
-        _error = error is AppFailure && error.message != null
-            ? error.message!
-            : l10n.error_unexpected;
+        _error = salesFailureMessage(l10n, error);
       });
     }
   }
