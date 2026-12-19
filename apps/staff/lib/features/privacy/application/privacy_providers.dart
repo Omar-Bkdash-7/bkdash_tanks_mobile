@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/device_integrity.dart';
 import '../data/screen_privacy.dart';
+import '../domain/screen_privacy.dart';
 
 /// The platform screen-privacy switch; a widget test overrides it with a fake
 /// so mounting a sensitive screen never reaches a method channel.

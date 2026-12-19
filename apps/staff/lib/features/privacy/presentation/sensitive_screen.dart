@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/privacy_providers.dart';
-import '../data/screen_privacy.dart';
+import '../domain/screen_privacy.dart';
 
 /// Marks its subtree as sensitive: on Android the window gets `FLAG_SECURE`,
 /// which blocks screenshots, screen recordings and the app-switcher preview.
