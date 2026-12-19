@@ -1,5 +1,8 @@
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../application/session_cleanup.dart';
 
 /// Asks before the session is ended; true only when the destructive action was
 /// chosen.
@@ -34,4 +37,11 @@ Future<bool> confirmSignOut(BuildContext context) async {
     },
   );
   return confirmed ?? false;
+}
+
+/// Confirms and ends the local session, for screens that only offer sign-out as
+/// an exit from a state they cannot change themselves.
+Future<void> signOutAfterConfirm(BuildContext context, WidgetRef ref) async {
+  if (!await confirmSignOut(context) || !context.mounted) return;
+  await ref.read(sessionSignOutProvider).run();
 }

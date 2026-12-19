@@ -15,7 +15,7 @@ import '../../inventory/application/inventory_providers.dart';
 import '../../inventory/domain/item.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../../sales/application/invoices_controller.dart';
-import '../../sales/data/exchange_rates_repository.dart';
+import '../../sales/domain/official_rates.dart';
 import '../application/purchase_invoices_controller.dart';
 import '../application/suppliers_controller.dart';
 import '../domain/purchase_invoice.dart';

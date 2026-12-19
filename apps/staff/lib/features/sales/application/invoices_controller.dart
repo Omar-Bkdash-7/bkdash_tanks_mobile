@@ -7,6 +7,7 @@ import '../../../app/providers.dart';
 import '../data/exchange_rates_repository.dart';
 import '../data/invoices_repository.dart';
 import '../domain/invoice.dart';
+import '../domain/official_rates.dart';
 
 final invoicesRepositoryProvider = Provider<InvoicesSource>((ref) {
   return InvoicesRepository(ref.watch(authStackProvider).http.dio);

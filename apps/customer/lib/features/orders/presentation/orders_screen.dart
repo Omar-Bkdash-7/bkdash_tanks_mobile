@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:bkdash_money/bkdash_money.dart';
@@ -8,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/failure_messages.dart';
 import '../../../app/formatting.dart';
 import '../../../app/routes.dart';
 import '../application/auto_refresh.dart';
@@ -128,19 +128,14 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
         ),
         errorMessage: state.firstPageFailure == null
             ? null
-            : _failureMessage(context, state.firstPageFailure!),
+            : failureMessage(l10n, state.firstPageFailure!),
         errorSupportCode: state.firstPageFailure?.correlationId,
         onRetryError: () => ref.read(ordersControllerProvider.notifier).refresh(),
         footerError: state.footerFailure == null
             ? null
-            : _failureMessage(context, state.footerFailure!),
+            : failureMessage(l10n, state.footerFailure!),
       ),
     );
-  }
-
-  String _failureMessage(BuildContext context, AppFailure failure) {
-    return ErrorMessageResolver(AppLocalizations.of(context))
-        .forFailure(failure, includeSupportCode: false);
   }
 }
 

@@ -17,6 +17,7 @@ import 'package:bkdash_staff/features/sales/data/payments_repository.dart';
 import 'package:bkdash_staff/features/sales/domain/cash_sale.dart';
 import 'package:bkdash_staff/features/sales/domain/customer.dart';
 import 'package:bkdash_staff/features/sales/domain/invoice.dart';
+import 'package:bkdash_staff/features/sales/domain/official_rates.dart';
 import 'package:bkdash_staff/features/sales/domain/payment.dart';
 import 'package:bkdash_staff/features/sales/domain/statement.dart';
 import 'package:bkdash_staff/features/sales/presentation/payment_detail_screen.dart';

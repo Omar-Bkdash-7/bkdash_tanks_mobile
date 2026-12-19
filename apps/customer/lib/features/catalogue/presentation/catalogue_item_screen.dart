@@ -5,7 +5,10 @@ import 'package:bkdash_money/bkdash_money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/failure_messages.dart';
 import '../../../app/formatting.dart';
+import '../../../app/quantity_input.dart';
+import '../../../app/quantity_stepper.dart';
 import '../../cart/application/cart_controller.dart';
 import '../application/catalogue_providers.dart';
 import '../domain/catalog_item.dart';
@@ -98,35 +101,22 @@ class _CatalogueItemScreenState extends ConsumerState<CatalogueItemScreen> {
   }
 
   void _onQuantityChanged(String raw) {
-    final String normalised = raw.trim().replaceAll(RegExp(r'[،,٫]'), '.').replaceAll(' ', '');
-    Quantity? quantity;
-    String? error;
-    if (normalised.isEmpty) {
-      error = AppLocalizations.of(context).catalogue_quantityInvalid;
-    } else {
-      try {
-        quantity = Quantity.parse(normalised);
-        if (quantity.value <= Decimal.zero) {
-          error = AppLocalizations.of(context).catalogue_quantityInvalid;
-          quantity = null;
-        }
-      } on Object {
-        error = AppLocalizations.of(context).catalogue_quantityInvalid;
-      }
-    }
+    final Quantity? quantity = parseQuantityInput(raw);
     setState(() {
-      _quantity = quantity ?? _quantity;
-      _quantityError = error;
+      if (quantity != null) _quantity = quantity;
+      _quantityError = quantity == null
+          ? AppLocalizations.of(context).catalogue_quantityInvalid
+          : null;
     });
   }
 
   void _decrease() {
-    final Quantity next = Quantity(_quantity.value - Decimal.one, decimals: 3);
+    final Quantity next = stepQuantity(_quantity, -1);
     _setQuantity(next.value < _minimum.value ? _minimum : next);
   }
 
   void _increase() {
-    _setQuantity(Quantity(_quantity.value + Decimal.one, decimals: 3));
+    _setQuantity(stepQuantity(_quantity, 1));
   }
 
   void _setQuantity(Quantity quantity) {
@@ -143,22 +133,17 @@ class _CatalogueItemScreenState extends ConsumerState<CatalogueItemScreen> {
 
   void _addToCart(CatalogItem item) {
     final bool added = ref.read(cartControllerProvider.notifier).add(item, _quantity);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          added
-              ? AppLocalizations.of(context).catalogue_addedToCart
-              : AppLocalizations.of(context).catalogue_cartFull,
-        ),
-      ),
-    );
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    if (added) {
+      BkdSnackBars.success(context, l10n.catalogue_addedToCart);
+    } else {
+      BkdSnackBars.error(context, l10n.catalogue_cartFull);
+    }
   }
 
   String _message(AppLocalizations l10n, Object error) {
     if (error is NotFoundFailure) return l10n.catalogue_itemUnavailable;
-    if (error is AppFailure) {
-      return ErrorMessageResolver(l10n).forFailure(error, includeSupportCode: false);
-    }
+    if (error is AppFailure) return failureMessage(l10n, error);
     return l10n.error_unexpected;
   }
 }
@@ -226,25 +211,18 @@ class _ItemBody extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: BkdSpacing.md),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            l10n.catalogue_unitPrice,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          Text(
-                            '${formatter.format(unitAmount)} ${item.currency}',
-                            style: BkdTextStyles.of(context).numericMedium,
-                          ),
-                        ],
+                    Text(
+                      l10n.catalogue_unitPrice,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
+                    ),
+                    Text(
+                      '${formatter.format(unitAmount)} ${item.currency}',
+                      style: BkdTextStyles.of(context).numericMedium,
                     ),
                   ],
                 ),
@@ -273,31 +251,14 @@ class _ItemBody extends ConsumerWidget {
           const SizedBox(height: BkdSpacing.lg),
           Text(l10n.catalogue_quantity, style: theme.textTheme.titleMedium),
           const SizedBox(height: BkdSpacing.xs),
-          Row(
-            children: <Widget>[
-              IconButton.outlined(
-                tooltip: l10n.catalogue_decreaseQuantity,
-                onPressed: onDecrease,
-                icon: const Icon(Icons.remove),
-              ),
-              const SizedBox(width: BkdSpacing.sm),
-              Expanded(
-                child: BkdNumericField(
-                  key: const Key('catalogue_quantity_field'),
-                  controller: quantityText,
-                  onChanged: onQuantityChanged,
-                  label: l10n.catalogue_quantity,
-                  errorText: quantityError,
-                  kind: BkdNumericKind.quantity,
-                ),
-              ),
-              const SizedBox(width: BkdSpacing.sm),
-              IconButton.outlined(
-                tooltip: l10n.catalogue_increaseQuantity,
-                onPressed: onIncrease,
-                icon: const Icon(Icons.add),
-              ),
-            ],
+          QuantityStepper(
+            fieldKey: const Key('catalogue_quantity_field'),
+            controller: quantityText,
+            label: l10n.catalogue_quantity,
+            errorText: quantityError,
+            onChanged: onQuantityChanged,
+            onDecrease: onDecrease,
+            onIncrease: onIncrease,
           ),
           const SizedBox(height: BkdSpacing.lg),
           BkdCard(

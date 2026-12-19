@@ -1,7 +1,7 @@
 import 'package:decimal/decimal.dart';
 
 import '../../sales/application/sales_config.dart';
-import '../../sales/data/exchange_rates_repository.dart';
+import '../../sales/domain/official_rates.dart';
 import '../domain/account.dart';
 import '../domain/transfer.dart';
 

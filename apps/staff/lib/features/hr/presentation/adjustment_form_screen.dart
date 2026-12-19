@@ -14,7 +14,7 @@ import '../../finance/domain/account.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../../sales/application/invoices_controller.dart';
 import '../../sales/application/sales_config.dart';
-import '../../sales/data/exchange_rates_repository.dart';
+import '../../sales/domain/official_rates.dart';
 import '../application/adjustments_controller.dart';
 import '../domain/wage_adjustment.dart';
 import '../domain/worker.dart';

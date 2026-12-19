@@ -1,4 +1,3 @@
-import 'package:bkdash_api_client/bkdash_api_client.dart' show SystemConfig;
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
@@ -13,7 +12,7 @@ import '../domain/statement.dart';
 final class StatementHeader extends StatelessWidget {
   const StatementHeader({
     super.key,
-    required this.config,
+    required this.currencies,
     required this.currency,
     required this.onCurrency,
     required this.preset,
@@ -26,7 +25,7 @@ final class StatementHeader extends StatelessWidget {
     required this.onShare,
   });
 
-  final SystemConfig config;
+  final List<String> currencies;
   final String currency;
   final ValueChanged<String> onCurrency;
   final StatementRangePreset preset;
@@ -62,7 +61,7 @@ final class StatementHeader extends StatelessWidget {
       children: <Widget>[
         BkdCurrencySwitch(
           key: const Key('statement_currency'),
-          currencies: config.currencies,
+          currencies: currencies,
           selected: currency,
           onChanged: onCurrency,
         ),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/failure_messages.dart';
 import '../../../app/routes.dart';
 import '../../cart/application/cart_controller.dart';
 import '../application/auto_refresh.dart';
@@ -30,6 +31,14 @@ class OrderDetailScreen extends ConsumerStatefulWidget {
 
 class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   AutoRefresh? _autoRefresh;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _arm(ref.read(orderDetailProvider(widget.orderId)).value);
+    });
+  }
 
   @override
   void dispose() {
@@ -59,13 +68,11 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final AsyncValue<CustomerOrder> detail = ref.watch(orderDetailProvider(widget.orderId));
-
+    ref.listen<AsyncValue<CustomerOrder>>(
+      orderDetailProvider(widget.orderId),
+      (previous, next) => _arm(next.value),
+    );
     final CustomerOrder? order = detail.value;
-    if (order != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _arm(order);
-      });
-    }
 
     return Scaffold(
       appBar: AppBar(
@@ -118,7 +125,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(BkdSpacing.md),
       child: BkdErrorState(
-        message: ErrorMessageResolver(l10n).forFailure(failure, includeSupportCode: false),
+        message: failureMessage(l10n, failure),
         supportCode: error is AppFailure ? error.correlationId : null,
         onRetry: () => ref.invalidate(orderDetailProvider(widget.orderId)),
       ),
@@ -131,10 +138,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     if (!mounted || !context.mounted) return;
 
     if (plan.failure != null) {
-      BkdSnackBars.error(
-        context,
-        ErrorMessageResolver(l10n).forFailure(plan.failure!, includeSupportCode: false),
-      );
+      BkdSnackBars.error(context, failureMessage(l10n, plan.failure!));
       return;
     }
 

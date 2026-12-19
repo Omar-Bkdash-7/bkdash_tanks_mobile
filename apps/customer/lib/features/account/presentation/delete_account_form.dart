@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../auth/domain/email_rules.dart';
+import '../../auth/presentation/email_validation.dart';
 import '../../auth/presentation/otp_code_input.dart';
+import '../../auth/presentation/otp_countdown.dart';
 import '../application/delete_account_service.dart';
 import 'delete_account_notices.dart';
 
@@ -104,7 +106,7 @@ class DeleteAccountForm extends StatelessWidget {
             autofillHints: const <String>[AutofillHints.email],
             autocorrect: false,
             enabled: !sending && !deleting,
-            validator: (String? raw) => _validateEmail(l10n, raw),
+            validator: (String? raw) => emailProblemText(l10n, EmailRules.problem(raw)),
             onChanged: (_) => onEmailChanged(),
             onSubmitted: (_) {
               if (!codeSent) onSendCode();
@@ -142,7 +144,7 @@ class DeleteAccountForm extends StatelessWidget {
             if (limited != null) ...<Widget>[
               const SizedBox(height: BkdSpacing.sm),
               Text(
-                _limitText(l10n, limited),
+                otpLimitText(l10n, limitCode, limited),
                 key: const Key('delete_account_limited'),
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
               ),
@@ -152,7 +154,11 @@ class DeleteAccountForm extends StatelessWidget {
               onPressed: cooldownSeconds == null && limited == null && !deleting
                   ? onSendCode
                   : null,
-              child: Text(_resendText(l10n)),
+              child: Text(
+                cooldownSeconds == null
+                    ? l10n.auth_otp_resend
+                    : l10n.auth_otp_resend_in(cooldownSeconds!),
+              ),
             ),
           ],
           const SizedBox(height: BkdSpacing.md),
@@ -182,7 +188,7 @@ class DeleteAccountForm extends StatelessWidget {
           if (!codeSent && limited != null) ...<Widget>[
             const SizedBox(height: BkdSpacing.sm),
             Text(
-              _limitText(l10n, limited),
+              otpLimitText(l10n, limitCode, limited),
               key: const Key('delete_account_limited'),
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
             ),
@@ -190,25 +196,5 @@ class DeleteAccountForm extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _limitText(AppLocalizations l10n, int seconds) {
-    return limitCode == 'otp_locked'
-        ? l10n.auth_otp_locked(seconds)
-        : l10n.auth_otp_rate_limited(seconds);
-  }
-
-  String _resendText(AppLocalizations l10n) {
-    final int? seconds = cooldownSeconds;
-    return seconds == null ? l10n.auth_otp_resend : l10n.auth_otp_resend_in(seconds);
-  }
-
-  String? _validateEmail(AppLocalizations l10n, String? raw) {
-    return switch (EmailRules.problem(raw)) {
-      null => null,
-      EmailProblem.required => l10n.auth_register_email_required,
-      EmailProblem.invalid => l10n.auth_register_email_invalid,
-      EmailProblem.tooLong => l10n.auth_register_email_tooLong(EmailRules.maxLength),
-    };
   }
 }

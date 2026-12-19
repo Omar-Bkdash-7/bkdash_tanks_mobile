@@ -12,7 +12,6 @@ import '../../../app/providers.dart';
 import '../../../app/routes.dart';
 import '../application/last_email.dart';
 import '../application/otp_service.dart';
-import '../data/last_email_store.dart';
 import '../domain/email_rules.dart';
 
 /// The first step of the staff login: a work email and a neutral code request.
@@ -51,20 +50,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _prefillLastEmail() async {
-    final LastEmailStore store = ref.read(lastEmailStoreProvider);
-    final BkdashLogger logger = ref.read(loggerProvider);
-    final String? email;
-    try {
-      email = await store.read();
-    } on Object catch (error, stackTrace) {
-      logger.log(
-        LogLevel.warning,
-        'the last email could not be read',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return;
-    }
+    final String? email = await ref.read(lastEmailProvider).read();
     if (!mounted || email == null || _email.text.isNotEmpty) return;
     _email.text = email;
   }

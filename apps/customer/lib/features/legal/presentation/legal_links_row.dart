@@ -3,7 +3,7 @@ import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/providers.dart';
+import '../../../app/external_links.dart';
 
 /// The deployment's public legal pages, as `/v1/config` publishes them.
 ///
@@ -45,16 +45,6 @@ class LegalLinksRow extends ConsumerWidget {
   }
 
   Future<void> _open(BuildContext context, WidgetRef ref, Uri url) async {
-    var opened = false;
-    try {
-      opened = await ref.read(urlOpenerProvider)(url);
-    } on Object {
-      // A missing browser or a platform refusal is a message, not a crash.
-      opened = false;
-    }
-    if (!opened && context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).legal_open_failed)));
-    }
+    await openExternalUrl(context, ref, url, AppLocalizations.of(context).legal_open_failed);
   }
 }

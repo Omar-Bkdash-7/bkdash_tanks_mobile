@@ -2,7 +2,7 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_staff/app/routes.dart';
 import 'package:bkdash_staff/features/finance/application/transfers_controller.dart';
 import 'package:bkdash_staff/features/finance/domain/transfer.dart';
-import 'package:bkdash_staff/features/sales/data/exchange_rates_repository.dart';
+import 'package:bkdash_staff/features/sales/domain/official_rates.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';

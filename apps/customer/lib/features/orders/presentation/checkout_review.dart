@@ -4,6 +4,7 @@ import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:bkdash_money/bkdash_money.dart';
 import 'package:flutter/material.dart';
 
+import '../../../app/failure_messages.dart';
 import '../../cart/domain/cart_line.dart';
 import '../domain/customer_order.dart';
 
@@ -169,9 +170,9 @@ class CheckoutFailureCard extends StatelessWidget {
         'customer_inactive' => l10n.checkout_errorInactive,
         'request_in_progress' || 'key_conflict' => l10n.checkout_errorInProgress,
         'not_found' || 'item_not_found' || 'price_not_found' => l10n.checkout_errorItemChanged,
-        _ => ErrorMessageResolver(l10n).forFailure(failure, includeSupportCode: false),
+        _ => failureMessage(l10n, failure),
       },
-      _ => ErrorMessageResolver(l10n).forFailure(failure, includeSupportCode: false),
+      _ => failureMessage(l10n, failure),
     };
     final String? code = failure.correlationId;
 
