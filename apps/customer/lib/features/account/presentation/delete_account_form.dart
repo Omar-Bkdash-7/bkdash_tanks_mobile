@@ -106,7 +106,7 @@ class DeleteAccountForm extends StatelessWidget {
             autofillHints: const <String>[AutofillHints.email],
             autocorrect: false,
             enabled: !sending && !deleting,
-            validator: (String? raw) => _validateEmail(l10n, raw),
+            validator: (String? raw) => emailProblemText(l10n, EmailRules.problem(raw)),
             onChanged: (_) => onEmailChanged(),
             onSubmitted: (_) {
               if (!codeSent) onSendCode();
@@ -144,7 +144,7 @@ class DeleteAccountForm extends StatelessWidget {
             if (limited != null) ...<Widget>[
               const SizedBox(height: BkdSpacing.sm),
               Text(
-                _limitText(l10n, limited),
+                otpLimitText(l10n, limitCode, limited),
                 key: const Key('delete_account_limited'),
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
               ),
@@ -154,7 +154,11 @@ class DeleteAccountForm extends StatelessWidget {
               onPressed: cooldownSeconds == null && limited == null && !deleting
                   ? onSendCode
                   : null,
-              child: Text(_resendText(l10n)),
+              child: Text(
+                cooldownSeconds == null
+                    ? l10n.auth_otp_resend
+                    : l10n.auth_otp_resend_in(cooldownSeconds!),
+              ),
             ),
           ],
           const SizedBox(height: BkdSpacing.md),
@@ -184,7 +188,7 @@ class DeleteAccountForm extends StatelessWidget {
           if (!codeSent && limited != null) ...<Widget>[
             const SizedBox(height: BkdSpacing.sm),
             Text(
-              _limitText(l10n, limited),
+              otpLimitText(l10n, limitCode, limited),
               key: const Key('delete_account_limited'),
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
             ),
@@ -192,18 +196,5 @@ class DeleteAccountForm extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _limitText(AppLocalizations l10n, int seconds) {
-    return otpLimitText(l10n, limitCode, seconds);
-  }
-
-  String _resendText(AppLocalizations l10n) {
-    final int? seconds = cooldownSeconds;
-    return seconds == null ? l10n.auth_otp_resend : l10n.auth_otp_resend_in(seconds);
-  }
-
-  String? _validateEmail(AppLocalizations l10n, String? raw) {
-    return emailProblemText(l10n, EmailRules.problem(raw));
   }
 }

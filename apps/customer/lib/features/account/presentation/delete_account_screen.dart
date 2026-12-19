@@ -19,7 +19,6 @@ import '../application/account_controller.dart';
 import '../application/delete_account_service.dart';
 import '../domain/account_profile.dart';
 import '../domain/account_state.dart';
-import 'delete_account_confirm_dialog.dart';
 import 'delete_account_form.dart';
 
 /// Explains what deletion erases, proves the person owns the account with an
@@ -188,7 +187,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen>
         cooldownUntil = active.notBefore;
       });
       startCountdownTicker();
-      _focusCode();
+      focusCodeAfterFrame(_codeFocus);
       return;
     }
 
@@ -206,7 +205,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen>
           limitCode = null;
         });
         startCountdownTicker();
-        _focusCode();
+        focusCodeAfterFrame(_codeFocus);
       case OtpRequestLimited(:final failure, :final cooldown):
         setState(() {
           cooldownUntil = cooldown.notBefore;
@@ -237,7 +236,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen>
     }
 
     if (!_verified && !_confirmed) {
-      if (!await confirmAccountDeletion(context)) return;
+      if (!await _confirm()) return;
       if (!mounted) return;
       _confirmed = true;
     }
@@ -264,19 +263,14 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen>
             _code.clear();
             setState(() {
               _deleting = false;
-              _codeError = attemptsLeft == null
-                  ? ErrorMessageResolver(l10n).forCode('invalid_code')
-                  : l10n.auth_otp_attempts_left(attemptsLeft);
+              _codeError = otpRejectedText(l10n, attemptsLeft);
             });
-            _focusCode();
+            focusCodeAfterFrame(_codeFocus);
             return;
           case OtpVerifyLimited(:final failure):
-            final Duration wait = failure.retryAfter <= Duration.zero
-                ? const Duration(seconds: 1)
-                : failure.retryAfter;
             setState(() {
               _deleting = false;
-              limitedUntil = ref.read(clockProvider).now().add(wait);
+              limitedUntil = ref.read(clockProvider).now().add(otpRetryWait(failure.retryAfter));
               limitCode = failure.businessCode;
             });
             startCountdownTicker();
@@ -342,8 +336,39 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen>
       _deleting = false;
       _codeError = l10n.account_delete_other_account;
     });
-    _focusCode();
+    focusCodeAfterFrame(_codeFocus);
     return false;
+  }
+
+  /// The final permanence question before the deletion call; true only when the
+  /// destructive action was chosen.
+  Future<bool> _confirm() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        final ThemeData theme = Theme.of(dialogContext);
+        return AlertDialog(
+          key: const Key('delete_account_dialog'),
+          title: Text(l10n.account_delete_confirm_title),
+          content: Text(l10n.account_delete_confirm_body),
+          actions: <Widget>[
+            TextButton(
+              key: const Key('delete_account_cancel'),
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.common_actionCancel),
+            ),
+            TextButton(
+              key: const Key('delete_account_confirm'),
+              style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.account_delete_confirm_action),
+            ),
+          ],
+        );
+      },
+    );
+    return confirmed ?? false;
   }
 
   /// The user id inside a verified code's access token, or null when this build
@@ -376,22 +401,13 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen>
   /// Editing the address starts a new code intent; the old code is not for it.
   void _resetCode() {
     if (!_codeSent) return;
-    cancelCountdownTicker();
+    clearCountdown();
     _code.clear();
     setState(() {
       _codeSent = false;
       _verified = false;
       _confirmed = false;
       _codeError = null;
-      cooldownUntil = null;
-      limitedUntil = null;
-      limitCode = null;
-    });
-  }
-
-  void _focusCode() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _codeFocus.requestFocus();
     });
   }
 }
