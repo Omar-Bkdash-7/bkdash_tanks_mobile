@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/form_page.dart';
 import '../../../app/routes.dart';
 import '../../preferences/application/preferences_controller.dart';
 import '../../preferences/domain/app_preferences.dart';
@@ -67,146 +68,126 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.auth_register_title)),
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Form(
-              key: _formKey,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              child: AutofillGroup(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    BkdSpacing.md,
-                    BkdSpacing.md,
-                    BkdSpacing.md,
-                    BkdSpacing.xl,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      BkdIllustrationView(illustration: BkdIllustration.authRegister, height: 140),
-                      const SizedBox(height: BkdSpacing.md),
-                      Text(
-                        l10n.auth_register_intro,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: BkdSpacing.lg),
-                      BkdTextField(
-                        key: const Key('register_email'),
-                        controller: _email,
-                        label: l10n.auth_register_email,
-                        hint: l10n.auth_register_email_hint,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const <String>[AutofillHints.email],
-                        autocorrect: false,
-                        enabled: !_submitting,
-                        validator: _validateEmail,
-                        onChanged: (_) => _clearServerError(RegistrationField.email),
-                      ),
-                      const SizedBox(height: BkdSpacing.md),
-                      BkdTextField(
-                        key: const Key('register_full_name'),
-                        controller: _fullName,
-                        label: l10n.auth_register_full_name,
-                        hint: l10n.auth_register_full_name_hint,
-                        textInputAction: TextInputAction.next,
-                        textCapitalization: TextCapitalization.words,
-                        autofillHints: const <String>[AutofillHints.name],
-                        autocorrect: false,
-                        enabled: !_submitting,
-                        validator: _validateFullName,
-                        onChanged: (_) => _clearServerError(RegistrationField.fullName),
-                      ),
-                      const SizedBox(height: BkdSpacing.md),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          _CountryButton(
-                            country: _country,
-                            enabled: !_submitting,
-                            onPressed: _pickCountry,
-                          ),
-                          const SizedBox(width: BkdSpacing.sm),
-                          Expanded(
-                            child: BkdTextField(
-                              key: const Key('register_phone'),
-                              controller: _phone,
-                              label: l10n.auth_register_phone,
-                              hint: l10n.auth_register_phone_hint,
-                              keyboardType: TextInputType.phone,
-                              textInputAction: TextInputAction.done,
-                              inputFormatters: <TextInputFormatter>[
-                                FilteringTextInputFormatter.allow(RegExp(r'[0-9+()\-\s]')),
-                              ],
-                              autofillHints: const <String>[AutofillHints.telephoneNumber],
-                              enabled: !_submitting,
-                              validator: _validatePhone,
-                              onChanged: (_) => _clearServerError(RegistrationField.phone),
-                              onSubmitted: (_) => _submit(),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: BkdSpacing.lg),
-                      Text(l10n.auth_register_locale, style: theme.textTheme.labelLarge),
-                      const SizedBox(height: BkdSpacing.xs),
-                      BkdSegmentedSwitch<RegistrationLocale>(
-                        segments: <BkdSegment<RegistrationLocale>>[
-                          BkdSegment<RegistrationLocale>(
-                            value: RegistrationLocale.ar,
-                            label: l10n.language_name_ar,
-                          ),
-                          BkdSegment<RegistrationLocale>(
-                            value: RegistrationLocale.en,
-                            label: l10n.language_name_en,
-                          ),
-                        ],
-                        selected: _locale,
-                        onChanged: (RegistrationLocale value) => setState(() => _locale = value),
-                      ),
-                      const SizedBox(height: BkdSpacing.xs),
-                      Text(
-                        l10n.auth_register_locale_helper,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      if (_duplicate != null) ...<Widget>[
-                        const SizedBox(height: BkdSpacing.md),
-                        _ExistingAccountNotice(onSignIn: _goToSignIn),
-                      ],
-                      const SizedBox(height: BkdSpacing.lg),
-                      BkdButton(
-                        key: const Key('register_submit'),
-                        label: l10n.auth_register_submit,
-                        expand: true,
-                        loading: _submitting,
-                        onPressed: _submit,
-                      ),
-                      const SizedBox(height: BkdSpacing.sm),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: <Widget>[
-                          Text(l10n.auth_register_have_account, style: theme.textTheme.bodyMedium),
-                          TextButton(
-                            onPressed: _submitting ? null : _goToSignIn,
-                            child: Text(l10n.auth_register_sign_in),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+    return FormPage(
+      title: l10n.auth_register_title,
+      child: Form(
+        key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        child: AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              BkdIllustrationView(illustration: BkdIllustration.authRegister, height: 140),
+              const SizedBox(height: BkdSpacing.md),
+              Text(
+                l10n.auth_register_intro,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-            ),
+              const SizedBox(height: BkdSpacing.lg),
+              BkdTextField(
+                key: const Key('register_email'),
+                controller: _email,
+                label: l10n.auth_register_email,
+                hint: l10n.auth_register_email_hint,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const <String>[AutofillHints.email],
+                autocorrect: false,
+                enabled: !_submitting,
+                validator: _validateEmail,
+                onChanged: (_) => _clearServerError(RegistrationField.email),
+              ),
+              const SizedBox(height: BkdSpacing.md),
+              BkdTextField(
+                key: const Key('register_full_name'),
+                controller: _fullName,
+                label: l10n.auth_register_full_name,
+                hint: l10n.auth_register_full_name_hint,
+                textInputAction: TextInputAction.next,
+                textCapitalization: TextCapitalization.words,
+                autofillHints: const <String>[AutofillHints.name],
+                autocorrect: false,
+                enabled: !_submitting,
+                validator: _validateFullName,
+                onChanged: (_) => _clearServerError(RegistrationField.fullName),
+              ),
+              const SizedBox(height: BkdSpacing.md),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _CountryButton(country: _country, enabled: !_submitting, onPressed: _pickCountry),
+                  const SizedBox(width: BkdSpacing.sm),
+                  Expanded(
+                    child: BkdTextField(
+                      key: const Key('register_phone'),
+                      controller: _phone,
+                      label: l10n.auth_register_phone,
+                      hint: l10n.auth_register_phone_hint,
+                      keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.done,
+                      inputFormatters: <TextInputFormatter>[
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9+()\-\s]')),
+                      ],
+                      autofillHints: const <String>[AutofillHints.telephoneNumber],
+                      enabled: !_submitting,
+                      validator: _validatePhone,
+                      onChanged: (_) => _clearServerError(RegistrationField.phone),
+                      onSubmitted: (_) => _submit(),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: BkdSpacing.lg),
+              Text(l10n.auth_register_locale, style: theme.textTheme.labelLarge),
+              const SizedBox(height: BkdSpacing.xs),
+              BkdSegmentedSwitch<RegistrationLocale>(
+                segments: <BkdSegment<RegistrationLocale>>[
+                  BkdSegment<RegistrationLocale>(
+                    value: RegistrationLocale.ar,
+                    label: l10n.language_name_ar,
+                  ),
+                  BkdSegment<RegistrationLocale>(
+                    value: RegistrationLocale.en,
+                    label: l10n.language_name_en,
+                  ),
+                ],
+                selected: _locale,
+                onChanged: (RegistrationLocale value) => setState(() => _locale = value),
+              ),
+              const SizedBox(height: BkdSpacing.xs),
+              Text(
+                l10n.auth_register_locale_helper,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              if (_duplicate != null) ...<Widget>[
+                const SizedBox(height: BkdSpacing.md),
+                _ExistingAccountNotice(onSignIn: _goToSignIn),
+              ],
+              const SizedBox(height: BkdSpacing.lg),
+              BkdButton(
+                key: const Key('register_submit'),
+                label: l10n.auth_register_submit,
+                expand: true,
+                loading: _submitting,
+                onPressed: _submit,
+              ),
+              const SizedBox(height: BkdSpacing.sm),
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  Text(l10n.auth_register_have_account, style: theme.textTheme.bodyMedium),
+                  TextButton(
+                    onPressed: _submitting ? null : _goToSignIn,
+                    child: Text(l10n.auth_register_sign_in),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

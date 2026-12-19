@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap.dart';
+import '../../../app/form_page.dart';
 import '../../../app/providers.dart';
 import '../../../app/routes.dart';
 import '../application/last_email.dart';
@@ -77,105 +78,85 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with OtpCountdownTimer<Ot
     final int? limitedLeft = limitedSeconds;
     final bool blocked = limitedLeft != null;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.auth_otp_title)),
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                BkdSpacing.md,
-                BkdSpacing.md,
-                BkdSpacing.md,
-                BkdSpacing.xl,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  BkdIllustrationView(illustration: BkdIllustration.authOtp, height: 140),
-                  const SizedBox(height: BkdSpacing.md),
-                  Text(
-                    l10n.auth_otp_for_email(_email),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: BkdSpacing.xs),
-                  Text(
-                    l10n.auth_otp_intro,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: BkdSpacing.lg),
-                  AutofillGroup(
-                    child: BkdTextField(
-                      key: const Key('otp_code'),
-                      controller: _code,
-                      focusNode: _codeFocus,
-                      label: l10n.auth_otp_code_label,
-                      helperText: l10n.auth_otp_code_helper,
-                      errorText: _codeError,
-                      keyboardType: TextInputType.number,
-                      textInputAction: TextInputAction.done,
-                      autofillHints: const <String>[AutofillHints.oneTimeCode],
-                      autocorrect: false,
-                      enabled: !_verifying,
-                      inputFormatters: <TextInputFormatter>[
-                        OtpCodeInputFormatter(),
-                        LengthLimitingTextInputFormatter(maxLength),
-                      ],
-                      onChanged: (String value) {
-                        if (_codeError != null) setState(() => _codeError = null);
-                        // Auto-submit only when the deployment publishes the
-                        // length; without it, guessing would send a prefix.
-                        if (configuredLength != null && value.length == configuredLength) {
-                          unawaited(_verify());
-                        }
-                      },
-                      onSubmitted: (_) => unawaited(_verify()),
-                    ),
-                  ),
-                  if (limitedLeft != null) ...<Widget>[
-                    const SizedBox(height: BkdSpacing.md),
-                    Text(
-                      otpLimitText(l10n, limitCode, limitedLeft),
-                      key: const Key('otp_limited'),
-                      style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
-                    ),
-                  ],
-                  const SizedBox(height: BkdSpacing.lg),
-                  BkdButton(
-                    key: const Key('otp_submit'),
-                    label: l10n.auth_otp_submit,
-                    expand: true,
-                    loading: _verifying,
-                    onPressed: blocked ? null : () => unawaited(_verify()),
-                  ),
-                  const SizedBox(height: BkdSpacing.xs),
-                  TextButton(
-                    key: const Key('otp_resend'),
-                    onPressed: cooldownLeft == null && !blocked && !_requesting
-                        ? () => unawaited(_request())
-                        : null,
-                    child: Text(
-                      cooldownLeft == null
-                          ? l10n.auth_otp_resend
-                          : l10n.auth_otp_resend_in(cooldownLeft),
-                    ),
-                  ),
-                  TextButton(
-                    key: const Key('otp_change_email'),
-                    onPressed: _verifying ? null : _changeEmail,
-                    child: Text(l10n.auth_otp_change_email),
-                  ),
-                ],
-              ),
+    return FormPage(
+      title: l10n.auth_otp_title,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          BkdIllustrationView(illustration: BkdIllustration.authOtp, height: 140),
+          const SizedBox(height: BkdSpacing.md),
+          Text(
+            l10n.auth_otp_for_email(_email),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: BkdSpacing.xs),
+          Text(
+            l10n.auth_otp_intro,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: BkdSpacing.lg),
+          AutofillGroup(
+            child: BkdTextField(
+              key: const Key('otp_code'),
+              controller: _code,
+              focusNode: _codeFocus,
+              label: l10n.auth_otp_code_label,
+              helperText: l10n.auth_otp_code_helper,
+              errorText: _codeError,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.done,
+              autofillHints: const <String>[AutofillHints.oneTimeCode],
+              autocorrect: false,
+              enabled: !_verifying,
+              inputFormatters: <TextInputFormatter>[
+                OtpCodeInputFormatter(),
+                LengthLimitingTextInputFormatter(maxLength),
+              ],
+              onChanged: (String value) {
+                if (_codeError != null) setState(() => _codeError = null);
+                // Auto-submit only when the deployment publishes the
+                // length; without it, guessing would send a prefix.
+                if (configuredLength != null && value.length == configuredLength) {
+                  unawaited(_verify());
+                }
+              },
+              onSubmitted: (_) => unawaited(_verify()),
             ),
           ),
-        ),
+          if (limitedLeft != null) ...<Widget>[
+            const SizedBox(height: BkdSpacing.md),
+            Text(
+              otpLimitText(l10n, limitCode, limitedLeft),
+              key: const Key('otp_limited'),
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
+            ),
+          ],
+          const SizedBox(height: BkdSpacing.lg),
+          BkdButton(
+            key: const Key('otp_submit'),
+            label: l10n.auth_otp_submit,
+            expand: true,
+            loading: _verifying,
+            onPressed: blocked ? null : () => unawaited(_verify()),
+          ),
+          const SizedBox(height: BkdSpacing.xs),
+          TextButton(
+            key: const Key('otp_resend'),
+            onPressed: cooldownLeft == null && !blocked && !_requesting
+                ? () => unawaited(_request())
+                : null,
+            child: Text(
+              cooldownLeft == null ? l10n.auth_otp_resend : l10n.auth_otp_resend_in(cooldownLeft),
+            ),
+          ),
+          TextButton(
+            key: const Key('otp_change_email'),
+            onPressed: _verifying ? null : _changeEmail,
+            child: Text(l10n.auth_otp_change_email),
+          ),
+        ],
       ),
     );
   }
@@ -229,12 +210,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with OtpCountdownTimer<Ot
 
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String code = _code.text;
-    if (code.isEmpty) {
-      setState(() => _codeError = l10n.auth_otp_code_required);
-      return;
-    }
-    if (!OtpCodeRules.isSubmittable(code)) {
-      setState(() => _codeError = l10n.auth_otp_code_invalid);
+    final String? problem = otpCodeProblem(l10n, code);
+    if (problem != null) {
+      setState(() => _codeError = problem);
       return;
     }
 

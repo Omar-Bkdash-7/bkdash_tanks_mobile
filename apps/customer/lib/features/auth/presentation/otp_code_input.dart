@@ -1,4 +1,7 @@
+import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/services.dart';
+
+import '../domain/otp_code.dart';
 
 /// Accepts a code typed on any Arabic keyboard and emits the ASCII digits the
 /// contract expects.
@@ -35,4 +38,11 @@ final class OtpCodeInputFormatter extends TextInputFormatter {
       selection: TextSelection.collapsed(offset: text.length),
     );
   }
+}
+
+/// The localised problem with a typed code, or null when it can be sent.
+String? otpCodeProblem(AppLocalizations l10n, String code) {
+  if (code.isEmpty) return l10n.auth_otp_code_required;
+  if (!OtpCodeRules.isSubmittable(code)) return l10n.auth_otp_code_invalid;
+  return null;
 }

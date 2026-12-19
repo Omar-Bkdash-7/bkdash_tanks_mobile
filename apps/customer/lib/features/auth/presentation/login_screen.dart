@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/form_page.dart';
 import '../../../app/providers.dart';
 import '../../../app/routes.dart';
 import '../application/last_email.dart';
@@ -91,88 +92,70 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with OtpCountdownTime
       _ => null,
     };
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.auth_login_title)),
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Form(
-              key: _formKey,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              child: AutofillGroup(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    BkdSpacing.md,
-                    BkdSpacing.md,
-                    BkdSpacing.md,
-                    BkdSpacing.xl,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      BkdIllustrationView(illustration: BkdIllustration.authLogin, height: 140),
-                      const SizedBox(height: BkdSpacing.md),
-                      Text(
-                        l10n.auth_login_intro,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      if (lost != null) ...<Widget>[
-                        const SizedBox(height: BkdSpacing.md),
-                        _SessionLostNotice(reason: lost.reason),
-                      ],
-                      const SizedBox(height: BkdSpacing.lg),
-                      BkdTextField(
-                        key: const Key('login_email'),
-                        controller: _email,
-                        label: l10n.auth_register_email,
-                        hint: l10n.auth_register_email_hint,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const <String>[AutofillHints.email],
-                        autocorrect: false,
-                        enabled: !_submitting,
-                        validator: _validateEmail,
-                        onSubmitted: (_) => _submit(),
-                      ),
-                      if (limitedLeft != null) ...<Widget>[
-                        const SizedBox(height: BkdSpacing.md),
-                        Text(
-                          l10n.auth_otp_rate_limited(limitedLeft),
-                          key: const Key('login_rate_limited'),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.error,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: BkdSpacing.lg),
-                      BkdButton(
-                        key: const Key('login_submit'),
-                        label: l10n.auth_login_submit,
-                        expand: true,
-                        loading: _submitting,
-                        onPressed: limitedLeft == null ? _submit : null,
-                      ),
-                      const SizedBox(height: BkdSpacing.sm),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: <Widget>[
-                          Text(l10n.auth_login_no_account, style: theme.textTheme.bodyMedium),
-                          TextButton(
-                            onPressed: _submitting ? null : _goToRegister,
-                            child: Text(l10n.auth_register_title),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+    return FormPage(
+      title: l10n.auth_login_title,
+      child: Form(
+        key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        child: AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              BkdIllustrationView(illustration: BkdIllustration.authLogin, height: 140),
+              const SizedBox(height: BkdSpacing.md),
+              Text(
+                l10n.auth_login_intro,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-            ),
+              if (lost != null) ...<Widget>[
+                const SizedBox(height: BkdSpacing.md),
+                _SessionLostNotice(reason: lost.reason),
+              ],
+              const SizedBox(height: BkdSpacing.lg),
+              BkdTextField(
+                key: const Key('login_email'),
+                controller: _email,
+                label: l10n.auth_register_email,
+                hint: l10n.auth_register_email_hint,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.done,
+                autofillHints: const <String>[AutofillHints.email],
+                autocorrect: false,
+                enabled: !_submitting,
+                validator: _validateEmail,
+                onSubmitted: (_) => _submit(),
+              ),
+              if (limitedLeft != null) ...<Widget>[
+                const SizedBox(height: BkdSpacing.md),
+                Text(
+                  l10n.auth_otp_rate_limited(limitedLeft),
+                  key: const Key('login_rate_limited'),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
+                ),
+              ],
+              const SizedBox(height: BkdSpacing.lg),
+              BkdButton(
+                key: const Key('login_submit'),
+                label: l10n.auth_login_submit,
+                expand: true,
+                loading: _submitting,
+                onPressed: limitedLeft == null ? _submit : null,
+              ),
+              const SizedBox(height: BkdSpacing.sm),
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  Text(l10n.auth_login_no_account, style: theme.textTheme.bodyMedium),
+                  TextButton(
+                    onPressed: _submitting ? null : _goToRegister,
+                    child: Text(l10n.auth_register_title),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
