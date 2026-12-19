@@ -3,8 +3,8 @@ import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../inventory/application/items_controller.dart';
 import '../../inventory/domain/item.dart';
-import '../application/item_search.dart';
 
 /// Opens the inventory item picker the production forms share.
 ///
@@ -58,7 +58,7 @@ class _ItemPickerState extends ConsumerState<_ItemPicker> {
       _failed = false;
     });
     try {
-      final List<Item> items = await ref.read(productionItemSearchProvider)(_search.text.trim());
+      final List<Item> items = await ref.read(itemSearchProvider)(_search.text.trim());
       if (!mounted || generation != _generation) return;
       setState(() {
         _rows = items;

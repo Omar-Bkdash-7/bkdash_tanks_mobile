@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/bootstrap.dart';
 import '../../../app/providers.dart';
 import '../../../app/routes.dart';
+import '../../inventory/application/items_controller.dart';
 import '../../inventory/domain/item.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../../sales/application/invoices_controller.dart';
@@ -651,7 +652,7 @@ class _ItemPickerState extends ConsumerState<_ItemPicker> {
     final int generation = ++_generation;
     setState(() => _loading = true);
     try {
-      final List<Item> items = await ref.read(purchaseItemSearchProvider)(_search.text.trim());
+      final List<Item> items = await ref.read(itemSearchProvider)(_search.text.trim());
       if (!mounted || generation != _generation) return;
       setState(() {
         _rows = items;

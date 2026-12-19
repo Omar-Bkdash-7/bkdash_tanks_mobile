@@ -6,13 +6,15 @@ import '../domain/item.dart';
 import 'inventory_providers.dart';
 import 'paged_list.dart';
 
-/// The items matching a scan or search term, one short page for the quick
-/// availability check.
-typedef ItemLookup = Future<List<Item>> Function(String term);
+/// The items matching a scan or search term, one page for the pickers and
+/// the availability check.
+typedef ItemSearch = Future<List<Item>> Function(String term, {int limit});
 
-final itemLookupProvider = Provider<ItemLookup>((ref) {
-  return (String term) async {
-    final ItemPage page = await ref.read(itemsRepositoryProvider).list(search: term, limit: 10);
+final itemSearchProvider = Provider<ItemSearch>((ref) {
+  return (String term, {int limit = 20}) async {
+    final ItemPage page = await ref
+        .read(itemsRepositoryProvider)
+        .list(search: term.trim(), limit: limit);
     return page.items;
   };
 });

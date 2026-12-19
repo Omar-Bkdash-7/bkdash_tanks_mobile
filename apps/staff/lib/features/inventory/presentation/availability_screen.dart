@@ -287,7 +287,7 @@ class _AvailabilityScreenState extends ConsumerState<AvailabilityScreen> {
       _matches = const <Item>[];
     });
     try {
-      final List<Item> items = await ref.read(itemLookupProvider)(term);
+      final List<Item> items = await ref.read(itemSearchProvider)(term, limit: 10);
       if (!mounted) return;
       if (items.isEmpty) {
         setState(() {
