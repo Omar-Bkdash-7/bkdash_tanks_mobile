@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/failure_messages.dart';
 import '../../../app/formatting.dart';
 import '../../../app/quantity_input.dart';
+import '../../../app/quantity_stepper.dart';
 import '../../cart/application/cart_controller.dart';
 import '../application/catalogue_providers.dart';
 import '../domain/catalog_item.dart';
@@ -210,25 +211,18 @@ class _ItemBody extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: BkdSpacing.md),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            l10n.catalogue_unitPrice,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          Text(
-                            '${formatter.format(unitAmount)} ${item.currency}',
-                            style: BkdTextStyles.of(context).numericMedium,
-                          ),
-                        ],
+                    Text(
+                      l10n.catalogue_unitPrice,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
+                    ),
+                    Text(
+                      '${formatter.format(unitAmount)} ${item.currency}',
+                      style: BkdTextStyles.of(context).numericMedium,
                     ),
                   ],
                 ),
@@ -257,31 +251,14 @@ class _ItemBody extends ConsumerWidget {
           const SizedBox(height: BkdSpacing.lg),
           Text(l10n.catalogue_quantity, style: theme.textTheme.titleMedium),
           const SizedBox(height: BkdSpacing.xs),
-          Row(
-            children: <Widget>[
-              IconButton.outlined(
-                tooltip: l10n.catalogue_decreaseQuantity,
-                onPressed: onDecrease,
-                icon: const Icon(Icons.remove),
-              ),
-              const SizedBox(width: BkdSpacing.sm),
-              Expanded(
-                child: BkdNumericField(
-                  key: const Key('catalogue_quantity_field'),
-                  controller: quantityText,
-                  onChanged: onQuantityChanged,
-                  label: l10n.catalogue_quantity,
-                  errorText: quantityError,
-                  kind: BkdNumericKind.quantity,
-                ),
-              ),
-              const SizedBox(width: BkdSpacing.sm),
-              IconButton.outlined(
-                tooltip: l10n.catalogue_increaseQuantity,
-                onPressed: onIncrease,
-                icon: const Icon(Icons.add),
-              ),
-            ],
+          QuantityStepper(
+            fieldKey: const Key('catalogue_quantity_field'),
+            controller: quantityText,
+            label: l10n.catalogue_quantity,
+            errorText: quantityError,
+            onChanged: onQuantityChanged,
+            onDecrease: onDecrease,
+            onIncrease: onIncrease,
           ),
           const SizedBox(height: BkdSpacing.lg),
           BkdCard(

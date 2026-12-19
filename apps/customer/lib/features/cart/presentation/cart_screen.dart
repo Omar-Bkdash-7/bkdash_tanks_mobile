@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/formatting.dart';
 import '../../../app/quantity_input.dart';
+import '../../../app/quantity_stepper.dart';
 import '../../../app/routes.dart';
 import '../../catalogue/application/catalogue_providers.dart';
 import '../application/cart_controller.dart';
@@ -169,12 +170,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 itemCount: lines.length,
                 separatorBuilder: (context, index) => const SizedBox(height: BkdSpacing.xs),
-                itemBuilder: (context, index) => _CartLineTile(
-                  line: lines[index],
-                  currency: currency,
-                  scale: scale,
-                  formatter: formatter,
-                ),
+                itemBuilder: (context, index) =>
+                    _CartLineTile(line: lines[index], scale: scale, formatter: formatter),
               ),
             ),
           ),
@@ -219,15 +216,9 @@ class _Notice extends StatelessWidget {
 }
 
 class _CartLineTile extends ConsumerStatefulWidget {
-  const _CartLineTile({
-    required this.line,
-    required this.currency,
-    required this.scale,
-    required this.formatter,
-  });
+  const _CartLineTile({required this.line, required this.scale, required this.formatter});
 
   final CartLine line;
-  final String currency;
   final MoneyScale scale;
   final MoneyFormatter formatter;
 
@@ -260,16 +251,14 @@ class _CartLineTileState extends ConsumerState<_CartLineTile> {
     super.dispose();
   }
 
-  CartLine get line => widget.line;
-  String get currency => widget.currency;
-  MoneyScale get scale => widget.scale;
-  MoneyFormatter get formatter => widget.formatter;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final String unit = formatter.format(Money(line.unitPrice.value, currency, scale));
+    final CartLine line = widget.line;
+    final MoneyScale scale = widget.scale;
+    final MoneyFormatter formatter = widget.formatter;
+    final String unit = formatter.format(Money(line.unitPrice.value, line.currency, scale));
     final String total = formatter.format(line.estimatedTotal(scale));
 
     return BkdCard(
@@ -299,7 +288,7 @@ class _CartLineTileState extends ConsumerState<_CartLineTile> {
                 tooltip: l10n.cart_remove,
                 onPressed: () => ref
                     .read(cartControllerProvider.notifier)
-                    .remove(line.itemId, currency: currency),
+                    .remove(line.itemId, currency: line.currency),
                 icon: const Icon(Icons.delete_outline),
               ),
             ],
@@ -309,47 +298,38 @@ class _CartLineTileState extends ConsumerState<_CartLineTile> {
             _LineNotice(line: line, scale: scale, formatter: formatter),
           ],
           const SizedBox(height: BkdSpacing.sm),
-          Row(
-            children: <Widget>[
-              IconButton.outlined(
-                tooltip: l10n.catalogue_decreaseQuantity,
-                onPressed: () => _step(-1),
-                icon: const Icon(Icons.remove),
-              ),
-              const SizedBox(width: BkdSpacing.sm),
-              Expanded(
-                child: BkdNumericField(
-                  key: Key('cart_quantity_${line.itemId}'),
-                  controller: _quantity,
-                  label: l10n.cart_quantity,
-                  kind: BkdNumericKind.quantity,
-                  onChanged: _onQuantityChanged,
-                ),
-              ),
-              const SizedBox(width: BkdSpacing.sm),
-              IconButton.outlined(
-                tooltip: l10n.catalogue_increaseQuantity,
-                onPressed: () => _step(1),
-                icon: const Icon(Icons.add),
-              ),
-            ],
+          QuantityStepper(
+            fieldKey: Key('cart_quantity_${line.itemId}'),
+            controller: _quantity,
+            label: l10n.cart_quantity,
+            onChanged: _onQuantityChanged,
+            onDecrease: () => _step(-1),
+            onIncrease: () => _step(1),
           ),
           const SizedBox(height: BkdSpacing.sm),
-          BkdKeyValueRow(label: l10n.cart_unitPrice, value: '$unit $currency'),
+          BkdKeyValueRow(label: l10n.cart_unitPrice, value: '$unit ${line.currency}'),
           const SizedBox(height: BkdSpacing.xxs),
-          BkdKeyValueRow(label: l10n.cart_lineTotal, value: '$total $currency', emphasized: true),
+          BkdKeyValueRow(
+            label: l10n.cart_lineTotal,
+            value: '$total ${line.currency}',
+            emphasized: true,
+          ),
         ],
       ),
     );
   }
 
   void _step(int direction) {
-    final Quantity next = stepQuantity(line.quantity, direction);
+    final Quantity next = stepQuantity(widget.line.quantity, direction);
     if (next.value <= Decimal.zero) {
-      ref.read(cartControllerProvider.notifier).remove(line.itemId, currency: currency);
+      ref
+          .read(cartControllerProvider.notifier)
+          .remove(widget.line.itemId, currency: widget.line.currency);
       return;
     }
-    ref.read(cartControllerProvider.notifier).setQuantity(line.itemId, currency, next);
+    ref
+        .read(cartControllerProvider.notifier)
+        .setQuantity(widget.line.itemId, widget.line.currency, next);
   }
 
   void _onQuantityChanged(String raw) {
@@ -358,7 +338,9 @@ class _CartLineTileState extends ConsumerState<_CartLineTile> {
       BkdSnackBars.error(context, AppLocalizations.of(context).cart_quantityInvalid);
       return;
     }
-    ref.read(cartControllerProvider.notifier).setQuantity(line.itemId, currency, quantity);
+    ref
+        .read(cartControllerProvider.notifier)
+        .setQuantity(widget.line.itemId, widget.line.currency, quantity);
   }
 }
 
