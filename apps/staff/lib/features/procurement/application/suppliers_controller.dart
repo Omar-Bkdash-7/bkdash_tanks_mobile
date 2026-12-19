@@ -68,6 +68,18 @@ final supplierProvider = FutureProvider.autoDispose.family<Supplier, String>((re
   return ref.watch(suppliersRepositoryProvider).get(supplierId);
 });
 
+/// Searches active suppliers for the picker sheets.
+typedef SupplierSearch = Future<List<Supplier>> Function(String term);
+
+final supplierSearchProvider = Provider<SupplierSearch>((ref) {
+  final SuppliersSource source = ref.watch(suppliersRepositoryProvider);
+  return (String term) async {
+    final String trimmed = term.trim();
+    final SupplierPage page = await source.list(search: trimmed, limit: 20);
+    return page.suppliers.where((supplier) => supplier.isActive).toList(growable: false);
+  };
+});
+
 /// The supplier writes, each followed by a list refresh.
 final class SupplierWrites {
   SupplierWrites(this._ref);

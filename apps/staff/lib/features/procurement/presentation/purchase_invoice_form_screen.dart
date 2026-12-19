@@ -11,7 +11,6 @@ import 'package:go_router/go_router.dart';
 import '../../../app/bootstrap.dart';
 import '../../../app/providers.dart';
 import '../../../app/routes.dart';
-import '../../inventory/application/inventory_providers.dart';
 import '../../inventory/domain/item.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../../sales/application/invoices_controller.dart';
@@ -441,7 +440,7 @@ class _FormState extends ConsumerState<_Form> {
     Future<void>.microtask(() async {
       if (!mounted) return;
       try {
-        final Supplier supplier = await ref.read(suppliersRepositoryProvider).get(id);
+        final Supplier supplier = await ref.read(supplierProvider(id).future);
         if (!mounted) return;
         setState(() => _supplierName = supplier.name);
       } on Object {
@@ -652,12 +651,10 @@ class _ItemPickerState extends ConsumerState<_ItemPicker> {
     final int generation = ++_generation;
     setState(() => _loading = true);
     try {
-      final ItemPage page = await ref
-          .read(itemsRepositoryProvider)
-          .list(search: _search.text.trim(), limit: 20);
+      final List<Item> items = await ref.read(purchaseItemSearchProvider)(_search.text.trim());
       if (!mounted || generation != _generation) return;
       setState(() {
-        _rows = page.items;
+        _rows = items;
         _loading = false;
       });
     } on Object {

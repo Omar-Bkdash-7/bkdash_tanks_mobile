@@ -85,7 +85,7 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
       });
       if (_supplierId == null) return;
       try {
-        final Supplier supplier = await ref.read(suppliersRepositoryProvider).get(_supplierId!);
+        final Supplier supplier = await ref.read(supplierProvider(_supplierId!).future);
         if (!mounted) return;
         setState(() => _supplierName = supplier.name);
       } on Object {
@@ -524,7 +524,9 @@ final class _Allocations extends ConsumerWidget {
     final String? supplierId = this.supplierId;
     if (supplierId == null) return const SizedBox.shrink();
 
-    final AsyncValue<PurchaseInvoicePage> page = ref.watch(_openInvoicesProvider(supplierId));
+    final AsyncValue<PurchaseInvoicePage> page = ref.watch(
+      openPurchaseInvoicesProvider(supplierId),
+    );
     return switch (page) {
       AsyncData<PurchaseInvoicePage>(:final value) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -556,25 +558,3 @@ final class _Allocations extends ConsumerWidget {
     };
   }
 }
-
-/// The invoices of one supplier that money can still settle.
-final _openInvoicesProvider = FutureProvider.autoDispose.family<PurchaseInvoicePage, String>((
-  ref,
-  supplierId,
-) async {
-  final PurchaseInvoicePage page = await ref
-      .read(purchaseInvoicesRepositoryProvider)
-      .list(supplierId: supplierId, limit: 20);
-  return PurchaseInvoicePage(
-    invoices: page.invoices
-        .where(
-          (invoice) =>
-              invoice.status == PurchaseInvoiceStatus.confirmed &&
-              invoice.paymentStatus != PurchasePaymentStatus.paid,
-        )
-        .toList(growable: false),
-    total: page.total,
-    limit: page.limit,
-    offset: page.offset,
-  );
-});

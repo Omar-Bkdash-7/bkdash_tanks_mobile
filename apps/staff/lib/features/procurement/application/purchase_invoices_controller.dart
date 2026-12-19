@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../inventory/application/inventory_providers.dart';
 import '../../inventory/application/paged_list.dart';
+import '../../inventory/domain/item.dart';
 import '../data/purchase_invoices_repository.dart';
 import '../domain/purchase_invoice.dart';
 
@@ -73,6 +75,38 @@ final purchaseInvoiceProvider = FutureProvider.autoDispose.family<PurchaseInvoic
   invoiceId,
 ) {
   return ref.watch(purchaseInvoicesRepositoryProvider).get(invoiceId);
+});
+
+/// The invoices of one supplier that money can still settle.
+final openPurchaseInvoicesProvider = FutureProvider.autoDispose.family<PurchaseInvoicePage, String>(
+  (ref, supplierId) async {
+    final PurchaseInvoicePage page = await ref
+        .watch(purchaseInvoicesRepositoryProvider)
+        .list(supplierId: supplierId, limit: 20);
+    return PurchaseInvoicePage(
+      invoices: page.invoices
+          .where(
+            (invoice) =>
+                invoice.status == PurchaseInvoiceStatus.confirmed &&
+                invoice.paymentStatus != PurchasePaymentStatus.paid,
+          )
+          .toList(growable: false),
+      total: page.total,
+      limit: page.limit,
+      offset: page.offset,
+    );
+  },
+);
+
+/// Searches inventory items for the purchase invoice line picker.
+typedef PurchaseItemSearch = Future<List<Item>> Function(String term);
+
+final purchaseItemSearchProvider = Provider<PurchaseItemSearch>((ref) {
+  final source = ref.watch(itemsRepositoryProvider);
+  return (String term) async {
+    final ItemPage page = await source.list(search: term.trim(), limit: 20);
+    return page.items;
+  };
 });
 
 /// The draft create and the draft edit.

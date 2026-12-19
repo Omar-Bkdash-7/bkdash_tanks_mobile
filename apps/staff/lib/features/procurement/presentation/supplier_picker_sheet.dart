@@ -52,12 +52,10 @@ class _SupplierPickerState extends ConsumerState<_SupplierPicker> {
       _failed = false;
     });
     try {
-      final SupplierPage page = await ref
-          .read(suppliersRepositoryProvider)
-          .list(search: _search.text.trim(), limit: 20);
+      final List<Supplier> suppliers = await ref.read(supplierSearchProvider)(_search.text.trim());
       if (!mounted || generation != _generation) return;
       setState(() {
-        _rows = page.suppliers.where((supplier) => supplier.isActive).toList(growable: false);
+        _rows = suppliers;
         _loading = false;
       });
     } on Object {
