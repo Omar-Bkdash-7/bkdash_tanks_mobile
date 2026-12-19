@@ -112,6 +112,11 @@ final class AdjustmentsRepository implements AdjustmentsSource {
   Future<StockAdjustment> confirm(String adjustmentId, {required String idempotencyKey}) async {
     final Response<dynamic> response = await _dio.post<dynamic>(
       '/v1/stock-adjustments/$adjustmentId/confirm',
+      // The contract documents no request body, but the gateway pipes the
+      // body through a strict object schema and Express 5 leaves it undefined
+      // when none is sent (`body_validation`). An empty JSON object is valid
+      // for the all-optional schema.
+      data: const <String, Object?>{},
       options: _keyed(idempotencyKey),
     );
     return _adjustmentOf(response, 'POST /v1/stock-adjustments/:id/confirm');

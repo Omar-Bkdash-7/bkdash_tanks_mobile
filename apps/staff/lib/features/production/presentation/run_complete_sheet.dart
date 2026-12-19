@@ -241,7 +241,7 @@ final class _MaterialField extends StatelessWidget {
         ),
         if (planned.isNotEmpty || variance != null)
           Padding(
-            padding: const EdgeInsets.only(left: BkdSpacing.xxs, bottom: BkdSpacing.sm),
+            padding: const EdgeInsetsDirectional.only(start: BkdSpacing.xxs, bottom: BkdSpacing.sm),
             child: Text(
               <String>[
                 if (planned.isNotEmpty) '${l10n.run_planned}: $planned',

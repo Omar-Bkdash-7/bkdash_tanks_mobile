@@ -70,6 +70,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
 
   CashSaleResult? _result;
   Money? _change;
+  Money? _received;
 
   @override
   void initState() {
@@ -127,9 +128,11 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
         body: CashSaleResultBody(
           result: result,
           change: _change,
+          received: _received,
           onNewSale: () => setState(() {
             _result = null;
             _change = null;
+            _received = null;
             _tenderAmount.clear();
             for (final line in _lines) {
               line.dispose();
@@ -476,6 +479,18 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
       return;
     }
 
+    // The server records the settle side as the tender when both currencies
+    // match (ADR-048), so a full payment sends the sale total and the change
+    // from the cash received stays a counter calculation. A different tender
+    // currency sends its own amount and the server settles the sale total.
+    final bool sameCurrency = PaymentRules.sameCurrency(tenderCurrency, currency);
+    final Money received = Money.parse(tender, tenderCurrency, moneyScaleOf(ref)!);
+    if (sameCurrency && received.amount < total.amount) {
+      _fail(l10n.cashSale_changeShort);
+      return;
+    }
+    final String settledTender = sameCurrency ? total.toApiString() : tender;
+
     final List<CashSaleLine> lines = <CashSaleLine>[];
     for (final line in _lines) {
       final Quantity? quantity = _quantityOf(line);
@@ -506,7 +521,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
               invoiceDate: todayFor(ref.read(clockProvider)),
               lines: lines,
               tenderCurrency: tenderCurrency,
-              tenderAmount: tender,
+              tenderAmount: settledTender,
               tenderFxRate: tenderRate,
               method: PaymentMethod.cash,
             ),
@@ -517,6 +532,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
       setState(() {
         _result = result;
         _change = _changeFor(total, tenderCurrency, currency);
+        _received = received;
         _formError = null;
       });
       BkdSnackBars.success(context, l10n.cashSale_posted);

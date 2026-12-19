@@ -10304,6 +10304,624 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تكلفة الخزان حسب الصنف'**
   String get finance_chartTankCost;
+
+  /// No description provided for @admin_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستخدمون'**
+  String get admin_title;
+
+  /// No description provided for @admin_newUser.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستخدم جديد'**
+  String get admin_newUser;
+
+  /// No description provided for @admin_emptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد مستخدمون'**
+  String get admin_emptyTitle;
+
+  /// No description provided for @admin_emptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد مستخدم يطابق هذه المرشحات.'**
+  String get admin_emptyBody;
+
+  /// No description provided for @admin_filterPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الانتظار'**
+  String get admin_filterPending;
+
+  /// No description provided for @admin_filterActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get admin_filterActive;
+
+  /// No description provided for @admin_filterSuspended.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوف'**
+  String get admin_filterSuspended;
+
+  /// No description provided for @admin_filterAdmin.
+  ///
+  /// In ar, this message translates to:
+  /// **'المديرون'**
+  String get admin_filterAdmin;
+
+  /// No description provided for @admin_filterStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموظفون'**
+  String get admin_filterStaff;
+
+  /// No description provided for @admin_filterCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملاء'**
+  String get admin_filterCustomer;
+
+  /// No description provided for @admin_lastLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر دخول: {at}'**
+  String admin_lastLogin(String at);
+
+  /// No description provided for @admin_editPermissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاحيات'**
+  String get admin_editPermissions;
+
+  /// No description provided for @admin_ownAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا حسابك'**
+  String get admin_ownAccount;
+
+  /// No description provided for @admin_statusPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الانتظار'**
+  String get admin_statusPending;
+
+  /// No description provided for @admin_statusActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get admin_statusActive;
+
+  /// No description provided for @admin_statusSuspended.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوف'**
+  String get admin_statusSuspended;
+
+  /// No description provided for @admin_suspend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get admin_suspend;
+
+  /// No description provided for @admin_activate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل'**
+  String get admin_activate;
+
+  /// No description provided for @admin_suspendTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف {name}؟'**
+  String admin_suspendTitle(String name);
+
+  /// No description provided for @admin_suspendBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفقد الحساب الوصول فوراً وتنتهي جميع جلساته.'**
+  String get admin_suspendBody;
+
+  /// No description provided for @admin_suspendConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get admin_suspendConfirm;
+
+  /// No description provided for @admin_activateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل {name}؟'**
+  String admin_activateTitle(String name);
+
+  /// No description provided for @admin_activateBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن للحساب تسجيل الدخول مرة أخرى.'**
+  String get admin_activateBody;
+
+  /// No description provided for @admin_activateConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل'**
+  String get admin_activateConfirm;
+
+  /// No description provided for @admin_suspended.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إيقاف المستخدم.'**
+  String get admin_suspended;
+
+  /// No description provided for @admin_activated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تفعيل المستخدم.'**
+  String get admin_activated;
+
+  /// No description provided for @admin_selfProtected.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكنك إيقاف حسابك أو تغيير صلاحياته.'**
+  String get admin_selfProtected;
+
+  /// No description provided for @admin_createTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستخدم جديد'**
+  String get admin_createTitle;
+
+  /// No description provided for @admin_fullName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الكامل'**
+  String get admin_fullName;
+
+  /// No description provided for @admin_email.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get admin_email;
+
+  /// No description provided for @admin_phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهاتف (بالصيغة الدولية، مثال +963...)'**
+  String get admin_phone;
+
+  /// No description provided for @admin_role.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور'**
+  String get admin_role;
+
+  /// No description provided for @admin_locale.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get admin_locale;
+
+  /// No description provided for @admin_localeAr.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get admin_localeAr;
+
+  /// No description provided for @admin_localeEn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإنجليزية'**
+  String get admin_localeEn;
+
+  /// No description provided for @admin_permissionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاحيات'**
+  String get admin_permissionsTitle;
+
+  /// No description provided for @admin_permissionsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر قالباً ثم عدّله كما تريد.'**
+  String get admin_permissionsHint;
+
+  /// No description provided for @admin_permissionsAdminNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدير يملك جميع الصلاحيات تلقائياً.'**
+  String get admin_permissionsAdminNote;
+
+  /// No description provided for @admin_selectedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحدد: {count}'**
+  String admin_selectedCount(int count);
+
+  /// No description provided for @admin_save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الصلاحيات'**
+  String get admin_save;
+
+  /// No description provided for @admin_created.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء المستخدم. ستصله دعوة لتسجيل الدخول.'**
+  String get admin_created;
+
+  /// No description provided for @admin_permissionsSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الصلاحيات.'**
+  String get admin_permissionsSaved;
+
+  /// No description provided for @admin_fieldRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحقل مطلوب.'**
+  String get admin_fieldRequired;
+
+  /// No description provided for @admin_fieldName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل اسماً لا يزيد عن 120 حرفاً.'**
+  String get admin_fieldName;
+
+  /// No description provided for @admin_fieldEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل بريداً إلكترونياً صالحاً.'**
+  String get admin_fieldEmail;
+
+  /// No description provided for @admin_fieldPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم هاتف بالصيغة الدولية، مثال +963...'**
+  String get admin_fieldPhone;
+
+  /// No description provided for @admin_noPermissionEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح موظفاً من قائمة المستخدمين لتغيير صلاحياته.'**
+  String get admin_noPermissionEdit;
+
+  /// No description provided for @admin_errorSelf.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكنك تنفيذ هذا الإجراء على حسابك.'**
+  String get admin_errorSelf;
+
+  /// No description provided for @admin_moduleUsers.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستخدمون'**
+  String get admin_moduleUsers;
+
+  /// No description provided for @admin_moduleInventory.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون'**
+  String get admin_moduleInventory;
+
+  /// No description provided for @admin_moduleProcurement.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشتريات'**
+  String get admin_moduleProcurement;
+
+  /// No description provided for @admin_moduleProduction.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإنتاج'**
+  String get admin_moduleProduction;
+
+  /// No description provided for @admin_moduleSales.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبيعات'**
+  String get admin_moduleSales;
+
+  /// No description provided for @admin_moduleHr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموارد البشرية'**
+  String get admin_moduleHr;
+
+  /// No description provided for @admin_moduleFinance.
+  ///
+  /// In ar, this message translates to:
+  /// **'المالية'**
+  String get admin_moduleFinance;
+
+  /// No description provided for @admin_moduleReports.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقارير'**
+  String get admin_moduleReports;
+
+  /// No description provided for @admin_permUsersManage.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة المستخدمين'**
+  String get admin_permUsersManage;
+
+  /// No description provided for @admin_permInventoryRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المخزون'**
+  String get admin_permInventoryRead;
+
+  /// No description provided for @admin_permInventoryWrite.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الأصناف والفئات'**
+  String get admin_permInventoryWrite;
+
+  /// No description provided for @admin_permInventoryAdjust.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجرد والتسويات'**
+  String get admin_permInventoryAdjust;
+
+  /// No description provided for @admin_permProcurementRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المشتريات'**
+  String get admin_permProcurementRead;
+
+  /// No description provided for @admin_permProcurementWrite.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الموردين وفواتير الشراء'**
+  String get admin_permProcurementWrite;
+
+  /// No description provided for @admin_permProcurementPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع الموردين'**
+  String get admin_permProcurementPay;
+
+  /// No description provided for @admin_permProductionRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الإنتاج'**
+  String get admin_permProductionRead;
+
+  /// No description provided for @admin_permProductionWrite.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة المعدات والوصفات والتشغيل والوقود'**
+  String get admin_permProductionWrite;
+
+  /// No description provided for @admin_permSalesRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المبيعات'**
+  String get admin_permSalesRead;
+
+  /// No description provided for @admin_permSalesWrite.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة العملاء والطلبات'**
+  String get admin_permSalesWrite;
+
+  /// No description provided for @admin_permSalesConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الطلبات والفواتير'**
+  String get admin_permSalesConfirm;
+
+  /// No description provided for @admin_permSalesPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل المدفوعات'**
+  String get admin_permSalesPay;
+
+  /// No description provided for @admin_permSalesVoid.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الفواتير والمرتجعات'**
+  String get admin_permSalesVoid;
+
+  /// No description provided for @admin_permSalesOverrideCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاوز حد الائتمان'**
+  String get admin_permSalesOverrideCredit;
+
+  /// No description provided for @admin_permSalesOverridePrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاوز السعر'**
+  String get admin_permSalesOverridePrice;
+
+  /// No description provided for @admin_permHrRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الموارد البشرية'**
+  String get admin_permHrRead;
+
+  /// No description provided for @admin_permHrWrite.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة العمال والحضور والتسويات'**
+  String get admin_permHrWrite;
+
+  /// No description provided for @admin_permPayrollApprove.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتماد الرواتب'**
+  String get admin_permPayrollApprove;
+
+  /// No description provided for @admin_permPayrollPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع الرواتب'**
+  String get admin_permPayrollPay;
+
+  /// No description provided for @admin_permFinanceRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الحسابات'**
+  String get admin_permFinanceRead;
+
+  /// No description provided for @admin_permFinanceWrite.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الحسابات والمصروفات والتحويلات'**
+  String get admin_permFinanceWrite;
+
+  /// No description provided for @admin_permRatesWrite.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد أسعار الصرف'**
+  String get admin_permRatesWrite;
+
+  /// No description provided for @admin_permReportsRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض التقارير'**
+  String get admin_permReportsRead;
+
+  /// No description provided for @admin_permCostsRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض التكاليف'**
+  String get admin_permCostsRead;
+
+  /// No description provided for @admin_permAuditRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض سجل التدقيق'**
+  String get admin_permAuditRead;
+
+  /// No description provided for @admin_presetSalesClerk.
+  ///
+  /// In ar, this message translates to:
+  /// **'موظف مبيعات'**
+  String get admin_presetSalesClerk;
+
+  /// No description provided for @admin_presetWarehouse.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمين مستودع'**
+  String get admin_presetWarehouse;
+
+  /// No description provided for @admin_presetProduction.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشرف إنتاج'**
+  String get admin_presetProduction;
+
+  /// No description provided for @admin_presetHr.
+  ///
+  /// In ar, this message translates to:
+  /// **'موظف موارد بشرية'**
+  String get admin_presetHr;
+
+  /// No description provided for @admin_presetAccountant.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاسب'**
+  String get admin_presetAccountant;
+
+  /// No description provided for @admin_presetReadOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلاع فقط'**
+  String get admin_presetReadOnly;
+
+  /// No description provided for @settings_sessions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجلسة وتسجيل الخروج'**
+  String get settings_sessions;
+
+  /// No description provided for @settings_sessions_helper.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج ينهي هذه الجلسة على هذا الجهاز. الجلسة الملغاة من مكان آخر تنتهي عند الطلب التالي.'**
+  String get settings_sessions_helper;
+
+  /// No description provided for @settings_signed_in_as.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسجّل الدخول باسم {role}'**
+  String settings_signed_in_as(String role);
+
+  /// No description provided for @settings_diagnostics.
+  ///
+  /// In ar, this message translates to:
+  /// **'التشخيص'**
+  String get settings_diagnostics;
+
+  /// No description provided for @settings_diagnostics_helper.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك التطبيق والإصدار وأرقام الدعم مع فريق الدعم. التقرير لا يحتوي بيانات شخصية.'**
+  String get settings_diagnostics_helper;
+
+  /// No description provided for @settings_about.
+  ///
+  /// In ar, this message translates to:
+  /// **'حول التطبيق'**
+  String get settings_about;
+
+  /// No description provided for @settings_version.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار'**
+  String get settings_version;
+
+  /// No description provided for @settings_contract.
+  ///
+  /// In ar, this message translates to:
+  /// **'إصدار العقد'**
+  String get settings_contract;
+
+  /// No description provided for @settings_updates.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحديثات'**
+  String get settings_updates;
+
+  /// No description provided for @settings_update_available.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار {latest} متوفر. لديك {current}.'**
+  String settings_update_available(String latest, String current);
+
+  /// No description provided for @update_soft_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتوفر تحديث'**
+  String get update_soft_title;
+
+  /// No description provided for @update_soft_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار {latest} متوفر. لديك {current}. ثبّت الإصدار الجديد عندما تستطيع.'**
+  String update_soft_body(String latest, String current);
+
+  /// No description provided for @update_soft_later.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقاً'**
+  String get update_soft_later;
+
+  /// No description provided for @device_root_warning_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدو أن هذا الهاتف مُتجذَّر (root)'**
+  String get device_root_warning_title;
+
+  /// No description provided for @device_root_warning_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا تنبيه فقط. يستمر التطبيق في العمل، ويواصل الخادم التحقق من كل عملية. لأعمال الرواتب والمدفوعات، استخدم هاتفاً غير مُتجذَّر.'**
+  String get device_root_warning_body;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

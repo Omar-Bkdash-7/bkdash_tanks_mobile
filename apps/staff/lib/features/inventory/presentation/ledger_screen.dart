@@ -145,7 +145,7 @@ class _FilterBar extends StatelessWidget {
           ),
           if (query.from != null || query.to != null)
             Padding(
-              padding: const EdgeInsets.only(left: BkdSpacing.xxs),
+              padding: const EdgeInsetsDirectional.only(start: BkdSpacing.xxs),
               child: TextButton(
                 onPressed: () => onChanged(query.copyWith(clearFrom: true, clearTo: true)),
                 child: Text(l10n.inventory_anyDate),
@@ -153,7 +153,7 @@ class _FilterBar extends StatelessWidget {
             ),
           for (final type in MovementType.values)
             Padding(
-              padding: const EdgeInsets.only(left: BkdSpacing.xxs),
+              padding: const EdgeInsetsDirectional.only(start: BkdSpacing.xxs),
               child: FilterChip(
                 key: Key('ledger_type_${type.wireName}'),
                 label: Text(movementTypeLabel(l10n, type)),
@@ -164,7 +164,7 @@ class _FilterBar extends StatelessWidget {
             ),
           if (query.itemId != null && query.itemId!.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(left: BkdSpacing.xxs),
+              padding: const EdgeInsetsDirectional.only(start: BkdSpacing.xxs),
               child: InputChip(
                 label: Text(l10n.inventory_oneItem),
                 onDeleted: () =>

@@ -5359,4 +5359,330 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get finance_chartTankCost => 'تكلفة الخزان حسب الصنف';
+
+  @override
+  String get admin_title => 'المستخدمون';
+
+  @override
+  String get admin_newUser => 'مستخدم جديد';
+
+  @override
+  String get admin_emptyTitle => 'لا يوجد مستخدمون';
+
+  @override
+  String get admin_emptyBody => 'لا يوجد مستخدم يطابق هذه المرشحات.';
+
+  @override
+  String get admin_filterPending => 'قيد الانتظار';
+
+  @override
+  String get admin_filterActive => 'نشط';
+
+  @override
+  String get admin_filterSuspended => 'موقوف';
+
+  @override
+  String get admin_filterAdmin => 'المديرون';
+
+  @override
+  String get admin_filterStaff => 'الموظفون';
+
+  @override
+  String get admin_filterCustomer => 'العملاء';
+
+  @override
+  String admin_lastLogin(String at) {
+    return 'آخر دخول: $at';
+  }
+
+  @override
+  String get admin_editPermissions => 'الصلاحيات';
+
+  @override
+  String get admin_ownAccount => 'هذا حسابك';
+
+  @override
+  String get admin_statusPending => 'قيد الانتظار';
+
+  @override
+  String get admin_statusActive => 'نشط';
+
+  @override
+  String get admin_statusSuspended => 'موقوف';
+
+  @override
+  String get admin_suspend => 'إيقاف';
+
+  @override
+  String get admin_activate => 'تفعيل';
+
+  @override
+  String admin_suspendTitle(String name) {
+    return 'إيقاف $name؟';
+  }
+
+  @override
+  String get admin_suspendBody => 'يفقد الحساب الوصول فوراً وتنتهي جميع جلساته.';
+
+  @override
+  String get admin_suspendConfirm => 'إيقاف';
+
+  @override
+  String admin_activateTitle(String name) {
+    return 'تفعيل $name؟';
+  }
+
+  @override
+  String get admin_activateBody => 'يمكن للحساب تسجيل الدخول مرة أخرى.';
+
+  @override
+  String get admin_activateConfirm => 'تفعيل';
+
+  @override
+  String get admin_suspended => 'تم إيقاف المستخدم.';
+
+  @override
+  String get admin_activated => 'تم تفعيل المستخدم.';
+
+  @override
+  String get admin_selfProtected => 'لا يمكنك إيقاف حسابك أو تغيير صلاحياته.';
+
+  @override
+  String get admin_createTitle => 'مستخدم جديد';
+
+  @override
+  String get admin_fullName => 'الاسم الكامل';
+
+  @override
+  String get admin_email => 'البريد الإلكتروني';
+
+  @override
+  String get admin_phone => 'الهاتف (بالصيغة الدولية، مثال +963...)';
+
+  @override
+  String get admin_role => 'الدور';
+
+  @override
+  String get admin_locale => 'اللغة';
+
+  @override
+  String get admin_localeAr => 'العربية';
+
+  @override
+  String get admin_localeEn => 'الإنجليزية';
+
+  @override
+  String get admin_permissionsTitle => 'الصلاحيات';
+
+  @override
+  String get admin_permissionsHint => 'اختر قالباً ثم عدّله كما تريد.';
+
+  @override
+  String get admin_permissionsAdminNote => 'المدير يملك جميع الصلاحيات تلقائياً.';
+
+  @override
+  String admin_selectedCount(int count) {
+    return 'المحدد: $count';
+  }
+
+  @override
+  String get admin_save => 'حفظ الصلاحيات';
+
+  @override
+  String get admin_created => 'تم إنشاء المستخدم. ستصله دعوة لتسجيل الدخول.';
+
+  @override
+  String get admin_permissionsSaved => 'تم حفظ الصلاحيات.';
+
+  @override
+  String get admin_fieldRequired => 'هذا الحقل مطلوب.';
+
+  @override
+  String get admin_fieldName => 'أدخل اسماً لا يزيد عن 120 حرفاً.';
+
+  @override
+  String get admin_fieldEmail => 'أدخل بريداً إلكترونياً صالحاً.';
+
+  @override
+  String get admin_fieldPhone => 'أدخل رقم هاتف بالصيغة الدولية، مثال +963...';
+
+  @override
+  String get admin_noPermissionEdit => 'افتح موظفاً من قائمة المستخدمين لتغيير صلاحياته.';
+
+  @override
+  String get admin_errorSelf => 'لا يمكنك تنفيذ هذا الإجراء على حسابك.';
+
+  @override
+  String get admin_moduleUsers => 'المستخدمون';
+
+  @override
+  String get admin_moduleInventory => 'المخزون';
+
+  @override
+  String get admin_moduleProcurement => 'المشتريات';
+
+  @override
+  String get admin_moduleProduction => 'الإنتاج';
+
+  @override
+  String get admin_moduleSales => 'المبيعات';
+
+  @override
+  String get admin_moduleHr => 'الموارد البشرية';
+
+  @override
+  String get admin_moduleFinance => 'المالية';
+
+  @override
+  String get admin_moduleReports => 'التقارير';
+
+  @override
+  String get admin_permUsersManage => 'إدارة المستخدمين';
+
+  @override
+  String get admin_permInventoryRead => 'عرض المخزون';
+
+  @override
+  String get admin_permInventoryWrite => 'إدارة الأصناف والفئات';
+
+  @override
+  String get admin_permInventoryAdjust => 'الجرد والتسويات';
+
+  @override
+  String get admin_permProcurementRead => 'عرض المشتريات';
+
+  @override
+  String get admin_permProcurementWrite => 'إدارة الموردين وفواتير الشراء';
+
+  @override
+  String get admin_permProcurementPay => 'دفع الموردين';
+
+  @override
+  String get admin_permProductionRead => 'عرض الإنتاج';
+
+  @override
+  String get admin_permProductionWrite => 'إدارة المعدات والوصفات والتشغيل والوقود';
+
+  @override
+  String get admin_permSalesRead => 'عرض المبيعات';
+
+  @override
+  String get admin_permSalesWrite => 'إدارة العملاء والطلبات';
+
+  @override
+  String get admin_permSalesConfirm => 'تأكيد الطلبات والفواتير';
+
+  @override
+  String get admin_permSalesPay => 'تسجيل المدفوعات';
+
+  @override
+  String get admin_permSalesVoid => 'إلغاء الفواتير والمرتجعات';
+
+  @override
+  String get admin_permSalesOverrideCredit => 'تجاوز حد الائتمان';
+
+  @override
+  String get admin_permSalesOverridePrice => 'تجاوز السعر';
+
+  @override
+  String get admin_permHrRead => 'عرض الموارد البشرية';
+
+  @override
+  String get admin_permHrWrite => 'إدارة العمال والحضور والتسويات';
+
+  @override
+  String get admin_permPayrollApprove => 'اعتماد الرواتب';
+
+  @override
+  String get admin_permPayrollPay => 'دفع الرواتب';
+
+  @override
+  String get admin_permFinanceRead => 'عرض الحسابات';
+
+  @override
+  String get admin_permFinanceWrite => 'إدارة الحسابات والمصروفات والتحويلات';
+
+  @override
+  String get admin_permRatesWrite => 'تحديد أسعار الصرف';
+
+  @override
+  String get admin_permReportsRead => 'عرض التقارير';
+
+  @override
+  String get admin_permCostsRead => 'عرض التكاليف';
+
+  @override
+  String get admin_permAuditRead => 'عرض سجل التدقيق';
+
+  @override
+  String get admin_presetSalesClerk => 'موظف مبيعات';
+
+  @override
+  String get admin_presetWarehouse => 'أمين مستودع';
+
+  @override
+  String get admin_presetProduction => 'مشرف إنتاج';
+
+  @override
+  String get admin_presetHr => 'موظف موارد بشرية';
+
+  @override
+  String get admin_presetAccountant => 'محاسب';
+
+  @override
+  String get admin_presetReadOnly => 'اطلاع فقط';
+
+  @override
+  String get settings_sessions => 'الجلسة وتسجيل الخروج';
+
+  @override
+  String get settings_sessions_helper =>
+      'تسجيل الخروج ينهي هذه الجلسة على هذا الجهاز. الجلسة الملغاة من مكان آخر تنتهي عند الطلب التالي.';
+
+  @override
+  String settings_signed_in_as(String role) {
+    return 'مسجّل الدخول باسم $role';
+  }
+
+  @override
+  String get settings_diagnostics => 'التشخيص';
+
+  @override
+  String get settings_diagnostics_helper =>
+      'شارك التطبيق والإصدار وأرقام الدعم مع فريق الدعم. التقرير لا يحتوي بيانات شخصية.';
+
+  @override
+  String get settings_about => 'حول التطبيق';
+
+  @override
+  String get settings_version => 'الإصدار';
+
+  @override
+  String get settings_contract => 'إصدار العقد';
+
+  @override
+  String get settings_updates => 'التحديثات';
+
+  @override
+  String settings_update_available(String latest, String current) {
+    return 'الإصدار $latest متوفر. لديك $current.';
+  }
+
+  @override
+  String get update_soft_title => 'يتوفر تحديث';
+
+  @override
+  String update_soft_body(String latest, String current) {
+    return 'الإصدار $latest متوفر. لديك $current. ثبّت الإصدار الجديد عندما تستطيع.';
+  }
+
+  @override
+  String get update_soft_later => 'لاحقاً';
+
+  @override
+  String get device_root_warning_title => 'يبدو أن هذا الهاتف مُتجذَّر (root)';
+
+  @override
+  String get device_root_warning_body =>
+      'هذا تنبيه فقط. يستمر التطبيق في العمل، ويواصل الخادم التحقق من كل عملية. لأعمال الرواتب والمدفوعات، استخدم هاتفاً غير مُتجذَّر.';
 }

@@ -1633,6 +1633,16 @@ void main() {
         strings.payroll_receiptNet,
         strings.payroll_receiptNetBase,
         strings.payroll_receiptNote,
+        strings.admin_title,
+        strings.admin_newUser,
+        strings.admin_permUsersManage,
+        strings.admin_presetSalesClerk,
+        strings.admin_selfProtected,
+        strings.settings_sessions,
+        strings.settings_diagnostics,
+        strings.settings_about,
+        strings.update_soft_title,
+        strings.update_soft_later,
       ]) {
         expect(value.trim(), isNotEmpty, reason: '${strings.localeName}: $value');
       }

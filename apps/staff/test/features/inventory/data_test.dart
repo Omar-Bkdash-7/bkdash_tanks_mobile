@@ -421,6 +421,7 @@ void main() {
       _expectKey(adapter.requests[1], 'key-0002');
       expect((adapter.requests[1].data! as Map<String, Object?>)['expectedVersion'], 3);
       expect(adapter.requests[2].path, '/v1/stock-adjustments/a-1/confirm');
+      expect(adapter.requests[2].data, <String, Object?>{});
       _expectKey(adapter.requests[2], 'key-0003');
       expect(adapter.requests[3].path, '/v1/stock-adjustments/a-1/cancel');
       _expectKey(adapter.requests[3], 'key-0004');

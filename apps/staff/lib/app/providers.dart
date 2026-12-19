@@ -30,9 +30,25 @@ final effectiveAppConfigProvider = Provider<AppConfig>((ref) {
 /// The only way the app reads the current time (P1.4).
 final clockProvider = Provider<Clock>((ref) => const SystemClock());
 
+/// The last support codes the HTTP client logged, newest first.
+///
+/// One instance per scope: [loggerProvider] wraps the console sink with the
+/// history, and the diagnostics screen reads it without a second logger in the
+/// chain. Signing out does not clear it, and it holds no personal data.
+final correlationHistoryProvider = Provider<CorrelationHistory>((ref) {
+  final history = CorrelationHistory();
+  ref.onDispose(history.clear);
+  return history;
+});
+
 /// The app's log sink. The console sink is silent outside a debug build; the
-/// crash-reporter sink joins it when the staff app composes P2.7's fan-out.
-final loggerProvider = Provider<BkdashLogger>((ref) => ConsoleLogSink());
+/// history wrapper is what gives the diagnostics screen its support codes.
+final loggerProvider = Provider<BkdashLogger>((ref) {
+  return CorrelationHistoryLogger(
+    inner: ConsoleLogSink(),
+    history: ref.watch(correlationHistoryProvider),
+  );
+});
 
 /// The wired auth stack: one HTTP client, its repository and the session state
 /// machine, built from the effective configuration.

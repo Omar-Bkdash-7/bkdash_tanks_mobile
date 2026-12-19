@@ -349,7 +349,9 @@ final class InvoiceDraft {
     'discountAmount': ?discountAmount,
     'taxAmount': ?taxAmount,
     'note': ?note,
-    'lines': <Map<String, Object?>>[for (final line in lines) line.toJson()],
+    // From an order the server copies the remaining order lines itself and
+    // answers `lines_not_allowed` when the body carries them too.
+    if (orderId == null) 'lines': <Map<String, Object?>>[for (final line in lines) line.toJson()],
   };
 }
 

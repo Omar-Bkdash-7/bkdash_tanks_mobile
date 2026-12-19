@@ -1,18 +1,30 @@
 name: Nightly E2E
 
-# C5.4: the customer journey against staging, in both languages, on a phone and
-# a tablet emulator. The workflow is wired but the repository holds no staging
-# URL or mailbox secret; a run with an empty preflight is a skip, not a red
-# build. Configure these repository secrets to turn it on:
+# C5.4 (customer) and S9.4 (staff, per role) against staging, in both
+# languages, on a phone and a tablet emulator. The workflow is wired but the
+# repository holds no staging URL, mailbox or account secrets; a run with an
+# empty preflight is a skip, not a red build. Configure these repository
+# secrets to turn each suite on:
 #
-#   E2E_API_BASE_URL              https://api.staging.example
-#   E2E_MAILBOX_URL               https://mail.staging.example  (Mailpit API)
-#   E2E_MAILBOX_TOKEN             optional bearer token for that mailbox
-#   E2E_STAFF_EMAIL               a seeded account holding sales:write
-#   GOOGLE_SERVICES_JSON_CUSTOMER base64 google-services.json for the dev flavor
+#   E2E_API_BASE_URL               https://api.staging.example
+#   E2E_MAILBOX_URL                https://mail.staging.example  (Mailpit API)
+#   E2E_MAILBOX_TOKEN              optional bearer token for that mailbox
+#   E2E_STAFF_EMAIL                a seeded account holding sales:write (C5.4)
+#   GOOGLE_SERVICES_JSON_CUSTOMER  base64 google-services.json for the customer dev flavor
 #
-# The two locales run one after the other: the seeded staff account is shared,
-# and two concurrent OTP requests would race for the same code.
+#   E2E_STAFF_SALES_EMAIL          seeded staging.staff.sales account (S9.4); it must also
+#                                  hold inventory:read, because the order and cash-sale item
+#                                  picker reads GET /v1/items (S2.3)
+#   E2E_STAFF_WAREHOUSE_EMAIL      seeded staging.staff.warehouse account
+#   E2E_STAFF_PRODUCTION_EMAIL     seeded staging.staff.production account
+#   E2E_STAFF_HR_EMAIL             seeded staging.staff.hr account
+#   E2E_STAFF_FINANCE_EMAIL        seeded staging.staff.finance account
+#   GOOGLE_SERVICES_JSON_STAFF     base64 google-services.json for the staff dev flavor
+#
+# Each locale/profile runs one after the other: the accounts are shared across
+# runs, and two concurrent OTP requests would race for the same code. The staff
+# matrix runs after the customer journey so the sales account is never used by
+# both suites at the same time.
 
 on:
   schedule:
@@ -36,6 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       ready: ${{ steps.check.outputs.ready }}
+      staff_ready: ${{ steps.check.outputs.staff_ready }}
     steps:
       - name: Check the secrets
         id: check
@@ -44,6 +57,12 @@ jobs:
           MAILBOX: ${{ secrets.E2E_MAILBOX_URL }}
           STAFF: ${{ secrets.E2E_STAFF_EMAIL }}
           FIREBASE: ${{ secrets.GOOGLE_SERVICES_JSON_CUSTOMER }}
+          SALES: ${{ secrets.E2E_STAFF_SALES_EMAIL }}
+          WAREHOUSE: ${{ secrets.E2E_STAFF_WAREHOUSE_EMAIL }}
+          PRODUCTION: ${{ secrets.E2E_STAFF_PRODUCTION_EMAIL }}
+          HR: ${{ secrets.E2E_STAFF_HR_EMAIL }}
+          FINANCE: ${{ secrets.E2E_STAFF_FINANCE_EMAIL }}
+          FIREBASE_STAFF: ${{ secrets.GOOGLE_SERVICES_JSON_STAFF }}
         run: |
           set -euo pipefail
           missing=()
@@ -52,14 +71,30 @@ jobs:
           [[ -n "$STAFF" ]] || missing+=("E2E_STAFF_EMAIL")
           [[ -n "$FIREBASE" ]] || missing+=("GOOGLE_SERVICES_JSON_CUSTOMER")
           if (( ${#missing[@]} > 0 )); then
-            echo "::notice::nightly E2E skipped; missing secrets: ${missing[*]}"
+            echo "::notice::customer nightly E2E skipped; missing secrets: ${missing[*]}"
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
+          missing_staff=()
+          [[ -n "$API" ]] || missing_staff+=("E2E_API_BASE_URL")
+          [[ -n "$MAILBOX" ]] || missing_staff+=("E2E_MAILBOX_URL")
+          [[ -n "$SALES" ]] || missing_staff+=("E2E_STAFF_SALES_EMAIL")
+          [[ -n "$WAREHOUSE" ]] || missing_staff+=("E2E_STAFF_WAREHOUSE_EMAIL")
+          [[ -n "$PRODUCTION" ]] || missing_staff+=("E2E_STAFF_PRODUCTION_EMAIL")
+          [[ -n "$HR" ]] || missing_staff+=("E2E_STAFF_HR_EMAIL")
+          [[ -n "$FINANCE" ]] || missing_staff+=("E2E_STAFF_FINANCE_EMAIL")
+          [[ -n "$FIREBASE_STAFF" ]] || missing_staff+=("GOOGLE_SERVICES_JSON_STAFF")
+          if (( ${#missing_staff[@]} > 0 )); then
+            echo "::notice::staff nightly E2E skipped; missing secrets: ${missing_staff[*]}"
+            echo "staff_ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "staff_ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
   journey:
-    name: Journey (${{ matrix.locale }}, ${{ matrix.profile }})
+    name: Customer journey (${{ matrix.locale }}, ${{ matrix.profile }})
     needs: preflight
     if: needs.preflight.outputs.ready == 'true'
     runs-on: ubuntu-latest
@@ -143,4 +178,110 @@ jobs:
         with:
           name: c5.4-${{ matrix.locale }}-${{ matrix.profile }}
           path: apps/customer/c5.4-*.log
+          if-no-files-found: warn
+
+  staff:
+    name: Staff roles (${{ matrix.locale }}, ${{ matrix.profile }})
+    needs: [preflight, journey]
+    # Runs after the customer matrix finishes (or after it was skipped) so the
+    # sales account never receives two OTP requests at once.
+    if: ${{ !cancelled() && needs.preflight.outputs.staff_ready == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        locale: [en, ar]
+        profile: [phone, tablet]
+    env:
+      E2E_API_BASE_URL: ${{ secrets.E2E_API_BASE_URL }}
+      E2E_MAILBOX_URL: ${{ secrets.E2E_MAILBOX_URL }}
+      E2E_MAILBOX_TOKEN: ${{ secrets.E2E_MAILBOX_TOKEN }}
+      E2E_STAFF_SALES_EMAIL: ${{ secrets.E2E_STAFF_SALES_EMAIL }}
+      E2E_STAFF_WAREHOUSE_EMAIL: ${{ secrets.E2E_STAFF_WAREHOUSE_EMAIL }}
+      E2E_STAFF_PRODUCTION_EMAIL: ${{ secrets.E2E_STAFF_PRODUCTION_EMAIL }}
+      E2E_STAFF_HR_EMAIL: ${{ secrets.E2E_STAFF_HR_EMAIL }}
+      E2E_STAFF_FINANCE_EMAIL: ${{ secrets.E2E_STAFF_FINANCE_EMAIL }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Resolve the workspace
+        run: flutter pub get
+
+      - name: Patch the SDK integration_test project
+        run: bash tool/patch_integration_test_sdk.sh
+
+      - name: Write the Firebase Android configuration
+        env:
+          GOOGLE_SERVICES_JSON_STAFF: ${{ secrets.GOOGLE_SERVICES_JSON_STAFF }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GOOGLE_SERVICES_JSON_STAFF" | base64 -d > apps/staff/android/app/google-services.json
+          dart run tool/check_google_services.dart --app staff
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the role suites
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile == 'tablet' && 'Nexus 10' || 'pixel_5' }}
+          disable-animations: true
+          script: |
+            set -o pipefail
+            cd apps/staff
+            fail=0
+            for suite in \
+              sales_clerk_day_test.dart \
+              warehouse_stocktake_test.dart \
+              production_run_test.dart \
+              hr_roll_call_payroll_test.dart \
+              accountant_report_test.dart; do
+              echo "::group::$suite (${{ matrix.locale }}, ${{ matrix.profile }})"
+              if ! flutter test "integration_test/$suite" \
+                -d emulator-5554 \
+                --flavor dev \
+                --no-pub \
+                --dart-define=E2E_APP_ENV=staging \
+                --dart-define="E2E_API_BASE_URL=$E2E_API_BASE_URL" \
+                --dart-define="E2E_MAILBOX_URL=$E2E_MAILBOX_URL" \
+                --dart-define="E2E_MAILBOX_TOKEN=${E2E_MAILBOX_TOKEN:-}" \
+                --dart-define="E2E_STAFF_SALES_EMAIL=$E2E_STAFF_SALES_EMAIL" \
+                --dart-define="E2E_STAFF_WAREHOUSE_EMAIL=$E2E_STAFF_WAREHOUSE_EMAIL" \
+                --dart-define="E2E_STAFF_PRODUCTION_EMAIL=$E2E_STAFF_PRODUCTION_EMAIL" \
+                --dart-define="E2E_STAFF_HR_EMAIL=$E2E_STAFF_HR_EMAIL" \
+                --dart-define="E2E_STAFF_FINANCE_EMAIL=$E2E_STAFF_FINANCE_EMAIL" \
+                --dart-define="E2E_LOCALE=${{ matrix.locale }}" \
+                2>&1 | tee "s9.4-${suite%.dart}-${{ matrix.locale }}-${{ matrix.profile }}.log"; then
+                fail=1
+              fi
+              echo "::endgroup::"
+            done
+            exit "$fail"
+
+      - name: Upload the role logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: s9.4-${{ matrix.locale }}-${{ matrix.profile }}
+          path: apps/staff/s9.4-*.log
           if-no-files-found: warn

@@ -1,9 +1,12 @@
 import 'package:bkdash_auth/bkdash_auth.dart';
+import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/bootstrap.dart';
+import '../../../app/diagnostics.dart';
 import '../../pending/application/pending_submissions_controller.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../domain/staff_module.dart';
@@ -15,10 +18,18 @@ import 'module_labels.dart';
 /// ones the claims make visible. The branch index is not the destination
 /// index — a warehouse account has Home and More where an administrator has
 /// five tabs — so the two are mapped explicitly.
-class StaffShell extends ConsumerWidget {
+class StaffShell extends ConsumerStatefulWidget {
   const StaffShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
+
+  @override
+  ConsumerState<StaffShell> createState() => _StaffShellState();
+}
+
+class _StaffShellState extends ConsumerState<StaffShell> {
+  /// The soft update prompt is shown once per app run (S9.2).
+  bool _updatePrompted = false;
 
   /// The branch index each primary module owns in the router.
   static const Map<StaffModuleId, int> _branchOf = <StaffModuleId, int>{
@@ -32,9 +43,39 @@ class StaffShell extends ConsumerWidget {
   /// sign-out even for an account with no secondary module.
   static const int _moreBranch = 4;
 
+  /// The soft update gate of S9.2: a newer build exists but this one still
+  /// works, so the user is told once and can continue.
+  void _maybeShowUpdatePrompt() {
+    if (_updatePrompted) return;
+    final Bootstrap? data = ref.read(bootstrapProvider).value;
+    if (data == null || data.update != UpdateRequirement.soft) return;
+    _updatePrompted = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      final String latest = data.systemConfig.latestAppVersion ?? '—';
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          key: const Key('update_soft_prompt'),
+          title: Text(l10n.update_soft_title),
+          content: Text(l10n.update_soft_body(latest, appVersion)),
+          actions: <Widget>[
+            TextButton(
+              key: const Key('update_soft_later'),
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.update_soft_later),
+            ),
+          ],
+        ),
+      );
+    });
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final StatefulNavigationShell navigationShell = widget.navigationShell;
     final Permissions? permissions = ref.watch(permissionsProvider);
     if (permissions == null) {
       // The session ended while this branch was still on screen (sign-out from
@@ -43,6 +84,7 @@ class StaffShell extends ConsumerWidget {
       // not one, so the bar cannot be built from a signed-out claim set.
       return navigationShell;
     }
+    _maybeShowUpdatePrompt();
     final List<StaffModule> primary = primaryModules(permissions);
     final int unresolved = ref
         .watch(pendingSubmissionsProvider)

@@ -49,6 +49,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # S9.4: the per-role journeys against staging.
+  integration_test:
+    sdk: flutter
   bkdash_testing:
     path: ../../packages/testing
   # The auth tests build the real AuthModule over a mock adapter.

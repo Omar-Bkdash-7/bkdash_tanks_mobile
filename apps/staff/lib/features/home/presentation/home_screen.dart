@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/diagnostics.dart';
 import '../../../app/providers.dart';
 import '../../../app/routes.dart';
 import '../../auth/presentation/sign_out_action.dart';
@@ -17,6 +16,8 @@ import '../../dashboard/presentation/dashboard_section.dart';
 import '../../navigation/domain/staff_module.dart';
 import '../../navigation/presentation/module_labels.dart';
 import '../../permissions/application/permissions_controller.dart';
+import '../../preferences/presentation/staff_diagnostics.dart';
+import '../../privacy/application/privacy_providers.dart';
 import '../application/home_queue_controller.dart';
 import 'action_queue_section.dart';
 import 'quick_actions_section.dart';
@@ -70,6 +71,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     final theme = Theme.of(context);
     final AppConfig config = ref.watch(effectiveAppConfigProvider);
     final Permissions? permissions = ref.watch(permissionsProvider);
+    final bool rooted = ref.watch(deviceRootedProvider).value ?? false;
     final List<StaffModule> modules = visibleModules(permissions)
         .where((module) => module.id != StaffModuleId.home)
         .toList(growable: false);
@@ -86,11 +88,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
           IconButton(
             tooltip: l10n.diagnostics_action,
             icon: const Icon(Icons.bug_report_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => BkdDiagnosticsScreen(report: diagnosticsReport(config)),
-              ),
-            ),
+            onPressed: () => openStaffDiagnostics(context, ref),
           ),
           IconButton(
             tooltip: l10n.staff_sign_out,
@@ -117,6 +115,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
+                  if (rooted) ...<Widget>[
+                    const SizedBox(height: BkdSpacing.md),
+                    BkdCard(
+                      key: const Key('root_warning'),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Icon(Icons.gpp_maybe_outlined, color: theme.colorScheme.error, size: 24),
+                          const SizedBox(width: BkdSpacing.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  l10n.device_root_warning_title,
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                const SizedBox(height: BkdSpacing.xxs),
+                                Text(
+                                  l10n.device_root_warning_body,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: BkdSpacing.lg),
                   const DashboardSection(),
                   const SizedBox(height: BkdSpacing.xl),
