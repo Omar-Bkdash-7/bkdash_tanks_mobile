@@ -138,10 +138,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     if (!mounted || !context.mounted) return;
 
     if (plan.failure != null) {
-      BkdSnackBars.error(
-        context,
-        ErrorMessageResolver(l10n).forFailure(plan.failure!, includeSupportCode: false),
-      );
+      BkdSnackBars.error(context, failureMessage(l10n, plan.failure!));
       return;
     }
 
