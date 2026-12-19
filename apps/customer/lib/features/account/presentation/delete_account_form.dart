@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../auth/domain/email_rules.dart';
+import '../../auth/presentation/email_validation.dart';
 import '../../auth/presentation/otp_code_input.dart';
+import '../../auth/presentation/otp_countdown.dart';
 import '../application/delete_account_service.dart';
 import 'delete_account_notices.dart';
 
@@ -193,9 +195,7 @@ class DeleteAccountForm extends StatelessWidget {
   }
 
   String _limitText(AppLocalizations l10n, int seconds) {
-    return limitCode == 'otp_locked'
-        ? l10n.auth_otp_locked(seconds)
-        : l10n.auth_otp_rate_limited(seconds);
+    return otpLimitText(l10n, limitCode, seconds);
   }
 
   String _resendText(AppLocalizations l10n) {
@@ -204,11 +204,6 @@ class DeleteAccountForm extends StatelessWidget {
   }
 
   String? _validateEmail(AppLocalizations l10n, String? raw) {
-    return switch (EmailRules.problem(raw)) {
-      null => null,
-      EmailProblem.required => l10n.auth_register_email_required,
-      EmailProblem.invalid => l10n.auth_register_email_invalid,
-      EmailProblem.tooLong => l10n.auth_register_email_tooLong(EmailRules.maxLength),
-    };
+    return emailProblemText(l10n, EmailRules.problem(raw));
   }
 }

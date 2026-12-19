@@ -18,6 +18,7 @@ import '../data/last_email_store.dart';
 import '../domain/otp_code.dart';
 import '../domain/otp_cooldown.dart';
 import 'otp_code_input.dart';
+import 'otp_countdown.dart';
 
 /// The code step shared by registration and login.
 ///
@@ -33,16 +34,12 @@ class OtpScreen extends ConsumerStatefulWidget {
   ConsumerState<OtpScreen> createState() => _OtpScreenState();
 }
 
-class _OtpScreenState extends ConsumerState<OtpScreen> {
+class _OtpScreenState extends ConsumerState<OtpScreen> with OtpCountdownTimer<OtpScreen> {
   final TextEditingController _code = TextEditingController();
   final FocusNode _codeFocus = FocusNode();
 
-  Timer? _ticker;
   String _email = '';
   String? _codeError;
-  String? _limitCode;
-  DateTime? _cooldownUntil;
-  DateTime? _limitedUntil;
   bool _initialised = false;
   bool _requesting = false;
   bool _verifying = false;
@@ -58,7 +55,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
   @override
   void dispose() {
-    _ticker?.cancel();
+    cancelCountdownTicker();
     _code.dispose();
     _codeFocus.dispose();
     super.dispose();
@@ -76,9 +73,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
         .systemConfig
         .otpCodeLength;
     final int maxLength = configuredLength ?? OtpCodeRules.maxLength;
-    final int? cooldownSeconds = _secondsLeft(_cooldownUntil);
-    final int? limitedSeconds = _secondsLeft(_limitedUntil);
-    final bool blocked = limitedSeconds != null;
+    final int? cooldownLeft = cooldownSeconds;
+    final int? limitedLeft = limitedSeconds;
+    final bool blocked = limitedLeft != null;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.auth_otp_title)),
@@ -141,12 +138,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                       onSubmitted: (_) => unawaited(_verify()),
                     ),
                   ),
-                  if (limitedSeconds != null) ...<Widget>[
+                  if (limitedLeft != null) ...<Widget>[
                     const SizedBox(height: BkdSpacing.md),
                     Text(
-                      _limitCode == 'otp_locked'
-                          ? l10n.auth_otp_locked(limitedSeconds)
-                          : l10n.auth_otp_rate_limited(limitedSeconds),
+                      otpLimitText(l10n, limitCode, limitedLeft),
                       key: const Key('otp_limited'),
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
                     ),
@@ -162,13 +157,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   const SizedBox(height: BkdSpacing.xs),
                   TextButton(
                     key: const Key('otp_resend'),
-                    onPressed: cooldownSeconds == null && !blocked && !_requesting
+                    onPressed: cooldownLeft == null && !blocked && !_requesting
                         ? () => unawaited(_request())
                         : null,
                     child: Text(
-                      cooldownSeconds == null
+                      cooldownLeft == null
                           ? l10n.auth_otp_resend
-                          : l10n.auth_otp_resend_in(cooldownSeconds),
+                          : l10n.auth_otp_resend_in(cooldownLeft),
                     ),
                   ),
                   TextButton(
@@ -191,8 +186,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     final OtpCooldown? active = await service.activeCooldown(_email);
     if (!mounted) return;
     if (active != null) {
-      setState(() => _cooldownUntil = active.notBefore);
-      _startTicker();
+      setState(() => cooldownUntil = active.notBefore);
+      startCountdownTicker();
       _focusCode();
       return;
     }
@@ -210,26 +205,26 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     switch (result) {
       case OtpCodeSent(:final cooldown):
         setState(() {
-          _cooldownUntil = cooldown.notBefore;
-          _limitedUntil = null;
-          _limitCode = null;
+          cooldownUntil = cooldown.notBefore;
+          limitedUntil = null;
+          limitCode = null;
         });
-        _startTicker();
+        startCountdownTicker();
         _focusCode();
       case OtpRequestLimited(:final failure, :final cooldown):
         setState(() {
-          _cooldownUntil = cooldown.notBefore;
-          _limitedUntil = cooldown.notBefore;
-          _limitCode = failure.businessCode;
+          cooldownUntil = cooldown.notBefore;
+          limitedUntil = cooldown.notBefore;
+          limitCode = failure.businessCode;
         });
-        _startTicker();
+        startCountdownTicker();
       case OtpRequestFailed(:final failure):
         BkdFailureBanner.show(context, failure, onRetry: _request);
     }
   }
 
   Future<void> _verify() async {
-    if (_verifying || _secondsLeft(_limitedUntil) != null) return;
+    if (_verifying || rateLimited) return;
     FocusScope.of(context).unfocus();
 
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -269,10 +264,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
             ? const Duration(seconds: 1)
             : failure.retryAfter;
         setState(() {
-          _limitedUntil = ref.read(clockProvider).now().add(wait);
-          _limitCode = failure.businessCode;
+          limitedUntil = ref.read(clockProvider).now().add(wait);
+          limitCode = failure.businessCode;
         });
-        _startTicker();
+        startCountdownTicker();
       case OtpVerifyFailed(:final failure):
         BkdFailureBanner.show(context, failure, onRetry: _verify);
     }
@@ -317,42 +312,6 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _codeFocus.requestFocus();
     });
-  }
-
-  void _startTicker() {
-    _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
-  }
-
-  void _tick() {
-    if (!mounted) return;
-    final DateTime now = ref.read(clockProvider).now();
-    final bool cooldownOver = _cooldownUntil == null || !_cooldownUntil!.isAfter(now);
-    final bool limitOver = _limitedUntil == null || !_limitedUntil!.isAfter(now);
-    if (cooldownOver && limitOver) {
-      _ticker?.cancel();
-      _ticker = null;
-      setState(() {
-        _cooldownUntil = null;
-        _limitedUntil = null;
-        _limitCode = null;
-      });
-      return;
-    }
-    setState(() {
-      if (cooldownOver) _cooldownUntil = null;
-      if (limitOver) {
-        _limitedUntil = null;
-        _limitCode = null;
-      }
-    });
-  }
-
-  int? _secondsLeft(DateTime? until) {
-    if (until == null) return null;
-    final int milliseconds = until.difference(ref.read(clockProvider).now()).inMilliseconds;
-    if (milliseconds <= 0) return null;
-    return (milliseconds / 1000).ceil();
   }
 
   void _changeEmail() {

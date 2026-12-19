@@ -10,7 +10,9 @@ import '../../../app/routes.dart';
 import '../../preferences/application/preferences_controller.dart';
 import '../../preferences/domain/app_preferences.dart';
 import '../application/registration_service.dart';
+import '../domain/phone_country.dart';
 import '../domain/registration.dart';
+import 'email_validation.dart';
 import 'phone_country_picker.dart';
 
 /// The registration form of design/02: email, full name and phone in E.164,
@@ -215,13 +217,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final String? server = _serverErrors[RegistrationField.email];
     if (server != null) return server;
 
-    final l10n = AppLocalizations.of(context);
-    return switch (RegistrationRules.emailProblem(raw)) {
-      null => null,
-      EmailProblem.required => l10n.auth_register_email_required,
-      EmailProblem.invalid => l10n.auth_register_email_invalid,
-      EmailProblem.tooLong => l10n.auth_register_email_tooLong(RegistrationRules.maxEmailLength),
-    };
+    return emailProblemText(AppLocalizations.of(context), RegistrationRules.emailProblem(raw));
   }
 
   String? _validateFullName(String? raw) {

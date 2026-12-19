@@ -14,6 +14,7 @@ import '../../auth/application/otp_service.dart';
 import '../../auth/data/last_email_store.dart';
 import '../../auth/domain/otp_code.dart';
 import '../../auth/domain/otp_cooldown.dart';
+import '../../auth/presentation/otp_countdown.dart';
 import '../application/account_controller.dart';
 import '../application/delete_account_service.dart';
 import '../domain/account_profile.dart';
@@ -37,16 +38,13 @@ class DeleteAccountScreen extends ConsumerStatefulWidget {
   ConsumerState<DeleteAccountScreen> createState() => _DeleteAccountScreenState();
 }
 
-class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
+class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen>
+    with OtpCountdownTimer<DeleteAccountScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _email = TextEditingController();
   final TextEditingController _code = TextEditingController();
   final FocusNode _codeFocus = FocusNode();
 
-  Timer? _ticker;
-  DateTime? _cooldownUntil;
-  DateTime? _limitedUntil;
-  String? _limitCode;
   String? _codeError;
   AccountDeleteBlocked? _blocked;
   AppFailure? _failure;
@@ -73,7 +71,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
 
   @override
   void dispose() {
-    _ticker?.cancel();
+    cancelCountdownTicker();
     _email.dispose();
     _code.dispose();
     _codeFocus.dispose();
@@ -110,9 +108,9 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                 blocked: _blocked,
                 failure: _failure,
                 codeError: _codeError,
-                cooldownSeconds: _secondsLeft(_cooldownUntil),
-                limitedSeconds: _secondsLeft(_limitedUntil),
-                limitCode: _limitCode,
+                cooldownSeconds: cooldownSeconds,
+                limitedSeconds: limitedSeconds,
+                limitCode: limitCode,
                 codeSent: _codeSent,
                 sending: _sending,
                 deleting: _deleting,
@@ -167,7 +165,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
 
   Future<void> _sendCode() async {
     if (_sending || _deleting) return;
-    if (_secondsLeft(_limitedUntil) != null) return;
+    if (rateLimited) return;
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -187,9 +185,9 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         _sending = false;
         _codeSent = true;
         _verified = false;
-        _cooldownUntil = active.notBefore;
+        cooldownUntil = active.notBefore;
       });
-      _startTicker();
+      startCountdownTicker();
       _focusCode();
       return;
     }
@@ -203,19 +201,19 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         setState(() {
           _codeSent = true;
           _verified = false;
-          _cooldownUntil = cooldown.notBefore;
-          _limitedUntil = null;
-          _limitCode = null;
+          cooldownUntil = cooldown.notBefore;
+          limitedUntil = null;
+          limitCode = null;
         });
-        _startTicker();
+        startCountdownTicker();
         _focusCode();
       case OtpRequestLimited(:final failure, :final cooldown):
         setState(() {
-          _cooldownUntil = cooldown.notBefore;
-          _limitedUntil = cooldown.notBefore;
-          _limitCode = failure.businessCode;
+          cooldownUntil = cooldown.notBefore;
+          limitedUntil = cooldown.notBefore;
+          limitCode = failure.businessCode;
         });
-        _startTicker();
+        startCountdownTicker();
       case OtpRequestFailed(:final failure):
         setState(() => _failure = failure);
     }
@@ -223,7 +221,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
 
   Future<void> _submit() async {
     if (_sending || _deleting) return;
-    if (_secondsLeft(_limitedUntil) != null) return;
+    if (rateLimited) return;
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -278,10 +276,10 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                 : failure.retryAfter;
             setState(() {
               _deleting = false;
-              _limitedUntil = ref.read(clockProvider).now().add(wait);
-              _limitCode = failure.businessCode;
+              limitedUntil = ref.read(clockProvider).now().add(wait);
+              limitCode = failure.businessCode;
             });
-            _startTicker();
+            startCountdownTicker();
             return;
           case OtpVerifyFailed(:final failure):
             setState(() {
@@ -378,59 +376,22 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
   /// Editing the address starts a new code intent; the old code is not for it.
   void _resetCode() {
     if (!_codeSent) return;
-    _ticker?.cancel();
-    _ticker = null;
+    cancelCountdownTicker();
     _code.clear();
     setState(() {
       _codeSent = false;
       _verified = false;
       _confirmed = false;
       _codeError = null;
-      _cooldownUntil = null;
-      _limitedUntil = null;
-      _limitCode = null;
+      cooldownUntil = null;
+      limitedUntil = null;
+      limitCode = null;
     });
   }
 
   void _focusCode() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _codeFocus.requestFocus();
-    });
-  }
-
-  int? _secondsLeft(DateTime? until) {
-    if (until == null) return null;
-    final int left = until.difference(ref.read(clockProvider).now()).inMilliseconds;
-    if (left <= 0) return null;
-    return (left / 1000).ceil();
-  }
-
-  void _startTicker() {
-    _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
-  }
-
-  void _tick() {
-    if (!mounted) return;
-    final DateTime now = ref.read(clockProvider).now();
-    final bool cooldownOver = _cooldownUntil == null || !_cooldownUntil!.isAfter(now);
-    final bool limitOver = _limitedUntil == null || !_limitedUntil!.isAfter(now);
-    if (cooldownOver && limitOver) {
-      _ticker?.cancel();
-      _ticker = null;
-      setState(() {
-        _cooldownUntil = null;
-        _limitedUntil = null;
-        _limitCode = null;
-      });
-      return;
-    }
-    setState(() {
-      if (cooldownOver) _cooldownUntil = null;
-      if (limitOver) {
-        _limitedUntil = null;
-        _limitCode = null;
-      }
     });
   }
 }
