@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/failure_messages.dart';
 import '../../../app/formatting.dart';
 import '../../../app/routes.dart';
 import '../../cart/presentation/cart_button.dart';
@@ -121,7 +122,7 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
               errorMessage:
                   state.firstPageFailure == null || state.firstPageFailure is ForbiddenFailure
                   ? null
-                  : _failureMessage(context, state.firstPageFailure!),
+                  : failureMessage(l10n, state.firstPageFailure!),
               errorSupportCode: state.firstPageFailure?.correlationId,
               onRetryError: () =>
                   unawaited(ref.read(catalogueControllerProvider.notifier).refresh()),
@@ -131,17 +132,12 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
                   : null,
               footerError: state.footerFailure == null
                   ? null
-                  : _failureMessage(context, state.footerFailure!),
+                  : failureMessage(l10n, state.footerFailure!),
             ),
           ),
         ],
       ),
     );
-  }
-
-  String _failureMessage(BuildContext context, AppFailure failure) {
-    return ErrorMessageResolver(AppLocalizations.of(context))
-        .forFailure(failure, includeSupportCode: false);
   }
 }
 

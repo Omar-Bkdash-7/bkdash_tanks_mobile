@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/formatting.dart';
+import '../../../app/quantity_input.dart';
 import '../../cart/application/cart_controller.dart';
 import '../application/catalogue_providers.dart';
 import '../domain/catalog_item.dart';
@@ -98,35 +99,22 @@ class _CatalogueItemScreenState extends ConsumerState<CatalogueItemScreen> {
   }
 
   void _onQuantityChanged(String raw) {
-    final String normalised = raw.trim().replaceAll(RegExp(r'[،,٫]'), '.').replaceAll(' ', '');
-    Quantity? quantity;
-    String? error;
-    if (normalised.isEmpty) {
-      error = AppLocalizations.of(context).catalogue_quantityInvalid;
-    } else {
-      try {
-        quantity = Quantity.parse(normalised);
-        if (quantity.value <= Decimal.zero) {
-          error = AppLocalizations.of(context).catalogue_quantityInvalid;
-          quantity = null;
-        }
-      } on Object {
-        error = AppLocalizations.of(context).catalogue_quantityInvalid;
-      }
-    }
+    final Quantity? quantity = parseQuantityInput(raw);
     setState(() {
-      _quantity = quantity ?? _quantity;
-      _quantityError = error;
+      if (quantity != null) _quantity = quantity;
+      _quantityError = quantity == null
+          ? AppLocalizations.of(context).catalogue_quantityInvalid
+          : null;
     });
   }
 
   void _decrease() {
-    final Quantity next = Quantity(_quantity.value - Decimal.one, decimals: 3);
+    final Quantity next = stepQuantity(_quantity, -1);
     _setQuantity(next.value < _minimum.value ? _minimum : next);
   }
 
   void _increase() {
-    _setQuantity(Quantity(_quantity.value + Decimal.one, decimals: 3));
+    _setQuantity(stepQuantity(_quantity, 1));
   }
 
   void _setQuantity(Quantity quantity) {
@@ -143,15 +131,12 @@ class _CatalogueItemScreenState extends ConsumerState<CatalogueItemScreen> {
 
   void _addToCart(CatalogItem item) {
     final bool added = ref.read(cartControllerProvider.notifier).add(item, _quantity);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          added
-              ? AppLocalizations.of(context).catalogue_addedToCart
-              : AppLocalizations.of(context).catalogue_cartFull,
-        ),
-      ),
-    );
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    if (added) {
+      BkdSnackBars.success(context, l10n.catalogue_addedToCart);
+    } else {
+      BkdSnackBars.error(context, l10n.catalogue_cartFull);
+    }
   }
 
   String _message(AppLocalizations l10n, Object error) {
