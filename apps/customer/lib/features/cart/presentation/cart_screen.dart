@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/formatting.dart';
+import '../../../app/quantity_input.dart';
 import '../../../app/routes.dart';
 import '../../catalogue/application/catalogue_providers.dart';
 import '../application/cart_controller.dart';
@@ -81,10 +82,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final CartState state = ref.watch(cartControllerProvider);
     final String currency = ref.watch(cartEffectiveCurrencyProvider);
     final List<String> currencies = ref.watch(catalogueCurrencyOptionsProvider);
-    final List<CartLine> lines = <CartLine>[
-      for (final line in state.lines)
-        if (line.currency == currency) line,
-    ];
+    final List<CartLine> lines = ref.read(cartControllerProvider.notifier).linesIn(currency);
 
     // A currency switch revalidates the currency it opened. C5.2: this was a
     // post-frame callback scheduled from `build`, so a rebuild that did not
@@ -346,10 +344,7 @@ class _CartLineTileState extends ConsumerState<_CartLineTile> {
   }
 
   void _step(int direction) {
-    final Quantity next = Quantity(
-      direction > 0 ? line.quantity.value + Decimal.one : line.quantity.value - Decimal.one,
-      decimals: 3,
-    );
+    final Quantity next = stepQuantity(line.quantity, direction);
     if (next.value <= Decimal.zero) {
       ref.read(cartControllerProvider.notifier).remove(line.itemId, currency: currency);
       return;
@@ -358,14 +353,12 @@ class _CartLineTileState extends ConsumerState<_CartLineTile> {
   }
 
   void _onQuantityChanged(String raw) {
-    final String normalised = raw.trim().replaceAll(RegExp(r'[،,٫]'), '.').replaceAll(' ', '');
-    try {
-      final Quantity quantity = Quantity.parse(normalised);
-      if (quantity.value <= Decimal.zero) throw const FormatException('empty');
-      ref.read(cartControllerProvider.notifier).setQuantity(line.itemId, currency, quantity);
-    } on Object {
+    final Quantity? quantity = parseQuantityInput(raw);
+    if (quantity == null) {
       BkdSnackBars.error(context, AppLocalizations.of(context).cart_quantityInvalid);
+      return;
     }
+    ref.read(cartControllerProvider.notifier).setQuantity(line.itemId, currency, quantity);
   }
 }
 
