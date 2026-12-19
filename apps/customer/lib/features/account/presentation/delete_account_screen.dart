@@ -2,18 +2,19 @@ import 'dart:async';
 
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
-import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap.dart';
+import '../../../app/form_page.dart';
 import '../../../app/providers.dart';
 import '../../auth/application/last_email.dart';
 import '../../auth/application/otp_service.dart';
 import '../../auth/data/last_email_store.dart';
 import '../../auth/domain/otp_code.dart';
 import '../../auth/domain/otp_cooldown.dart';
+import '../../auth/presentation/otp_code_input.dart';
 import '../../auth/presentation/otp_countdown.dart';
 import '../application/account_controller.dart';
 import '../application/delete_account_service.dart';
@@ -84,46 +85,30 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen>
         ref.watch(bootstrapProvider).requireValue.systemConfig.otpCodeLength ??
         OtpCodeRules.maxLength;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.account_delete_title)),
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                BkdSpacing.md,
-                BkdSpacing.md,
-                BkdSpacing.md,
-                BkdSpacing.xl,
-              ),
-              child: DeleteAccountForm(
-                formKey: _formKey,
-                email: _email,
-                code: _code,
-                codeFocus: _codeFocus,
-                codeMaxLength: codeMaxLength,
-                blocked: _blocked,
-                failure: _failure,
-                codeError: _codeError,
-                cooldownSeconds: cooldownSeconds,
-                limitedSeconds: limitedSeconds,
-                limitCode: limitCode,
-                codeSent: _codeSent,
-                sending: _sending,
-                deleting: _deleting,
-                verified: _verified,
-                onSendCode: () => unawaited(_sendCode()),
-                onSubmit: () => unawaited(_submit()),
-                onEmailChanged: _resetCode,
-                onCodeChanged: () {
-                  if (_codeError != null) setState(() => _codeError = null);
-                },
-              ),
-            ),
-          ),
-        ),
+    return FormPage(
+      title: l10n.account_delete_title,
+      child: DeleteAccountForm(
+        formKey: _formKey,
+        email: _email,
+        code: _code,
+        codeFocus: _codeFocus,
+        codeMaxLength: codeMaxLength,
+        blocked: _blocked,
+        failure: _failure,
+        codeError: _codeError,
+        cooldownSeconds: cooldownSeconds,
+        limitedSeconds: limitedSeconds,
+        limitCode: limitCode,
+        codeSent: _codeSent,
+        sending: _sending,
+        deleting: _deleting,
+        verified: _verified,
+        onSendCode: () => unawaited(_sendCode()),
+        onSubmit: () => unawaited(_submit()),
+        onEmailChanged: _resetCode,
+        onCodeChanged: () {
+          if (_codeError != null) setState(() => _codeError = null);
+        },
       ),
     );
   }
@@ -226,12 +211,9 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen>
 
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String code = _code.text;
-    if (code.isEmpty) {
-      setState(() => _codeError = l10n.auth_otp_code_required);
-      return;
-    }
-    if (!OtpCodeRules.isSubmittable(code)) {
-      setState(() => _codeError = l10n.auth_otp_code_invalid);
+    final String? problem = otpCodeProblem(l10n, code);
+    if (problem != null) {
+      setState(() => _codeError = problem);
       return;
     }
 
