@@ -1,6 +1,7 @@
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_observability/bkdash_observability.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final class _RecordedError {
@@ -22,6 +23,8 @@ final class _RecordedError {
 final class _RecordingLogger implements BkdashLogger {
   final List<String> messages = <String>[];
   final List<Map<String, Object?>?> fields = <Map<String, Object?>?>[];
+  final List<Object?> errors = <Object?>[];
+  final List<StackTrace?> stacks = <StackTrace?>[];
 
   @override
   void log(
@@ -34,6 +37,8 @@ final class _RecordingLogger implements BkdashLogger {
   }) {
     messages.add(message);
     this.fields.add(fields);
+    errors.add(error);
+    stacks.add(stackTrace);
   }
 }
 
@@ -169,6 +174,32 @@ void main() {
       expect(recorder.messages, <String>['one line']);
       expect(recorder.fields.single?['count'], 2);
       expect(reporter.logs, hasLength(1));
+    });
+  });
+
+  group('error handlers', () {
+    test('a Flutter error is reported with its exception and stack', () {
+      final _RecordingLogger logger = _RecordingLogger();
+      final StateError error = StateError('boom');
+      final StackTrace trace = StackTrace.current;
+
+      reportFlutterError(logger, FlutterErrorDetails(exception: error, stack: trace));
+
+      expect(logger.messages.single, contains('boom'));
+      expect(logger.errors.single, same(error));
+      expect(logger.stacks.single, same(trace));
+    });
+
+    test('a platform error is reported and marked handled', () {
+      final _RecordingLogger logger = _RecordingLogger();
+      final StateError error = StateError('offline');
+      final StackTrace trace = StackTrace.current;
+
+      expect(reportPlatformError(logger, error, trace), isTrue);
+
+      expect(logger.messages.single, 'Uncaught platform error');
+      expect(logger.errors.single, same(error));
+      expect(logger.stacks.single, same(trace));
     });
   });
 
