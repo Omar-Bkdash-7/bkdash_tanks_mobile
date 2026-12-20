@@ -9,6 +9,7 @@ import 'exports.dart'
         ConfigClient,
         CustomersClient,
         DashboardClient,
+        DevicesClient,
         FinanceClient,
         InvoicesClient,
         ItemsClient,
@@ -51,6 +52,7 @@ final class BkdashApi {
   late final clients.ConfigClient config = clients.ConfigClient(_client);
   late final clients.CustomersClient customers = clients.CustomersClient(_client);
   late final clients.DashboardClient dashboard = clients.DashboardClient(_client);
+  late final clients.DevicesClient devices = clients.DevicesClient(_client);
   late final clients.FinanceClient finance = clients.FinanceClient(_client);
   late final clients.InvoicesClient invoices = clients.InvoicesClient(_client);
   late final clients.ItemsClient items = clients.ItemsClient(_client);

@@ -6,6 +6,7 @@ class LedgerListResponse {
     required this.total,
     required this.limit,
     required this.offset,
+    this.nextCursor,
     required this.costsVisible,
   });
 
@@ -20,6 +21,7 @@ class LedgerListResponse {
       total: _readJsonInteger(json["total"]),
       limit: _readJsonInteger(json["limit"]),
       offset: _readJsonInteger(json["offset"]),
+      nextCursor: json.containsKey("nextCursor") ? json["nextCursor"] as String? : null,
       costsVisible: json["costsVisible"] as bool,
     );
   }
@@ -32,15 +34,25 @@ class LedgerListResponse {
 
   final int offset;
 
+  final String? nextCursor;
+
   final bool costsVisible;
 
-  static const _knownKeys = <String>{"movements", "total", "limit", "offset", "costsVisible"};
+  static const _knownKeys = <String>{
+    "movements",
+    "total",
+    "limit",
+    "offset",
+    "nextCursor",
+    "costsVisible",
+  };
 
   Map<String, Object?> toJson() => {
     "movements": this.movements.map((item) => item.toJson()).toList(),
     "total": this.total,
     "limit": this.limit,
     "offset": this.offset,
+    if (this.nextCursor != null) "nextCursor": this.nextCursor,
     "costsVisible": this.costsVisible,
   };
 }

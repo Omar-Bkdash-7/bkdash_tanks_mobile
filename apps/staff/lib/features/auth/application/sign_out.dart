@@ -3,6 +3,7 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../notifications/application/push_registration.dart';
 import 'last_email.dart';
 import 'otp_service.dart';
 
@@ -29,6 +30,13 @@ final staffSignOutProvider = Provider<Future<void> Function()>((ref) {
         error: error,
         stackTrace: stackTrace,
       );
+    }
+
+    // P0.7: remove the device row while the access token is still available;
+    // after sign-out the server can no longer identify the owner.
+    final registration = ref.read(pushRegistrationProvider);
+    if (registration != null) {
+      await registration.stop();
     }
 
     await ref.read(authModuleProvider).signOut();

@@ -86,6 +86,43 @@ final class AuthRepository {
     );
   }
 
+  /// `POST /v1/devices` — registers this device's FCM token for the session.
+  ///
+  /// The owner is the access token subject. Registering the same token again
+  /// refreshes its locale and turns push back on. The idempotency key makes a
+  /// retry after a timeout replay the first answer instead of creating a
+  /// second row.
+  Future<String> registerDevice({
+    required String token,
+    required RegisterDeviceBodyPlatform platform,
+    String? locale,
+  }) async {
+    final String key = Idempotency.newKey();
+    final response = await _api.devices.devicesControllerRegister(
+      body: RegisterDeviceBody(
+        token: token,
+        platform: platform,
+        locale: locale == null ? null : RegisterDeviceBodyLocale.fromJson(locale),
+      ),
+      idempotencyKey: key,
+      options: Options(extra: <String, Object?>{Idempotency.extraKey: key}),
+    );
+    return response.device.id;
+  }
+
+  /// `DELETE /v1/devices/{id}` — removes one device the session owns.
+  ///
+  /// It is the opt-out/logout path; removing an already-removed or foreign id
+  /// answers `removed: false` and is not an error.
+  Future<void> removeDevice(String deviceId) async {
+    final String key = Idempotency.newKey();
+    await _api.devices.devicesControllerRemove(
+      id: deviceId,
+      idempotencyKey: key,
+      options: Options(extra: <String, Object?>{Idempotency.extraKey: key}),
+    );
+  }
+
   /// `GET /v1/auth/me` — the claims the gateway verified locally.
   ///
   /// It uses the same parser as the access token, so a role or a permission the

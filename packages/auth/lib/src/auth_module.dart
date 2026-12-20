@@ -65,6 +65,19 @@ final class AuthModule {
   /// The single-flight session state machine.
   final SessionController controller;
 
+  /// Registers this device for push notifications (P0.7).
+  ///
+  /// The caller removes the device before signing out; a row whose token is
+  /// no longer available cannot be found by the server later.
+  Future<String> registerDevice({
+    required String token,
+    required RegisterDeviceBodyPlatform platform,
+    String? locale,
+  }) => repository.registerDevice(token: token, platform: platform, locale: locale);
+
+  /// Removes one device of the current session (opt-out/logout).
+  Future<void> removeDevice(String deviceId) => repository.removeDevice(deviceId);
+
   /// Signs out: the server revoke is best effort, the local wipe is not.
   ///
   /// Design/04: a device that kept the previous user's session after a failed
