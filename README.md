@@ -50,10 +50,10 @@ isolates clients, run `adb reverse tcp:8081 tcp:8081` and pass
 `127.0.0.1:8081`). `config/dev.json` expects the gateway on `8081`, the
 `GATEWAY_PORT` in `../bkdash_backend/deploy/compose/.env` (the kind cluster owns
 `8080`, so the two can run together). If your compose gateway is on another
-port, pass `-Port <port>` to the script. The backend's
-`npm run start:dev -- gateway` is currently broken because `apps/gateway` is not
-a Nest CLI project; the compose image is the working local path until that
-backend follow-up lands.
+port, pass `-Port <port>` to the script. To run the backend gateway from source,
+use `npm run dev` in `../bkdash_backend` (or `npm run start:dev -- gateway`); it
+loads `.env` when present and listens on `PORT` (default 3000). The compose
+image remains the path that serves port 8081 to the mobile apps.
 
 If the app still cannot read the configuration — an IDE launch, a stale APK, or
 a phone on another network — the startup error screen in a **dev** build now
