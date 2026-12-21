@@ -11,7 +11,7 @@ class SalesStatementResponse {
     required this.closingBalance,
     required this.format,
     required this.csv,
-    required this.nextCursor,
+    this.nextCursor,
   });
 
   factory SalesStatementResponse.fromJson(Map<String, Object?> json) {
@@ -20,9 +20,6 @@ class SalesStatementResponse {
     }
     if (!json.containsKey("csv")) {
       throw ArgumentError("Missing required property: csv");
-    }
-    if (!json.containsKey("nextCursor")) {
-      throw ArgumentError("Missing required property: nextCursor");
     }
     return SalesStatementResponse(
       customerId: json["customerId"] as String,
@@ -35,7 +32,7 @@ class SalesStatementResponse {
       closingBalance: json["closingBalance"] as String,
       format: SalesStatementResponseFormat.fromJson(json["format"]),
       csv: json["csv"] as String?,
-      nextCursor: json["nextCursor"] as String?,
+      nextCursor: json.containsKey("nextCursor") ? json["nextCursor"] as String? : null,
     );
   }
 
@@ -78,6 +75,6 @@ class SalesStatementResponse {
     "closingBalance": this.closingBalance,
     "format": this.format.toJson(),
     "csv": this.csv,
-    "nextCursor": this.nextCursor,
+    if (this.nextCursor != null) "nextCursor": this.nextCursor,
   };
 }
