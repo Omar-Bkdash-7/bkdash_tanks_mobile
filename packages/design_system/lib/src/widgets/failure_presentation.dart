@@ -65,11 +65,11 @@ class BkdFailureView extends StatelessWidget {
     // sentence must not repeat it.
     final message = ErrorMessageResolver(strings).forFailure(failure, includeSupportCode: false);
 
-    return BkdErrorState(
+    return BkdFailureState(
+      failure: failure,
       // The generic title already says this one; a second copy under it would
       // read as two errors.
       message: message == strings.error_unexpected ? null : message,
-      supportCode: failure.correlationId,
       onRetry: onRetry,
     );
   }

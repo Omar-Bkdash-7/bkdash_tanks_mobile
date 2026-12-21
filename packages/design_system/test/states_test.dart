@@ -131,7 +131,22 @@ void main() {
       expect(find.byType(BkdEmptyState), findsOneWidget);
     });
 
-    testWidgets('a failure shows its message and support code', (tester) async {
+    testWidgets('a server failure shows its message and support code', (tester) async {
+      await pumpBkd(
+        tester,
+        const BkdAsyncView<String>(
+          state: BkdAsyncFailure(
+            ServerFailure(message: 'No route to the server', correlationId: 'c-42'),
+          ),
+          builder: _never,
+        ),
+      );
+
+      expect(find.text('No route to the server'), findsOneWidget);
+      expect(find.text(l10n.error_supportCode('c-42')), findsOneWidget);
+    });
+
+    testWidgets('a network failure maps to the offline state', (tester) async {
       await pumpBkd(
         tester,
         const BkdAsyncView<String>(
@@ -142,8 +157,10 @@ void main() {
         ),
       );
 
-      expect(find.text('No route to the server'), findsOneWidget);
-      expect(find.text(l10n.error_supportCode('c-42')), findsOneWidget);
+      expect(find.byType(BkdOfflineState), findsOneWidget);
+      expect(find.text(l10n.common_offline), findsOneWidget);
+      expect(find.text(l10n.error_network), findsOneWidget);
+      expect(find.text('No route to the server'), findsNothing);
     });
 
     testWidgets('offline and forbidden use their dedicated layouts', (tester) async {

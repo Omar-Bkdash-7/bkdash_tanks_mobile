@@ -78,11 +78,13 @@ class ItemDetailScreen extends ConsumerWidget {
             constraints: const BoxConstraints(maxWidth: 720),
             child: live.when(
               loading: () => const BkdSkeletonList(itemCount: 4),
-              error: (error, _) => BkdErrorState(
-                message: error is AppFailure ? error.message : null,
-                supportCode: error is AppFailure ? error.correlationId : null,
-                onRetry: () => ref.invalidate(itemAvailabilityProvider(itemId)),
-              ),
+              error: (error, _) => error is NetworkFailure
+                  ? BkdOfflineState(onRetry: () => ref.invalidate(itemAvailabilityProvider(itemId)))
+                  : BkdErrorState(
+                      message: error is AppFailure ? error.message : null,
+                      supportCode: error is AppFailure ? error.correlationId : null,
+                      onRetry: () => ref.invalidate(itemAvailabilityProvider(itemId)),
+                    ),
               data: (live) => _Body(itemId: itemId, item: item, row: row, live: live),
             ),
           ),

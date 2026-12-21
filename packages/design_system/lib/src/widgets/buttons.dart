@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../document/idempotent_intent.dart';
 import '../tokens/bkd_tokens.dart';
+import 'offline_banner.dart';
 
 /// The three button intents; the colour is the theme's job.
 enum BkdButtonVariant { primary, secondary, destructive }
@@ -158,13 +159,25 @@ class _BkdIdempotentButtonState extends State<BkdIdempotentButton> {
 
   @override
   Widget build(BuildContext context) {
-    return BkdButton(
+    final bool offline = BkdOfflineScope.of(context);
+    final bool hasAction = widget.onPressed != null || widget.onSubmit != null;
+    final BkdButton button = BkdButton(
       label: _completed ? (widget.completedLabel ?? widget.label) : widget.label,
       icon: _completed ? widget.completedIcon : widget.icon,
       loading: _inFlight,
-      onPressed: widget.onPressed == null && widget.onSubmit == null ? null : _handle,
+      onPressed: hasAction && !offline ? _handle : null,
       variant: widget.variant,
       expand: widget.expand,
+    );
+    if (!offline) return button;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: widget.expand ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
+      children: <Widget>[
+        button,
+        const SizedBox(height: BkdSpacing.xxs),
+        const BkdOfflineHint(),
+      ],
     );
   }
 }

@@ -24,6 +24,14 @@
   "@common_offline": {
     "description": "Offline banner."
   },
+  "offline_banner": "بلا اتصال — تُعرض البيانات المحفوظة",
+  "@offline_banner": {
+    "description": "Shell banner shown while the device reports no connection."
+  },
+  "offline_actionDisabled": "يحتاج هذا الإجراء إلى اتصال بالإنترنت",
+  "@offline_actionDisabled": {
+    "description": "Explains why an online-only action is disabled while offline."
+  },
   "common_forbidden": "لا تملك صلاحية لهذا الإجراء",
   "@common_forbidden": {
     "description": "403 state."

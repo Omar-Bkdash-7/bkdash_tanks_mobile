@@ -28,6 +28,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_offline => 'No internet connection';
 
   @override
+  String get offline_banner => 'Offline — showing saved data';
+
+  @override
+  String get offline_actionDisabled => 'This action needs an internet connection';
+
+  @override
   String get common_forbidden => 'You do not have permission for this action';
 
   @override

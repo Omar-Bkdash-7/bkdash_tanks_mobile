@@ -14,6 +14,7 @@ import '../features/notifications/application/push_registration.dart';
 import '../features/orders/application/orders_badge_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
 import '../features/preferences/domain/app_preferences.dart';
+import 'connectivity.dart';
 import 'providers.dart';
 import 'router.dart';
 
@@ -79,6 +80,7 @@ class _BkdashCustomerAppState extends ConsumerState<BkdashCustomerApp> with Widg
     final config = ref.watch(appConfigProvider);
     final router = ref.watch(routerProvider);
     final preferences = ref.watch(preferencesProvider);
+    final bool offline = ref.watch(offlineProvider);
     // P0.7: the device row follows the session — registered on sign-in,
     // removed on sign-out (and on a session that ends on its own).
     ref.watch(pushSessionSyncProvider);
@@ -108,9 +110,12 @@ class _BkdashCustomerAppState extends ConsumerState<BkdashCustomerApp> with Widg
         CountryLocalizations.delegate,
       ],
       routerConfig: router,
-      builder: (context, child) => EnvironmentBadge(
-        environment: config.environment,
-        child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => BkdOfflineScope(
+        offline: offline,
+        child: EnvironmentBadge(
+          environment: config.environment,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }

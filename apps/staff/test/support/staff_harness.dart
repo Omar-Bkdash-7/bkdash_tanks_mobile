@@ -6,6 +6,7 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_staff/app/app.dart';
 import 'package:bkdash_staff/app/bootstrap.dart';
+import 'package:bkdash_staff/app/connectivity.dart';
 import 'package:bkdash_staff/app/dev_server.dart';
 import 'package:bkdash_staff/app/providers.dart';
 import 'package:bkdash_staff/features/app_lock/application/app_lock_controller.dart';
@@ -218,6 +219,7 @@ Future<AuthModule> pumpStaff(
   Clock? clock,
   DeviceAuthenticator? authenticator,
   List<Override> overrides = const <Override>[],
+  bool offline = false,
 }) async {
   final AppConfig appConfig = config ?? staffConfig();
   final AuthModule module = staffAuthModule(
@@ -257,6 +259,7 @@ Future<AuthModule> pumpStaff(
         deviceAuthenticatorProvider.overrideWithValue(
           authenticator ?? const _NoDeviceAuthenticator(),
         ),
+        offlineProvider.overrideWithValue(offline),
         ...overrides,
       ],
       child: const BkdashStaffApp(),

@@ -6,6 +6,8 @@
   "common_loading": "Loading…",
   "common_empty": "Nothing here yet",
   "common_offline": "No internet connection",
+  "offline_banner": "Offline — showing saved data",
+  "offline_actionDisabled": "This action needs an internet connection",
   "common_forbidden": "You do not have permission for this action",
   "common_actionClear": "Clear",
   "common_searchHint": "Search",

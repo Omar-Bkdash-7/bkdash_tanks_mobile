@@ -157,14 +157,18 @@ final class _WorkerBody extends ConsumerWidget {
             ],
           ),
           AsyncError<List<WorkerRate>>(:final error) => BkdCard(
-            child: BkdErrorState(
-              message: error is ForbiddenFailure
-                  ? l10n.common_forbidden
-                  : error is AppFailure
-                  ? ErrorMessageResolver(l10n).forFailure(error, includeSupportCode: false)
-                  : l10n.error_unexpected,
-              onRetry: () => ref.invalidate(workerRatesProvider(worker.workerId)),
-            ),
+            child: error is NetworkFailure
+                ? BkdOfflineState(
+                    onRetry: () => ref.invalidate(workerRatesProvider(worker.workerId)),
+                  )
+                : BkdErrorState(
+                    message: error is ForbiddenFailure
+                        ? l10n.common_forbidden
+                        : error is AppFailure
+                        ? ErrorMessageResolver(l10n).forFailure(error, includeSupportCode: false)
+                        : l10n.error_unexpected,
+                    onRetry: () => ref.invalidate(workerRatesProvider(worker.workerId)),
+                  ),
           ),
           _ => const BkdSkeletonList(itemCount: 2),
         },

@@ -17,6 +17,7 @@ import '../features/preferences/domain/app_preferences.dart';
 import '../features/procurement/application/purchase_invoice_transitions.dart';
 import '../features/production/application/run_transitions.dart';
 import '../features/sales/application/invoice_transitions.dart';
+import 'connectivity.dart';
 import 'providers.dart';
 import 'router.dart';
 
@@ -83,6 +84,7 @@ class _BkdashStaffAppState extends ConsumerState<BkdashStaffApp> with WidgetsBin
     final config = ref.watch(appConfigProvider);
     final router = ref.watch(routerProvider);
     final preferences = ref.watch(preferencesProvider);
+    final bool offline = ref.watch(offlineProvider);
     // The invoice confirm supplies the pending-submission tray's two seams
     // (design/08); watching it here registers them at startup, before any
     // invoice screen exists.
@@ -118,23 +120,26 @@ class _BkdashStaffAppState extends ConsumerState<BkdashStaffApp> with WidgetsBin
       routerConfig: router,
       builder: (context, child) {
         final bool locked = ref.watch(appLockProvider.select((state) => state.locked));
-        return Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            Listener(
-              // Every tap, key press and drag is foreground activity; the lock
-              // controller owns the idle timer, so the tree only reports.
-              behavior: HitTestBehavior.translucent,
-              onPointerDown: (_) => ref.read(appLockProvider.notifier).noteInteraction(),
-              child: EnvironmentBadge(
-                environment: config.environment,
-                child: child ?? const SizedBox.shrink(),
+        return BkdOfflineScope(
+          offline: offline,
+          child: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              Listener(
+                // Every tap, key press and drag is foreground activity; the lock
+                // controller owns the idle timer, so the tree only reports.
+                behavior: HitTestBehavior.translucent,
+                onPointerDown: (_) => ref.read(appLockProvider.notifier).noteInteraction(),
+                child: EnvironmentBadge(
+                  environment: config.environment,
+                  child: child ?? const SizedBox.shrink(),
+                ),
               ),
-            ),
-            // The cover sits above the navigator and every dialog: no pointer
-            // can reach the shell while the device credential is missing.
-            if (locked) const AppLockScreen(),
-          ],
+              // The cover sits above the navigator and every dialog: no pointer
+              // can reach the shell while the device credential is missing.
+              if (locked) const AppLockScreen(),
+            ],
+          ),
         );
       },
     );

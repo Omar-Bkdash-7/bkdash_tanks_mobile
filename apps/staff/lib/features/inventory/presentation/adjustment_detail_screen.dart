@@ -37,11 +37,13 @@ class AdjustmentDetailScreen extends ConsumerWidget {
       ),
       error: (error, _) => Scaffold(
         appBar: AppBar(title: Text(l10n.inventory_adjustmentTitle)),
-        body: BkdErrorState(
-          message: error is AppFailure ? error.message : null,
-          supportCode: error is AppFailure ? error.correlationId : null,
-          onRetry: () => ref.invalidate(adjustmentProvider(adjustmentId)),
-        ),
+        body: error is NetworkFailure
+            ? BkdOfflineState(onRetry: () => ref.invalidate(adjustmentProvider(adjustmentId)))
+            : BkdErrorState(
+                message: error is AppFailure ? error.message : null,
+                supportCode: error is AppFailure ? error.correlationId : null,
+                onRetry: () => ref.invalidate(adjustmentProvider(adjustmentId)),
+              ),
       ),
       data: (document) {
         final Map<String, StockBalance> labels =

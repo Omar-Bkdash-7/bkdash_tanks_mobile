@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../features/orders/application/orders_badge_controller.dart';
 import '../features/orders/application/orders_controller.dart';
 import '../features/orders/presentation/orders_branch_scope.dart';
+import 'connectivity.dart';
 
 /// The bottom-nav shell of the signed-in customer: Catalogue · Orders ·
 /// Statement · Account.
@@ -27,13 +29,28 @@ class AppShell extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final int ordersBadge = ref.watch(ordersBadgeProvider);
     final bool onOrders = navigationShell.currentIndex == ordersBranch;
+    final bool offline = ref.watch(offlineProvider);
+    // C4.3: the Orders screen records what it shows as seen, but only while
+    // this branch is the visible one. A plain inherited value keeps that
+    // fact out of the provider graph, so the orders list is not pulled
+    // before the customer opens the tab.
+    final Widget content = OrdersBranchScope(visible: onOrders, child: navigationShell);
 
     return Scaffold(
-      // C4.3: the Orders screen records what it shows as seen, but only while
-      // this branch is the visible one. A plain inherited value keeps that
-      // fact out of the provider graph, so the orders list is not pulled
-      // before the customer opens the tab.
-      body: OrdersBranchScope(visible: onOrders, child: navigationShell),
+      body: offline
+          ? Column(
+              children: <Widget>[
+                const SafeArea(bottom: false, child: BkdOfflineBanner()),
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: content,
+                  ),
+                ),
+              ],
+            )
+          : content,
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (index) {

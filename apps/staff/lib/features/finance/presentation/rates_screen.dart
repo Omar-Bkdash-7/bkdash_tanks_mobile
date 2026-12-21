@@ -69,6 +69,7 @@ class RatesScreen extends ConsumerWidget {
       return const BkdSkeletonList(itemCount: 6);
     }
     if (!state.loaded && state.failure != null) {
+      if (state.failure is NetworkFailure) return BkdOfflineState(onRetry: controller.refresh);
       return BkdErrorState(
         message: state.failure!.message,
         supportCode: state.failure!.correlationId,

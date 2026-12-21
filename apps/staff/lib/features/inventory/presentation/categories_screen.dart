@@ -40,10 +40,12 @@ class CategoriesScreen extends ConsumerWidget {
             constraints: const BoxConstraints(maxWidth: 720),
             child: categories.when(
               loading: () => const BkdSkeletonList(itemCount: 5),
-              error: (error, _) => BkdErrorState(
-                message: error is AppFailure ? error.message : null,
-                onRetry: () => ref.invalidate(itemCategoriesProvider),
-              ),
+              error: (error, _) => error is NetworkFailure
+                  ? BkdOfflineState(onRetry: () => ref.invalidate(itemCategoriesProvider))
+                  : BkdErrorState(
+                      message: error is AppFailure ? error.message : null,
+                      onRetry: () => ref.invalidate(itemCategoriesProvider),
+                    ),
               data: (rows) => ListView(
                 padding: const EdgeInsets.all(BkdSpacing.md),
                 children: <Widget>[

@@ -129,6 +129,18 @@ abstract class AppLocalizations {
   /// **'لا يوجد اتصال بالإنترنت'**
   String get common_offline;
 
+  /// Shell banner shown while the device reports no connection.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا اتصال — تُعرض البيانات المحفوظة'**
+  String get offline_banner;
+
+  /// Explains why an online-only action is disabled while offline.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج هذا الإجراء إلى اتصال بالإنترنت'**
+  String get offline_actionDisabled;
+
   /// 403 state.
   ///
   /// In ar, this message translates to:

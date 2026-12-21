@@ -66,6 +66,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
+    final bool offline = BkdOfflineScope.of(context);
     final int? limitedSeconds = _limitedSeconds;
     final SessionState session = ref.watch(sessionStateProvider);
     final SessionLostNotice? lost = switch (session) {
@@ -136,8 +137,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         label: l10n.auth_login_submit,
                         expand: true,
                         loading: _submitting,
-                        onPressed: limitedSeconds == null ? _submit : null,
+                        onPressed: limitedSeconds == null && !offline ? _submit : null,
                       ),
+                      if (offline) ...<Widget>[
+                        const SizedBox(height: BkdSpacing.xs),
+                        const BkdOfflineHint(),
+                      ],
                     ],
                   ),
                 ),

@@ -108,11 +108,13 @@ class _WorkerPickerSheetState extends ConsumerState<_WorkerPickerSheet> {
                   (true, _) => const BkdSkeletonList(itemCount: 5),
                   (false, final AppFailure failure) => Padding(
                     padding: const EdgeInsets.all(BkdSpacing.lg),
-                    child: BkdErrorState(
-                      message: ErrorMessageResolver(l10n)
-                          .forFailure(failure, includeSupportCode: false),
-                      onRetry: () => _load(_search.text),
-                    ),
+                    child: failure is NetworkFailure
+                        ? BkdOfflineState(onRetry: () => _load(_search.text))
+                        : BkdErrorState(
+                            message: ErrorMessageResolver(l10n)
+                                .forFailure(failure, includeSupportCode: false),
+                            onRetry: () => _load(_search.text),
+                          ),
                   ),
                   _ when _workers.isEmpty => Padding(
                     padding: const EdgeInsets.all(BkdSpacing.lg),

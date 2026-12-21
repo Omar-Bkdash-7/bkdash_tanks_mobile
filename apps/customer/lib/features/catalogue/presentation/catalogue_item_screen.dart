@@ -74,14 +74,16 @@ class _CatalogueItemScreenState extends ConsumerState<CatalogueItemScreen> {
         appBar: AppBar(title: Text(widget.sku)),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(BkdSpacing.md),
-          child: BkdErrorState(
-            title: l10n.catalogue_itemUnavailable,
-            message: _message(l10n, lookup.error!),
-            supportCode: lookup.error is AppFailure
-                ? (lookup.error! as AppFailure).correlationId
-                : null,
-            onRetry: () => ref.invalidate(catalogueItemProvider(widget.sku)),
-          ),
+          child: lookup.error is NetworkFailure
+              ? BkdOfflineState(onRetry: () => ref.invalidate(catalogueItemProvider(widget.sku)))
+              : BkdErrorState(
+                  title: l10n.catalogue_itemUnavailable,
+                  message: _message(l10n, lookup.error!),
+                  supportCode: lookup.error is AppFailure
+                      ? (lookup.error! as AppFailure).correlationId
+                      : null,
+                  onRetry: () => ref.invalidate(catalogueItemProvider(widget.sku)),
+                ),
         ),
       );
     }

@@ -28,6 +28,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_offline => 'لا يوجد اتصال بالإنترنت';
 
   @override
+  String get offline_banner => 'بلا اتصال — تُعرض البيانات المحفوظة';
+
+  @override
+  String get offline_actionDisabled => 'يحتاج هذا الإجراء إلى اتصال بالإنترنت';
+
+  @override
   String get common_forbidden => 'لا تملك صلاحية لهذا الإجراء';
 
   @override

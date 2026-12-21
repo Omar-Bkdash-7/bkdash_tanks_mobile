@@ -115,15 +115,19 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
                     SliverPadding(
                       padding: const EdgeInsets.all(BkdSpacing.md),
                       sliver: SliverToBoxAdapter(
-                        child: BkdErrorState(
-                          title: l10n.statement_loadFailed,
-                          message: failureMessage(
-                            l10n,
-                            error is AppFailure ? error : const UnknownFailure(),
-                          ),
-                          supportCode: error is AppFailure ? error.correlationId : null,
-                          onRetry: () => ref.invalidate(statementProvider(query)),
-                        ),
+                        child: error is NetworkFailure
+                            ? BkdOfflineState(
+                                onRetry: () => ref.invalidate(statementProvider(query)),
+                              )
+                            : BkdErrorState(
+                                title: l10n.statement_loadFailed,
+                                message: failureMessage(
+                                  l10n,
+                                  error is AppFailure ? error : const UnknownFailure(),
+                                ),
+                                supportCode: error is AppFailure ? error.correlationId : null,
+                                onRetry: () => ref.invalidate(statementProvider(query)),
+                              ),
                       ),
                     ),
                   ],

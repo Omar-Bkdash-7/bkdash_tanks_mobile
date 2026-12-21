@@ -1,11 +1,13 @@
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap.dart';
+import '../../../app/connectivity.dart';
 import '../../../app/diagnostics.dart';
 import '../../pending/application/pending_submissions_controller.dart';
 import '../../permissions/application/permissions_controller.dart';
@@ -96,9 +98,23 @@ class _StaffShellState extends ConsumerState<StaffShell> {
       _moreBranch,
     ];
     final int selected = branches.indexOf(navigationShell.currentIndex);
+    final bool offline = ref.watch(offlineProvider);
 
     return Scaffold(
-      body: navigationShell,
+      body: offline
+          ? Column(
+              children: <Widget>[
+                const SafeArea(bottom: false, child: BkdOfflineBanner()),
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: navigationShell,
+                  ),
+                ),
+              ],
+            )
+          : navigationShell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected < 0 ? branches.length - 1 : selected,
         onDestinationSelected: (index) {

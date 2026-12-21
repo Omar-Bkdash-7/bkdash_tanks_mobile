@@ -52,6 +52,7 @@ class CheckoutReview extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final bool delivery = method == FulfilmentMethod.delivery;
     final AppFailure? error = failure;
+    final bool offline = BkdOfflineScope.of(context);
 
     return ListView(
       padding: const EdgeInsets.all(BkdSpacing.md),
@@ -147,8 +148,9 @@ class CheckoutReview extends StatelessWidget {
           icon: Icons.send,
           expand: true,
           loading: submitting,
-          onPressed: submitting ? null : onSubmit,
+          onPressed: submitting || offline ? null : onSubmit,
         ),
+        if (offline) ...<Widget>[const SizedBox(height: BkdSpacing.xs), const BkdOfflineHint()],
       ],
     );
   }

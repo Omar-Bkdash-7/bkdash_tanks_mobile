@@ -73,6 +73,40 @@ class BkdErrorState extends StatelessWidget {
   }
 }
 
+/// A load failure mapped by the product rules: no connection takes the offline
+/// layout, so the person gets offline guidance instead of a generic server
+/// error.
+class BkdFailureState extends StatelessWidget {
+  const BkdFailureState({
+    super.key,
+    required this.failure,
+    this.title,
+    this.message,
+    this.supportCode,
+    this.onRetry,
+    this.footer,
+  });
+
+  final AppFailure failure;
+  final String? title;
+  final String? message;
+  final String? supportCode;
+  final VoidCallback? onRetry;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    if (failure is NetworkFailure) return BkdOfflineState(onRetry: onRetry);
+    return BkdErrorState(
+      title: title,
+      message: message ?? failure.message,
+      supportCode: supportCode ?? failure.correlationId,
+      onRetry: onRetry,
+      footer: footer,
+    );
+  }
+}
+
 /// No connection; retrying is the only action that can help.
 class BkdOfflineState extends StatelessWidget {
   const BkdOfflineState({super.key, this.message, this.onRetry});
@@ -292,11 +326,7 @@ class BkdAsyncView<T> extends StatelessWidget {
         ),
       BkdAsyncFailure<T>(:final failure, :final onRetry) => Padding(
         padding: padding,
-        child: BkdErrorState(
-          message: failure.message,
-          supportCode: failure.correlationId,
-          onRetry: onRetry,
-        ),
+        child: BkdFailureState(failure: failure, onRetry: onRetry),
       ),
       BkdAsyncOffline<T>(:final onRetry) => Padding(
         padding: padding,
