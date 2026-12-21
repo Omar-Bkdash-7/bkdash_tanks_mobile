@@ -218,11 +218,45 @@ void main() {
     });
   });
 
+  group('last-used refresh', () {
+    // Longer than the default stale window so the row survives the wait.
+    const longLived = ReferenceKind('long-lived', timeToLive: Duration(days: 1));
+
+    test('a hit within the refresh interval does not write lastUsedAt', () async {
+      final cache = cacheFor('user-1');
+      await cache.write(longLived, 'r-1', {'id': 'r-1'});
+      final before = (await database.select(database.referenceRecords).getSingle()).lastUsedAt;
+
+      clock.advance(const Duration(minutes: 30));
+      expect((await cache.read(longLived, 'r-1'))!.freshness, CacheFreshness.fresh);
+
+      final after = (await database.select(database.referenceRecords).getSingle()).lastUsedAt;
+      expect(after.toUtc(), before.toUtc());
+    });
+
+    test('a hit past the refresh interval moves lastUsedAt forward', () async {
+      final cache = cacheFor('user-1');
+      await cache.write(longLived, 'r-1', {'id': 'r-1'});
+
+      clock.advance(const Duration(hours: 1, seconds: 1));
+      expect((await cache.read(longLived, 'r-1'))!.freshness, CacheFreshness.fresh);
+
+      final after = await database.select(database.referenceRecords).getSingle();
+      expect(after.lastUsedAt.toUtc(), clock.now().toUtc());
+    });
+  });
+
   group('size cap', () {
     test('the least recently read record goes first', () async {
       final cache = cacheFor(
         'user-1',
-        policy: const CachePolicy(maxBytesPerOwner: 250, maxBytesPerEntry: 1000),
+        // Every read refreshes the stamp, so the eviction order is the exact
+        // access order this test is about.
+        policy: const CachePolicy(
+          maxBytesPerOwner: 250,
+          maxBytesPerEntry: 1000,
+          lastUsedRefreshInterval: Duration.zero,
+        ),
       );
       final payload = {'pad': 'a' * 80};
 
@@ -241,6 +275,58 @@ void main() {
       expect(await cache.read(ReferenceKind.items, 'middle'), isNull);
       expect(await cache.read(ReferenceKind.items, 'new'), isNotNull);
       expect(await database.select(database.referenceRecords).get(), hasLength(2));
+    });
+
+    test('one write evicts every row needed to get back under the cap', () async {
+      final cache = cacheFor(
+        'user-1',
+        policy: const CachePolicy(maxBytesPerOwner: 260, maxBytesPerEntry: 1000),
+      );
+      final payload = {'pad': 'a' * 80};
+      for (final id in ['a', 'b', 'c']) {
+        await cache.write(ReferenceKind.items, id, {'id': id, ...payload});
+        clock.advance(const Duration(seconds: 1));
+      }
+
+      await cache.write(ReferenceKind.items, 'd', {'id': 'd', ...payload});
+
+      final rows = await database.select(database.referenceRecords).get();
+      final total = rows.fold<int>(0, (sum, row) => sum + row.byteSize);
+      expect(total, lessThanOrEqualTo(260));
+      expect(rows.map((row) => row.recordId), contains('d'));
+      expect(rows.length, lessThan(4));
+    });
+
+    test('a large eviction batches deletes and keeps the newest rows', () async {
+      final base = clock.now().toUtc();
+      final all = <ReferenceRecordsCompanion>[
+        for (var i = 0; i < 430; i++)
+          ReferenceRecordsCompanion.insert(
+            ownerId: 'user-1',
+            kind: ReferenceKind.items.name,
+            recordId: 'r-$i',
+            payload: '{"id":"r-$i"}',
+            byteSize: '{"id":"r-$i"}'.length,
+            fetchedAt: base,
+            lastUsedAt: base.add(Duration(seconds: i)),
+          ),
+      ];
+      await database.batch((batch) => batch.insertAll(database.referenceRecords, all));
+
+      final cache = cacheFor(
+        'user-1',
+        policy: const CachePolicy(maxBytesPerOwner: 60, maxBytesPerEntry: 1000),
+      );
+      final evicted = await cache.enforceSizeCap();
+
+      expect(evicted, greaterThan(400));
+      final rows = await database.select(database.referenceRecords).get();
+      final total = rows.fold<int>(0, (sum, row) => sum + row.byteSize);
+      expect(total, lessThanOrEqualTo(60));
+      expect(rows.length, 430 - evicted);
+      final remaining = rows.map((row) => row.recordId).toSet();
+      expect(remaining, contains('r-429'));
+      expect(remaining, isNot(contains('r-0')));
     });
 
     test('a write larger than the entry cap is refused, not truncated', () async {

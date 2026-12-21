@@ -85,10 +85,16 @@ final class ReferenceCache {
       return null;
     }
 
-    await (database.update(database.referenceRecords)..where(
-          (t) => t.ownerId.equals(ownerId) & t.kind.equals(kind.name) & t.recordId.equals(recordId),
-        ))
-        .write(ReferenceRecordsCompanion(lastUsedAt: Value(now)));
+    // A hit only refreshes the recency stamp when it has aged past the
+    // threshold: an UPDATE per read is a SQLite write on the path every
+    // reference screen takes while browsing the catalogue.
+    if (now.difference(row.lastUsedAt.toUtc()) >= policy.lastUsedRefreshInterval) {
+      await (database.update(database.referenceRecords)..where(
+            (t) =>
+                t.ownerId.equals(ownerId) & t.kind.equals(kind.name) & t.recordId.equals(recordId),
+          ))
+          .write(ReferenceRecordsCompanion(lastUsedAt: Value(now)));
+    }
 
     return CachedReference(
       payload: await _decode(row),
@@ -157,27 +163,65 @@ final class ReferenceCache {
 
   /// Evicts the least recently read rows until this user is under the cap.
   ///
-  /// Returns how many rows went. It runs after every write, so the cap holds at
-  /// the moment it matters instead of after a background sweep that may never
-  /// happen.
-  Future<int> enforceSizeCap() async {
-    final rows =
-        await (database.select(database.referenceRecords)
-              ..where((t) => t.ownerId.equals(ownerId))
-              ..orderBy([(t) => OrderingTerm(expression: t.lastUsedAt)]))
-            .get();
-    if (rows.isEmpty) return 0;
+  /// Returns how many rows went. Usage is one `SELECT SUM(byte_size)` and the
+  /// rows are read without their payloads; only when the total crosses the cap
+  /// does it order the metadata and delete the evicted rows in batches, inside
+  /// one transaction so a concurrent write cannot slip between the sum and the
+  /// deletes.
+  Future<int> enforceSizeCap() {
+    return database.transaction(() async {
+      final table = database.referenceRecords;
+      final sum = table.byteSize.sum();
+      final usageRow =
+          await (database.selectOnly(table)
+                ..addColumns([sum])
+                ..where(table.ownerId.equals(ownerId)))
+              .getSingle();
+      var total = usageRow.read(sum) ?? 0;
+      if (total <= policy.maxBytesPerOwner) return 0;
 
-    var total = rows.fold<int>(0, (sum, row) => sum + row.byteSize);
-    var evicted = 0;
-    for (final row in rows) {
-      if (total <= policy.maxBytesPerOwner) break;
-      await _delete(ReferenceKind(row.kind), row.recordId);
-      total -= row.byteSize;
-      evicted++;
-    }
-    return evicted;
+      final rows =
+          await (database.selectOnly(table)
+                ..addColumns([table.kind, table.recordId, table.byteSize])
+                ..where(table.ownerId.equals(ownerId))
+                ..orderBy([
+                  OrderingTerm(expression: table.lastUsedAt),
+                  OrderingTerm(expression: table.kind),
+                  OrderingTerm(expression: table.recordId),
+                ]))
+              .get();
+
+      final evictedByKind = <String, List<String>>{};
+      var evicted = 0;
+      for (final row in rows) {
+        if (total <= policy.maxBytesPerOwner) break;
+        final kind = row.read(table.kind)!;
+        final recordId = row.read(table.recordId)!;
+        (evictedByKind[kind] ??= <String>[]).add(recordId);
+        total -= row.read(table.byteSize)!;
+        evicted++;
+      }
+
+      for (final MapEntry<String, List<String>> entry in evictedByKind.entries) {
+        final ids = entry.value;
+        for (var start = 0; start < ids.length; start += _evictionBatchSize) {
+          final end = start + _evictionBatchSize < ids.length
+              ? start + _evictionBatchSize
+              : ids.length;
+          await (database.delete(table)..where(
+                (t) =>
+                    t.ownerId.equals(ownerId) &
+                    t.kind.equals(entry.key) &
+                    t.recordId.isIn(ids.sublist(start, end)),
+              ))
+              .go();
+        }
+      }
+      return evicted;
+    });
   }
+
+  static const int _evictionBatchSize = 400;
 
   Future<void> _delete(ReferenceKind kind, String recordId) =>
       (database.delete(database.referenceRecords)..where(
