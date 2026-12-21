@@ -35,7 +35,7 @@ void main() {
       }
     }
 
-    expect(count, 151);
+    expect(count, 153);
     expect(missing, isEmpty);
   });
 
@@ -48,6 +48,7 @@ void main() {
     expect(api.config, isA<ConfigClient>());
     expect(api.customers, isA<CustomersClient>());
     expect(api.dashboard, isA<DashboardClient>());
+    expect(api.devices, isA<DevicesClient>());
     expect(api.finance, isA<FinanceClient>());
     expect(api.invoices, isA<InvoicesClient>());
     expect(api.items, isA<ItemsClient>());

@@ -6,6 +6,7 @@ class FinanceTransfersListResponse {
     required this.total,
     required this.limit,
     required this.offset,
+    this.nextCursor,
   });
 
   factory FinanceTransfersListResponse.fromJson(Map<String, Object?> json) {
@@ -22,6 +23,7 @@ class FinanceTransfersListResponse {
       total: _readJsonInteger(json["total"]),
       limit: _readJsonInteger(json["limit"]),
       offset: _readJsonInteger(json["offset"]),
+      nextCursor: json.containsKey("nextCursor") ? json["nextCursor"] as String? : null,
     );
   }
 
@@ -33,13 +35,16 @@ class FinanceTransfersListResponse {
 
   final int offset;
 
-  static const _knownKeys = <String>{"transfers", "total", "limit", "offset"};
+  final String? nextCursor;
+
+  static const _knownKeys = <String>{"transfers", "total", "limit", "offset", "nextCursor"};
 
   Map<String, Object?> toJson() => {
     "transfers": this.transfers.map((item) => item.toJson()).toList(),
     "total": this.total,
     "limit": this.limit,
     "offset": this.offset,
+    if (this.nextCursor != null) "nextCursor": this.nextCursor,
   };
 }
 

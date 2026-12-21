@@ -94,6 +94,11 @@ jobs:
       - name: No personal data in logs
         run: dart run tool/check_pii_logs.dart
 
+      # P2.7 / audit 2.1: a release build must install the real reporter and
+      # the global error handlers, not the no-op seams the tests use.
+      - name: Crash reporting is connected
+        run: dart run tool/check_observability.dart
+
       - name: API client regeneration
         run: bash tool/gen_api.sh --check
 

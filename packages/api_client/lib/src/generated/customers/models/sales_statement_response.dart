@@ -11,6 +11,7 @@ class SalesStatementResponse {
     required this.closingBalance,
     required this.format,
     required this.csv,
+    this.nextCursor,
   });
 
   factory SalesStatementResponse.fromJson(Map<String, Object?> json) {
@@ -31,6 +32,7 @@ class SalesStatementResponse {
       closingBalance: json["closingBalance"] as String,
       format: SalesStatementResponseFormat.fromJson(json["format"]),
       csv: json["csv"] as String?,
+      nextCursor: json.containsKey("nextCursor") ? json["nextCursor"] as String? : null,
     );
   }
 
@@ -50,6 +52,8 @@ class SalesStatementResponse {
 
   final String? csv;
 
+  final String? nextCursor;
+
   static const _knownKeys = <String>{
     "customerId",
     "customerName",
@@ -59,6 +63,7 @@ class SalesStatementResponse {
     "closingBalance",
     "format",
     "csv",
+    "nextCursor",
   };
 
   Map<String, Object?> toJson() => {
@@ -70,5 +75,6 @@ class SalesStatementResponse {
     "closingBalance": this.closingBalance,
     "format": this.format.toJson(),
     "csv": this.csv,
+    if (this.nextCursor != null) "nextCursor": this.nextCursor,
   };
 }

@@ -10,6 +10,7 @@ import 'models/stock_controller_availability_request.dart'
 import 'models/stock_controller_balances_response.dart'
     as models
     show StockControllerBalancesResponse;
+import 'models/stock_controller_ledger_sort.dart' as models show StockControllerLedgerSort;
 
 class StockClient {
   StockClient(this._transport);
@@ -96,6 +97,8 @@ class StockClient {
   }
 
   /// The append-only stock history
+  ///
+  /// Newest `occurredAt` first by default; `sort=occurredAt_asc` reverses it. `limit` is capped at 100. Send the previous `nextCursor` back as `cursor` for a keyset page instead of a deep `offset`; `nextCursor: null` means the last page. `cursor` cannot be combined with `offset`.
   Future<models.LedgerListResponse> stockControllerLedger({
     Map<String, Object?> extra = const {
       "openapi.servers": [
@@ -113,6 +116,12 @@ class StockClient {
     },
     CancelToken? cancelToken,
     Options? options,
+
+    /// The `nextCursor` of the previous page.
+    String? cursor,
+    int? offset,
+    int? limit,
+    models.StockControllerLedgerSort? sort,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -124,6 +133,12 @@ class StockClient {
     final response = await _transport.request<dynamic>(
       "/v1/stock/ledger",
       options: _options,
+      queryParameters: <String, Object?>{
+        if (cursor != null) "cursor": cursor,
+        if (offset != null) "offset": offset,
+        if (limit != null) "limit": limit,
+        if (sort != null) "sort": sort.toJson(),
+      },
       cancelToken: cancelToken,
     );
     return models.LedgerListResponse.fromJson(response.data as Map<String, Object?>);

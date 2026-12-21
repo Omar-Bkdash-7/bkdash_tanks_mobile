@@ -7,6 +7,7 @@ import '../../../app/providers.dart';
 import '../../auth/application/last_email.dart';
 import '../../auth/application/otp_service.dart';
 import '../../cart/application/cart_controller.dart';
+import '../../notifications/application/push_registration.dart';
 import '../../orders/application/order_providers.dart';
 
 /// Wipes one customer's local data as the session ends.
@@ -77,6 +78,12 @@ final class SessionSignOut {
               );
         }
       }
+    }
+    // P0.7: remove the device row while the access token is still available;
+    // after sign-out the server can no longer identify the owner.
+    final registration = _ref.read(pushRegistrationProvider);
+    if (registration != null) {
+      await registration.stop();
     }
     await _ref.read(authStackProvider).signOut();
   }

@@ -1,9 +1,11 @@
 import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_observability/bkdash_observability.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
+import 'app/providers.dart';
 
 /// The configuration is compiled in: a build that forgot
 /// `--dart-define-from-file=config/<environment>.json` fails here, before any
@@ -17,5 +19,10 @@ Future<void> main() async {
   await Firebase.initializeApp();
 
   final config = AppConfig.fromEnvironment();
-  runApp(ProviderScope(overrides: customerAppOverrides(config), child: const BkdashCustomerApp()));
+  final container = ProviderContainer(overrides: customerAppOverrides(config));
+  // P2.7 / audit 2.1: framework and platform errors reach the same console and
+  // Crashlytics sinks as every handled failure. Firebase is initialised above,
+  // so a release build installs the real reporter, never the no-op one.
+  installErrorHandlers(container.read(loggerProvider));
+  runApp(UncontrolledProviderScope(container: container, child: const BkdashCustomerApp()));
 }

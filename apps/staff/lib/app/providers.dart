@@ -4,6 +4,8 @@ import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_observability/bkdash_observability.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'dev_server.dart';
@@ -41,11 +43,36 @@ final correlationHistoryProvider = Provider<CorrelationHistory>((ref) {
   return history;
 });
 
-/// The app's log sink. The console sink is silent outside a debug build; the
-/// history wrapper is what gives the diagnostics screen its support codes.
+/// The crash reporter of this build.
+///
+/// A debug build without Firebase keeps the no-op reporter so a widget test
+/// never touches the plugin. A release build must have Firebase: the app
+/// initialises it before `runApp`, and a release without it would silently
+/// collect nothing, so it fails loudly instead.
+final crashReporterProvider = Provider<CrashReporter>((ref) {
+  if (Firebase.apps.isEmpty) {
+    if (kReleaseMode) {
+      throw StateError('release build has no Firebase app; crash reporting would be a no-op');
+    }
+    return const NoopCrashReporter();
+  }
+  final FirebaseCrashReporter reporter = FirebaseCrashReporter();
+  // Debug records stay in the console; a release build collects breadcrumbs.
+  unawaited(reporter.setEnabled(kReleaseMode));
+  return reporter;
+});
+
+/// The app's log chain: console, crash-reporter breadcrumbs, and the history
+/// wrapper that gives the diagnostics screen its support codes.
+///
+/// The console sink is silent outside a debug build. Every sink redacts its own
+/// input, so a token or an OTP cannot reach the report through a log line.
 final loggerProvider = Provider<BkdashLogger>((ref) {
   return CorrelationHistoryLogger(
-    inner: ConsoleLogSink(),
+    inner: FanoutLogger(<BkdashLogger>[
+      ConsoleLogSink(),
+      CrashReporterLogger(reporter: ref.watch(crashReporterProvider)),
+    ]),
     history: ref.watch(correlationHistoryProvider),
   );
 });

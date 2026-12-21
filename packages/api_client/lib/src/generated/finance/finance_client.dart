@@ -18,6 +18,7 @@ import 'models/exchange_rates_controller_set_response.dart'
     as models
     show ExchangeRatesControllerSetResponse;
 import 'models/expense_categories_list_response.dart' as models show ExpenseCategoriesListResponse;
+import 'models/expenses_controller_list_sort.dart' as models show ExpensesControllerListSort;
 import 'models/finance_account_create_response.dart' as models show FinanceAccountCreateResponse;
 import 'models/finance_accounts_list_response.dart' as models show FinanceAccountsListResponse;
 import 'models/finance_cash_flow_report.dart' as models show FinanceCashFlowReport;
@@ -30,6 +31,7 @@ import 'models/finance_tank_cost_report.dart' as models show FinanceTankCostRepo
 import 'models/finance_transfer_create_request.dart' as models show FinanceTransferCreateRequest;
 import 'models/finance_transfer_create_response.dart' as models show FinanceTransferCreateResponse;
 import 'models/finance_transfers_list_response.dart' as models show FinanceTransfersListResponse;
+import 'models/transfers_controller_list_sort.dart' as models show TransfersControllerListSort;
 
 class FinanceClient {
   FinanceClient(this._transport);
@@ -336,7 +338,7 @@ class FinanceClient {
 
   /// List expenses, newest first
   ///
-  /// Paged; filter by category, account, status and an inclusive date range. `total` counts the filtered rows.
+  /// Paged; filter by category, account, status and an inclusive date range. `sort` picks expenseDate_desc (default), expenseDate_asc, amount_desc or amount_asc. Send the previous `nextCursor` back as `cursor` for a keyset page instead of a deep `offset`; `nextCursor: null` means the last page. `cursor` cannot be combined with `offset`. `total` counts the filtered rows.
   Future<models.FinanceExpensesListResponse> expensesControllerList({
     Map<String, Object?> extra = const {
       "openapi.servers": [
@@ -354,6 +356,12 @@ class FinanceClient {
     },
     CancelToken? cancelToken,
     Options? options,
+
+    /// The `nextCursor` of the previous page.
+    String? cursor,
+    int? offset,
+    int? limit,
+    models.ExpensesControllerListSort? sort,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -365,6 +373,12 @@ class FinanceClient {
     final response = await _transport.request<dynamic>(
       "/v1/expenses",
       options: _options,
+      queryParameters: <String, Object?>{
+        if (cursor != null) "cursor": cursor,
+        if (offset != null) "offset": offset,
+        if (limit != null) "limit": limit,
+        if (sort != null) "sort": sort.toJson(),
+      },
       cancelToken: cancelToken,
     );
     return models.FinanceExpensesListResponse.fromJson(response.data as Map<String, Object?>);
@@ -593,7 +607,7 @@ class FinanceClient {
 
   /// List transfers, newest first
   ///
-  /// Paged; filter by either account, status and an inclusive `transferDate` range. `total` counts the filtered rows.
+  /// Paged; filter by either account, status and an inclusive `transferDate` range. `sort` picks transferDate_desc (default), transferDate_asc, amount_desc or amount_asc (the source `fromAmount`). Send the previous `nextCursor` back as `cursor` for a keyset page instead of a deep `offset`; `nextCursor: null` means the last page. `cursor` cannot be combined with `offset`. `total` counts the filtered rows.
   Future<models.FinanceTransfersListResponse> transfersControllerList({
     Map<String, Object?> extra = const {
       "openapi.servers": [
@@ -611,6 +625,12 @@ class FinanceClient {
     },
     CancelToken? cancelToken,
     Options? options,
+
+    /// The `nextCursor` of the previous page.
+    String? cursor,
+    int? offset,
+    int? limit,
+    models.TransfersControllerListSort? sort,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -622,6 +642,12 @@ class FinanceClient {
     final response = await _transport.request<dynamic>(
       "/v1/transfers",
       options: _options,
+      queryParameters: <String, Object?>{
+        if (cursor != null) "cursor": cursor,
+        if (offset != null) "offset": offset,
+        if (limit != null) "limit": limit,
+        if (sort != null) "sort": sort.toJson(),
+      },
       cancelToken: cancelToken,
     );
     return models.FinanceTransfersListResponse.fromJson(response.data as Map<String, Object?>);

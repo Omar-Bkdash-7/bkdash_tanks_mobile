@@ -360,6 +360,12 @@ class MeClient {
     CancelToken? cancelToken,
     Options? options,
 
+    /// Opaque keyset cursor from nextCursor.
+    String? cursor,
+
+    /// Entries per page (default 200, max 500).
+    int? limit,
+
     /// JSON (default) or CSV.
     models.MeControllerStatementFormat? format,
     String? to,
@@ -377,6 +383,8 @@ class MeClient {
       "/v1/me/statement",
       options: _options,
       queryParameters: <String, Object?>{
+        if (cursor != null) "cursor": cursor,
+        if (limit != null) "limit": limit,
         if (format != null) "format": format.toJson(),
         if (to != null) "to": to,
         if (from != null) "from": from,
