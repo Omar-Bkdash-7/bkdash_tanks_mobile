@@ -62,24 +62,52 @@ final correlationHistoryProvider = Provider<CorrelationHistory>((ref) {
   return history;
 });
 
+/// Whether Firebase finished initialising.
+///
+/// `main` renders the first frame before `Firebase.initializeApp()` completes
+/// (audit 2.2); this flag flips afterwards so push registration attaches as
+/// soon as the SDK is ready. A test or a build without Firebase stays false.
+final firebaseReadyProvider = NotifierProvider<FirebaseReadyController, bool>(
+  FirebaseReadyController.new,
+);
+
+final class FirebaseReadyController extends Notifier<bool> {
+  @override
+  bool build() => Firebase.apps.isNotEmpty;
+
+  /// Called by `main` after `Firebase.initializeApp` succeeds.
+  void markReady() => state = true;
+}
+
 /// The crash reporter of this build.
 ///
-/// A debug build without Firebase keeps the no-op reporter so a widget test
-/// never touches the plugin. A release build must have Firebase: the app
-/// initialises it before `runApp`, and a release without it would silently
-/// collect nothing, so it fails loudly instead.
+/// The deferred wrapper exists before Firebase does: `main` attaches the real
+/// Crashlytics reporter once initialisation finishes off the critical path.
+/// A widget test or a build without Firebase keeps the discarding wrapper, so
+/// no test touches the plugin.
 final crashReporterProvider = Provider<CrashReporter>((ref) {
-  if (Firebase.apps.isEmpty) {
-    if (kReleaseMode) {
-      throw StateError('release build has no Firebase app; crash reporting would be a no-op');
-    }
-    return const NoopCrashReporter();
+  final deferred = DeferredCrashReporter();
+  ref.onDispose(deferred.discard);
+  if (Firebase.apps.isNotEmpty) {
+    deferred.attach(_firebaseCrashReporter());
   }
+  return deferred;
+});
+
+/// Attaches Crashlytics to the reporter the logger already holds.
+void attachFirebaseCrashReporter(ProviderContainer container) {
+  final reporter = container.read(crashReporterProvider);
+  if (reporter is DeferredCrashReporter) {
+    reporter.attach(_firebaseCrashReporter());
+  }
+}
+
+CrashReporter _firebaseCrashReporter() {
   final FirebaseCrashReporter reporter = FirebaseCrashReporter();
   // Debug records stay in the console; a release build collects breadcrumbs.
   unawaited(reporter.setEnabled(kReleaseMode));
   return reporter;
-});
+}
 
 /// The app's log chain: console, crash-reporter breadcrumbs, and the history
 /// wrapper that gives the diagnostics screen its support codes.
@@ -115,10 +143,20 @@ final authStackProvider = Provider<AuthModule>((ref) {
   return module;
 });
 
+/// The encrypted disk cache of the last-known configuration.
+final systemConfigStoreProvider = Provider<SystemConfigStore>((ref) {
+  final config = ref.watch(appConfigProvider);
+  return SecureSystemConfigStore(storage: PlatformSecureStorage(), environment: config.environment);
+});
+
 /// Reads `GET /v1/config` through the same transport every other call uses, so
 /// the correlation id, auth header and error mapping apply to bootstrap too.
 final systemConfigClientProvider = Provider<SystemConfigClient>((ref) {
-  return SystemConfigClient(dio: ref.watch(authStackProvider).http.dio);
+  return SystemConfigClient(
+    dio: ref.watch(authStackProvider).http.dio,
+    store: ref.watch(systemConfigStoreProvider),
+    logger: ref.watch(loggerProvider),
+  );
 });
 
 /// Opens a URL outside the app.

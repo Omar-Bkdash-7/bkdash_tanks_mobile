@@ -145,7 +145,9 @@ final class PushRegistration {
 /// The FCM-backed registration of this app, or null when Firebase is not
 /// initialised (a widget test or a build without `google-services.json`).
 final pushRegistrationProvider = Provider<PushRegistration?>((ref) {
-  if (Firebase.apps.isEmpty) return null;
+  // Firebase initialises after the first frame (audit 2.2); watching the ready
+  // flag rebuilds this provider as soon as the SDK is available.
+  if (!ref.watch(firebaseReadyProvider) || Firebase.apps.isEmpty) return null;
   final AuthModule auth = ref.watch(authStackProvider);
   final AppConfig config = ref.watch(appConfigProvider);
   final FirebaseMessaging messaging = FirebaseMessaging.instance;

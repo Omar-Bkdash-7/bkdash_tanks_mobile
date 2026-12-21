@@ -7,6 +7,7 @@ library;
 
 export 'src/crash/crash_reporter.dart';
 export 'src/crash/crash_reporter_logger.dart';
+export 'src/crash/deferred_crash_reporter.dart';
 export 'src/crash/error_handlers.dart';
 export 'src/crash/firebase_crash_reporter.dart';
 export 'src/crash/hashed_user_id.dart';

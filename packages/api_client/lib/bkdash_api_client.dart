@@ -3,6 +3,7 @@ library;
 
 export 'src/config/system_config.dart';
 export 'src/config/system_config_client.dart';
+export 'src/config/system_config_store.dart';
 export 'src/generated/bkdash_api.dart';
 export 'src/http/auth_header_interceptor.dart';
 export 'src/http/bkdash_dio.dart';

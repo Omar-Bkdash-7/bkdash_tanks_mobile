@@ -7,6 +7,7 @@ library;
 
 export 'src/auth_module.dart';
 export 'src/cache/secure_cache_cipher.dart';
+export 'src/cache/secure_system_config_store.dart';
 export 'src/otp/resend_cooldown.dart';
 export 'src/permissions/permissions.dart';
 export 'src/providers/auth_providers.dart';
