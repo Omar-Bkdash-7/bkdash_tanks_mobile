@@ -67,8 +67,8 @@ final class TokenPair {
   /// When [accessToken] stops working, in UTC.
   final DateTime accessExpiresAt;
 
-  /// Whether the token is inside [window] of its expiry — what the proactive
-  /// refresh at exp − 60 s and on resume asks.
+  /// Whether the token is inside [window] of its expiry — the check behind the
+  /// exp − 60 s refresh before a request uses the token and on app resume.
   bool expiresWithin(Duration window, DateTime now) {
     final threshold = now.toUtc().add(window);
     return !accessExpiresAt.isAfter(threshold);
