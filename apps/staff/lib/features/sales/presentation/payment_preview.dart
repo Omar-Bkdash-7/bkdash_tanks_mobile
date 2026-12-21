@@ -4,7 +4,46 @@ import 'package:bkdash_money/bkdash_money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../domain/payment.dart';
 import 'amount_text.dart';
+
+/// The settlement the server would post: the typed amount, or the tender
+/// amount when both codes name the same currency.
+String? paymentSettleAmountText({
+  required String typedSettle,
+  required String tender,
+  required String tenderCurrency,
+  required String settleCurrency,
+}) {
+  final String settle = typedSettle.trim();
+  if (settle.isNotEmpty) return settle;
+  final String received = tender.trim();
+  if (received.isEmpty) return null;
+  return PaymentRules.sameCurrency(tenderCurrency, settleCurrency) ? received : null;
+}
+
+/// The sum of the manual allocation fields, or null when one is not a number.
+Money? paymentAllocatedTotal({
+  required Iterable<String> invoiceIds,
+  required String Function(String invoiceId) allocationAmount,
+  required String currency,
+  required MoneyScale? scale,
+}) {
+  if (scale == null) return null;
+  Money total = Money.zero(currency, scale);
+  try {
+    for (final String invoiceId in invoiceIds) {
+      final String raw = allocationAmount(invoiceId).trim();
+      if (raw.isEmpty) continue;
+      total = total.add(Money.parse(raw, currency, scale));
+    }
+    return total;
+  } on MoneyException {
+    return null;
+  } on FormatException {
+    return null;
+  }
+}
 
 /// The tender, settlement, rate and unallocated remainder, before the write.
 final class PaymentPreview extends ConsumerWidget {

@@ -24,6 +24,7 @@ import '../domain/price_list.dart';
 import 'amount_text.dart';
 import 'cash_sale_draft_line.dart';
 import 'cash_sale_items_section.dart';
+import 'cash_sale_pricing.dart';
 import 'cash_sale_result_body.dart';
 import 'cash_sale_totals_section.dart';
 import 'sales_customer_picker.dart';
@@ -145,15 +146,26 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
     final String? saleRate = PaymentRules.sameCurrency(currency, base)
         ? '1'
         : rates.rateOf(currency);
-    final Money? total = _total(currency);
-    final Money? change = _changeFor(total, tenderCurrency, currency);
+    final MoneyScale? saleScale = moneyScaleOf(ref);
+    final Money? total = saleScale == null
+        ? null
+        : cashSaleTotal(_lines, _prices, currency, saleScale);
+    final Money? change = saleScale == null
+        ? null
+        : cashSaleChangeFor(
+            total,
+            tenderCurrency: tenderCurrency,
+            currency: currency,
+            tenderAmount: _tenderAmount.text,
+            scale: saleScale,
+          );
     final bool showRate = saleRate != null && !PaymentRules.sameCurrency(currency, base);
     final String totalText = total == null
         ? '—'
         : formatAmountWithCurrency(ref, total.toApiString(), currency);
-    final String baseTotalText = total == null || saleRate == null
+    final String baseTotalText = total == null || saleRate == null || saleScale == null
         ? '—'
-        : formatBaseAmount(ref, _baseOf(total, saleRate, base));
+        : formatBaseAmount(ref, cashSaleBaseText(total, saleRate, base, saleScale));
     final String changeText = change == null
         ? '—'
         : formatAmountWithCurrency(ref, change.toApiString(), tenderCurrency);
@@ -247,72 +259,10 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
     );
   }
 
-  /// The price of one line from the customer's list, or null when the list has
-  /// no tier for this item in the sale currency.
-  UnitPrice? _priceOf(CashSaleDraftLine line, String currency) {
-    final PriceListDetail? prices = _prices;
-    if (prices == null) return null;
-    final Quantity? quantity = _quantityOf(line);
-    if (quantity == null) return null;
-    return prices.priceAt(line.item.itemId, currency, quantity)?.unitPrice;
-  }
-
-  Quantity? _quantityOf(CashSaleDraftLine line) {
-    final String raw = line.quantity.text.trim();
-    if (!RegExp(r'^\d{1,15}(\.\d{1,3})?$').hasMatch(raw)) return null;
-    try {
-      return Quantity.parse(raw);
-    } on FormatException {
-      return null;
-    }
-  }
-
   String _lineAmount(CashSaleDraftLine line, String currency) {
     final MoneyScale? scale = moneyScaleOf(ref);
-    final Quantity? quantity = _quantityOf(line);
-    final UnitPrice? price = _priceOf(line, currency);
-    if (scale == null || quantity == null || price == null) return '—';
-    return formatAmountWithCurrency(ref, lineTotal(quantity, price, scale).toApiString(), currency);
-  }
-
-  /// The sum of the priced lines; null while any line has no price.
-  Money? _total(String currency) {
-    final MoneyScale? scale = moneyScaleOf(ref);
-    if (scale == null || _lines.isEmpty) return null;
-    Money total = Money.zero(currency, scale);
-    for (final line in _lines) {
-      final Quantity? quantity = _quantityOf(line);
-      final UnitPrice? price = _priceOf(line, currency);
-      if (quantity == null || price == null) return null;
-      total = total.add(lineTotal(quantity, price, scale));
-    }
-    return total;
-  }
-
-  String _baseOf(Money total, String rate, String base) {
-    final MoneyScale? scale = moneyScaleOf(ref);
-    if (scale == null) return total.toApiString();
-    try {
-      return toBase(total, Rate.parse(rate), base, scale).toApiString();
-    } on MoneyException {
-      return total.toApiString();
-    } on FormatException {
-      return total.toApiString();
-    }
-  }
-
-  /// Change is only exact inside one currency; a cross-currency tender shows
-  /// the amount received and leaves the change to the server's receipt.
-  Money? _changeFor(Money? total, String tenderCurrency, String currency) {
-    if (total == null || !PaymentRules.sameCurrency(tenderCurrency, currency)) return null;
-    final MoneyScale? scale = moneyScaleOf(ref);
-    final String raw = _tenderAmount.text.trim();
-    if (scale == null || !PaymentRules.amount.hasMatch(raw)) return null;
-    try {
-      return Money.parse(raw, tenderCurrency, scale).subtract(total);
-    } on MoneyException {
-      return null;
-    }
+    final Money? total = scale == null ? null : cashSaleLineTotal(line, _prices, currency, scale);
+    return total == null ? '—' : formatAmountWithCurrency(ref, total.toApiString(), currency);
   }
 
   Future<void> _findCustomers() async {
@@ -415,7 +365,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
       final int index = _lines.indexWhere((line) => line.item.itemId == item.itemId);
       if (index >= 0) {
         final CashSaleDraftLine line = _lines[index];
-        final Quantity? current = _quantityOf(line);
+        final Quantity? current = cashSaleQuantity(line.quantity.text);
         final Quantity next = Quantity((current?.value ?? Decimal.zero) + Decimal.one);
         line.quantity.text = next.toApiString();
       } else {
@@ -466,7 +416,8 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
     // from the cash received stays a counter calculation. A different tender
     // currency sends its own amount and the server settles the sale total.
     final bool sameCurrency = PaymentRules.sameCurrency(tenderCurrency, currency);
-    final Money received = Money.parse(tender, tenderCurrency, moneyScaleOf(ref)!);
+    final MoneyScale scale = moneyScaleOf(ref)!;
+    final Money received = Money.parse(tender, tenderCurrency, scale);
     if (sameCurrency && received.amount < total.amount) {
       _fail(l10n.cashSale_changeShort);
       return;
@@ -475,7 +426,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
 
     final List<CashSaleLine> lines = <CashSaleLine>[];
     for (final line in _lines) {
-      final Quantity? quantity = _quantityOf(line);
+      final Quantity? quantity = cashSaleQuantity(line.quantity.text);
       if (quantity == null) {
         _fail(l10n.cashSale_quantityInvalid);
         return;
@@ -513,7 +464,13 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
       if (!mounted) return;
       setState(() {
         _result = result;
-        _change = _changeFor(total, tenderCurrency, currency);
+        _change = cashSaleChangeFor(
+          total,
+          tenderCurrency: tenderCurrency,
+          currency: currency,
+          tenderAmount: _tenderAmount.text,
+          scale: scale,
+        );
         _received = received;
         _formError = null;
       });
