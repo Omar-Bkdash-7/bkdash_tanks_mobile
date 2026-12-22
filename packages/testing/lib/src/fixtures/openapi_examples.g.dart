@@ -316,6 +316,8 @@ const Map<String, Object?> itemsControllerListResponseExampleJson = {
       "name": "Tank 1000 L",
       "type": "FINISHED_GOOD",
       "unitCode": "PCS",
+      "imageKey": null,
+      "imageUrl": null,
       "isActive": true,
       "version": 1,
     },
