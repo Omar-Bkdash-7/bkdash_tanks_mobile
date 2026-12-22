@@ -1859,6 +1859,10 @@
   "@document_actionCheckNow": {
     "description": "Manual refresh action on the processing banner."
   },
+  "document_actionsDisabled": "الإجراءات غير متاحة أثناء معالجة المستند.",
+  "@document_actionsDisabled": {
+    "description": "Screen-reader label of the disabled document action bar while a saga is processing."
+  },
   "document_lines": "البنود",
   "@document_lines": {
     "description": "Section title above a document's lines."
@@ -1874,6 +1878,18 @@
   "document_totals": "الإجماليات",
   "@document_totals": {
     "description": "Section title above a document's totals."
+  },
+  "document_timelineDone": "مكتمل",
+  "@document_timelineDone": {
+    "description": "Accessibility state of a completed timeline step."
+  },
+  "document_timelineCurrent": "الحالية",
+  "@document_timelineCurrent": {
+    "description": "Accessibility state of the current timeline step."
+  },
+  "document_timelinePending": "قيد الانتظار",
+  "@document_timelinePending": {
+    "description": "Accessibility state of a timeline step that has not happened yet."
   },
   "document_conflictTitle": "تغيّر المستند",
   "@document_conflictTitle": {
@@ -1962,6 +1978,18 @@
   "document_pendingKey": "المفتاح",
   "@document_pendingKey": {
     "description": "Label before the stored idempotency key."
+  },
+  "document_pendingVerified": "تم التحقق",
+  "@document_pendingVerified": {
+    "description": "Status of a pending submission that a check marked resolved."
+  },
+  "document_pendingUnverified": "بانتظار التحقق",
+  "@document_pendingUnverified": {
+    "description": "Status of a pending submission that has not been checked yet."
+  },
+  "document_pendingChecking": "جارٍ فحص الحالة…",
+  "@document_pendingChecking": {
+    "description": "Label of the pending check action while its status read is in flight."
   },
   "document_lineItem": "الصنف",
   "@document_lineItem": {

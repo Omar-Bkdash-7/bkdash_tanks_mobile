@@ -58,7 +58,7 @@ final class SupplierPaymentAllocations extends ConsumerWidget {
         padding: const EdgeInsets.all(BkdSpacing.sm),
         child: Text(l10n.error_unexpected),
       ),
-      _ => const LinearProgressIndicator(),
+      _ => LinearProgressIndicator(semanticsLabel: l10n.common_loading),
     };
   }
 }

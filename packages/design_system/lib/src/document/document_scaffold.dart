@@ -105,7 +105,10 @@ class BkdDocumentScaffold extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(linesTitle ?? l10n.document_lines, style: theme.textTheme.titleMedium),
+              child: Semantics(
+                header: true,
+                child: Text(linesTitle ?? l10n.document_lines, style: theme.textTheme.titleMedium),
+              ),
             ),
             if (onAddLine != null)
               TextButton.icon(
@@ -143,7 +146,10 @@ class BkdDocumentScaffold extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l10n.document_totals, style: theme.textTheme.titleSmall),
+                Semantics(
+                  header: true,
+                  child: Text(l10n.document_totals, style: theme.textTheme.titleSmall),
+                ),
                 const SizedBox(height: BkdSpacing.xs),
                 for (var index = 0; index < totals.length; index++) ...[
                   if (totals[index].emphasized && index != 0) const Divider(height: BkdSpacing.md),
@@ -159,43 +165,58 @@ class BkdDocumentScaffold extends StatelessWidget {
       ],
     );
 
-    return Scaffold(
-      appBar: appBar,
-      body: SafeArea(bottom: actions.isEmpty, child: body),
-      bottomNavigationBar: actions.isEmpty
-          ? null
-          : SafeArea(
-              top: false,
-              child: Material(
-                elevation: 3,
-                color: scheme.surfaceContainer,
-                child: IgnorePointer(
-                  ignoring: !actionsEnabled,
-                  child: AnimatedOpacity(
-                    opacity: actionsEnabled ? 1 : 0.5,
-                    duration: BkdMotion.fast,
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        BkdSpacing.md,
-                        BkdSpacing.sm,
-                        BkdSpacing.md,
-                        BkdSpacing.sm,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (var index = 0; index < actions.length; index++) ...[
-                            actions[index],
-                            if (index != actions.length - 1) const SizedBox(height: BkdSpacing.xs),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
+    Widget? actionBar;
+    if (actions.isNotEmpty) {
+      actionBar = SafeArea(
+        top: false,
+        child: Material(
+          elevation: 3,
+          color: scheme.surfaceContainer,
+          child: IgnorePointer(
+            ignoring: !actionsEnabled,
+            child: AnimatedOpacity(
+              opacity: actionsEnabled ? 1 : 0.5,
+              duration: BkdMotion.fast,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  BkdSpacing.md,
+                  BkdSpacing.sm,
+                  BkdSpacing.md,
+                  BkdSpacing.sm,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var index = 0; index < actions.length; index++) ...[
+                      actions[index],
+                      if (index != actions.length - 1) const SizedBox(height: BkdSpacing.xs),
+                    ],
+                  ],
                 ),
               ),
             ),
+          ),
+        ),
+      );
+      if (!actionsEnabled) {
+        // The bar ignores pointers and is dimmed while a saga runs. A screen
+        // reader must hear that it is unavailable and why, not a row of
+        // buttons that look live but do nothing.
+        actionBar = Semantics(
+          container: true,
+          enabled: false,
+          label: l10n.document_actionsDisabled,
+          excludeSemantics: true,
+          child: actionBar,
+        );
+      }
+    }
+
+    return Scaffold(
+      appBar: appBar,
+      body: SafeArea(bottom: actions.isEmpty, child: body),
+      bottomNavigationBar: actionBar,
     );
   }
 }
@@ -211,26 +232,28 @@ class _TotalRow extends StatelessWidget {
     final style = total.emphasized
         ? BkdTextStyles.of(context).numericMedium
         : BkdTextStyles.of(context).numericSmall;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: BkdSpacing.xxs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Text(
-              total.label,
-              style: total.emphasized ? theme.textTheme.titleMedium : theme.textTheme.bodyMedium,
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: BkdSpacing.xxs),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                total.label,
+                style: total.emphasized ? theme.textTheme.titleMedium : theme.textTheme.bodyMedium,
+              ),
             ),
-          ),
-          const SizedBox(width: BkdSpacing.sm),
-          Flexible(
-            child: Text(
-              total.value,
-              textAlign: TextAlign.end,
-              style: style.copyWith(fontWeight: total.emphasized ? FontWeight.w600 : null),
+            const SizedBox(width: BkdSpacing.sm),
+            Flexible(
+              child: Text(
+                total.value,
+                textAlign: TextAlign.end,
+                style: style.copyWith(fontWeight: total.emphasized ? FontWeight.w600 : null),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

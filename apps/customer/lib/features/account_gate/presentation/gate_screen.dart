@@ -1,4 +1,5 @@
 import 'package:bkdash_design_system/bkdash_design_system.dart';
+import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 
 /// One explanation screen of the account gate.
@@ -55,10 +56,13 @@ class AccountGateScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (showProgress) ...<Widget>[
-                const SizedBox(
+                SizedBox(
                   width: 28,
                   height: 28,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    semanticsLabel: AppLocalizations.of(context).common_loading,
+                  ),
                 ),
                 const SizedBox(height: BkdSpacing.lg),
               ],

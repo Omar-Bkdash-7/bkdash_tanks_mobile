@@ -34,7 +34,7 @@ final class PaymentAllocationSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (loading) const LinearProgressIndicator(),
+        if (loading) LinearProgressIndicator(semanticsLabel: l10n.common_loading),
         if (error != null) Text(error!, style: TextStyle(color: theme.colorScheme.error)),
         if (!loading && error == null && invoices.isEmpty)
           Text(

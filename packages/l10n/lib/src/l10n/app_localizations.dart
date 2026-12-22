@@ -3435,6 +3435,12 @@ abstract class AppLocalizations {
   /// **'تحقّق الآن'**
   String get document_actionCheckNow;
 
+  /// Screen-reader label of the disabled document action bar while a saga is processing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجراءات غير متاحة أثناء معالجة المستند.'**
+  String get document_actionsDisabled;
+
   /// Section title above a document's lines.
   ///
   /// In ar, this message translates to:
@@ -3458,6 +3464,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الإجماليات'**
   String get document_totals;
+
+  /// Accessibility state of a completed timeline step.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتمل'**
+  String get document_timelineDone;
+
+  /// Accessibility state of the current timeline step.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالية'**
+  String get document_timelineCurrent;
+
+  /// Accessibility state of a timeline step that has not happened yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الانتظار'**
+  String get document_timelinePending;
 
   /// Title of the 409 version conflict sheet.
   ///
@@ -3590,6 +3614,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المفتاح'**
   String get document_pendingKey;
+
+  /// Status of a pending submission that a check marked resolved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التحقق'**
+  String get document_pendingVerified;
+
+  /// Status of a pending submission that has not been checked yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار التحقق'**
+  String get document_pendingUnverified;
+
+  /// Label of the pending check action while its status read is in flight.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ فحص الحالة…'**
+  String get document_pendingChecking;
 
   /// Label of the item field in the line editor.
   ///

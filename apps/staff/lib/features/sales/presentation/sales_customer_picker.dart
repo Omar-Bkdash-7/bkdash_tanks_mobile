@@ -65,7 +65,7 @@ final class SalesCustomerPicker extends StatelessWidget {
             ),
           ],
         ),
-        if (searching) const LinearProgressIndicator(),
+        if (searching) LinearProgressIndicator(semanticsLabel: l10n.common_loading),
         if (error != null)
           Padding(
             padding: const EdgeInsets.only(top: BkdSpacing.xs),

@@ -140,7 +140,7 @@ class _PurchaseInvoiceItemPickerState extends ConsumerState<PurchaseInvoiceItemP
                   onChanged: (_) => _load(),
                 ),
               ),
-              if (_loading) const LinearProgressIndicator(),
+              if (_loading) LinearProgressIndicator(semanticsLabel: l10n.common_loading),
               Expanded(
                 child: _rows.isEmpty && !_loading
                     ? Padding(

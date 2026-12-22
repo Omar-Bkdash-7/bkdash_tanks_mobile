@@ -117,6 +117,11 @@ class BkdPendingSubmissionTile extends StatelessWidget {
     final colors = BkdColors.of(context);
     final created = MaterialLocalizations.of(context)
         .formatShortDate(submission.createdAt.toLocal());
+    final statusLabel = checking
+        ? l10n.document_pendingChecking
+        : submission.verified
+        ? l10n.document_pendingVerified
+        : l10n.document_pendingUnverified;
 
     return Container(
       padding: const EdgeInsets.all(BkdSpacing.sm),
@@ -131,33 +136,46 @@ class BkdPendingSubmissionTile extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: submission.verified ? colors.successContainer : colors.warningContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  submission.verified ? Icons.check : Icons.schedule,
-                  size: 20,
-                  color: submission.verified
-                      ? colors.onSuccessContainer
-                      : colors.onWarningContainer,
+              Semantics(
+                container: true,
+                liveRegion: true,
+                label: statusLabel,
+                child: ExcludeSemantics(
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: submission.verified
+                          ? colors.successContainer
+                          : colors.warningContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      submission.verified ? Icons.check : Icons.schedule,
+                      size: 20,
+                      color: submission.verified
+                          ? colors.onSuccessContainer
+                          : colors.onWarningContainer,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: BkdSpacing.sm),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(submission.title, style: theme.textTheme.titleSmall),
-                    if (submission.subtitle != null)
-                      Text(
-                        submission.subtitle!,
-                        style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                      ),
-                  ],
+                child: MergeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(submission.title, style: theme.textTheme.titleSmall),
+                      if (submission.subtitle != null)
+                        Text(
+                          submission.subtitle!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
               if (submission.amountLabel != null) ...[
@@ -167,19 +185,21 @@ class BkdPendingSubmissionTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: BkdSpacing.xs),
-          Wrap(
-            spacing: BkdSpacing.xs,
-            runSpacing: BkdSpacing.xxs,
-            children: [
-              Text(
-                '${l10n.document_pendingCreated} $created',
-                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-              ),
-              Text(
-                '${l10n.document_pendingKey} ${_shortKey(submission.idempotencyKey)}',
-                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-              ),
-            ],
+          MergeSemantics(
+            child: Wrap(
+              spacing: BkdSpacing.xs,
+              runSpacing: BkdSpacing.xxs,
+              children: [
+                Text(
+                  '${l10n.document_pendingCreated} $created',
+                  style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+                Text(
+                  '${l10n.document_pendingKey} ${_shortKey(submission.idempotencyKey)}',
+                  style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: BkdSpacing.xxs),
           Wrap(
@@ -189,10 +209,13 @@ class BkdPendingSubmissionTile extends StatelessWidget {
               TextButton(
                 onPressed: checking || onCheck == null ? null : () => onCheck!(submission),
                 child: checking
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 16,
                         height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          semanticsLabel: l10n.document_pendingChecking,
+                        ),
                       )
                     : Text(l10n.document_pendingCheck),
               ),

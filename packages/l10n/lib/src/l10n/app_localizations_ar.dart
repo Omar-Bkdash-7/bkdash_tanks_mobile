@@ -1849,6 +1849,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get document_actionCheckNow => 'تحقّق الآن';
 
   @override
+  String get document_actionsDisabled => 'الإجراءات غير متاحة أثناء معالجة المستند.';
+
+  @override
   String get document_lines => 'البنود';
 
   @override
@@ -1859,6 +1862,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get document_totals => 'الإجماليات';
+
+  @override
+  String get document_timelineDone => 'مكتمل';
+
+  @override
+  String get document_timelineCurrent => 'الحالية';
+
+  @override
+  String get document_timelinePending => 'قيد الانتظار';
 
   @override
   String get document_conflictTitle => 'تغيّر المستند';
@@ -1927,6 +1939,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get document_pendingKey => 'المفتاح';
+
+  @override
+  String get document_pendingVerified => 'تم التحقق';
+
+  @override
+  String get document_pendingUnverified => 'بانتظار التحقق';
+
+  @override
+  String get document_pendingChecking => 'جارٍ فحص الحالة…';
 
   @override
   String get document_lineItem => 'الصنف';

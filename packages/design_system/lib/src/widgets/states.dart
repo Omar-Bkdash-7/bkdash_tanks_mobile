@@ -215,17 +215,24 @@ class BkdSkeletonList extends StatelessWidget {
   Widget build(BuildContext context) {
     // A skeleton is a placeholder, not content: on a short body (the sales
     // list under its search bar, or a landscape phone) it must clip quietly
-    // instead of overflowing the first-page layout.
-    return SingleChildScrollView(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: padding,
-      child: Column(
-        children: [
-          for (var index = 0; index < itemCount; index++) ...[
-            BkdSkeleton(height: itemHeight, borderRadius: BkdRadii.mdAll),
-            if (index != itemCount - 1) const SizedBox(height: BkdSpacing.sm),
+    // instead of overflowing the first-page layout. Screen readers get one
+    // labelled busy node instead of a stack of unlabelled placeholder boxes.
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: AppLocalizations.of(context).common_loading,
+      excludeSemantics: true,
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: padding,
+        child: Column(
+          children: [
+            for (var index = 0; index < itemCount; index++) ...[
+              BkdSkeleton(height: itemHeight, borderRadius: BkdRadii.mdAll),
+              if (index != itemCount - 1) const SizedBox(height: BkdSpacing.sm),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -297,16 +304,17 @@ class BkdAsyncView<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return switch (state) {
       BkdAsyncData<T>(:final value, :final stale) => Stack(
         children: [
           builder(context, value),
           if (stale)
-            const Positioned(
+            Positioned(
               top: 0,
               left: 0,
               right: 0,
-              child: LinearProgressIndicator(minHeight: 2),
+              child: LinearProgressIndicator(minHeight: 2, semanticsLabel: l10n.common_loading),
             ),
         ],
       ),

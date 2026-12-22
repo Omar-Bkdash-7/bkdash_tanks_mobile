@@ -105,7 +105,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                     ),
                   ],
                 ),
-                if (_searching) const LinearProgressIndicator(),
+                if (_searching) LinearProgressIndicator(semanticsLabel: l10n.common_loading),
                 if (_searchError != null)
                   Padding(
                     padding: const EdgeInsets.only(top: BkdSpacing.xs),
@@ -197,6 +197,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                             ),
                           ),
                           IconButton(
+                            tooltip: l10n.common_actionRemove,
                             icon: const Icon(Icons.close),
                             onPressed: () => setState(() {
                               _lines.remove(line);
@@ -378,9 +379,9 @@ class _ItemPickerSheetState extends ConsumerState<_ItemPickerSheet> {
             ],
           ),
           if (_searching)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: BkdSpacing.sm),
-              child: LinearProgressIndicator(),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: BkdSpacing.sm),
+              child: LinearProgressIndicator(semanticsLabel: l10n.common_loading),
             ),
           if (_error != null)
             Padding(

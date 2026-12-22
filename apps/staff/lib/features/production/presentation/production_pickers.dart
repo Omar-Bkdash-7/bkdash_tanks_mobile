@@ -89,7 +89,7 @@ class _EquipmentPickerState extends ConsumerState<_EquipmentPicker> {
                 onChanged: (_) => _load(),
               ),
             ),
-            if (_loading) const LinearProgressIndicator(),
+            if (_loading) LinearProgressIndicator(semanticsLabel: l10n.common_loading),
             Expanded(
               child: _failed
                   ? Padding(
@@ -181,7 +181,7 @@ class _BomPickerState extends ConsumerState<_BomPicker> {
               padding: const EdgeInsets.all(BkdSpacing.md),
               child: Text(l10n.run_selectBom, style: Theme.of(context).textTheme.titleMedium),
             ),
-            if (_loading) const LinearProgressIndicator(),
+            if (_loading) LinearProgressIndicator(semanticsLabel: l10n.common_loading),
             Expanded(
               child: _failed
                   ? Padding(

@@ -1688,6 +1688,10 @@
   "@document_actionCheckNow": {
     "description": "Manual refresh action on the processing banner."
   },
+  "document_actionsDisabled": "Actions are unavailable while the document is processing.",
+  "@document_actionsDisabled": {
+    "description": "Screen-reader label of the disabled document action bar while a saga is processing."
+  },
   "document_lines": "Lines",
   "@document_lines": {
     "description": "Section title above a document's lines."
@@ -1703,6 +1707,18 @@
   "document_totals": "Totals",
   "@document_totals": {
     "description": "Section title above a document's totals."
+  },
+  "document_timelineDone": "Done",
+  "@document_timelineDone": {
+    "description": "Accessibility state of a completed timeline step."
+  },
+  "document_timelineCurrent": "Current",
+  "@document_timelineCurrent": {
+    "description": "Accessibility state of the current timeline step."
+  },
+  "document_timelinePending": "Pending",
+  "@document_timelinePending": {
+    "description": "Accessibility state of a timeline step that has not happened yet."
   },
   "document_conflictTitle": "The document changed",
   "@document_conflictTitle": {
@@ -1791,6 +1807,18 @@
   "document_pendingKey": "Key",
   "@document_pendingKey": {
     "description": "Label before the stored idempotency key."
+  },
+  "document_pendingVerified": "Verified",
+  "@document_pendingVerified": {
+    "description": "Status of a pending submission that a check marked resolved."
+  },
+  "document_pendingUnverified": "Awaiting verification",
+  "@document_pendingUnverified": {
+    "description": "Status of a pending submission that has not been checked yet."
+  },
+  "document_pendingChecking": "Checking status…",
+  "@document_pendingChecking": {
+    "description": "Label of the pending check action while its status read is in flight."
   },
   "document_lineItem": "Item",
   "@document_lineItem": {

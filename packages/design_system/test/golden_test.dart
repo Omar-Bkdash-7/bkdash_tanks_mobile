@@ -12,9 +12,9 @@ import 'support/pump.dart';
 const _goldenKey = Key('golden-sheet');
 const _contentKey = Key('golden-content');
 
-/// The matrix the design document asks for: ar/en, light/dark, 1.0/1.3 text.
+/// The matrix the design document asks for: ar/en, light/dark, 1.0/1.3/2.0 text.
 const _locales = [ar, en];
-const _scales = [1.0, 1.3];
+const _scales = [1.0, 1.3, 2.0];
 
 void main() {
   setUpAll(() async {
@@ -40,25 +40,34 @@ void main() {
       for (final scale in _scales) {
         final suffix = '${locale.languageCode}_${brightness.name}_${scale.toStringAsFixed(1)}';
 
-        // The content is measured at both text scales, so a golden is as tall
+        // The content is measured at every text scale, so a golden is as tall
         // as its sheet instead of a phone with a dead band under it.
-        final heights = scale == 1.0
-            ? const _Heights(
-                overview: 850,
-                foundations: 825,
-                controls: 600,
-                data: 1180,
-                states: 1240,
-                document: 1900,
-              )
-            : const _Heights(
-                overview: 950,
-                foundations: 940,
-                controls: 660,
-                data: 1425,
-                states: 1620,
-                document: 2450,
-              );
+        final heights = switch (scale) {
+          1.0 => const _Heights(
+            overview: 850,
+            foundations: 825,
+            controls: 600,
+            data: 1180,
+            states: 1240,
+            document: 1900,
+          ),
+          1.3 => const _Heights(
+            overview: 950,
+            foundations: 940,
+            controls: 660,
+            data: 1425,
+            states: 1620,
+            document: 2450,
+          ),
+          _ => const _Heights(
+            overview: 1420,
+            foundations: 1550,
+            controls: 860,
+            data: 2090,
+            states: 2260,
+            document: 2880,
+          ),
+        };
 
         _sheetTest(
           name: 'overview',
@@ -153,7 +162,7 @@ void _sheetTest({
   });
 }
 
-/// The measured sheet heights at text scale 1.0 and 1.3.
+/// The measured sheet heights at text scale 1.0, 1.3 and 2.0.
 final class _Heights {
   const _Heights({
     required this.overview,
@@ -586,9 +595,18 @@ class _SalesHero extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             crossAxisAlignment: CrossAxisAlignment.baseline,
             children: [
-              Text(
-                '1,250,000.00',
-                style: styles.numericLarge.copyWith(color: scheme.onPrimary, fontSize: 28),
+              // The hero figure is a display amount, not body copy: at 2.0×
+              // text it scales down to the card width instead of pushing the
+              // currency code off the edge.
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    '1,250,000.00',
+                    style: styles.numericLarge.copyWith(color: scheme.onPrimary, fontSize: 28),
+                  ),
+                ),
               ),
               const SizedBox(width: BkdSpacing.xxs),
               Text('SYP', style: theme.textTheme.labelMedium?.copyWith(color: onHero)),

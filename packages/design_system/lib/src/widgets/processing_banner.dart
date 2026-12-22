@@ -125,48 +125,57 @@ class _Banner extends StatelessWidget {
       ),
     };
 
-    return Container(
-      padding: const EdgeInsets.all(BkdSpacing.sm),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BkdRadii.mdAll,
-        border: Border.all(color: border.withValues(alpha: 0.45)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 20,
-            height: 20,
-            child: tone == _BannerTone.failed
-                ? Icon(Icons.error_outline, size: 20, color: foreground)
-                : CircularProgressIndicator(strokeWidth: 2, value: progress, color: border),
-          ),
-          const SizedBox(width: BkdSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(message, style: theme.textTheme.bodyMedium?.copyWith(color: foreground)),
-                if (onRetry != null || onCheckNow != null)
-                  // The actions sit under the message: at 1.3× text two buttons
-                  // beside a full sentence are wider than a phone.
-                  Wrap(
-                    spacing: BkdSpacing.xxs,
-                    children: [
-                      if (onCheckNow != null)
-                        TextButton(
-                          onPressed: onCheckNow,
-                          child: Text(l10n.document_actionCheckNow),
-                        ),
-                      if (onRetry != null)
-                        TextButton(onPressed: onRetry, child: Text(l10n.common_actionRetry)),
-                    ],
-                  ),
-              ],
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(BkdSpacing.sm),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BkdRadii.mdAll,
+          border: Border.all(color: border.withValues(alpha: 0.45)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: tone == _BannerTone.failed
+                  ? Icon(Icons.error_outline, size: 20, color: foreground)
+                  : CircularProgressIndicator(
+                      strokeWidth: 2,
+                      value: progress,
+                      color: border,
+                      semanticsLabel: l10n.common_loading,
+                    ),
             ),
-          ),
-        ],
+            const SizedBox(width: BkdSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(message, style: theme.textTheme.bodyMedium?.copyWith(color: foreground)),
+                  if (onRetry != null || onCheckNow != null)
+                    // The actions sit under the message: at 1.3× text two buttons
+                    // beside a full sentence are wider than a phone.
+                    Wrap(
+                      spacing: BkdSpacing.xxs,
+                      children: [
+                        if (onCheckNow != null)
+                          TextButton(
+                            onPressed: onCheckNow,
+                            child: Text(l10n.document_actionCheckNow),
+                          ),
+                        if (onRetry != null)
+                          TextButton(onPressed: onRetry, child: Text(l10n.common_actionRetry)),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

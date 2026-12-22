@@ -1852,6 +1852,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get document_actionCheckNow => 'Check now';
 
   @override
+  String get document_actionsDisabled =>
+      'Actions are unavailable while the document is processing.';
+
+  @override
   String get document_lines => 'Lines';
 
   @override
@@ -1862,6 +1866,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get document_totals => 'Totals';
+
+  @override
+  String get document_timelineDone => 'Done';
+
+  @override
+  String get document_timelineCurrent => 'Current';
+
+  @override
+  String get document_timelinePending => 'Pending';
 
   @override
   String get document_conflictTitle => 'The document changed';
@@ -1930,6 +1943,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get document_pendingKey => 'Key';
+
+  @override
+  String get document_pendingVerified => 'Verified';
+
+  @override
+  String get document_pendingUnverified => 'Awaiting verification';
+
+  @override
+  String get document_pendingChecking => 'Checking status…';
 
   @override
   String get document_lineItem => 'Item';

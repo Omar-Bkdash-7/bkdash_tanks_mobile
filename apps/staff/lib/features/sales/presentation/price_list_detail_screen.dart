@@ -159,11 +159,15 @@ class _BodyState extends ConsumerState<_Body> {
                   if (canWrite)
                     IconButton(
                       key: Key('price_list_remove_${tier.key}'),
+                      tooltip: l10n.priceLists_remove,
                       icon: _removing == tier.key
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 16,
                               height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                semanticsLabel: l10n.priceLists_remove,
+                              ),
                             )
                           : const Icon(Icons.delete_outline),
                       onPressed: _removing == null ? () => _remove(tier) : null,
@@ -293,9 +297,9 @@ class _TierSheetState extends ConsumerState<_TierSheet> {
             ],
           ),
           if (_searching)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: BkdSpacing.sm),
-              child: LinearProgressIndicator(),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: BkdSpacing.sm),
+              child: LinearProgressIndicator(semanticsLabel: l10n.common_loading),
             ),
           if (_error != null)
             Padding(

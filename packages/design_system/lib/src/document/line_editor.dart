@@ -259,20 +259,27 @@ class _BkdDocumentLineEditorState extends State<BkdDocumentLineEditor> {
           ),
           if (_lineError != null) ...[
             const SizedBox(height: BkdSpacing.xxs),
-            Text(
-              _lineError!,
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                _lineError!,
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+              ),
             ),
           ],
           const SizedBox(height: BkdSpacing.xs),
-          Row(
-            children: [
-              Expanded(child: Text(l10n.document_lineTotal, style: theme.textTheme.bodyMedium)),
-              Text(
-                total == null ? '—' : formatter.format(total),
-                style: BkdTextStyles.of(context).numericSmall,
-              ),
-            ],
+          // The label and the computed total are one reading unit for a screen
+          // reader; as separate nodes the number arrives without its label.
+          MergeSemantics(
+            child: Row(
+              children: [
+                Expanded(child: Text(l10n.document_lineTotal, style: theme.textTheme.bodyMedium)),
+                Text(
+                  total == null ? '—' : formatter.format(total),
+                  style: BkdTextStyles.of(context).numericSmall,
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -317,7 +324,10 @@ class _ItemPickerState extends State<_ItemPicker> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: BkdSpacing.md),
-              child: Text(l10n.document_lineChoose, style: theme.textTheme.titleLarge),
+              child: Semantics(
+                header: true,
+                child: Text(l10n.document_lineChoose, style: theme.textTheme.titleLarge),
+              ),
             ),
             const SizedBox(height: BkdSpacing.sm),
             Padding(
@@ -332,10 +342,13 @@ class _ItemPickerState extends State<_ItemPicker> {
             Expanded(
               child: matches.isEmpty
                   ? Center(
-                      child: Text(
-                        l10n.document_lineNoResults,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          l10n.document_lineNoResults,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     )

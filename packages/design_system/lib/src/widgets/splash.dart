@@ -118,6 +118,7 @@ class _BkdSplashScreenState extends State<BkdSplashScreen> with SingleTickerProv
                               child: LinearProgressIndicator(
                                 minHeight: 4,
                                 backgroundColor: scheme.surfaceContainerHighest,
+                                semanticsLabel: widget.label,
                               ),
                             ),
                           ),

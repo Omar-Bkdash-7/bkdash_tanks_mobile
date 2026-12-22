@@ -119,7 +119,7 @@ class BkdKeyValueRow extends StatelessWidget {
         valueStyle ??
         (emphasized ? BkdTextStyles.of(context).numericMedium : theme.textTheme.bodyMedium);
 
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: BkdSpacing.xxs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,6 +147,13 @@ class BkdKeyValueRow extends StatelessWidget {
         ],
       ),
     );
+
+    // The label and the value are one fact; separate nodes make a screen
+    // reader read the number without knowing what it measures. A trailing
+    // control stays its own node, so an interactive trailing widget keeps its
+    // role and tap action instead of disappearing into the pair.
+    if (trailing != null) return row;
+    return MergeSemantics(child: row);
   }
 }
 

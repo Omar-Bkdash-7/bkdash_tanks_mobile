@@ -61,6 +61,7 @@ class _SheetFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(BkdSpacing.md, 0, BkdSpacing.md, BkdSpacing.lg),
       child: Column(
@@ -71,6 +72,7 @@ class _SheetFrame extends StatelessWidget {
             children: <Widget>[
               Expanded(child: Text(title, style: theme.textTheme.titleLarge)),
               IconButton(
+                tooltip: l10n.common_actionClose,
                 icon: const Icon(Icons.close),
                 onPressed: () => Navigator.of(context).pop(),
               ),
@@ -222,9 +224,9 @@ class _MergeSheetState extends ConsumerState<_MergeSheet> {
           ],
         ),
         if (_searching)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: BkdSpacing.sm),
-            child: LinearProgressIndicator(),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: BkdSpacing.sm),
+            child: LinearProgressIndicator(semanticsLabel: l10n.common_loading),
           ),
         if (_searchError != null)
           Padding(

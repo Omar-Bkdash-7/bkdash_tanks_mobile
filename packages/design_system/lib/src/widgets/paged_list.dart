@@ -271,10 +271,20 @@ class _Footer extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     if (loadingMore) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: BkdSpacing.md),
-        child: Center(
-          child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)),
+      return Semantics(
+        container: true,
+        liveRegion: true,
+        label: l10n.common_loading,
+        excludeSemantics: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: BkdSpacing.md),
+          child: Center(
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2, semanticsLabel: l10n.common_loading),
+            ),
+          ),
         ),
       );
     }
@@ -285,9 +295,12 @@ class _Footer extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                footerError!,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  footerError!,
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+                ),
               ),
             ),
             TextButton(

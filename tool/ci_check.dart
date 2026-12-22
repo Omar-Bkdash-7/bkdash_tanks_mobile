@@ -142,6 +142,7 @@ void _checkReferencedFiles() {
     'tool/check_coverage.dart',
     'tool/check_google_services.dart',
     'tool/check_observability.dart',
+    'tool/check_semantics.dart',
     'tool/size_report.sh',
     'config/dev.json',
     'config/staging.json',
