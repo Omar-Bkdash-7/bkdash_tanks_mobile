@@ -10,6 +10,12 @@ updates:
     groups:
       dart:
         patterns: ["*"]
+    ignore:
+      # Flutter 3.47.9 pins flutter_test's test_api to 0.7.12: test >=1.32.0
+      # needs 0.7.14, and build_runner >=2.17.0 needs analyzer >=14.3 which
+      # conflicts with the pinned test 1.31.1. Remove these when Flutter moves.
+      - dependency-name: "test"
+      - dependency-name: "build_runner"
 
   - package-ecosystem: "github-actions"
     directory: "/"

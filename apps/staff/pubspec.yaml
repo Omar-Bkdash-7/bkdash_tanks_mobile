@@ -24,7 +24,7 @@ dependencies:
   # The root ProviderScope of ADR-002; S0 fills it with the auth module.
   flutter_riverpod: 3.5.0
   # ADR-002's router: the permission-driven shell of S0.2.
-  go_router: 18.1.4
+  go_router: 18.2.1
   bkdash_auth:
     path: ../../packages/auth
   bkdash_api_client:
@@ -34,11 +34,11 @@ dependencies:
   # C1.6 / S0.1: language, theme and the onboarding flag survive a restart.
   shared_preferences: ^2.5.3
   # S0.3: biometric / device-credential lock on cold start and after a timeout.
-  local_auth: ^3.0.2
+  local_auth: ^3.0.4
   # P0.7: the app owns Firebase initialisation (Crashlytics) and the staff
   # notification channel. `firebase_messaging` 17 tracks `firebase_core` 5.
-  firebase_core: ^5.2.0
-  firebase_messaging: ^17.1.0
+  firebase_core: ^5.3.0
+  firebase_messaging: ^17.2.0
   # S1: the dashboard and action-queue repositories read their own endpoints.
   dio: ^5.11.1
   # S1: the dashboard's currency toggle divides a base amount by the rate.
@@ -47,7 +47,7 @@ dependencies:
   share_plus: ^13.3.1
   # Design/07: connectivity is a hint for the offline banner and disabled
   # online-only actions; the real offline signal is a request failure.
-  connectivity_plus: ^6.1.4
+  connectivity_plus: ^7.3.2
   image_picker: ^1.2.4
 
 dev_dependencies:
