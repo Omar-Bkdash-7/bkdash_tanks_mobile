@@ -70,7 +70,11 @@ final class InvoiceLinesSection extends StatelessWidget {
                         ),
                       ),
                       if (!fromOrder)
-                        IconButton(icon: const Icon(Icons.close), onPressed: () => onRemove(line)),
+                        IconButton(
+                          tooltip: l10n.common_actionRemove,
+                          icon: const Icon(Icons.close),
+                          onPressed: () => onRemove(line),
+                        ),
                     ],
                   ),
                   if (canOverridePrice)

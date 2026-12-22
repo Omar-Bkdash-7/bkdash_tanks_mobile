@@ -56,6 +56,7 @@ class OtpCodeStep extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final int? limited = limitedSeconds;
     final bool blocked = limited != null;
+    final bool offline = BkdOfflineScope.of(context);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.auth_otp_title)),
@@ -107,12 +108,18 @@ class OtpCodeStep extends StatelessWidget {
                     label: l10n.auth_otp_submit,
                     expand: true,
                     loading: verifying,
-                    onPressed: blocked ? null : onVerify,
+                    onPressed: blocked || offline ? null : onVerify,
                   ),
+                  if (offline) ...<Widget>[
+                    const SizedBox(height: BkdSpacing.xs),
+                    const BkdOfflineHint(),
+                  ],
                   const SizedBox(height: BkdSpacing.xs),
                   TextButton(
                     key: const Key('otp_resend'),
-                    onPressed: cooldownSeconds == null && !blocked && !requesting ? onResend : null,
+                    onPressed: cooldownSeconds == null && !blocked && !requesting && !offline
+                        ? onResend
+                        : null,
                     child: Text(
                       cooldownSeconds == null
                           ? l10n.auth_otp_resend

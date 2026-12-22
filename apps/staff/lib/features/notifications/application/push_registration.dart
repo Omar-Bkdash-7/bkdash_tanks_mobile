@@ -145,14 +145,20 @@ final class PushRegistration {
 /// The FCM-backed registration of this app, or null when Firebase is not
 /// initialised (a widget test or a build without `google-services.json`).
 final pushRegistrationProvider = Provider<PushRegistration?>((ref) {
-  if (Firebase.apps.isEmpty) return null;
+  // Firebase initialises after the first frame (audit 2.2); watching the ready
+  // flag rebuilds this provider as soon as the SDK is available.
+  if (!ref.watch(firebaseReadyProvider) || Firebase.apps.isEmpty) return null;
   final AuthModule auth = ref.watch(authStackProvider);
   final AppConfig config = ref.watch(appConfigProvider);
   final FirebaseMessaging messaging = FirebaseMessaging.instance;
   return PushRegistration(
     requestToken: () async {
-      final NotificationSettings settings = await messaging.requestPermission();
-      if (settings.authorizationStatus == AuthorizationStatus.denied) {
+      // Registration never prompts on its own: the priming dialog and the
+      // settings action own the OS request. Without permission the token read
+      // is skipped and a later grant resyncs this session.
+      final NotificationSettings settings = await messaging.getNotificationSettings();
+      if (settings.authorizationStatus != AuthorizationStatus.authorized &&
+          settings.authorizationStatus != AuthorizationStatus.provisional) {
         return null;
       }
       // Subscribe before register(), so the first token is not missed.

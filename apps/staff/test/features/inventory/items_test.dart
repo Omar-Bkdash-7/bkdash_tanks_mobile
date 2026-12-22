@@ -101,6 +101,17 @@ void main() {
       expect(item.isActive, isTrue);
     });
 
+    test('reads the image key and signed link from a list row', () {
+      final Item item = Item.fromJson(
+        itemRow(
+          imageKey: 'items/tank.png',
+          imageUrl: 'https://media.example/items/tank.png?signature=x',
+        ),
+      );
+      expect(item.imageKey, 'items/tank.png');
+      expect(item.imageUrl, 'https://media.example/items/tank.png?signature=x');
+    });
+
     test('an unknown kind fails loudly instead of guessing', () {
       expect(() => Item.fromJson(itemRow(type: 'PACKAGING')), throwsFormatException);
     });
@@ -203,6 +214,26 @@ void main() {
       expect(find.text('On hand'), findsOneWidget);
       expect(find.text('Available'), findsOneWidget);
       expect(find.text('10 PCS'), findsWidgets);
+    });
+
+    testWidgets('a row and its detail show the picture when the link is present', (tester) async {
+      final items = FakeItems(
+        rows: <Map<String, Object?>>[
+          itemRow(
+            id: 'i-1',
+            name: 'Tank 1000 L',
+            imageKey: 'items/tank.png',
+            imageUrl: 'https://media.example/items/tank.png',
+          ),
+        ],
+      );
+      await _pumpItems(tester, items);
+
+      expect(find.byKey(const Key('item_image_i-1')), findsOneWidget);
+      await tester.tap(find.text('Tank 1000 L'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('item_detail_image')), findsOneWidget);
     });
 
     testWidgets('a kind deep link filters the first read only once', (tester) async {

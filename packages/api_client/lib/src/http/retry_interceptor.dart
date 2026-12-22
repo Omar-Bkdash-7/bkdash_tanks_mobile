@@ -41,6 +41,13 @@ final class RetryInterceptor extends Interceptor {
   /// Where the attempt counter lives on [RequestOptions.extra].
   static const String attemptsKey = 'retryAttempts';
 
+  /// Where a caller marks a request that must not be retried.
+  ///
+  /// The bootstrap config read uses it so one short timeout bounds startup;
+  /// retrying a black-holed network would multiply that wait before the
+  /// startup error screen can offer an explicit retry.
+  static const String skipKey = 'skipRetry';
+
   /// The client the retry is sent through.
   final Dio dio;
 
@@ -91,6 +98,7 @@ final class RetryInterceptor extends Interceptor {
   }
 
   bool _shouldRetry(DioException error, int attempted) {
+    if (error.requestOptions.extra[skipKey] == true) return false;
     if (attempted + 1 >= maxAttempts) return false;
 
     final String method = error.requestOptions.method.toUpperCase();

@@ -5,6 +5,7 @@ import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_customer/app/app.dart';
 import 'package:bkdash_customer/app/bootstrap.dart';
+import 'package:bkdash_customer/app/connectivity.dart';
 import 'package:bkdash_customer/app/dev_server.dart';
 import 'package:bkdash_customer/app/providers.dart';
 import 'package:bkdash_customer/features/auth/application/last_email.dart';
@@ -173,6 +174,7 @@ Future<TestApp> pumpCustomer(
   BkdashLogger? logger,
   Clock? clock,
   List<Override> overrides = const <Override>[],
+  bool offline = false,
   bool settle = true,
 }) async {
   final FakeMeBackend fake = backend ?? FakeMeBackend(status: session == null ? null : 'ACTIVE');
@@ -216,6 +218,7 @@ Future<TestApp> pumpCustomer(
         cartStoreProvider.overrideWithValue(carts),
         orderSeenStoreProvider.overrideWithValue(seenOrders),
         if (clock != null) clockProvider.overrideWithValue(clock),
+        offlineProvider.overrideWithValue(offline),
         ...overrides,
       ],
       child: const BkdashCustomerApp(),

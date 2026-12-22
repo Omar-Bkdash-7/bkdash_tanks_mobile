@@ -108,7 +108,8 @@ class _ReturnFormScreenState extends ConsumerState<ReturnFormScreen> {
                     ),
                   ],
                 ),
-                if (_searching || _loadingInvoice) const LinearProgressIndicator(),
+                if (_searching || _loadingInvoice)
+                  LinearProgressIndicator(semanticsLabel: l10n.common_loading),
                 if (_searchError != null)
                   Padding(
                     padding: const EdgeInsets.only(top: BkdSpacing.xs),

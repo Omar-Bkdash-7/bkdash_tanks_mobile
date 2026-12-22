@@ -60,13 +60,65 @@ ResponseBody _json(Object? body, {int status = 200, String? etag = '"config-1"'}
 ({SystemConfigClient client, _FakeAdapter adapter}) build(
   Future<ResponseBody> Function(RequestOptions options) responder, {
   DateTime Function()? clock,
+  Duration timeout = SystemConfigClient.defaultTimeout,
 }) {
   final adapter = _FakeAdapter(responder);
   final dio = Dio(BaseOptions(baseUrl: 'https://api.bkdash.example'))..httpClientAdapter = adapter;
   return (
-    client: SystemConfigClient(dio: dio, clock: clock, maxAge: const Duration(hours: 1)),
+    client: SystemConfigClient(
+      dio: dio,
+      clock: clock,
+      maxAge: const Duration(hours: 1),
+      timeout: timeout,
+    ),
     adapter: adapter,
   );
+}
+
+({SystemConfigClient client, _FakeAdapter adapter}) buildStored(
+  Future<ResponseBody> Function(RequestOptions options) responder, {
+  required SystemConfigStore store,
+  DateTime Function()? clock,
+  Duration timeout = SystemConfigClient.defaultTimeout,
+  BkdashLogger logger = const NoopLogger(),
+}) {
+  final adapter = _FakeAdapter(responder);
+  final dio = Dio(BaseOptions(baseUrl: 'https://api.bkdash.example'))..httpClientAdapter = adapter;
+  return (
+    client: SystemConfigClient(
+      dio: dio,
+      clock: clock,
+      maxAge: const Duration(hours: 1),
+      store: store,
+      logger: logger,
+      timeout: timeout,
+    ),
+    adapter: adapter,
+  );
+}
+
+/// The disk store a test keeps in memory.
+final class _MemoryStore implements SystemConfigStore {
+  String? value;
+  int writes = 0;
+  int deletes = 0;
+  bool failWrite = false;
+
+  @override
+  Future<String?> read() async => value;
+
+  @override
+  Future<void> write(String value) async {
+    if (failWrite) throw StateError('disk full');
+    writes++;
+    this.value = value;
+  }
+
+  @override
+  Future<void> delete() async {
+    deletes++;
+    value = null;
+  }
 }
 
 void main() {
@@ -243,6 +295,61 @@ void main() {
   });
 
   group('SystemConfigClient', () {
+    test('uses the short bootstrap timeout and never retries', () async {
+      final (:client, :adapter) = build((_) async => _json(configBody()));
+
+      await client.load();
+
+      final request = adapter.requests.single;
+      expect(request.connectTimeout, SystemConfigClient.defaultTimeout);
+      expect(request.receiveTimeout, SystemConfigClient.defaultTimeout);
+      expect(request.sendTimeout, SystemConfigClient.defaultTimeout);
+      expect(request.extra[AuthHeaderInterceptor.skipKey], isTrue);
+      expect(request.extra[RetryInterceptor.skipKey], isTrue);
+      expect(SystemConfigClient.defaultTimeout, lessThan(const Duration(seconds: 10)));
+    });
+
+    test('honours a configurable bootstrap timeout', () async {
+      final (:client, :adapter) = build(
+        (_) async => _json(configBody()),
+        timeout: const Duration(seconds: 3),
+      );
+
+      await client.load();
+
+      final request = adapter.requests.single;
+      expect(request.connectTimeout, const Duration(seconds: 3));
+      expect(request.receiveTimeout, const Duration(seconds: 3));
+      expect(request.sendTimeout, const Duration(seconds: 3));
+    });
+
+    test('refuses a non-positive bootstrap timeout', () {
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.bkdash.example'));
+
+      expect(() => SystemConfigClient(dio: dio, timeout: Duration.zero), throwsArgumentError);
+      expect(
+        () => SystemConfigClient(dio: dio, timeout: const Duration(seconds: -1)),
+        throwsArgumentError,
+      );
+    });
+
+    test('a timed-out bootstrap read is not retried', () async {
+      final (:http, :adapter, logger: _, :sleeps) = buildHttp(
+        maxAttempts: 3,
+        responder: (RequestOptions request) => throw DioException.connectionTimeout(
+          timeout: const Duration(seconds: 8),
+          requestOptions: request,
+        ),
+      );
+      addTearDown(http.dispose);
+      final client = SystemConfigClient(dio: http.dio);
+
+      await expectLater(client.load(), throwsA(isA<SystemConfigException>()));
+
+      expect(adapter.requests, hasLength(1));
+      expect(sleeps, isEmpty);
+    });
+
     test('a signed-out app can read the public configuration', () async {
       // Bootstrap runs before there is a session. The auth interceptor must not
       // reject the public read just because the session has no token yet.
@@ -375,6 +482,138 @@ void main() {
         client.load(),
         throwsA(isA<SystemConfigException>().having((e) => e.cause, 'cause', isA<DioException>())),
       );
+    });
+
+    test('persists the fetched body and its ETag to the store', () async {
+      final store = _MemoryStore();
+      final (:client, adapter: _) = buildStored((_) async => _json(configBody()), store: store);
+
+      await client.load();
+
+      final decoded = jsonDecode(store.value!) as Map<String, Object?>;
+      expect(decoded['version'], 1);
+      expect(decoded['etag'], '"config-1"');
+      expect((decoded['body']! as Map<String, Object?>)['contractVersion'], '2026-11-30.1');
+    });
+
+    test('a fresh disk cache opens a cold start offline without a request', () async {
+      final store = _MemoryStore();
+      final now = DateTime.utc(2026, 11, 30, 8);
+      final (client: first, adapter: _) = buildStored(
+        (_) async => _json(configBody()),
+        store: store,
+        clock: () => now,
+      );
+      final firstConfig = await first.load();
+
+      final (client: second, adapter: offline) = buildStored(
+        (options) async =>
+            throw DioException.connectionError(requestOptions: options, reason: 'offline'),
+        store: store,
+        clock: () => now.add(const Duration(minutes: 10)),
+      );
+      final secondConfig = await second.load();
+
+      expect(offline.requests, isEmpty, reason: 'the disk body is inside maxAge');
+      expect(secondConfig.contractVersion, firstConfig.contractVersion);
+      expect(secondConfig.currencies, firstConfig.currencies);
+    });
+
+    test('a stale disk cache revalidates with its ETag and persists a 304', () async {
+      final store = _MemoryStore();
+      var now = DateTime.utc(2026, 11, 30, 8);
+      final (client: first, adapter: _) = buildStored(
+        (_) async => _json(configBody()),
+        store: store,
+        clock: () => now,
+      );
+      await first.load();
+
+      now = now.add(const Duration(hours: 2));
+      final (client: second, adapter: adapter) = buildStored(
+        (options) async => options.headers['If-None-Match'] == '"config-1"'
+            ? _json(<String, Object?>{}, status: 304, etag: null)
+            : _json(configBody(), etag: null),
+        store: store,
+        clock: () => now,
+      );
+      final config = await second.load();
+
+      expect(adapter.requests, hasLength(1));
+      expect(adapter.requests.single.headers['If-None-Match'], '"config-1"');
+      expect(config.contractVersion, '2026-11-30.1');
+      final decoded = jsonDecode(store.value!) as Map<String, Object?>;
+      expect(decoded['validatedAt'], now.toUtc().toIso8601String());
+      expect(decoded['etag'], '"config-1"');
+    });
+
+    test('an offline cold start falls back to the last-known disk body', () async {
+      final store = _MemoryStore();
+      var now = DateTime.utc(2026, 11, 30, 8);
+      final (client: first, adapter: _) = buildStored(
+        (_) async => _json(configBody()),
+        store: store,
+        clock: () => now,
+      );
+      await first.load();
+
+      now = now.add(const Duration(hours: 2));
+      final (client: second, adapter: offline) = buildStored(
+        (options) async =>
+            throw DioException.connectionError(requestOptions: options, reason: 'offline'),
+        store: store,
+        clock: () => now,
+      );
+      final config = await second.load();
+
+      expect(offline.requests, hasLength(1));
+      expect(offline.requests.single.headers['If-None-Match'], '"config-1"');
+      expect(config.contractVersion, '2026-11-30.1');
+      expect(config.money.priceDecimals, 6);
+    });
+
+    test('a corrupt disk record is dropped and reported, never trusted', () async {
+      final store = _MemoryStore()..value = 'not a config record';
+      final logger = MemoryLogger();
+      final (:client, adapter: _) = buildStored(
+        (options) async =>
+            throw DioException.connectionError(requestOptions: options, reason: 'offline'),
+        store: store,
+        logger: logger,
+      );
+
+      await expectLater(client.load(), throwsA(isA<SystemConfigException>()));
+
+      expect(store.value, isNull, reason: 'the unreadable row is removed');
+      expect(logger.records.map((record) => record.level), contains(LogLevel.warning));
+    });
+
+    test('a storage write failure does not fail a successful load', () async {
+      final store = _MemoryStore()..failWrite = true;
+      final logger = MemoryLogger();
+      final (:client, adapter: _) = buildStored(
+        (_) async => _json(configBody()),
+        store: store,
+        logger: logger,
+      );
+
+      final config = await client.load();
+
+      expect(config.currencies, ['USD', 'SYP']);
+      expect(store.value, isNull);
+      expect(logger.records.map((record) => record.level), contains(LogLevel.warning));
+    });
+
+    test('clearCache removes the persisted record as well', () async {
+      final store = _MemoryStore();
+      final (:client, adapter: _) = buildStored((_) async => _json(configBody()), store: store);
+      await client.load();
+      expect(store.value, isNotNull);
+
+      client.clearCache();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(store.value, isNull);
     });
   });
 }

@@ -11,7 +11,7 @@
 
 ## Token handling
 - Store `{access, refresh}` as one record in `flutter_secure_storage` (Keychain / Keystore-backed). Write is atomic; never split across keys.
-- **Single-flight refresh**: all 401s and the proactive timer (exp − 60 s skew, and on app resume) await one shared `Future`. The new pair is **persisted before** waiting requests are released (rotation makes the old refresh token worthless).
+- **Single-flight refresh**: all 401s and the proactive refresh checks (a request about to use a token inside the exp − 60 s skew, and app resume) await one shared `Future`. There is no background timer: a suspended app does not run one, so refresh runs on resume and before any request uses a token inside the window — after a long background pause the first request waits on the same shared refresh instead of failing with a 401. The new pair is **persisted before** waiting requests are released (rotation makes the old refresh token worthless).
 - Retry the original request once after a successful refresh; never loop.
 - Refresh outcomes: success → continue; network error → keep session, surface offline state; `invalid/reused/revoked` → wipe storage, clear caches, route to login with an explanatory message.
 - Only the main isolate refreshes (background handlers must not rotate tokens).

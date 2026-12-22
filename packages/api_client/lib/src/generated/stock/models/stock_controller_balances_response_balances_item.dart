@@ -9,6 +9,8 @@ class StockControllerBalancesResponseBalancesItem {
     required this.type,
     required this.unitCode,
     required this.unitName,
+    this.imageKey,
+    this.imageUrl,
     required this.onHand,
     required this.reserved,
     required this.available,
@@ -40,6 +42,8 @@ class StockControllerBalancesResponseBalancesItem {
       type: StockControllerBalancesResponseBalancesItemType.fromJson(json["type"]),
       unitCode: json["unitCode"] as String,
       unitName: json["unitName"] as String,
+      imageKey: json.containsKey("imageKey") ? json["imageKey"] as String? : null,
+      imageUrl: json.containsKey("imageUrl") ? json["imageUrl"] as String? : null,
       onHand: json["onHand"] as String,
       reserved: json["reserved"] as String,
       available: json["available"] as String,
@@ -65,6 +69,10 @@ class StockControllerBalancesResponseBalancesItem {
 
   final String unitName;
 
+  final String? imageKey;
+
+  final String? imageUrl;
+
   final String onHand;
 
   final String reserved;
@@ -89,6 +97,8 @@ class StockControllerBalancesResponseBalancesItem {
     "type",
     "unitCode",
     "unitName",
+    "imageKey",
+    "imageUrl",
     "onHand",
     "reserved",
     "available",
@@ -107,6 +117,8 @@ class StockControllerBalancesResponseBalancesItem {
     "type": this.type.toJson(),
     "unitCode": this.unitCode,
     "unitName": this.unitName,
+    if (this.imageKey != null) "imageKey": this.imageKey,
+    if (this.imageUrl != null) "imageUrl": this.imageUrl,
     "onHand": this.onHand,
     "reserved": this.reserved,
     "available": this.available,

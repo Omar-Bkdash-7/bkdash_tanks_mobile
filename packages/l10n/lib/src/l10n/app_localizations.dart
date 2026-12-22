@@ -129,6 +129,18 @@ abstract class AppLocalizations {
   /// **'لا يوجد اتصال بالإنترنت'**
   String get common_offline;
 
+  /// Shell banner shown while the device reports no connection.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا اتصال — تُعرض البيانات المحفوظة'**
+  String get offline_banner;
+
+  /// Explains why an online-only action is disabled while offline.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج هذا الإجراء إلى اتصال بالإنترنت'**
+  String get offline_actionDisabled;
+
   /// 403 state.
   ///
   /// In ar, this message translates to:
@@ -3423,6 +3435,12 @@ abstract class AppLocalizations {
   /// **'تحقّق الآن'**
   String get document_actionCheckNow;
 
+  /// Screen-reader label of the disabled document action bar while a saga is processing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجراءات غير متاحة أثناء معالجة المستند.'**
+  String get document_actionsDisabled;
+
   /// Section title above a document's lines.
   ///
   /// In ar, this message translates to:
@@ -3446,6 +3464,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الإجماليات'**
   String get document_totals;
+
+  /// Accessibility state of a completed timeline step.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتمل'**
+  String get document_timelineDone;
+
+  /// Accessibility state of the current timeline step.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالية'**
+  String get document_timelineCurrent;
+
+  /// Accessibility state of a timeline step that has not happened yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الانتظار'**
+  String get document_timelinePending;
 
   /// Title of the 409 version conflict sheet.
   ///
@@ -3578,6 +3614,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المفتاح'**
   String get document_pendingKey;
+
+  /// Status of a pending submission that a check marked resolved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التحقق'**
+  String get document_pendingVerified;
+
+  /// Status of a pending submission that has not been checked yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار التحقق'**
+  String get document_pendingUnverified;
+
+  /// Label of the pending check action while its status read is in flight.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ فحص الحالة…'**
+  String get document_pendingChecking;
 
   /// Label of the item field in the line editor.
   ///
@@ -5414,6 +5468,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الوصف'**
   String get inventory_description;
+
+  /// No description provided for @inventory_image.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة'**
+  String get inventory_image;
+
+  /// No description provided for @inventory_imageChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر صورة'**
+  String get inventory_imageChoose;
+
+  /// No description provided for @inventory_imageChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الصورة'**
+  String get inventory_imageChange;
+
+  /// No description provided for @inventory_imageRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزل الصورة'**
+  String get inventory_imageRemove;
+
+  /// No description provided for @inventory_imageHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'JPEG أو PNG أو WebP، بحد أقصى 5 ميغابايت.'**
+  String get inventory_imageHint;
+
+  /// No description provided for @inventory_imageInvalidType.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر صورة JPEG أو PNG أو WebP.'**
+  String get inventory_imageInvalidType;
+
+  /// No description provided for @inventory_imageTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الصورة أكبر من 5 ميغابايت.'**
+  String get inventory_imageTooLarge;
 
   /// No description provided for @inventory_minStockLevel.
   ///
@@ -10922,6 +11018,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هذا تنبيه فقط. يستمر التطبيق في العمل، ويواصل الخادم التحقق من كل عملية. لأعمال الرواتب والمدفوعات، استخدم هاتفاً غير مُتجذَّر.'**
   String get device_root_warning_body;
+
+  /// No description provided for @diagnostics_timings.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزمنة استجابة الخادم'**
+  String get diagnostics_timings;
+
+  /// No description provided for @diagnostics_noTimings.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات بعد'**
+  String get diagnostics_noTimings;
+
+  /// No description provided for @notifications_permission_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الإشعارات؟'**
+  String get notifications_permission_title;
+
+  /// No description provided for @notifications_permission_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'احصل على تنبيه عند تحديث الطلبات أو حسابك. يمكنك التخطي والتطبيق يعمل كما هو.'**
+  String get notifications_permission_body;
+
+  /// No description provided for @notifications_permission_allow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل'**
+  String get notifications_permission_allow;
+
+  /// No description provided for @notifications_permission_not_now.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس الآن'**
+  String get notifications_permission_not_now;
+
+  /// No description provided for @settings_notifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get settings_notifications;
+
+  /// No description provided for @notifications_status_on.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات مفعّلة على هذا الجهاز.'**
+  String get notifications_status_on;
+
+  /// No description provided for @notifications_status_off.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات متوقفة. فعّلها لتصلك تحديثات الطلبات والحساب.'**
+  String get notifications_status_off;
+
+  /// No description provided for @notifications_status_blocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات محظورة. اسمح بها من إعدادات الهاتف.'**
+  String get notifications_status_blocked;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

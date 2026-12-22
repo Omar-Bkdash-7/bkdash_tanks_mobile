@@ -34,7 +34,9 @@ final systemConfigProvider = FutureProvider<SystemConfig>((ref) {
 /// screen the user could reach, so rotating a token would only spend a refresh
 /// for nothing.
 final bootstrapProvider = FutureProvider<Bootstrap>((ref) async {
-  await ref.read(preferencesProvider.notifier).load();
+  // Preferences are local and independent of the network: start them now so
+  // they finish while the dev override and the config read run (audit 2.2).
+  final preferences = ref.read(preferencesProvider.notifier).load();
 
   // A dev build may have a saved server address from a previous failure. Load
   // it before the first config read, so a stale compiled origin never costs a
@@ -42,7 +44,9 @@ final bootstrapProvider = FutureProvider<Bootstrap>((ref) async {
   final environment = ref.read(appConfigProvider).environment;
   await ref.read(devServerOverrideProvider.notifier).load(environment);
 
-  final config = await ref.watch(systemConfigProvider.future);
+  final configFuture = ref.watch(systemConfigProvider.future);
+  await preferences;
+  final config = await configFuture;
 
   final current = AppVersion.tryParse(appVersion);
   final requirement = current == null

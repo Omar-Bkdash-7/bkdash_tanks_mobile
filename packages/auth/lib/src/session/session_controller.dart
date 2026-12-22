@@ -21,14 +21,20 @@ typedef RefreshTokens = Future<TokenPair> Function(String refreshToken);
 /// (ADR-002), so the app watches [states] and wraps it.
 ///
 /// Three rules are the whole point of the file:
-/// * **single flight** — every concurrent 401 and the proactive timer await one
-///   shared refresh, because a second refresh with the old token revokes the
-///   family;
+/// * **single flight** — every concurrent 401, a request about to use a token
+///   inside [proactiveWindow], and a resume inside it await one shared refresh,
+///   because a second refresh with the old token revokes the family;
 /// * **persist before release** — the rotated pair reaches the store before a
 ///   waiter is released, so a request never retries with a token the disk does
 ///   not have;
 /// * **loud failure** — a storage outage or a revoked family ends the session
 ///   with a notice, never as a silent 200 or a silent logout.
+///
+/// There is no background timer. A suspended app does not run one, so a timer
+/// would miss the long background stay anyway: [resumed] refreshes when the
+/// app comes back inside the window, [restore] refreshes an expiring pair
+/// before the first screen asks for data, and [accessToken] checks again before
+/// any request leaves. All of them share [refresh].
 final class SessionController {
   SessionController({
     required this.store,
@@ -43,7 +49,8 @@ final class SessionController {
   final RefreshTokens refreshTokens;
   final BkdashLogger logger;
 
-  /// The window before expiry that refreshes: design/04's exp − 60 s.
+  /// The window before expiry in which [accessToken] and [resumed] refresh:
+  /// design/04's exp − 60 s.
   final Duration proactiveWindow;
 
   final StreamController<SessionState> _states = StreamController<SessionState>.broadcast();

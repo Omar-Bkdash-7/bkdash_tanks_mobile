@@ -65,11 +65,14 @@ final class CachePolicy {
   /// cache refuses a write larger than [maxBytesPerEntry] and evicts past
   /// [maxBytesPerOwner], so a zero there is a configuration bug rather than a
   /// valid mode. The defaults are those of design/07.
+  /// [lastUsedRefreshInterval] is the exception: zero means refresh on every
+  /// read, which tests use for an exact LRU order.
   const CachePolicy({
     this.timeToLive = const Duration(minutes: 10),
     this.staleWindow = const Duration(minutes: 10),
     this.maxBytesPerOwner = 4 * 1024 * 1024,
     this.maxBytesPerEntry = 256 * 1024,
+    this.lastUsedRefreshInterval = const Duration(hours: 1),
   });
 
   /// The default of design/07: ten minutes per type unless the kind overrides it.
@@ -82,6 +85,11 @@ final class CachePolicy {
   /// A single record larger than this is not worth a row: it would push a whole
   /// list out of the cache on every write.
   final int maxBytesPerEntry;
+
+  /// A cache hit only writes `lastUsedAt` when the stored value is older than
+  /// this. A read would otherwise be a SQLite write on the UI-adjacent path,
+  /// and a row used a moment ago stays recent enough for eviction order.
+  final Duration lastUsedRefreshInterval;
 
   Duration timeToLiveFor(ReferenceKind kind) => kind.timeToLive ?? timeToLive;
 

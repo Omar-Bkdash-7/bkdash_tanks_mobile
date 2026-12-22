@@ -8,10 +8,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
 import '../../permissions/application/permissions_controller.dart';
+import '../application/item_image_picker.dart';
 import '../application/item_writes.dart';
 import '../application/reference_controller.dart';
 import '../application/stock_controllers.dart';
 import '../domain/item.dart';
+import '../domain/item_image.dart';
 import '../domain/item_write.dart';
 import '../domain/stock.dart';
 import 'inventory_labels.dart';
@@ -59,7 +61,17 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   final Map<String, String> _fieldErrors = <String, String>{};
   String? _formError;
 
+  /// A newly picked picture, uploaded before the item write.
+  Uint8List? _pickedImageBytes;
+  String? _pickedImageType;
+  String? _imageError;
+  bool _imageRemoved = false;
+
   bool get _editing => widget.itemId != null;
+
+  bool get _imagePresent =>
+      _pickedImageBytes != null ||
+      (!_imageRemoved && (_seed?.imageUrl != null || _baseline?.imageKey != null));
 
   @override
   void initState() {
@@ -176,6 +188,50 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(160)],
         ),
         const SizedBox(height: BkdSpacing.sm),
+        BkdSectionHeader(title: l10n.inventory_image),
+        BkdItemImage(
+          key: const Key('inventory_image'),
+          bytes: _pickedImageBytes,
+          url: _pickedImageBytes == null && !_imageRemoved && _imagePresent
+              ? _seed?.imageUrl
+              : null,
+          width: double.infinity,
+          height: 180,
+          borderRadius: 16,
+          fallbackIcon: Icons.add_photo_alternate_outlined,
+          semanticLabel: l10n.inventory_image,
+        ),
+        const SizedBox(height: BkdSpacing.xs),
+        Wrap(
+          spacing: BkdSpacing.xs,
+          runSpacing: BkdSpacing.xxs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            BkdButton(
+              key: const Key('inventory_image_pick'),
+              label: _imagePresent ? l10n.inventory_imageChange : l10n.inventory_imageChoose,
+              icon: Icons.photo_library_outlined,
+              variant: BkdButtonVariant.secondary,
+              onPressed: _pickImage,
+            ),
+            if (_imagePresent)
+              TextButton(
+                key: const Key('inventory_image_remove'),
+                onPressed: _removeImage,
+                child: Text(l10n.inventory_imageRemove),
+              ),
+          ],
+        ),
+        const SizedBox(height: BkdSpacing.xxs),
+        Text(
+          l10n.inventory_imageHint,
+          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
+        if (_imageError != null) ...<Widget>[
+          const SizedBox(height: BkdSpacing.xxs),
+          Text(_imageError!, style: TextStyle(color: theme.colorScheme.error)),
+        ],
+        const SizedBox(height: BkdSpacing.sm),
         BkdTextField(
           key: const Key('inventory_barcode'),
           controller: _barcode,
@@ -257,6 +313,38 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     );
   }
 
+  Future<void> _pickImage() async {
+    final PickedItemImage? picked = await ref.read(itemImagePickerProvider)();
+    if (!mounted || picked == null) return;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String? contentType = picked.contentType;
+    if (picked.bytes.isEmpty ||
+        contentType == null ||
+        !itemImageContentTypes.contains(contentType)) {
+      setState(() => _imageError = l10n.inventory_imageInvalidType);
+      return;
+    }
+    if (picked.bytes.length > itemImageMaxBytes) {
+      setState(() => _imageError = l10n.inventory_imageTooLarge);
+      return;
+    }
+    setState(() {
+      _pickedImageBytes = picked.bytes;
+      _pickedImageType = contentType;
+      _imageRemoved = false;
+      _imageError = null;
+    });
+  }
+
+  void _removeImage() {
+    setState(() {
+      _pickedImageBytes = null;
+      _pickedImageType = null;
+      _imageRemoved = true;
+      _imageError = null;
+    });
+  }
+
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     final String sku = _sku.text.trim();
@@ -282,6 +370,21 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       throw StateError('the form is not valid');
     }
 
+    String? imageKey = _imageRemoved ? null : _baseline?.imageKey;
+    if (_pickedImageBytes != null) {
+      final BkdIdempotentIntent imageIntent = BkdIdempotentIntent();
+      try {
+        final ItemImageUpload uploaded = await ref
+            .read(itemWritesProvider)
+            .uploadImage(_pickedImageBytes!, _pickedImageType!, idempotencyKey: imageIntent.key);
+        imageKey = uploaded.imageKey;
+      } on AppFailure catch (failure) {
+        if (!mounted) return;
+        setState(() => _formError = ErrorMessageResolver(l10n).forFailure(failure));
+        rethrow;
+      }
+    }
+
     final ItemWrite write = ItemWrite(
       sku: sku,
       type: _type,
@@ -293,6 +396,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       categoryId: _categoryId,
       groupCode: _groupCode.text,
       minStockLevel: minStockLevel,
+      imageKey: imageKey,
     );
 
     final BkdIdempotentIntent intent = BkdIdempotentIntent();

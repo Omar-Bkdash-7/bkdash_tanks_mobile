@@ -1,8 +1,8 @@
-import 'item_create_response_item_tank_spec.dart';
-import 'item_create_response_item_type.dart';
+import 'items_controller_create_response_item_tank_spec.dart';
+import 'items_controller_create_response_item_type.dart';
 
-class ItemCreateResponseItem {
-  const ItemCreateResponseItem({
+class ItemsControllerCreateResponseItem {
+  const ItemsControllerCreateResponseItem({
     required this.itemId,
     required this.sku,
     required this.barcode,
@@ -15,12 +15,14 @@ class ItemCreateResponseItem {
     required this.minStockLevel,
     required this.groupCode,
     required this.categoryId,
+    required this.imageKey,
+    required this.imageUrl,
     required this.isActive,
     required this.version,
     required this.tankSpec,
   });
 
-  factory ItemCreateResponseItem.fromJson(Map<String, Object?> json) {
+  factory ItemsControllerCreateResponseItem.fromJson(Map<String, Object?> json) {
     if (json.keys.any((key) => !_knownKeys.contains(key))) {
       throw ArgumentError('Unexpected JSON property.');
     }
@@ -39,27 +41,37 @@ class ItemCreateResponseItem {
     if (!json.containsKey("categoryId")) {
       throw ArgumentError("Missing required property: categoryId");
     }
+    if (!json.containsKey("imageKey")) {
+      throw ArgumentError("Missing required property: imageKey");
+    }
+    if (!json.containsKey("imageUrl")) {
+      throw ArgumentError("Missing required property: imageUrl");
+    }
     if (!json.containsKey("tankSpec")) {
       throw ArgumentError("Missing required property: tankSpec");
     }
-    return ItemCreateResponseItem(
+    return ItemsControllerCreateResponseItem(
       itemId: json["itemId"] as String,
       sku: json["sku"] as String,
       barcode: json["barcode"] as String?,
       name: json["name"] as String,
       nameEn: json["nameEn"] as String?,
-      type: ItemCreateResponseItemType.fromJson(json["type"]),
+      type: ItemsControllerCreateResponseItemType.fromJson(json["type"]),
       unitCode: json["unitCode"] as String,
       unitName: json["unitName"] as String,
       allowNegative: json["allowNegative"] as bool,
       minStockLevel: json["minStockLevel"] as String?,
       groupCode: json["groupCode"] as String?,
       categoryId: json["categoryId"] as String?,
+      imageKey: json["imageKey"] as String?,
+      imageUrl: json["imageUrl"] as String?,
       isActive: json["isActive"] as bool,
       version: _readJsonInteger(json["version"]),
       tankSpec: json["tankSpec"] == null
           ? null
-          : ItemCreateResponseItemTankSpec.fromJson(json["tankSpec"] as Map<String, Object?>),
+          : ItemsControllerCreateResponseItemTankSpec.fromJson(
+              json["tankSpec"] as Map<String, Object?>,
+            ),
     );
   }
 
@@ -73,7 +85,7 @@ class ItemCreateResponseItem {
 
   final String? nameEn;
 
-  final ItemCreateResponseItemType type;
+  final ItemsControllerCreateResponseItemType type;
 
   final String unitCode;
 
@@ -87,11 +99,15 @@ class ItemCreateResponseItem {
 
   final String? categoryId;
 
+  final String? imageKey;
+
+  final String? imageUrl;
+
   final bool isActive;
 
   final int version;
 
-  final ItemCreateResponseItemTankSpec? tankSpec;
+  final ItemsControllerCreateResponseItemTankSpec? tankSpec;
 
   static const _knownKeys = <String>{
     "itemId",
@@ -106,6 +122,8 @@ class ItemCreateResponseItem {
     "minStockLevel",
     "groupCode",
     "categoryId",
+    "imageKey",
+    "imageUrl",
     "isActive",
     "version",
     "tankSpec",
@@ -124,6 +142,8 @@ class ItemCreateResponseItem {
     "minStockLevel": this.minStockLevel,
     "groupCode": this.groupCode,
     "categoryId": this.categoryId,
+    "imageKey": this.imageKey,
+    "imageUrl": this.imageUrl,
     "isActive": this.isActive,
     "version": this.version,
     "tankSpec": this.tankSpec?.toJson(),

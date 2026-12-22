@@ -6,6 +6,8 @@
   "common_loading": "Loading…",
   "common_empty": "Nothing here yet",
   "common_offline": "No internet connection",
+  "offline_banner": "Offline — showing saved data",
+  "offline_actionDisabled": "This action needs an internet connection",
   "common_forbidden": "You do not have permission for this action",
   "common_actionClear": "Clear",
   "common_searchHint": "Search",
@@ -1686,6 +1688,10 @@
   "@document_actionCheckNow": {
     "description": "Manual refresh action on the processing banner."
   },
+  "document_actionsDisabled": "Actions are unavailable while the document is processing.",
+  "@document_actionsDisabled": {
+    "description": "Screen-reader label of the disabled document action bar while a saga is processing."
+  },
   "document_lines": "Lines",
   "@document_lines": {
     "description": "Section title above a document's lines."
@@ -1701,6 +1707,18 @@
   "document_totals": "Totals",
   "@document_totals": {
     "description": "Section title above a document's totals."
+  },
+  "document_timelineDone": "Done",
+  "@document_timelineDone": {
+    "description": "Accessibility state of a completed timeline step."
+  },
+  "document_timelineCurrent": "Current",
+  "@document_timelineCurrent": {
+    "description": "Accessibility state of the current timeline step."
+  },
+  "document_timelinePending": "Pending",
+  "@document_timelinePending": {
+    "description": "Accessibility state of a timeline step that has not happened yet."
   },
   "document_conflictTitle": "The document changed",
   "@document_conflictTitle": {
@@ -1789,6 +1807,18 @@
   "document_pendingKey": "Key",
   "@document_pendingKey": {
     "description": "Label before the stored idempotency key."
+  },
+  "document_pendingVerified": "Verified",
+  "@document_pendingVerified": {
+    "description": "Status of a pending submission that a check marked resolved."
+  },
+  "document_pendingUnverified": "Awaiting verification",
+  "@document_pendingUnverified": {
+    "description": "Status of a pending submission that has not been checked yet."
+  },
+  "document_pendingChecking": "Checking status…",
+  "@document_pendingChecking": {
+    "description": "Label of the pending check action while its status read is in flight."
   },
   "document_lineItem": "Item",
   "@document_lineItem": {
@@ -2240,6 +2270,13 @@
   "inventory_barcodeDuplicate": "This barcode is already used by another item.",
   "inventory_groupCode": "Group code",
   "inventory_description": "Description",
+  "inventory_image": "Image",
+  "inventory_imageChoose": "Choose image",
+  "inventory_imageChange": "Change image",
+  "inventory_imageRemove": "Remove image",
+  "inventory_imageHint": "JPEG, PNG or WebP, up to 5 MiB.",
+  "inventory_imageInvalidType": "Choose a JPEG, PNG or WebP image.",
+  "inventory_imageTooLarge": "The image is larger than 5 MiB.",
   "inventory_minStockLevel": "Minimum stock",
   "inventory_unit": "Unit",
   "inventory_unitRequired": "Choose a unit.",
@@ -3363,5 +3400,15 @@
   "@update_soft_body": {"placeholders": {"latest": {"type": "String"}, "current": {"type": "String"}}},
   "update_soft_later": "Later",
   "device_root_warning_title": "This device appears to be rooted",
-  "device_root_warning_body": "This is only a warning. The app still works, and the server keeps checking every action. For payroll and payment work, use a phone that is not rooted."
+  "device_root_warning_body": "This is only a warning. The app still works, and the server keeps checking every action. For payroll and payment work, use a phone that is not rooted.",
+  "diagnostics_timings": "API timings",
+  "diagnostics_noTimings": "No requests yet",
+  "notifications_permission_title": "Turn on notifications?",
+  "notifications_permission_body": "Get notified about order updates and account activity. You can skip this and the app still works.",
+  "notifications_permission_allow": "Turn on",
+  "notifications_permission_not_now": "Not now",
+  "settings_notifications": "Notifications",
+  "notifications_status_on": "Notifications are on for this device.",
+  "notifications_status_off": "Notifications are off. Turn them on to get order and account updates.",
+  "notifications_status_blocked": "Notifications are blocked. Allow them in your phone's settings."
 }

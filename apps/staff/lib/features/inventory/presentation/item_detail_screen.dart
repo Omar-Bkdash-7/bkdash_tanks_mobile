@@ -78,11 +78,13 @@ class ItemDetailScreen extends ConsumerWidget {
             constraints: const BoxConstraints(maxWidth: 720),
             child: live.when(
               loading: () => const BkdSkeletonList(itemCount: 4),
-              error: (error, _) => BkdErrorState(
-                message: error is AppFailure ? error.message : null,
-                supportCode: error is AppFailure ? error.correlationId : null,
-                onRetry: () => ref.invalidate(itemAvailabilityProvider(itemId)),
-              ),
+              error: (error, _) => error is NetworkFailure
+                  ? BkdOfflineState(onRetry: () => ref.invalidate(itemAvailabilityProvider(itemId)))
+                  : BkdErrorState(
+                      message: error is AppFailure ? error.message : null,
+                      supportCode: error is AppFailure ? error.correlationId : null,
+                      onRetry: () => ref.invalidate(itemAvailabilityProvider(itemId)),
+                    ),
               data: (live) => _Body(itemId: itemId, item: item, row: row, live: live),
             ),
           ),
@@ -114,9 +116,22 @@ class _Body extends ConsumerWidget {
       if (row != null) '${row.unitName} (${row.unitCode})',
     ].join(' · ');
 
+    final String? imageUrl = row?.imageUrl ?? item?.imageUrl;
     return ListView(
       padding: const EdgeInsets.all(BkdSpacing.md),
       children: <Widget>[
+        if (imageUrl != null) ...<Widget>[
+          BkdItemImage(
+            key: const Key('item_detail_image'),
+            url: imageUrl,
+            width: double.infinity,
+            height: 200,
+            borderRadius: 16,
+            fallbackIcon: Icons.inventory_2_outlined,
+            semanticLabel: row?.name ?? item?.name ?? live.sku,
+          ),
+          const SizedBox(height: BkdSpacing.md),
+        ],
         Row(
           children: <Widget>[
             Expanded(

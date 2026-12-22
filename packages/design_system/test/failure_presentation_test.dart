@@ -100,6 +100,21 @@ void main() {
 
       expect(find.text(arStrings.common_actionRetry), findsNothing);
     });
+
+    testWidgets('a network failure maps to the offline state', (tester) async {
+      await pumpBkd(
+        tester,
+        BkdFailureView(
+          failure: const NetworkFailure(correlationId: 'c-42'),
+          onRetry: () {},
+        ),
+      );
+
+      expect(find.byType(BkdOfflineState), findsOneWidget);
+      expect(find.text(arStrings.common_offline), findsOneWidget);
+      expect(find.text(arStrings.error_network), findsOneWidget);
+      expect(find.textContaining('c-42'), findsNothing);
+    });
   });
 
   group('BkdFailureBanner', () {

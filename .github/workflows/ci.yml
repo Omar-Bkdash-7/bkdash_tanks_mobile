@@ -99,6 +99,12 @@ jobs:
       - name: Crash reporting is connected
         run: dart run tool/check_observability.dart
 
+      # design/06: every progress indicator names what is loading and every
+      # icon button carries a tooltip. Material leaves both silent without an
+      # explicit argument, so the scan guards new call sites.
+      - name: Accessible names for progress and icon buttons
+        run: dart run tool/check_semantics.dart
+
       - name: API client regeneration
         run: bash tool/gen_api.sh --check
 

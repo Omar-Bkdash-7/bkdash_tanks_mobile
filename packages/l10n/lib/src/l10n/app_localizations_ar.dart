@@ -28,6 +28,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_offline => 'لا يوجد اتصال بالإنترنت';
 
   @override
+  String get offline_banner => 'بلا اتصال — تُعرض البيانات المحفوظة';
+
+  @override
+  String get offline_actionDisabled => 'يحتاج هذا الإجراء إلى اتصال بالإنترنت';
+
+  @override
   String get common_forbidden => 'لا تملك صلاحية لهذا الإجراء';
 
   @override
@@ -1843,6 +1849,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get document_actionCheckNow => 'تحقّق الآن';
 
   @override
+  String get document_actionsDisabled => 'الإجراءات غير متاحة أثناء معالجة المستند.';
+
+  @override
   String get document_lines => 'البنود';
 
   @override
@@ -1853,6 +1862,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get document_totals => 'الإجماليات';
+
+  @override
+  String get document_timelineDone => 'مكتمل';
+
+  @override
+  String get document_timelineCurrent => 'الحالية';
+
+  @override
+  String get document_timelinePending => 'قيد الانتظار';
 
   @override
   String get document_conflictTitle => 'تغيّر المستند';
@@ -1921,6 +1939,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get document_pendingKey => 'المفتاح';
+
+  @override
+  String get document_pendingVerified => 'تم التحقق';
+
+  @override
+  String get document_pendingUnverified => 'بانتظار التحقق';
+
+  @override
+  String get document_pendingChecking => 'جارٍ فحص الحالة…';
 
   @override
   String get document_lineItem => 'الصنف';
@@ -2854,6 +2881,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inventory_description => 'الوصف';
+
+  @override
+  String get inventory_image => 'الصورة';
+
+  @override
+  String get inventory_imageChoose => 'اختر صورة';
+
+  @override
+  String get inventory_imageChange => 'غيّر الصورة';
+
+  @override
+  String get inventory_imageRemove => 'أزل الصورة';
+
+  @override
+  String get inventory_imageHint => 'JPEG أو PNG أو WebP، بحد أقصى 5 ميغابايت.';
+
+  @override
+  String get inventory_imageInvalidType => 'اختر صورة JPEG أو PNG أو WebP.';
+
+  @override
+  String get inventory_imageTooLarge => 'حجم الصورة أكبر من 5 ميغابايت.';
 
   @override
   String get inventory_minStockLevel => 'الحد الأدنى للمخزون';
@@ -5685,4 +5733,35 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get device_root_warning_body =>
       'هذا تنبيه فقط. يستمر التطبيق في العمل، ويواصل الخادم التحقق من كل عملية. لأعمال الرواتب والمدفوعات، استخدم هاتفاً غير مُتجذَّر.';
+
+  @override
+  String get diagnostics_timings => 'أزمنة استجابة الخادم';
+
+  @override
+  String get diagnostics_noTimings => 'لا توجد طلبات بعد';
+
+  @override
+  String get notifications_permission_title => 'تفعيل الإشعارات؟';
+
+  @override
+  String get notifications_permission_body =>
+      'احصل على تنبيه عند تحديث الطلبات أو حسابك. يمكنك التخطي والتطبيق يعمل كما هو.';
+
+  @override
+  String get notifications_permission_allow => 'تفعيل';
+
+  @override
+  String get notifications_permission_not_now => 'ليس الآن';
+
+  @override
+  String get settings_notifications => 'الإشعارات';
+
+  @override
+  String get notifications_status_on => 'الإشعارات مفعّلة على هذا الجهاز.';
+
+  @override
+  String get notifications_status_off => 'الإشعارات متوقفة. فعّلها لتصلك تحديثات الطلبات والحساب.';
+
+  @override
+  String get notifications_status_blocked => 'الإشعارات محظورة. اسمح بها من إعدادات الهاتف.';
 }

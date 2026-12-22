@@ -41,10 +41,11 @@ final systemConfigProvider = FutureProvider<SystemConfig>((ref) {
 /// closed reaches the device before the first screen renders. A network failure
 /// keeps the token's claims and is retried on resume or after a 403.
 final bootstrapProvider = FutureProvider<Bootstrap>((ref) async {
-  await ref.read(preferencesProvider.notifier).load();
+  // The local reads start together and overlap the config fetch (audit 2.2).
+  final preferences = ref.read(preferencesProvider.notifier).load();
   // Same reasoning as the preferences: local, and the More badge must already
   // be right on the first frame after the splash.
-  await ref.read(pendingSubmissionsProvider.notifier).load();
+  final pending = ref.read(pendingSubmissionsProvider.notifier).load();
 
   // A dev build may have a saved server address from a previous failure. Load
   // it before the first config read, so a stale compiled origin never costs a
@@ -52,7 +53,9 @@ final bootstrapProvider = FutureProvider<Bootstrap>((ref) async {
   final environment = ref.read(appConfigProvider).environment;
   await ref.read(devServerOverrideProvider.notifier).load(environment);
 
-  final config = await ref.watch(systemConfigProvider.future);
+  final configFuture = ref.watch(systemConfigProvider.future);
+  await Future.wait(<Future<void>>[preferences, pending]);
+  final config = await configFuture;
 
   final current = AppVersion.tryParse(appVersion);
   final requirement = current == null

@@ -110,7 +110,8 @@ class _AvailabilityScreenState extends ConsumerState<AvailabilityScreen> {
                     ),
                   ],
                 ),
-                if (_searching) const LinearProgressIndicator(minHeight: 2),
+                if (_searching)
+                  LinearProgressIndicator(minHeight: 2, semanticsLabel: l10n.common_loading),
                 if (_searchMessage != null)
                   Padding(
                     padding: const EdgeInsets.only(top: BkdSpacing.xs),

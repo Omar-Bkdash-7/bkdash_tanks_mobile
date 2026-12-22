@@ -222,4 +222,63 @@ void main() {
       expect(AppRoutes.intendedTarget('/salesman'), isNull);
     });
   });
+
+  group('App Links and cold start', () {
+    const String host = 'dev.bkdash.example';
+
+    test('accepts an https link on this host and keeps its path and query', () {
+      expect(
+        AppRoutes.coldStartLocation('https://$host/sales/orders/o-1', linkHost: host),
+        '/sales/orders/o-1',
+      );
+      expect(
+        AppRoutes.coldStartLocation('https://$host/sales/invoices/i-1', linkHost: host),
+        '/sales/invoices/i-1',
+      );
+      expect(
+        AppRoutes.coldStartLocation('https://$host/sales/orders?filter=open', linkHost: host),
+        '/sales/orders?filter=open',
+      );
+      expect(
+        AppRoutes.coldStartLocation('/sales/invoices/i-1', linkHost: host),
+        '/sales/invoices/i-1',
+      );
+    });
+
+    test('rejects another host, scheme, credentials, port and non-destination', () {
+      expect(
+        AppRoutes.coldStartLocation('https://evil.example/sales/orders/o-1', linkHost: host),
+        isNull,
+      );
+      expect(AppRoutes.coldStartLocation('http://$host/sales/orders/o-1', linkHost: host), isNull);
+      expect(
+        AppRoutes.coldStartLocation('https://user@$host/sales/orders/o-1', linkHost: host),
+        isNull,
+      );
+      expect(
+        AppRoutes.coldStartLocation('https://$host:8443/sales/orders/o-1', linkHost: host),
+        isNull,
+      );
+      expect(AppRoutes.coldStartLocation('https://$host/login', linkHost: host), isNull);
+      expect(AppRoutes.coldStartLocation('https://$host/not-allowed', linkHost: host), isNull);
+      expect(AppRoutes.coldStartLocation('https://$host/salesman', linkHost: host), isNull);
+      expect(AppRoutes.coldStartLocation('https://$host/', linkHost: host), isNull);
+      expect(AppRoutes.coldStartLocation(null, linkHost: host), isNull);
+      expect(AppRoutes.coldStartLocation('', linkHost: host), isNull);
+    });
+
+    test('warm links pass the same host check', () {
+      expect(AppRoutes.isTrustedLinkUri(Uri.parse('https://$host/sales'), linkHost: host), isTrue);
+      expect(AppRoutes.isTrustedLinkUri(Uri.parse('/sales'), linkHost: host), isTrue);
+      expect(
+        AppRoutes.isTrustedLinkUri(Uri.parse('https://evil.example/sales'), linkHost: host),
+        isFalse,
+      );
+      expect(AppRoutes.isTrustedLinkUri(Uri.parse('http://$host/sales'), linkHost: host), isFalse);
+      expect(
+        AppRoutes.isTrustedLinkUri(Uri.parse('https://$host:444/sales'), linkHost: host),
+        isFalse,
+      );
+    });
+  });
 }

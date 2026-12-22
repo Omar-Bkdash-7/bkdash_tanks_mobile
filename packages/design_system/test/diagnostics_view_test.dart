@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/pump.dart';
 
-DiagnosticsReport report({List<String> codes = const <String>['corr-2', 'corr-1']}) {
+DiagnosticsReport report({
+  List<String> codes = const <String>['corr-2', 'corr-1'],
+  List<String> timings = const <String>[],
+}) {
   return DiagnosticsReport(
     appName: 'Bkdash customer',
     appVersion: '1.4.0',
@@ -14,6 +17,7 @@ DiagnosticsReport report({List<String> codes = const <String>['corr-2', 'corr-1'
     configVersion: '2026-11-30.1',
     connectivity: 'wifi',
     lastCorrelationIds: codes,
+    requestTimings: timings,
     generatedAt: DateTime.utc(2026, 12, 6, 9, 30),
   );
 }
@@ -41,6 +45,22 @@ void main() {
     );
 
     expect(find.text(l10nAr.diagnostics_noCodes), findsOneWidget);
+  });
+
+  testWidgets('API timings are shown when present and said plainly when not', (tester) async {
+    await pumpBkd(
+      tester,
+      BkdDiagnosticsView(
+        report: report(timings: const <String>['GET /v1/orders p50=42ms p95=118ms n=20']),
+        onShare: () {},
+      ),
+    );
+
+    expect(find.text('GET /v1/orders p50=42ms p95=118ms n=20'), findsOneWidget);
+    expect(find.text(l10nAr.diagnostics_timings), findsOneWidget);
+
+    await pumpBkd(tester, BkdDiagnosticsView(report: report(), onShare: () {}));
+    expect(find.text(l10nAr.diagnostics_noTimings), findsOneWidget);
   });
 
   testWidgets('the share action calls back', (tester) async {

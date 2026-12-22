@@ -67,6 +67,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final bool offline = BkdOfflineScope.of(context);
 
     return FormPage(
       title: l10n.auth_register_title,
@@ -173,8 +174,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 label: l10n.auth_register_submit,
                 expand: true,
                 loading: _submitting,
-                onPressed: _submit,
+                onPressed: offline ? null : _submit,
               ),
+              if (offline) ...<Widget>[
+                const SizedBox(height: BkdSpacing.xs),
+                const BkdOfflineHint(),
+              ],
               const SizedBox(height: BkdSpacing.sm),
               Wrap(
                 alignment: WrapAlignment.center,

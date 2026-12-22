@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -355,6 +357,24 @@ void main() {
 
       await controller.resumed();
 
+      expect(refreshes, 1);
+    });
+
+    test('a resume and a request inside the window share one refresh', () async {
+      final controller = controllerWith(session: sessionAt(now.add(const Duration(seconds: 90))));
+      await controller.restore();
+      clock.advance(const Duration(minutes: 1));
+
+      final gate = Completer<TokenPair>();
+      onRefresh = (refreshToken) => gate.future;
+
+      final resume = controller.resumed();
+      final token = controller.accessToken();
+
+      expect(refreshes, 1);
+      gate.complete(rotated);
+      await resume;
+      expect(await token, contains('sig-2'));
       expect(refreshes, 1);
     });
   });

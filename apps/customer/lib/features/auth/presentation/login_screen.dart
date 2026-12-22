@@ -85,6 +85,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with OtpCountdownTime
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
+    final bool offline = BkdOfflineScope.of(context);
     final int? limitedLeft = limitedSeconds;
     final SessionState session = ref.watch(sessionStateProvider);
     final SessionLostNotice? lost = switch (session) {
@@ -141,8 +142,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with OtpCountdownTime
                 label: l10n.auth_login_submit,
                 expand: true,
                 loading: _submitting,
-                onPressed: limitedLeft == null ? _submit : null,
+                onPressed: limitedLeft == null && !offline ? _submit : null,
               ),
+              if (offline) ...<Widget>[
+                const SizedBox(height: BkdSpacing.xs),
+                const BkdOfflineHint(),
+              ],
               const SizedBox(height: BkdSpacing.sm),
               Wrap(
                 alignment: WrapAlignment.center,

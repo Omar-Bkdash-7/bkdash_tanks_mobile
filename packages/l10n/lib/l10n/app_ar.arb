@@ -24,6 +24,14 @@
   "@common_offline": {
     "description": "Offline banner."
   },
+  "offline_banner": "بلا اتصال — تُعرض البيانات المحفوظة",
+  "@offline_banner": {
+    "description": "Shell banner shown while the device reports no connection."
+  },
+  "offline_actionDisabled": "يحتاج هذا الإجراء إلى اتصال بالإنترنت",
+  "@offline_actionDisabled": {
+    "description": "Explains why an online-only action is disabled while offline."
+  },
   "common_forbidden": "لا تملك صلاحية لهذا الإجراء",
   "@common_forbidden": {
     "description": "403 state."
@@ -1851,6 +1859,10 @@
   "@document_actionCheckNow": {
     "description": "Manual refresh action on the processing banner."
   },
+  "document_actionsDisabled": "الإجراءات غير متاحة أثناء معالجة المستند.",
+  "@document_actionsDisabled": {
+    "description": "Screen-reader label of the disabled document action bar while a saga is processing."
+  },
   "document_lines": "البنود",
   "@document_lines": {
     "description": "Section title above a document's lines."
@@ -1866,6 +1878,18 @@
   "document_totals": "الإجماليات",
   "@document_totals": {
     "description": "Section title above a document's totals."
+  },
+  "document_timelineDone": "مكتمل",
+  "@document_timelineDone": {
+    "description": "Accessibility state of a completed timeline step."
+  },
+  "document_timelineCurrent": "الحالية",
+  "@document_timelineCurrent": {
+    "description": "Accessibility state of the current timeline step."
+  },
+  "document_timelinePending": "قيد الانتظار",
+  "@document_timelinePending": {
+    "description": "Accessibility state of a timeline step that has not happened yet."
   },
   "document_conflictTitle": "تغيّر المستند",
   "@document_conflictTitle": {
@@ -1954,6 +1978,18 @@
   "document_pendingKey": "المفتاح",
   "@document_pendingKey": {
     "description": "Label before the stored idempotency key."
+  },
+  "document_pendingVerified": "تم التحقق",
+  "@document_pendingVerified": {
+    "description": "Status of a pending submission that a check marked resolved."
+  },
+  "document_pendingUnverified": "بانتظار التحقق",
+  "@document_pendingUnverified": {
+    "description": "Status of a pending submission that has not been checked yet."
+  },
+  "document_pendingChecking": "جارٍ فحص الحالة…",
+  "@document_pendingChecking": {
+    "description": "Label of the pending check action while its status read is in flight."
   },
   "document_lineItem": "الصنف",
   "@document_lineItem": {
@@ -2442,6 +2478,13 @@
   "inventory_barcodeDuplicate": "هذا الباركود مستخدم لصنف آخر.",
   "inventory_groupCode": "رمز المجموعة",
   "inventory_description": "الوصف",
+  "inventory_image": "الصورة",
+  "inventory_imageChoose": "اختر صورة",
+  "inventory_imageChange": "غيّر الصورة",
+  "inventory_imageRemove": "أزل الصورة",
+  "inventory_imageHint": "JPEG أو PNG أو WebP، بحد أقصى 5 ميغابايت.",
+  "inventory_imageInvalidType": "اختر صورة JPEG أو PNG أو WebP.",
+  "inventory_imageTooLarge": "حجم الصورة أكبر من 5 ميغابايت.",
   "inventory_minStockLevel": "الحد الأدنى للمخزون",
   "inventory_unit": "الوحدة",
   "inventory_unitRequired": "اختر وحدة.",
@@ -3565,5 +3608,15 @@
   "@update_soft_body": {"placeholders": {"latest": {"type": "String"}, "current": {"type": "String"}}},
   "update_soft_later": "لاحقاً",
   "device_root_warning_title": "يبدو أن هذا الهاتف مُتجذَّر (root)",
-  "device_root_warning_body": "هذا تنبيه فقط. يستمر التطبيق في العمل، ويواصل الخادم التحقق من كل عملية. لأعمال الرواتب والمدفوعات، استخدم هاتفاً غير مُتجذَّر."
+  "device_root_warning_body": "هذا تنبيه فقط. يستمر التطبيق في العمل، ويواصل الخادم التحقق من كل عملية. لأعمال الرواتب والمدفوعات، استخدم هاتفاً غير مُتجذَّر.",
+  "diagnostics_timings": "أزمنة استجابة الخادم",
+  "diagnostics_noTimings": "لا توجد طلبات بعد",
+  "notifications_permission_title": "تفعيل الإشعارات؟",
+  "notifications_permission_body": "احصل على تنبيه عند تحديث الطلبات أو حسابك. يمكنك التخطي والتطبيق يعمل كما هو.",
+  "notifications_permission_allow": "تفعيل",
+  "notifications_permission_not_now": "ليس الآن",
+  "settings_notifications": "الإشعارات",
+  "notifications_status_on": "الإشعارات مفعّلة على هذا الجهاز.",
+  "notifications_status_off": "الإشعارات متوقفة. فعّلها لتصلك تحديثات الطلبات والحساب.",
+  "notifications_status_blocked": "الإشعارات محظورة. اسمح بها من إعدادات الهاتف."
 }

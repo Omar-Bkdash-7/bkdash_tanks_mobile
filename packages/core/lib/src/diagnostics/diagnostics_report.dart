@@ -15,6 +15,7 @@ final class DiagnosticsReport {
     this.configVersion,
     this.connectivity,
     this.lastCorrelationIds = const <String>[],
+    this.requestTimings = const <String>[],
   });
 
   /// The app's display name (`Bkdash customer`, `Bkdash staff`).
@@ -41,6 +42,11 @@ final class DiagnosticsReport {
   /// The most recent server support codes, newest first.
   final List<String> lastCorrelationIds;
 
+  /// Per-endpoint latency summaries (method, normalised route, p50, p95 and
+  /// sample count) from this run. Routes carry no query and no ids, so this is
+  /// safe to share like the rest of the report.
+  final List<String> requestTimings;
+
   /// When this report was put together, in UTC.
   final DateTime generatedAt;
 
@@ -59,12 +65,17 @@ final class DiagnosticsReport {
     if (connectivity != null && connectivity!.isNotEmpty) {
       buffer.writeln('Connectivity: $connectivity');
     }
-    buffer
-      ..writeln(
-        'Support codes: '
-        '${lastCorrelationIds.isEmpty ? 'none' : lastCorrelationIds.join(', ')}',
-      )
-      ..writeln('Generated: ${generatedAt.toUtc().toIso8601String()}');
+    buffer.writeln(
+      'Support codes: '
+      '${lastCorrelationIds.isEmpty ? 'none' : lastCorrelationIds.join(', ')}',
+    );
+    if (requestTimings.isNotEmpty) {
+      buffer.writeln('API timings:');
+      for (final String timing in requestTimings) {
+        buffer.writeln('  $timing');
+      }
+    }
+    buffer.writeln('Generated: ${generatedAt.toUtc().toIso8601String()}');
     return buffer.toString().trimRight();
   }
 

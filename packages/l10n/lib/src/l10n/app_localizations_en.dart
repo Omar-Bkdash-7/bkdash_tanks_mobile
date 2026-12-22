@@ -28,6 +28,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_offline => 'No internet connection';
 
   @override
+  String get offline_banner => 'Offline — showing saved data';
+
+  @override
+  String get offline_actionDisabled => 'This action needs an internet connection';
+
+  @override
   String get common_forbidden => 'You do not have permission for this action';
 
   @override
@@ -1846,6 +1852,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get document_actionCheckNow => 'Check now';
 
   @override
+  String get document_actionsDisabled =>
+      'Actions are unavailable while the document is processing.';
+
+  @override
   String get document_lines => 'Lines';
 
   @override
@@ -1856,6 +1866,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get document_totals => 'Totals';
+
+  @override
+  String get document_timelineDone => 'Done';
+
+  @override
+  String get document_timelineCurrent => 'Current';
+
+  @override
+  String get document_timelinePending => 'Pending';
 
   @override
   String get document_conflictTitle => 'The document changed';
@@ -1924,6 +1943,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get document_pendingKey => 'Key';
+
+  @override
+  String get document_pendingVerified => 'Verified';
+
+  @override
+  String get document_pendingUnverified => 'Awaiting verification';
+
+  @override
+  String get document_pendingChecking => 'Checking status…';
 
   @override
   String get document_lineItem => 'Item';
@@ -2866,6 +2894,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventory_description => 'Description';
+
+  @override
+  String get inventory_image => 'Image';
+
+  @override
+  String get inventory_imageChoose => 'Choose image';
+
+  @override
+  String get inventory_imageChange => 'Change image';
+
+  @override
+  String get inventory_imageRemove => 'Remove image';
+
+  @override
+  String get inventory_imageHint => 'JPEG, PNG or WebP, up to 5 MiB.';
+
+  @override
+  String get inventory_imageInvalidType => 'Choose a JPEG, PNG or WebP image.';
+
+  @override
+  String get inventory_imageTooLarge => 'The image is larger than 5 MiB.';
 
   @override
   String get inventory_minStockLevel => 'Minimum stock';
@@ -5714,4 +5763,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get device_root_warning_body =>
       'This is only a warning. The app still works, and the server keeps checking every action. For payroll and payment work, use a phone that is not rooted.';
+
+  @override
+  String get diagnostics_timings => 'API timings';
+
+  @override
+  String get diagnostics_noTimings => 'No requests yet';
+
+  @override
+  String get notifications_permission_title => 'Turn on notifications?';
+
+  @override
+  String get notifications_permission_body =>
+      'Get notified about order updates and account activity. You can skip this and the app still works.';
+
+  @override
+  String get notifications_permission_allow => 'Turn on';
+
+  @override
+  String get notifications_permission_not_now => 'Not now';
+
+  @override
+  String get settings_notifications => 'Notifications';
+
+  @override
+  String get notifications_status_on => 'Notifications are on for this device.';
+
+  @override
+  String get notifications_status_off =>
+      'Notifications are off. Turn them on to get order and account updates.';
+
+  @override
+  String get notifications_status_blocked =>
+      'Notifications are blocked. Allow them in your phone\'s settings.';
 }

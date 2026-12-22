@@ -10,10 +10,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
 import '../features/account/application/account_controller.dart';
+import '../features/notifications/application/notification_tap_sync.dart';
+import '../features/notifications/application/push_permission_controller.dart';
 import '../features/notifications/application/push_registration.dart';
 import '../features/orders/application/orders_badge_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
 import '../features/preferences/domain/app_preferences.dart';
+import 'connectivity.dart';
 import 'providers.dart';
 import 'router.dart';
 
@@ -64,6 +67,8 @@ class _BkdashCustomerAppState extends ConsumerState<BkdashCustomerApp> with Widg
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
+    // The OS permission can change in phone settings while the app is away.
+    unawaited(ref.read(pushPermissionProvider.notifier).refresh());
     final SessionState session = ref.read(sessionStateProvider);
     if (session is! SessionSignedIn && session is! SessionExpired) return;
 
@@ -79,9 +84,13 @@ class _BkdashCustomerAppState extends ConsumerState<BkdashCustomerApp> with Widg
     final config = ref.watch(appConfigProvider);
     final router = ref.watch(routerProvider);
     final preferences = ref.watch(preferencesProvider);
+    final bool offline = ref.watch(offlineProvider);
     // P0.7: the device row follows the session — registered on sign-in,
     // removed on sign-out (and on a session that ends on its own).
     ref.watch(pushSessionSyncProvider);
+    // Audit 2.9: a tapped notification (launch message or while running) opens
+    // its order, or refreshes the gate for an approval notice.
+    ref.watch(notificationTapSyncProvider);
 
     return MaterialApp.router(
       // The environment badge already marks every non-production build; the
@@ -108,9 +117,12 @@ class _BkdashCustomerAppState extends ConsumerState<BkdashCustomerApp> with Widg
         CountryLocalizations.delegate,
       ],
       routerConfig: router,
-      builder: (context, child) => EnvironmentBadge(
-        environment: config.environment,
-        child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => BkdOfflineScope(
+        offline: offline,
+        child: EnvironmentBadge(
+          environment: config.environment,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }

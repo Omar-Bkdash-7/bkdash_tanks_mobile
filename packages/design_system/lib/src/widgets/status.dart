@@ -1,3 +1,4 @@
+import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../tokens/bkd_colors.dart';
@@ -125,6 +126,7 @@ class _TimelineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final tone = switch (step.state) {
@@ -133,59 +135,69 @@ class _TimelineRow extends StatelessWidget {
       BkdTimelineStepState.pending => BkdTone.neutral,
     };
     final colors = BkdColors.of(context).tone(tone, scheme);
+    final stateLabel = switch (step.state) {
+      BkdTimelineStepState.done => l10n.document_timelineDone,
+      BkdTimelineStepState.current => l10n.document_timelineCurrent,
+      BkdTimelineStepState.pending => l10n.document_timelinePending,
+    };
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 24,
-          child: Column(
-            children: [
-              _TimelineDot(state: step.state, colors: colors),
-              if (!isLast) Container(width: 2, height: 40, color: scheme.outlineVariant),
-            ],
-          ),
-        ),
-        const SizedBox(width: BkdSpacing.sm),
-        Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(bottom: isLast ? 0 : BkdSpacing.md),
+    // The dot carries the state visually; a screen reader hears the state word
+    // together with the step, timestamp and note instead of a bare label.
+    return MergeSemantics(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 24,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  step.label,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: step.state == BkdTimelineStepState.pending
-                        ? scheme.onSurfaceVariant
-                        : scheme.onSurface,
-                  ),
-                ),
-                if (step.timestamp != null) ...[
-                  const SizedBox(height: BkdSpacing.xxs),
-                  Text(
-                    step.timestamp!,
-                    style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                  ),
-                ],
-                if (step.note != null) ...[
-                  const SizedBox(height: BkdSpacing.xxs),
-                  Text(step.note!, style: theme.textTheme.bodySmall),
-                ],
+                _TimelineDot(state: step.state, colors: colors, semanticLabel: stateLabel),
+                if (!isLast) Container(width: 2, height: 40, color: scheme.outlineVariant),
               ],
             ),
           ),
-        ),
-      ],
+          const SizedBox(width: BkdSpacing.sm),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 0 : BkdSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    step.label,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: step.state == BkdTimelineStepState.pending
+                          ? scheme.onSurfaceVariant
+                          : scheme.onSurface,
+                    ),
+                  ),
+                  if (step.timestamp != null) ...[
+                    const SizedBox(height: BkdSpacing.xxs),
+                    Text(
+                      step.timestamp!,
+                      style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                  ],
+                  if (step.note != null) ...[
+                    const SizedBox(height: BkdSpacing.xxs),
+                    Text(step.note!, style: theme.textTheme.bodySmall),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _TimelineDot extends StatelessWidget {
-  const _TimelineDot({required this.state, required this.colors});
+  const _TimelineDot({required this.state, required this.colors, required this.semanticLabel});
 
   final BkdTimelineStepState state;
   final BkdToneColors colors;
+  final String semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -210,6 +222,7 @@ class _TimelineDot extends StatelessWidget {
         icon,
         size: state == BkdTimelineStepState.current ? 8 : 14,
         color: colors.foreground,
+        semanticLabel: semanticLabel,
       ),
     );
   }

@@ -40,6 +40,8 @@ final class FinancialReportFrame<T> extends ConsumerWidget {
       AsyncError<FinancialReportResult<T>>(:final error) =>
         error is ForbiddenFailure
             ? const BkdForbiddenState()
+            : error is NetworkFailure
+            ? BkdOfflineState(onRetry: onRetry)
             : Padding(
                 padding: const EdgeInsets.all(BkdSpacing.lg),
                 child: BkdErrorState(

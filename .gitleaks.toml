@@ -18,6 +18,7 @@ paths = [
   '''packages/testing/lib/src/fixtures/openapi_examples\.g\.dart$''',
   '''packages/design_system/test/golden_test\.dart$''',
   '''packages/design_system/test/pending_submissions_tray_test\.dart$''',
+  '''packages/design_system/test/accessibility_semantics_test\.dart$''',
 ]
 
 [[rules]]

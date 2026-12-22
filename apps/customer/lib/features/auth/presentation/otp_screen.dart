@@ -77,6 +77,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with OtpCountdownTimer<Ot
     final int? cooldownLeft = cooldownSeconds;
     final int? limitedLeft = limitedSeconds;
     final bool blocked = limitedLeft != null;
+    final bool offline = BkdOfflineScope.of(context);
 
     return FormPage(
       title: l10n.auth_otp_title,
@@ -139,12 +140,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with OtpCountdownTimer<Ot
             label: l10n.auth_otp_submit,
             expand: true,
             loading: _verifying,
-            onPressed: blocked ? null : () => unawaited(_verify()),
+            onPressed: blocked || offline ? null : () => unawaited(_verify()),
           ),
+          if (offline) ...<Widget>[const SizedBox(height: BkdSpacing.xs), const BkdOfflineHint()],
           const SizedBox(height: BkdSpacing.xs),
           TextButton(
             key: const Key('otp_resend'),
-            onPressed: cooldownLeft == null && !blocked && !_requesting
+            onPressed: cooldownLeft == null && !blocked && !_requesting && !offline
                 ? () => unawaited(_request())
                 : null,
             child: Text(
@@ -205,7 +207,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with OtpCountdownTimer<Ot
   }
 
   Future<void> _verify() async {
-    if (_verifying || rateLimited) return;
+    if (_verifying || rateLimited || BkdOfflineScope.of(context)) return;
     FocusScope.of(context).unfocus();
 
     final AppLocalizations l10n = AppLocalizations.of(context);

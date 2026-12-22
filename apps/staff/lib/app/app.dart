@@ -10,6 +10,8 @@ import 'package:flutter_riverpod/misc.dart';
 
 import '../features/app_lock/application/app_lock_controller.dart';
 import '../features/app_lock/presentation/app_lock_screen.dart';
+import '../features/notifications/application/notification_tap_sync.dart';
+import '../features/notifications/application/push_permission_controller.dart';
 import '../features/notifications/application/push_registration.dart';
 import '../features/permissions/application/permissions_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
@@ -17,6 +19,7 @@ import '../features/preferences/domain/app_preferences.dart';
 import '../features/procurement/application/purchase_invoice_transitions.dart';
 import '../features/production/application/run_transitions.dart';
 import '../features/sales/application/invoice_transitions.dart';
+import 'connectivity.dart';
 import 'providers.dart';
 import 'router.dart';
 
@@ -70,6 +73,8 @@ class _BkdashStaffAppState extends ConsumerState<BkdashStaffApp> with WidgetsBin
     }
     if (state != AppLifecycleState.resumed) return;
     lock.resumed();
+    // The OS permission can change in phone settings while the app is away.
+    unawaited(ref.read(pushPermissionProvider.notifier).refresh());
 
     final SessionState session = ref.read(sessionStateProvider);
     if (session is! SessionSignedIn && session is! SessionExpired) return;
@@ -83,6 +88,7 @@ class _BkdashStaffAppState extends ConsumerState<BkdashStaffApp> with WidgetsBin
     final config = ref.watch(appConfigProvider);
     final router = ref.watch(routerProvider);
     final preferences = ref.watch(preferencesProvider);
+    final bool offline = ref.watch(offlineProvider);
     // The invoice confirm supplies the pending-submission tray's two seams
     // (design/08); watching it here registers them at startup, before any
     // invoice screen exists.
@@ -95,6 +101,9 @@ class _BkdashStaffAppState extends ConsumerState<BkdashStaffApp> with WidgetsBin
     // P0.7: the device row follows the session — registered on sign-in,
     // removed on sign-out (and on a session that ends on its own).
     ref.watch(pushSessionSyncProvider);
+    // Audit 2.9: a tapped notification opens its order or invoice through the
+    // normal redirect and permission guards.
+    ref.watch(notificationTapSyncProvider);
 
     return MaterialApp.router(
       // The environment badge already marks every non-production build; the
@@ -118,23 +127,26 @@ class _BkdashStaffAppState extends ConsumerState<BkdashStaffApp> with WidgetsBin
       routerConfig: router,
       builder: (context, child) {
         final bool locked = ref.watch(appLockProvider.select((state) => state.locked));
-        return Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            Listener(
-              // Every tap, key press and drag is foreground activity; the lock
-              // controller owns the idle timer, so the tree only reports.
-              behavior: HitTestBehavior.translucent,
-              onPointerDown: (_) => ref.read(appLockProvider.notifier).noteInteraction(),
-              child: EnvironmentBadge(
-                environment: config.environment,
-                child: child ?? const SizedBox.shrink(),
+        return BkdOfflineScope(
+          offline: offline,
+          child: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              Listener(
+                // Every tap, key press and drag is foreground activity; the lock
+                // controller owns the idle timer, so the tree only reports.
+                behavior: HitTestBehavior.translucent,
+                onPointerDown: (_) => ref.read(appLockProvider.notifier).noteInteraction(),
+                child: EnvironmentBadge(
+                  environment: config.environment,
+                  child: child ?? const SizedBox.shrink(),
+                ),
               ),
-            ),
-            // The cover sits above the navigator and every dialog: no pointer
-            // can reach the shell while the device credential is missing.
-            if (locked) const AppLockScreen(),
-          ],
+              // The cover sits above the navigator and every dialog: no pointer
+              // can reach the shell while the device credential is missing.
+              if (locked) const AppLockScreen(),
+            ],
+          ),
         );
       },
     );

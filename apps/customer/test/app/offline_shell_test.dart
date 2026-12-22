@@ -1,0 +1,21 @@
+import 'package:bkdash_design_system/bkdash_design_system.dart';
+import 'package:bkdash_l10n/bkdash_l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/app_harness.dart';
+
+void main() {
+  testWidgets('the offline hint shows the shell banner', (tester) async {
+    final AppLocalizations en = await AppLocalizations.delegate.load(const Locale('en'));
+
+    await pumpCustomer(tester, session: signedInSession(), offline: true);
+    expect(find.byType(BkdOfflineBanner), findsOneWidget);
+    expect(find.text(en.offline_banner), findsOneWidget);
+  });
+
+  testWidgets('the banner is hidden while online', (tester) async {
+    await pumpCustomer(tester, session: signedInSession());
+    expect(find.byType(BkdOfflineBanner), findsNothing);
+  });
+}

@@ -43,6 +43,7 @@ final class StatementHeader extends StatelessWidget {
     final ({String? from, String? to}) window = custom ?? statementWindow(preset, today);
     final String period = _periodLabel(l10n, dates, window);
     final ThemeData theme = Theme.of(context);
+    final bool offline = BkdOfflineScope.of(context);
 
     Widget chip(String label, bool selected, VoidCallback onTap, Key key) {
       return Padding(
@@ -109,8 +110,9 @@ final class StatementHeader extends StatelessWidget {
           icon: Icons.ios_share_outlined,
           variant: BkdButtonVariant.secondary,
           loading: sharing,
-          onPressed: onShare,
+          onPressed: offline ? null : onShare,
         ),
+        if (offline) ...<Widget>[const SizedBox(height: BkdSpacing.xs), const BkdOfflineHint()],
       ],
     );
   }

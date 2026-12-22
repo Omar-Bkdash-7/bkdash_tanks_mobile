@@ -2,9 +2,13 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
-import 'models/item_create_response.dart' as models show ItemCreateResponse;
+import 'models/item_image.dart' as models show ItemImage;
 import 'models/items_controller_create_request.dart' as models show ItemsControllerCreateRequest;
+import 'models/items_controller_create_response.dart' as models show ItemsControllerCreateResponse;
 import 'models/items_controller_list_response.dart' as models show ItemsControllerListResponse;
+import 'models/items_controller_upload_image_request.dart'
+    as models
+    show ItemsControllerUploadImageRequest;
 
 class ItemsClient {
   ItemsClient(this._transport);
@@ -48,7 +52,7 @@ class ItemsClient {
   }
 
   /// Create a catalogue item
-  Future<models.ItemCreateResponse> itemsControllerCreate({
+  Future<models.ItemsControllerCreateResponse> itemsControllerCreate({
     Map<String, Object?> extra = const {
       "openapi.servers": [
         {
@@ -91,13 +95,13 @@ class ItemsClient {
       data: convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
-    return models.ItemCreateResponse.fromJson(response.data as Map<String, Object?>);
+    return models.ItemsControllerCreateResponse.fromJson(response.data as Map<String, Object?>);
   }
 
   /// Update an item
   ///
-  /// Absent = unchanged, null = cleared. sku and unitCode are immutable once the item has a movement (409).
-  Future<models.ItemCreateResponse> itemsControllerUpdate({
+  /// Absent = unchanged, null = cleared. sku and unitCode are immutable once the item has a movement (409). Replacing or clearing imageKey deletes the previous stored image on a best-effort basis.
+  Future<models.ItemsControllerCreateResponse> itemsControllerUpdate({
     Map<String, Object?> extra = const {
       "openapi.servers": [
         {
@@ -138,13 +142,13 @@ class ItemsClient {
       options: _options,
       cancelToken: cancelToken,
     );
-    return models.ItemCreateResponse.fromJson(response.data as Map<String, Object?>);
+    return models.ItemsControllerCreateResponse.fromJson(response.data as Map<String, Object?>);
   }
 
   /// Archive an item
   ///
   /// Idempotent: archiving an archived item is still 200.
-  Future<models.ItemCreateResponse> itemsControllerArchive({
+  Future<models.ItemsControllerCreateResponse> itemsControllerArchive({
     Map<String, Object?> extra = const {
       "openapi.servers": [
         {
@@ -185,6 +189,53 @@ class ItemsClient {
       options: _options,
       cancelToken: cancelToken,
     );
-    return models.ItemCreateResponse.fromJson(response.data as Map<String, Object?>);
+    return models.ItemsControllerCreateResponse.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Upload an item image
+  ///
+  /// JPEG, PNG or WebP up to 5 MiB, as base64 JSON. Returns an `imageKey` and a short-lived signed `imageUrl`; attach the key to an item with `POST /items` or `PATCH /items/{itemId}`. The bucket stays private and the signed URL expires after one hour.
+  Future<models.ItemImage> itemsControllerUploadImage({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {
+          "url": "http://localhost:3000",
+          "description": "The local development origin: this document was generated without GATEWAY_PUBLIC_URL(S). Paths already include /v1.",
+        },
+      ],
+      "openapi.security": [
+        {"authAccessToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "authAccessToken": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+
+    /// Send one on every write. The same key with the same body replays the first answer instead of performing the write twice; the same key with a different body is 409 key_conflict; an identical request still running is 409 request_in_progress. 8–100 characters, unique per user intent. Auth/session routes and the read-only stock-availability POST are exempt.
+    String? idempotencyKey,
+    required models.ItemsControllerUploadImageRequest body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+        if (idempotencyKey != null) "Idempotency-Key": idempotencyKey,
+      },
+      validateStatus: (status) => status != null && (status == 201),
+    );
+    final response = await _transport.request<dynamic>(
+      "/v1/items/images",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.ItemImage.fromJson(response.data as Map<String, Object?>);
   }
 }

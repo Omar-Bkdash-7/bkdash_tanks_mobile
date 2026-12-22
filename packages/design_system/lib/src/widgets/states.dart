@@ -73,6 +73,40 @@ class BkdErrorState extends StatelessWidget {
   }
 }
 
+/// A load failure mapped by the product rules: no connection takes the offline
+/// layout, so the person gets offline guidance instead of a generic server
+/// error.
+class BkdFailureState extends StatelessWidget {
+  const BkdFailureState({
+    super.key,
+    required this.failure,
+    this.title,
+    this.message,
+    this.supportCode,
+    this.onRetry,
+    this.footer,
+  });
+
+  final AppFailure failure;
+  final String? title;
+  final String? message;
+  final String? supportCode;
+  final VoidCallback? onRetry;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    if (failure is NetworkFailure) return BkdOfflineState(onRetry: onRetry);
+    return BkdErrorState(
+      title: title,
+      message: message ?? failure.message,
+      supportCode: supportCode ?? failure.correlationId,
+      onRetry: onRetry,
+      footer: footer,
+    );
+  }
+}
+
 /// No connection; retrying is the only action that can help.
 class BkdOfflineState extends StatelessWidget {
   const BkdOfflineState({super.key, this.message, this.onRetry});
@@ -181,17 +215,24 @@ class BkdSkeletonList extends StatelessWidget {
   Widget build(BuildContext context) {
     // A skeleton is a placeholder, not content: on a short body (the sales
     // list under its search bar, or a landscape phone) it must clip quietly
-    // instead of overflowing the first-page layout.
-    return SingleChildScrollView(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: padding,
-      child: Column(
-        children: [
-          for (var index = 0; index < itemCount; index++) ...[
-            BkdSkeleton(height: itemHeight, borderRadius: BkdRadii.mdAll),
-            if (index != itemCount - 1) const SizedBox(height: BkdSpacing.sm),
+    // instead of overflowing the first-page layout. Screen readers get one
+    // labelled busy node instead of a stack of unlabelled placeholder boxes.
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: AppLocalizations.of(context).common_loading,
+      excludeSemantics: true,
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: padding,
+        child: Column(
+          children: [
+            for (var index = 0; index < itemCount; index++) ...[
+              BkdSkeleton(height: itemHeight, borderRadius: BkdRadii.mdAll),
+              if (index != itemCount - 1) const SizedBox(height: BkdSpacing.sm),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -263,16 +304,17 @@ class BkdAsyncView<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return switch (state) {
       BkdAsyncData<T>(:final value, :final stale) => Stack(
         children: [
           builder(context, value),
           if (stale)
-            const Positioned(
+            Positioned(
               top: 0,
               left: 0,
               right: 0,
-              child: LinearProgressIndicator(minHeight: 2),
+              child: LinearProgressIndicator(minHeight: 2, semanticsLabel: l10n.common_loading),
             ),
         ],
       ),
@@ -292,11 +334,7 @@ class BkdAsyncView<T> extends StatelessWidget {
         ),
       BkdAsyncFailure<T>(:final failure, :final onRetry) => Padding(
         padding: padding,
-        child: BkdErrorState(
-          message: failure.message,
-          supportCode: failure.correlationId,
-          onRetry: onRetry,
-        ),
+        child: BkdFailureState(failure: failure, onRetry: onRetry),
       ),
       BkdAsyncOffline<T>(:final onRetry) => Padding(
         padding: padding,

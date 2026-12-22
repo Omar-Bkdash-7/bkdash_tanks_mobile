@@ -74,6 +74,7 @@ class DeleteAccountForm extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final int? limited = limitedSeconds;
+    final bool offline = BkdOfflineScope.of(context);
 
     return Form(
       key: formKey,
@@ -151,7 +152,7 @@ class DeleteAccountForm extends StatelessWidget {
             ],
             TextButton(
               key: const Key('delete_account_resend'),
-              onPressed: cooldownSeconds == null && limited == null && !deleting
+              onPressed: cooldownSeconds == null && limited == null && !deleting && !offline
                   ? onSendCode
                   : null,
               child: Text(
@@ -169,7 +170,7 @@ class DeleteAccountForm extends StatelessWidget {
               icon: Icons.mark_email_read_outlined,
               expand: true,
               loading: sending,
-              onPressed: sending || limited != null ? null : onSendCode,
+              onPressed: sending || limited != null || offline ? null : onSendCode,
             )
           else
             BkdButton(
@@ -181,8 +182,9 @@ class DeleteAccountForm extends StatelessWidget {
               variant: BkdButtonVariant.destructive,
               expand: true,
               loading: deleting,
-              onPressed: sending || deleting ? null : onSubmit,
+              onPressed: sending || deleting || offline ? null : onSubmit,
             ),
+          if (offline) ...<Widget>[const SizedBox(height: BkdSpacing.xs), const BkdOfflineHint()],
           // A first request can be refused before any code field is shown; the
           // wait still needs its sentence and its own key.
           if (!codeSent && limited != null) ...<Widget>[

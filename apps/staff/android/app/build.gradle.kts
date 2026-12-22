@@ -60,15 +60,18 @@ android {
             dimension = "environment"
             applicationIdSuffix = ".dev"
             resValue("string", "app_name", "Bkdash Staff Dev")
+            manifestPlaceholders["appLinkHost"] = "dev.bkdash.example"
         }
         create("staging") {
             dimension = "environment"
             applicationIdSuffix = ".staging"
             resValue("string", "app_name", "Bkdash Staff Staging")
+            manifestPlaceholders["appLinkHost"] = "staging.bkdash.example"
         }
         create("prod") {
             dimension = "environment"
             resValue("string", "app_name", "Bkdash Staff")
+            manifestPlaceholders["appLinkHost"] = "bkdash.example"
         }
     }
 

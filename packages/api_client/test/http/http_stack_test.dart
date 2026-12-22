@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/http_support.dart';
@@ -32,6 +33,54 @@ void main() {
 
       expect(http.dio.options.connectTimeout, const Duration(seconds: 2));
       expect(http.dio.options.receiveTimeout, const Duration(seconds: 5));
+    });
+
+    test('tunes the native HttpClient pool for mobile connections', () async {
+      final http = BkdashHttp(baseUrl: Uri.parse('https://api.example'), logger: MemoryLogger());
+      addTearDown(http.dispose);
+
+      final adapter = http.dio.httpClientAdapter;
+      expect(adapter, isA<IOHttpClientAdapter>());
+      final client = (adapter as IOHttpClientAdapter).createHttpClient!();
+      addTearDown(() => client.close(force: true));
+
+      expect(client.idleTimeout, const Duration(seconds: 15));
+      expect(client.maxConnectionsPerHost, 6);
+    });
+
+    test('honours configurable HttpClient pool settings', () async {
+      final http = BkdashHttp(
+        baseUrl: Uri.parse('https://api.example'),
+        logger: MemoryLogger(),
+        idleTimeout: const Duration(seconds: 20),
+        maxConnectionsPerHost: 4,
+      );
+      addTearDown(http.dispose);
+
+      final client = (http.dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient!();
+      addTearDown(() => client.close(force: true));
+
+      expect(client.idleTimeout, const Duration(seconds: 20));
+      expect(client.maxConnectionsPerHost, 4);
+    });
+
+    test('refuses invalid HttpClient pool settings', () {
+      expect(
+        () => BkdashHttp(
+          baseUrl: Uri.parse('https://api.example'),
+          logger: MemoryLogger(),
+          idleTimeout: Duration.zero,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => BkdashHttp(
+          baseUrl: Uri.parse('https://api.example'),
+          logger: MemoryLogger(),
+          maxConnectionsPerHost: 0,
+        ),
+        throwsArgumentError,
+      );
     });
 
     test('refuses a base URL that is not an origin', () {
@@ -293,6 +342,25 @@ void main() {
         throwsA(isA<NetworkFailure>()),
       );
       expect(adapter.requests, hasLength(2));
+    });
+
+    test('a request can opt out of retrying', () async {
+      final (:http, :adapter, logger: _, :sleeps) = buildHttp(
+        maxAttempts: 3,
+        responder: (RequestOptions request) =>
+            throw DioException.connectionError(requestOptions: request, reason: 'offline'),
+      );
+      addTearDown(http.dispose);
+
+      await expectLater(
+        http.dio.get<Map<String, Object?>>(
+          '/v1/config',
+          options: Options(extra: <String, Object?>{RetryInterceptor.skipKey: true}),
+        ),
+        throwsA(isA<NetworkFailure>()),
+      );
+      expect(adapter.requests, hasLength(1));
+      expect(sleeps, isEmpty);
     });
 
     test('honours Retry-After instead of its own backoff', () async {

@@ -49,6 +49,9 @@ dependencies:
   firebase_messaging: ^17.1.0
   country_picker: ^2.0.28
   share_plus: ^13.3.1
+  # Design/07: connectivity is a hint for the offline banner and disabled
+  # online-only actions; the real offline signal is a request failure.
+  connectivity_plus: ^6.1.4
 
 dev_dependencies:
   flutter_test:

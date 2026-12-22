@@ -1,11 +1,15 @@
+import 'dart:typed_data';
+
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:bkdash_staff/app/bootstrap.dart';
 import 'package:bkdash_staff/features/inventory/application/inventory_providers.dart';
+import 'package:bkdash_staff/features/inventory/application/item_image_picker.dart';
 import 'package:bkdash_staff/features/inventory/application/item_writes.dart';
 import 'package:bkdash_staff/features/inventory/domain/item.dart';
+import 'package:bkdash_staff/features/inventory/domain/item_image.dart';
 import 'package:bkdash_staff/features/inventory/domain/item_write.dart';
 import 'package:bkdash_staff/features/inventory/domain/stock.dart';
 import 'package:bkdash_staff/features/inventory/presentation/item_form_screen.dart';
@@ -23,6 +27,8 @@ Future<GoRouter> _pumpForm(
   required FakeItems items,
   FakeStock? stock,
   FakeReference? reference,
+  Map<String, Object?>? balance,
+  ItemImagePick? pickImage,
   String location = '/inventory/items/new',
   List<String> permissions = const <String>['inventory:read', 'inventory:adjust'],
 }) async {
@@ -48,7 +54,7 @@ Future<GoRouter> _pumpForm(
             // cannot read one item by id.
             builder: (context, state) => ItemFormScreen(
               itemId: state.pathParameters['itemId']!,
-              initialRow: StockBalance.fromJson(balanceRow()),
+              initialRow: StockBalance.fromJson(balance ?? balanceRow()),
             ),
           ),
         ],
@@ -64,6 +70,7 @@ Future<GoRouter> _pumpForm(
         itemsRepositoryProvider.overrideWithValue(items),
         stockRepositoryProvider.overrideWithValue(stock ?? FakeStock()),
         referenceRepositoryProvider.overrideWithValue(reference ?? FakeReference()),
+        if (pickImage != null) itemImagePickerProvider.overrideWithValue(pickImage),
         systemConfigProvider.overrideWith((ref) async => staffTestConfig()),
       ],
       child: MaterialApp.router(
@@ -78,6 +85,23 @@ Future<GoRouter> _pumpForm(
   await tester.pumpAndSettle();
   return router;
 }
+
+final Uint8List _pngBytes = Uint8List.fromList(<int>[
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+]);
+
+PickedItemImage _pickedPng() => PickedItemImage(bytes: _pngBytes, contentType: 'image/png');
 
 /// Fills the fields a create needs.
 Future<void> _fillCreate(WidgetTester tester, {String barcode = 'TANK-1'}) async {
@@ -151,6 +175,57 @@ void main() {
 
       expect(write.toPatchJson(baseline), <String, Object?>{'name': 'Tank 2000 L'});
     });
+
+    test('an image key travels on create, on change and as null when cleared', () {
+      const ItemWrite created = ItemWrite(
+        sku: 'TANK-2000',
+        type: ItemType.finishedGood,
+        name: 'Tank 2000 L',
+        unitCode: 'PCS',
+        imageKey: 'items/new.png',
+      );
+      expect(created.toCreateJson()['imageKey'], 'items/new.png');
+
+      const ItemIdentity baseline = ItemIdentity(
+        sku: 'TANK-1000',
+        type: ItemType.finishedGood,
+        name: 'Tank 1000 L',
+        unitCode: 'PCS',
+        imageKey: 'items/old.png',
+      );
+      const ItemWrite unchanged = ItemWrite(
+        sku: 'TANK-1000',
+        type: ItemType.finishedGood,
+        name: 'Tank 1000 L',
+        unitCode: 'PCS',
+        imageKey: 'items/old.png',
+      );
+      expect(unchanged.toPatchJson(baseline), isEmpty);
+
+      const ItemWrite cleared = ItemWrite(
+        sku: 'TANK-1000',
+        type: ItemType.finishedGood,
+        name: 'Tank 1000 L',
+        unitCode: 'PCS',
+        imageKey: null,
+      );
+      expect(cleared.toPatchJson(baseline), <String, Object?>{'imageKey': null});
+    });
+
+    test('the content type is read from the file signature', () {
+      expect(detectItemImageContentType(_pngBytes), 'image/png');
+      expect(
+        detectItemImageContentType(Uint8List.fromList(<int>[0xFF, 0xD8, 0xFF, 0xE0])),
+        'image/jpeg',
+      );
+      expect(
+        detectItemImageContentType(
+          Uint8List.fromList(<int>[0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]),
+        ),
+        'image/webp',
+      );
+      expect(detectItemImageContentType(Uint8List.fromList(<int>[1, 2, 3, 4])), isNull);
+    });
   });
 
   group('ItemFormScreen', () {
@@ -168,6 +243,90 @@ void main() {
       expect(items.lastCreate?.unitCode, 'PCS');
       expect(items.keys, hasLength(1));
       expect(find.text('items'), findsOneWidget, reason: 'it returns to the list');
+    });
+
+    testWidgets('a create uploads the picked image first and attaches its key', (tester) async {
+      final items = FakeItems();
+      await _pumpForm(tester, items: items, pickImage: () async => _pickedPng());
+      await _fillCreate(tester);
+
+      await tester.ensureVisible(find.byKey(const Key('inventory_image_pick')));
+      await tester.tap(find.byKey(const Key('inventory_image_pick')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('inventory_image_remove')), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const Key('inventory_save')));
+      await tester.tap(find.byKey(const Key('inventory_save')));
+      await tester.pumpAndSettle();
+
+      expect(items.lastUploadBytes, _pngBytes);
+      expect(items.lastUploadContentType, 'image/png');
+      expect(items.uploadIdempotencyKey, isNotNull);
+      expect(items.lastCreate?.imageKey, 'items/test-image.png');
+      expect(items.keys, hasLength(2));
+    });
+
+    testWidgets('a picked file that is not a supported image is refused locally', (tester) async {
+      final items = FakeItems();
+      await _pumpForm(
+        tester,
+        items: items,
+        pickImage: () async =>
+            PickedItemImage(bytes: Uint8List.fromList(<int>[1, 2, 3, 4]), contentType: null),
+      );
+      await _fillCreate(tester);
+
+      await tester.ensureVisible(find.byKey(const Key('inventory_image_pick')));
+      await tester.tap(find.byKey(const Key('inventory_image_pick')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Choose a JPEG, PNG or WebP image.'), findsOneWidget);
+      expect(find.byKey(const Key('inventory_image_remove')), findsNothing);
+    });
+
+    testWidgets('a failed upload stops the item write', (tester) async {
+      final items = FakeItems()
+        ..uploadFailure = const BusinessFailure('service_unavailable', message: 'storage down');
+      await _pumpForm(tester, items: items, pickImage: () async => _pickedPng());
+      await _fillCreate(tester);
+
+      await tester.ensureVisible(find.byKey(const Key('inventory_image_pick')));
+      await tester.tap(find.byKey(const Key('inventory_image_pick')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('inventory_save')));
+      await tester.tap(find.byKey(const Key('inventory_save')));
+      await tester.pumpAndSettle();
+
+      expect(items.lastUploadBytes, _pngBytes);
+      expect(items.lastCreate, isNull);
+      expect(items.keys, hasLength(1));
+      expect(find.text('items'), findsNothing);
+    });
+
+    testWidgets('removing the current image patches imageKey to null', (tester) async {
+      final items = FakeItems();
+      await _pumpForm(
+        tester,
+        items: items,
+        location: '/inventory/items/i-1/edit',
+        balance: balanceRow(
+          imageKey: 'items/old.png',
+          imageUrl: 'https://media.example/items/old.png',
+        ),
+      );
+
+      await tester.ensureVisible(find.byKey(const Key('inventory_image_remove')));
+      await tester.tap(find.byKey(const Key('inventory_image_remove')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('inventory_save')));
+      await tester.tap(find.byKey(const Key('inventory_save')));
+      await tester.pumpAndSettle();
+
+      expect(items.lastUpdate?.imageKey, isNull);
+      final Map<String, Object?> patch = items.lastUpdate!.toPatchJson(items.lastBaseline!);
+      expect(patch.containsKey('imageKey'), isTrue);
+      expect(patch['imageKey'], isNull);
+      expect(items.keys, hasLength(1));
     });
 
     testWidgets('a duplicate barcode lands under the barcode field', (tester) async {

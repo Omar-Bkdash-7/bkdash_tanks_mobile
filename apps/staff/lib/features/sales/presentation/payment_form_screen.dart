@@ -2,7 +2,6 @@ import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
-import 'package:bkdash_money/bkdash_money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +19,7 @@ import '../domain/official_rates.dart';
 import '../domain/payment.dart';
 import 'amount_text.dart';
 import 'payment_allocation_section.dart';
+import 'payment_form_draft.dart';
 import 'payment_labels.dart';
 import 'payment_preview.dart';
 import 'payment_result_body.dart';
@@ -266,9 +266,19 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
                   tenderCurrency: tenderCurrency,
                   tenderAmount: _tenderAmount.text.trim(),
                   settleCurrency: settleCurrency,
-                  settleAmount: _settleAmountText(settleCurrency, tenderCurrency),
+                  settleAmount: paymentSettleAmountText(
+                    typedSettle: _settleAmount.text,
+                    tender: _tenderAmount.text,
+                    tenderCurrency: tenderCurrency,
+                    settleCurrency: settleCurrency,
+                  ),
                   rate: _fxRate.text.trim(),
-                  allocated: _allocatedTotal(settleCurrency),
+                  allocated: paymentAllocatedTotal(
+                    invoiceIds: _invoices.map((invoice) => invoice.invoiceId),
+                    allocationAmount: (invoiceId) => _allocationAmounts[invoiceId]?.text ?? '',
+                    currency: settleCurrency,
+                    scale: moneyScaleOf(ref),
+                  ),
                 ),
                 const SizedBox(height: BkdSpacing.md),
                 BkdTextField(
@@ -311,35 +321,6 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
         ),
       ),
     );
-  }
-
-  /// The settlement the server would post: the typed amount, or the tender
-  /// amount when both codes name the same currency.
-  String? _settleAmountText(String settleCurrency, String tenderCurrency) {
-    final String typed = _settleAmount.text.trim();
-    if (typed.isNotEmpty) return typed;
-    final String tender = _tenderAmount.text.trim();
-    if (tender.isEmpty) return null;
-    return PaymentRules.sameCurrency(tenderCurrency, settleCurrency) ? tender : null;
-  }
-
-  /// The sum of the manual allocation fields, or null when one is not a number.
-  Money? _allocatedTotal(String currency) {
-    final MoneyScale? scale = moneyScaleOf(ref);
-    if (scale == null) return null;
-    Money total = Money.zero(currency, scale);
-    try {
-      for (final invoice in _invoices) {
-        final String raw = _allocationAmounts[invoice.invoiceId]?.text.trim() ?? '';
-        if (raw.isEmpty) continue;
-        total = total.add(Money.parse(raw, currency, scale));
-      }
-      return total;
-    } on MoneyException {
-      return null;
-    } on FormatException {
-      return null;
-    }
   }
 
   Future<void> _pickDate() async {
@@ -439,54 +420,32 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
       return;
     }
 
-    final String tender = _tenderAmount.text.trim();
-    if (!PaymentRules.amount.hasMatch(tender)) {
-      _fail(l10n.payments_amountInvalid);
+    final PaymentDraft draft;
+    try {
+      draft = buildPaymentDraft(
+        customerId: customer.customerId,
+        date: date,
+        tenderCurrency: tenderCurrency,
+        settleCurrency: settleCurrency,
+        tenderAmount: _tenderAmount.text,
+        settleAmount: _settleAmount.text,
+        fxRate: _fxRate.text,
+        method: _method,
+        reference: _reference.text,
+        note: _note.text,
+        manualAllocation: _manualAllocation,
+        invoiceIds: _invoices.map((invoice) => invoice.invoiceId),
+        allocationAmount: (invoiceId) => _allocationAmounts[invoiceId]?.text ?? '',
+        messages: PaymentFormMessages(
+          amountInvalid: l10n.payments_amountInvalid,
+          rateInvalid: l10n.payments_rateInvalid,
+          noInvoices: l10n.payments_noInvoices,
+        ),
+      );
+    } on PaymentFormException catch (failure) {
+      _fail(failure.message);
       return;
     }
-
-    final String typedSettle = _settleAmount.text.trim();
-    if (typedSettle.isNotEmpty && !PaymentRules.amount.hasMatch(typedSettle)) {
-      _fail(l10n.payments_amountInvalid);
-      return;
-    }
-    final String rate = _fxRate.text.trim();
-    if (rate.isNotEmpty && !PaymentRules.rate.hasMatch(rate)) {
-      _fail(l10n.payments_rateInvalid);
-      return;
-    }
-
-    List<AllocationInput>? allocations;
-    if (_manualAllocation) {
-      allocations = <AllocationInput>[];
-      for (final invoice in _invoices) {
-        final String raw = _allocationAmounts[invoice.invoiceId]?.text.trim() ?? '';
-        if (raw.isEmpty) continue;
-        if (!PaymentRules.amount.hasMatch(raw)) {
-          _fail(l10n.payments_amountInvalid);
-          return;
-        }
-        allocations.add(AllocationInput(invoiceId: invoice.invoiceId, amount: raw));
-      }
-      if (allocations.isEmpty) {
-        _fail(l10n.payments_noInvoices);
-        return;
-      }
-    }
-
-    final PaymentDraft draft = PaymentDraft(
-      customerId: customer.customerId,
-      paymentDate: date,
-      tenderCurrency: tenderCurrency,
-      tenderAmount: tender,
-      fxRate: rate.isEmpty ? null : rate,
-      settleCurrency: settleCurrency,
-      settleAmount: typedSettle.isEmpty ? null : typedSettle,
-      method: _method,
-      reference: _optional(_reference),
-      note: _optional(_note),
-      allocations: allocations,
-    );
 
     try {
       final PaymentResult result = await ref
@@ -512,11 +471,6 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
   void _fail(String message) {
     setState(() => _formError = message);
     throw const _InvalidPayment();
-  }
-
-  static String? _optional(TextEditingController controller) {
-    final String value = controller.text.trim();
-    return value.isEmpty ? null : value;
   }
 }
 

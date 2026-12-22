@@ -1,12 +1,16 @@
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap.dart';
+import '../../../app/connectivity.dart';
 import '../../../app/diagnostics.dart';
+import '../../notifications/application/push_permission_controller.dart';
+import '../../notifications/domain/push_permission.dart';
 import '../../pending/application/pending_submissions_controller.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../domain/staff_module.dart';
@@ -30,6 +34,10 @@ class StaffShell extends ConsumerStatefulWidget {
 class _StaffShellState extends ConsumerState<StaffShell> {
   /// The soft update prompt is shown once per app run (S9.2).
   bool _updatePrompted = false;
+
+  /// The notification priming explanation is shown once when the OS has not
+  /// asked yet and the user has not already declined it.
+  bool _notificationPrompted = false;
 
   /// The branch index each primary module owns in the router.
   static const Map<StaffModuleId, int> _branchOf = <StaffModuleId, int>{
@@ -72,10 +80,49 @@ class _StaffShellState extends ConsumerState<StaffShell> {
     });
   }
 
+  /// The notification permission priming prompt (audit 2.9): the explanation
+  /// comes before the OS dialog, and "Not now" is remembered.
+  void _maybeShowNotificationPrompt(PushPermissionState? permission) {
+    if (_notificationPrompted || permission == null || !permission.shouldPrompt) return;
+    _notificationPrompted = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      final bool? allow = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          key: const Key('notifications_permission_prompt'),
+          title: Text(l10n.notifications_permission_title),
+          content: Text(l10n.notifications_permission_body),
+          actions: <Widget>[
+            TextButton(
+              key: const Key('notifications_permission_not_now'),
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.notifications_permission_not_now),
+            ),
+            FilledButton(
+              key: const Key('notifications_permission_allow'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.notifications_permission_allow),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      final PushPermissionController controller = ref.read(pushPermissionProvider.notifier);
+      if (allow == true) {
+        await controller.request();
+      } else {
+        await controller.dismissPrompt();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final StatefulNavigationShell navigationShell = widget.navigationShell;
+    final PushPermissionState? pushPermission = ref.watch(pushPermissionProvider).value;
     final Permissions? permissions = ref.watch(permissionsProvider);
     if (permissions == null) {
       // The session ended while this branch was still on screen (sign-out from
@@ -85,6 +132,7 @@ class _StaffShellState extends ConsumerState<StaffShell> {
       return navigationShell;
     }
     _maybeShowUpdatePrompt();
+    _maybeShowNotificationPrompt(pushPermission);
     final List<StaffModule> primary = primaryModules(permissions);
     final int unresolved = ref
         .watch(pendingSubmissionsProvider)
@@ -96,9 +144,23 @@ class _StaffShellState extends ConsumerState<StaffShell> {
       _moreBranch,
     ];
     final int selected = branches.indexOf(navigationShell.currentIndex);
+    final bool offline = ref.watch(offlineProvider);
 
     return Scaffold(
-      body: navigationShell,
+      body: offline
+          ? Column(
+              children: <Widget>[
+                const SafeArea(bottom: false, child: BkdOfflineBanner()),
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: navigationShell,
+                  ),
+                ),
+              ],
+            )
+          : navigationShell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected < 0 ? branches.length - 1 : selected,
         onDestinationSelected: (index) {

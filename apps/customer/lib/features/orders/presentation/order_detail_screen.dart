@@ -119,6 +119,10 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
       );
     }
 
+    if (error is NetworkFailure) {
+      return BkdOfflineState(onRetry: () => ref.invalidate(orderDetailProvider(widget.orderId)));
+    }
+
     final AppFailure failure = error is AppFailure
         ? error
         : UnknownFailure(cause: error.toString());

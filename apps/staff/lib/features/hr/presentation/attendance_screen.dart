@@ -49,6 +49,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     final BusinessDate today = currentBusinessDate(ref.watch(clockProvider).now());
     final bool isToday = state.date.iso8601.compareTo(today.iso8601) >= 0;
     final bool busy = state.loading || state.saving;
+    final bool offline = BkdOfflineScope.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -67,13 +68,23 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
           ? SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(BkdSpacing.md),
-                child: BkdButton(
-                  key: const Key('attendance_submit'),
-                  label: l10n.attendance_submit,
-                  icon: Icons.save_outlined,
-                  expand: true,
-                  loading: state.saving,
-                  onPressed: state.saving || _handling ? null : _submitBulk,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    BkdButton(
+                      key: const Key('attendance_submit'),
+                      label: l10n.attendance_submit,
+                      icon: Icons.save_outlined,
+                      expand: true,
+                      loading: state.saving,
+                      onPressed: state.saving || _handling || offline ? null : _submitBulk,
+                    ),
+                    if (offline) ...<Widget>[
+                      const SizedBox(height: BkdSpacing.xs),
+                      const BkdOfflineHint(),
+                    ],
+                  ],
                 ),
               ),
             )
@@ -183,6 +194,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     if (state.loading) return const BkdSkeletonList(itemCount: 5);
     final AppFailure? failure = state.failure;
     if (failure != null) {
+      if (failure is NetworkFailure) return BkdOfflineState(onRetry: controller.refresh);
       return SingleChildScrollView(
         child: BkdErrorState(
           message: ErrorMessageResolver(l10n).forFailure(failure, includeSupportCode: false),

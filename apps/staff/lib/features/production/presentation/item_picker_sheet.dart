@@ -93,7 +93,7 @@ class _ItemPickerState extends ConsumerState<_ItemPicker> {
                   onChanged: (_) => _load(),
                 ),
               ),
-              if (_loading) const LinearProgressIndicator(),
+              if (_loading) LinearProgressIndicator(semanticsLabel: l10n.common_loading),
               Expanded(
                 child: _failed
                     ? Padding(

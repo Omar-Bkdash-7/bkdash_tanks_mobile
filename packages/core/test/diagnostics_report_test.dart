@@ -44,6 +44,22 @@ void main() {
     expect(report(codes: const <String>[]).toShareText(), contains('Support codes: none'));
   });
 
+  test('request timings are listed only when the run collected some', () {
+    final DiagnosticsReport withTimings = DiagnosticsReport(
+      appName: 'Bkdash staff',
+      appVersion: '2.1.0',
+      buildNumber: '77',
+      environment: 'PROD',
+      apiOrigin: 'https://api.bkdash.example',
+      requestTimings: const <String>['GET /v1/orders p50=42ms p95=118ms n=20'],
+      generatedAt: DateTime.utc(2026, 12, 6, 10, 15),
+    );
+    final String text = withTimings.toShareText();
+
+    expect(text, contains('API timings:\n  GET /v1/orders p50=42ms p95=118ms n=20'));
+    expect(report().toShareText(), isNot(contains('API timings')));
+  });
+
   test('it is printable for a log line', () {
     expect(report().toString(), contains('Bkdash staff 2.1.0+77'));
   });

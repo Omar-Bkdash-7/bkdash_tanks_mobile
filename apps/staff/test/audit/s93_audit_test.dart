@@ -113,11 +113,16 @@ void main() {
   });
 
   test('every payroll, payment and statement route carries SensitiveScreen', () {
-    final File router = <File>[
-      File('lib/app/router.dart'),
-      File('apps/staff/lib/app/router.dart'),
-    ].firstWhere((file) => file.existsSync());
-    final String source = router.readAsStringSync();
+    final Directory appDirectory = <Directory>[
+      Directory('lib/app'),
+      Directory('apps/staff/lib/app'),
+    ].firstWhere((directory) => directory.existsSync());
+    final String source = appDirectory
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'))
+        .map((file) => file.readAsStringSync())
+        .join('\n');
     const List<String> sensitiveScreens = <String>[
       'PaymentsScreen',
       'PaymentFormScreen',

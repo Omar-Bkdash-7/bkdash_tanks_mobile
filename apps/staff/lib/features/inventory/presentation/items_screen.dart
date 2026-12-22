@@ -193,15 +193,17 @@ class _ItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: BkdSpacing.xs),
       child: BkdCard(
         padding: EdgeInsets.zero,
         child: BkdListTile(
-          leading: CircleAvatar(
-            backgroundColor: theme.colorScheme.surfaceContainerHighest,
-            child: Icon(_icon(item.type), size: 20),
+          leading: BkdItemImage(
+            key: Key('item_image_${item.itemId}'),
+            url: item.imageUrl,
+            size: 44,
+            fallbackIcon: _icon(item.type),
+            semanticLabel: item.name,
           ),
           title: item.name,
           subtitle:

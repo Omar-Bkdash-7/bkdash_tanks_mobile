@@ -10,6 +10,8 @@ import '../../../app/bootstrap.dart';
 import '../../../app/diagnostics.dart';
 import '../../auth/presentation/sign_out_action.dart';
 import '../../navigation/presentation/module_labels.dart';
+import '../../notifications/application/push_permission_controller.dart';
+import '../../notifications/domain/push_permission.dart';
 import '../../permissions/application/permissions_controller.dart';
 import '../application/preferences_controller.dart';
 import '../domain/app_lock_preferences.dart';
@@ -35,6 +37,7 @@ class SettingsScreen extends ConsumerWidget {
     final Bootstrap? bootstrap = ref.watch(bootstrapProvider).value;
     final SystemConfig? config = bootstrap?.systemConfig;
     final bool updateAvailable = bootstrap?.update == UpdateRequirement.soft;
+    final PushPermission? permission = ref.watch(pushPermissionProvider).value?.permission;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.staff_more_settings)),
@@ -114,6 +117,50 @@ class SettingsScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (permission != null && permission != PushPermission.unavailable) ...<Widget>[
+                  const SizedBox(height: BkdSpacing.xl),
+                  Text(l10n.settings_notifications, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: BkdSpacing.sm),
+                  BkdCard(
+                    key: const Key('settings_notifications'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Icon(
+                              permission == PushPermission.granted
+                                  ? Icons.notifications_active_outlined
+                                  : Icons.notifications_off_outlined,
+                              size: 20,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: BkdSpacing.xs),
+                            Expanded(
+                              child: Text(switch (permission) {
+                                PushPermission.granted => l10n.notifications_status_on,
+                                PushPermission.denied => l10n.notifications_status_blocked,
+                                PushPermission.notDetermined ||
+                                PushPermission.unavailable => l10n.notifications_status_off,
+                              }, style: theme.textTheme.bodyMedium),
+                            ),
+                          ],
+                        ),
+                        if (permission != PushPermission.granted) ...<Widget>[
+                          const SizedBox(height: BkdSpacing.sm),
+                          BkdButton(
+                            key: const Key('settings_notifications_enable'),
+                            label: l10n.notifications_permission_allow,
+                            variant: BkdButtonVariant.secondary,
+                            expand: true,
+                            onPressed: () => ref.read(pushPermissionProvider.notifier).request(),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: BkdSpacing.xl),
                 Text(l10n.settings_app_lock, style: theme.textTheme.titleMedium),
                 const SizedBox(height: BkdSpacing.xxs),

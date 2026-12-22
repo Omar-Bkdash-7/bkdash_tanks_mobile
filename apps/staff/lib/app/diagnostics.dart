@@ -20,6 +20,7 @@ DiagnosticsReport diagnosticsReport(
   SystemConfig? systemConfig,
   DateTime? generatedAt,
   List<String> correlationIds = const [],
+  List<String> requestTimings = const [],
 }) {
   return DiagnosticsReport(
     appName: 'Bkdash staff',
@@ -29,6 +30,7 @@ DiagnosticsReport diagnosticsReport(
     apiOrigin: config.apiBaseUrl.origin,
     configVersion: systemConfig?.contractVersion,
     lastCorrelationIds: correlationIds,
+    requestTimings: requestTimings,
     generatedAt: generatedAt ?? DateTime.now().toUtc(),
   );
 }

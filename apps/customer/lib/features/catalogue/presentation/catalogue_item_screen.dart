@@ -74,14 +74,16 @@ class _CatalogueItemScreenState extends ConsumerState<CatalogueItemScreen> {
         appBar: AppBar(title: Text(widget.sku)),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(BkdSpacing.md),
-          child: BkdErrorState(
-            title: l10n.catalogue_itemUnavailable,
-            message: _message(l10n, lookup.error!),
-            supportCode: lookup.error is AppFailure
-                ? (lookup.error! as AppFailure).correlationId
-                : null,
-            onRetry: () => ref.invalidate(catalogueItemProvider(widget.sku)),
-          ),
+          child: lookup.error is NetworkFailure
+              ? BkdOfflineState(onRetry: () => ref.invalidate(catalogueItemProvider(widget.sku)))
+              : BkdErrorState(
+                  title: l10n.catalogue_itemUnavailable,
+                  message: _message(l10n, lookup.error!),
+                  supportCode: lookup.error is AppFailure
+                      ? (lookup.error! as AppFailure).correlationId
+                      : null,
+                  onRetry: () => ref.invalidate(catalogueItemProvider(widget.sku)),
+                ),
         ),
       );
     }
@@ -184,6 +186,18 @@ class _ItemBody extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(BkdSpacing.md),
         children: <Widget>[
+          if (item.imageUrl != null) ...<Widget>[
+            BkdItemImage(
+              key: const Key('catalogue_item_detail_image'),
+              url: item.imageUrl,
+              width: double.infinity,
+              height: 200,
+              borderRadius: 16,
+              fallbackIcon: Icons.inventory_2_outlined,
+              semanticLabel: item.name,
+            ),
+            const SizedBox(height: BkdSpacing.md),
+          ],
           BkdCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

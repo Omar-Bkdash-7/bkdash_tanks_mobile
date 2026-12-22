@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_money/bkdash_money.dart';
 import 'package:bkdash_staff/features/inventory/data/adjustments_repository.dart';
@@ -6,6 +8,7 @@ import 'package:bkdash_staff/features/inventory/data/reference_repository.dart';
 import 'package:bkdash_staff/features/inventory/data/stock_repository.dart';
 import 'package:bkdash_staff/features/inventory/data/stocktake_draft_store.dart';
 import 'package:bkdash_staff/features/inventory/domain/item.dart';
+import 'package:bkdash_staff/features/inventory/domain/item_image.dart';
 import 'package:bkdash_staff/features/inventory/domain/item_write.dart';
 import 'package:bkdash_staff/features/inventory/domain/stock.dart';
 import 'package:bkdash_staff/features/inventory/domain/stock_adjustment.dart';
@@ -18,12 +21,16 @@ Map<String, Object?> itemRow({
   String type = 'FINISHED_GOOD',
   bool isActive = true,
   String unitCode = 'PCS',
+  String? imageKey,
+  String? imageUrl,
 }) => <String, Object?>{
   'itemId': id,
   'sku': sku,
   'name': name,
   'type': type,
   'unitCode': unitCode,
+  'imageKey': imageKey,
+  'imageUrl': imageUrl,
   'isActive': isActive,
   'version': 1,
 };
@@ -38,6 +45,8 @@ Map<String, Object?> balanceRow({
   String available = '10',
   bool lowStock = false,
   String? valueBase = '1500000',
+  String? imageKey,
+  String? imageUrl,
 }) => <String, Object?>{
   'itemId': id,
   'sku': sku,
@@ -46,6 +55,8 @@ Map<String, Object?> balanceRow({
   'type': 'FINISHED_GOOD',
   'unitCode': 'PCS',
   'unitName': 'Piece',
+  'imageKey': imageKey,
+  'imageUrl': imageUrl,
   'onHand': onHand,
   'reserved': reserved,
   'available': available,
@@ -139,6 +150,30 @@ class FakeItems implements ItemsSource {
   final List<String> keys = <String>[];
   AppFailure? writeFailure;
 
+  Uint8List? lastUploadBytes;
+  String? lastUploadContentType;
+  ItemImageUpload? lastUpload;
+  String? uploadIdempotencyKey;
+  AppFailure? uploadFailure;
+
+  @override
+  Future<ItemImageUpload> uploadImage(
+    Uint8List bytes,
+    String contentType, {
+    required String idempotencyKey,
+  }) async {
+    lastUploadBytes = bytes;
+    lastUploadContentType = contentType;
+    uploadIdempotencyKey = idempotencyKey;
+    keys.add(idempotencyKey);
+    if (uploadFailure != null) throw uploadFailure!;
+    lastUpload = const ItemImageUpload(
+      imageKey: 'items/test-image.png',
+      imageUrl: 'https://media.example/items/test-image.png',
+    );
+    return lastUpload!;
+  }
+
   @override
   Future<ItemPage> list({
     String? search,
@@ -167,7 +202,9 @@ class FakeItems implements ItemsSource {
     if (writeFailure != null) throw writeFailure!;
     lastCreate = write;
     keys.add(idempotencyKey);
-    return Item.fromJson(itemRow(id: 'i-new', sku: write.sku, name: write.name));
+    return Item.fromJson(
+      itemRow(id: 'i-new', sku: write.sku, name: write.name, imageKey: write.imageKey),
+    );
   }
 
   @override
@@ -181,7 +218,7 @@ class FakeItems implements ItemsSource {
     lastUpdate = write;
     lastBaseline = baseline;
     keys.add(idempotencyKey);
-    return Item.fromJson(itemRow(id: itemId, name: write.name));
+    return Item.fromJson(itemRow(id: itemId, name: write.name, imageKey: write.imageKey));
   }
 
   @override

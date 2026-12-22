@@ -94,6 +94,13 @@ class _BalanceRow extends ConsumerWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
+                  BkdItemImage(
+                    key: Key('balance_image_${balance.itemId}'),
+                    url: balance.imageUrl,
+                    size: 44,
+                    semanticLabel: balance.name,
+                  ),
+                  const SizedBox(width: BkdSpacing.sm),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

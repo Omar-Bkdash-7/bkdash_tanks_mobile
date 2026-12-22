@@ -31,4 +31,15 @@ enum AppEnvironment {
 
   /// Whether this build may be shipped to users.
   bool get isProduction => this == AppEnvironment.prod;
+
+  /// The host the app's https App Links use for this deployment.
+  ///
+  /// Placeholders until the real domain exists (ADR-004), matching the
+  /// per-flavour `appLinkHost` manifest placeholder. Only links on this host
+  /// are honoured by the router on a cold start.
+  String get appLinkHost => switch (this) {
+    AppEnvironment.dev => 'dev.bkdash.example',
+    AppEnvironment.staging => 'staging.bkdash.example',
+    AppEnvironment.prod => 'bkdash.example',
+  };
 }

@@ -1,0 +1,18 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_members"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.bkdash.tanks.customer",
+      "sha256_cert_fingerprints": ["REPLACE_WITH_PROD_CUSTOMER_RELEASE_SHA256_FINGERPRINT"]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_members"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.bkdash.tanks.staff",
+      "sha256_cert_fingerprints": ["REPLACE_WITH_PROD_STAFF_RELEASE_SHA256_FINGERPRINT"]
+    }
+  }
+]
