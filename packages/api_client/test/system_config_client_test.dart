@@ -60,11 +60,17 @@ ResponseBody _json(Object? body, {int status = 200, String? etag = '"config-1"'}
 ({SystemConfigClient client, _FakeAdapter adapter}) build(
   Future<ResponseBody> Function(RequestOptions options) responder, {
   DateTime Function()? clock,
+  Duration timeout = SystemConfigClient.defaultTimeout,
 }) {
   final adapter = _FakeAdapter(responder);
   final dio = Dio(BaseOptions(baseUrl: 'https://api.bkdash.example'))..httpClientAdapter = adapter;
   return (
-    client: SystemConfigClient(dio: dio, clock: clock, maxAge: const Duration(hours: 1)),
+    client: SystemConfigClient(
+      dio: dio,
+      clock: clock,
+      maxAge: const Duration(hours: 1),
+      timeout: timeout,
+    ),
     adapter: adapter,
   );
 }
@@ -73,6 +79,7 @@ ResponseBody _json(Object? body, {int status = 200, String? etag = '"config-1"'}
   Future<ResponseBody> Function(RequestOptions options) responder, {
   required SystemConfigStore store,
   DateTime Function()? clock,
+  Duration timeout = SystemConfigClient.defaultTimeout,
   BkdashLogger logger = const NoopLogger(),
 }) {
   final adapter = _FakeAdapter(responder);
@@ -84,6 +91,7 @@ ResponseBody _json(Object? body, {int status = 200, String? etag = '"config-1"'}
       maxAge: const Duration(hours: 1),
       store: store,
       logger: logger,
+      timeout: timeout,
     ),
     adapter: adapter,
   );
@@ -287,6 +295,61 @@ void main() {
   });
 
   group('SystemConfigClient', () {
+    test('uses the short bootstrap timeout and never retries', () async {
+      final (:client, :adapter) = build((_) async => _json(configBody()));
+
+      await client.load();
+
+      final request = adapter.requests.single;
+      expect(request.connectTimeout, SystemConfigClient.defaultTimeout);
+      expect(request.receiveTimeout, SystemConfigClient.defaultTimeout);
+      expect(request.sendTimeout, SystemConfigClient.defaultTimeout);
+      expect(request.extra[AuthHeaderInterceptor.skipKey], isTrue);
+      expect(request.extra[RetryInterceptor.skipKey], isTrue);
+      expect(SystemConfigClient.defaultTimeout, lessThan(const Duration(seconds: 10)));
+    });
+
+    test('honours a configurable bootstrap timeout', () async {
+      final (:client, :adapter) = build(
+        (_) async => _json(configBody()),
+        timeout: const Duration(seconds: 3),
+      );
+
+      await client.load();
+
+      final request = adapter.requests.single;
+      expect(request.connectTimeout, const Duration(seconds: 3));
+      expect(request.receiveTimeout, const Duration(seconds: 3));
+      expect(request.sendTimeout, const Duration(seconds: 3));
+    });
+
+    test('refuses a non-positive bootstrap timeout', () {
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.bkdash.example'));
+
+      expect(() => SystemConfigClient(dio: dio, timeout: Duration.zero), throwsArgumentError);
+      expect(
+        () => SystemConfigClient(dio: dio, timeout: const Duration(seconds: -1)),
+        throwsArgumentError,
+      );
+    });
+
+    test('a timed-out bootstrap read is not retried', () async {
+      final (:http, :adapter, logger: _, :sleeps) = buildHttp(
+        maxAttempts: 3,
+        responder: (RequestOptions request) => throw DioException.connectionTimeout(
+          timeout: const Duration(seconds: 8),
+          requestOptions: request,
+        ),
+      );
+      addTearDown(http.dispose);
+      final client = SystemConfigClient(dio: http.dio);
+
+      await expectLater(client.load(), throwsA(isA<SystemConfigException>()));
+
+      expect(adapter.requests, hasLength(1));
+      expect(sleeps, isEmpty);
+    });
+
     test('a signed-out app can read the public configuration', () async {
       // Bootstrap runs before there is a session. The auth interceptor must not
       // reject the public read just because the session has no token yet.

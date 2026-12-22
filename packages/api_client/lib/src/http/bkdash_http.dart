@@ -48,7 +48,8 @@ final class BkdashHttp {
   /// (design/04); without [onUnauthorized] the 401 is mapped like any other.
   ///
   /// [adapter] is for tests; production leaves it null so the platform adapter
-  /// is used.
+  /// is used. [idleTimeout] and [maxConnectionsPerHost] tune that adapter's
+  /// native socket pool; they are ignored when a test [adapter] is supplied.
   factory BkdashHttp({
     required Uri baseUrl,
     required BkdashLogger logger,
@@ -57,6 +58,8 @@ final class BkdashHttp {
     Duration connectTimeout = const Duration(seconds: 10),
     Duration receiveTimeout = const Duration(seconds: 30),
     Duration sendTimeout = const Duration(seconds: 30),
+    Duration idleTimeout = BkdashDio.defaultIdleTimeout,
+    int? maxConnectionsPerHost = BkdashDio.defaultMaxConnectionsPerHost,
     int maxAttempts = 3,
     Duration retryBaseDelay = const Duration(milliseconds: 300),
     Duration retryMaxDelay = const Duration(seconds: 8),
@@ -76,6 +79,8 @@ final class BkdashHttp {
 
     final BkdashDio dio = BkdashDio(
       adapter: adapter,
+      idleTimeout: idleTimeout,
+      maxConnectionsPerHost: maxConnectionsPerHost,
       options: BaseOptions(
         baseUrl: baseUrl.toString(),
         connectTimeout: connectTimeout,

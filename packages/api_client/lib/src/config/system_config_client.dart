@@ -5,6 +5,7 @@ import 'package:bkdash_core/bkdash_core.dart';
 import 'package:dio/dio.dart';
 
 import '../http/auth_header_interceptor.dart';
+import '../http/retry_interceptor.dart';
 import 'system_config.dart';
 import 'system_config_store.dart';
 
@@ -24,7 +25,21 @@ final class SystemConfigClient {
     this.store,
     this.logger = const NoopLogger(),
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+    Duration timeout = defaultTimeout,
+  }) : timeout = SystemConfigClient._checkedTimeout(timeout),
+       _clock = clock ?? DateTime.now;
+
+  /// The timeout applied to the bootstrap `GET /v1/config` call.
+  ///
+  /// It is deliberately shorter than the transport's 30 s receive timeout:
+  /// startup must not hold the splash screen for half a minute on a
+  /// black-holed network. The read is not retried either (see
+  /// [RetryInterceptor.skipKey]), so the worst case is one timeout rather than
+  /// several attempts plus backoff.
+  static const Duration defaultTimeout = Duration(seconds: 8);
+
+  /// How long the bootstrap `GET /v1/config` call may take per phase.
+  final Duration timeout;
 
   /// The `/v1` client this reads through; its `baseUrl` must be the origin.
   final Dio dio;
@@ -56,6 +71,13 @@ final class SystemConfigClient {
 
   /// The one disk read of this process; failures are handled inside it.
   Future<void>? _diskLoad;
+
+  static Duration _checkedTimeout(Duration value) {
+    if (value <= Duration.zero) {
+      throw ArgumentError.value(value, 'timeout', 'must be greater than zero');
+    }
+    return value;
+  }
 
   Future<SystemConfig> load({bool forceRefresh = false}) async {
     await _ensureDiskLoaded();
@@ -188,10 +210,18 @@ final class SystemConfigClient {
       response = await dio.get<Map<String, Object?>>(
         '/v1/config',
         options: Options(
+          connectTimeout: timeout,
+          receiveTimeout: timeout,
+          sendTimeout: timeout,
           headers: {'If-None-Match': ?etag},
           // The route is public: a fresh install has no session yet, and asking
           // the session for a token would reject the request before it left.
-          extra: <String, Object?>{AuthHeaderInterceptor.skipKey: true},
+          extra: <String, Object?>{
+            AuthHeaderInterceptor.skipKey: true,
+            // One short timeout bounds startup; the startup error screen is
+            // the user's retry, not a hidden second wait behind the splash.
+            RetryInterceptor.skipKey: true,
+          },
           // `304 Not Modified` is the happy path of a revalidation, not a failure.
           validateStatus: (status) => status != null && (status < 300 || status == 304),
         ),
