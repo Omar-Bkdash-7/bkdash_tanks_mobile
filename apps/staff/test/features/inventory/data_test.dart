@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_money/bkdash_money.dart';
@@ -125,6 +128,36 @@ void main() {
       final RequestOptions request = adapter.requests.single;
       expect(request.path, '/v1/items/i-1/archive');
       _expectKey(request, 'key-0003');
+    });
+
+    test('an image upload posts base64 JSON with one idempotency key', () async {
+      final Uint8List bytes = Uint8List.fromList(<int>[1, 2, 3, 4]);
+      final adapter = MockDioAdapter.json(<String, Object?>{
+        'imageKey': 'items/x.png',
+        'imageUrl': 'https://media.example/items/x.png?signature=y',
+      });
+
+      final uploaded = await ItemsRepository(_dio(adapter))
+          .uploadImage(bytes, 'image/png', idempotencyKey: 'key-img1');
+
+      expect(uploaded.imageKey, 'items/x.png');
+      expect(uploaded.imageUrl, 'https://media.example/items/x.png?signature=y');
+      final RequestOptions request = adapter.requests.single;
+      expect(request.path, '/v1/items/images');
+      _expectKey(request, 'key-img1');
+      expect(request.data, <String, Object?>{
+        'contentType': 'image/png',
+        'dataBase64': base64Encode(bytes),
+      });
+    });
+
+    test('an image upload answer without a key fails loudly', () async {
+      final adapter = MockDioAdapter.json(<String, Object?>{});
+      await expectLater(
+        ItemsRepository(_dio(adapter))
+            .uploadImage(Uint8List.fromList(<int>[1]), 'image/png', idempotencyKey: 'key-img2'),
+        throwsFormatException,
+      );
     });
 
     test('a body that is not an object fails instead of becoming an empty page', () async {

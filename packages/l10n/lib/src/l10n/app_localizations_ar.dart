@@ -2883,6 +2883,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get inventory_description => 'الوصف';
 
   @override
+  String get inventory_image => 'الصورة';
+
+  @override
+  String get inventory_imageChoose => 'اختر صورة';
+
+  @override
+  String get inventory_imageChange => 'غيّر الصورة';
+
+  @override
+  String get inventory_imageRemove => 'أزل الصورة';
+
+  @override
+  String get inventory_imageHint => 'JPEG أو PNG أو WebP، بحد أقصى 5 ميغابايت.';
+
+  @override
+  String get inventory_imageInvalidType => 'اختر صورة JPEG أو PNG أو WebP.';
+
+  @override
+  String get inventory_imageTooLarge => 'حجم الصورة أكبر من 5 ميغابايت.';
+
+  @override
   String get inventory_minStockLevel => 'الحد الأدنى للمخزون';
 
   @override

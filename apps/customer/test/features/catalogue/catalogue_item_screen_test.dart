@@ -65,6 +65,18 @@ void main() {
     );
   });
 
+  testWidgets('shows the picture when the item has a signed link', (tester) async {
+    await pumpItem(
+      tester,
+      item: catalogItem(
+        imageKey: 'items/item-1.png',
+        imageUrl: 'https://media.example/items/item-1.png',
+      ),
+    );
+
+    expect(find.byKey(const Key('catalogue_item_detail_image')), findsOneWidget);
+  });
+
   testWidgets('a quantity in the next tier changes the unit price and total', (tester) async {
     await pumpItem(tester);
 

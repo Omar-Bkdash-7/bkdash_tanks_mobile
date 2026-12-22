@@ -24,6 +24,8 @@ final class StockBalance {
     this.lastMovementAt,
     this.avgCostBase,
     this.valueBase,
+    this.imageKey,
+    this.imageUrl,
   });
 
   factory StockBalance.fromJson(Map<String, Object?> json) {
@@ -45,6 +47,8 @@ final class StockBalance {
           : DateTime.tryParse('${json['lastMovementAt']}'),
       avgCostBase: _optionalString(json, 'avgCostBase'),
       valueBase: _optionalString(json, 'valueBase'),
+      imageKey: _optionalString(json, 'imageKey'),
+      imageUrl: _optionalString(json, 'imageUrl'),
     );
   }
 
@@ -67,6 +71,12 @@ final class StockBalance {
 
   /// Base-currency value of [onHand]; null when the answer hid costs.
   final String? valueBase;
+
+  /// Object-store key of the item's picture, when it has one.
+  final String? imageKey;
+
+  /// Short-lived signed link to the picture, or null when there is none.
+  final String? imageUrl;
 
   String get label => nameEn == null || nameEn!.isEmpty ? name : '$name ($nameEn)';
 }

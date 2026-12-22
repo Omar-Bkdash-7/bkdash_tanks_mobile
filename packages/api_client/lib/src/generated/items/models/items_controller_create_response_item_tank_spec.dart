@@ -1,7 +1,7 @@
-import 'item_create_response_item_tank_spec_shape.dart';
+import 'items_controller_create_response_item_tank_spec_shape.dart';
 
-class ItemCreateResponseItemTankSpec {
-  const ItemCreateResponseItemTankSpec({
+class ItemsControllerCreateResponseItemTankSpec {
+  const ItemsControllerCreateResponseItemTankSpec({
     required this.capacityLiters,
     required this.shape,
     required this.color,
@@ -15,13 +15,13 @@ class ItemCreateResponseItemTankSpec {
     required this.itemId,
   });
 
-  factory ItemCreateResponseItemTankSpec.fromJson(Map<String, Object?> json) {
+  factory ItemsControllerCreateResponseItemTankSpec.fromJson(Map<String, Object?> json) {
     if (json.keys.any((key) => !_knownKeys.contains(key))) {
       throw ArgumentError('Unexpected JSON property.');
     }
-    return ItemCreateResponseItemTankSpec(
+    return ItemsControllerCreateResponseItemTankSpec(
       capacityLiters: _readJsonInteger(json["capacityLiters"]),
-      shape: ItemCreateResponseItemTankSpecShape.fromJson(json["shape"]),
+      shape: ItemsControllerCreateResponseItemTankSpecShape.fromJson(json["shape"]),
       color: json["color"] as String,
       layers: json.containsKey("layers") ? _readJsonInteger(json["layers"]) : null,
       heightMm: json.containsKey("heightMm") ? _readJsonInteger(json["heightMm"]) : null,
@@ -38,7 +38,7 @@ class ItemCreateResponseItemTankSpec {
 
   final int capacityLiters;
 
-  final ItemCreateResponseItemTankSpecShape shape;
+  final ItemsControllerCreateResponseItemTankSpecShape shape;
 
   final String color;
 

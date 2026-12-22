@@ -68,6 +68,8 @@ final class CatalogItem {
     required this.unitPrice,
     required List<CatalogTier> tiers,
     required this.availability,
+    this.imageKey,
+    this.imageUrl,
   }) : tiers = List<CatalogTier>.unmodifiable(
          // The server sends the smallest minQty first; sorting here keeps the
          // selection correct even if a future gateway changes the order.
@@ -93,6 +95,8 @@ final class CatalogItem {
       availability: json['availability'] == null
           ? null
           : CatalogAvailability.fromJson(json['availability'] as Map<String, Object?>),
+      imageKey: json['imageKey'] as String?,
+      imageUrl: json['imageUrl'] as String?,
     );
   }
 
@@ -119,6 +123,8 @@ final class CatalogItem {
               reserved: Quantity.fromJson(availability.reserved),
               available: Quantity.fromJson(availability.available),
             ),
+      imageKey: item.imageKey,
+      imageUrl: item.imageUrl,
     );
   }
 
@@ -135,6 +141,12 @@ final class CatalogItem {
 
   /// Null when inventory does not know this item.
   final CatalogAvailability? availability;
+
+  /// The object-store key of the item's picture, when it has one.
+  final String? imageKey;
+
+  /// A short-lived signed link to the picture; null when there is none.
+  final String? imageUrl;
 
   /// The price that applies to [quantity].
   ///
@@ -157,6 +169,8 @@ final class CatalogItem {
     'unitPrice': unitPrice.toApiString(),
     'tiers': <Map<String, Object?>>[for (final tier in tiers) tier.toJson()],
     'availability': availability?.toJson(),
+    'imageKey': imageKey,
+    'imageUrl': imageUrl,
   };
 
   @override

@@ -84,6 +84,7 @@ final class ItemWrite {
     this.groupCode,
     this.minStockLevel,
     this.tankSpec,
+    this.imageKey,
   });
 
   final String sku;
@@ -103,6 +104,9 @@ final class ItemWrite {
   /// forbidden for every other kind.
   final TankSpecWrite? tankSpec;
 
+  /// The stored image key: set to attach, null on an edit to clear it.
+  final String? imageKey;
+
   /// The create body: every set field, nothing empty.
   Map<String, Object?> toCreateJson() => <String, Object?>{
     'sku': sku,
@@ -116,6 +120,7 @@ final class ItemWrite {
     'groupCode': ?_value(groupCode),
     'minStockLevel': ?_value(minStockLevel),
     'tankSpec': ?tankSpec?.toJson(),
+    'imageKey': ?_value(imageKey),
   };
 
   /// The edit body: the same fields, minus the ones [baseline] already holds.
@@ -135,6 +140,7 @@ final class ItemWrite {
     if (_value(groupCode) != null) 'groupCode': _value(groupCode),
     if (_value(minStockLevel) != null) 'minStockLevel': _value(minStockLevel),
     if (tankSpec != null) 'tankSpec': tankSpec!.toJson(),
+    if (_value(imageKey) != baseline.imageKey) 'imageKey': _value(imageKey),
   };
 
   static String? _value(String? raw) {
@@ -154,22 +160,33 @@ final class ItemIdentity {
     required this.type,
     required this.name,
     required this.unitCode,
+    this.imageKey,
   });
 
-  factory ItemIdentity.of(Item item) =>
-      ItemIdentity(sku: item.sku, type: item.type, name: item.name, unitCode: item.unitCode);
+  factory ItemIdentity.of(Item item) => ItemIdentity(
+    sku: item.sku,
+    type: item.type,
+    name: item.name,
+    unitCode: item.unitCode,
+    imageKey: item.imageKey,
+  );
 
   factory ItemIdentity.ofBalance(StockBalance balance) => ItemIdentity(
     sku: balance.sku,
     type: balance.type,
     name: balance.name,
     unitCode: balance.unitCode,
+    imageKey: balance.imageKey,
   );
 
   final String sku;
   final ItemType type;
   final String name;
   final String unitCode;
+
+  /// The image the item had when the form opened, so a PATCH sends only a
+  /// replaced or cleared image.
+  final String? imageKey;
 }
 
 /// A category of `GET /v1/categories`.

@@ -5469,6 +5469,48 @@ abstract class AppLocalizations {
   /// **'الوصف'**
   String get inventory_description;
 
+  /// No description provided for @inventory_image.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة'**
+  String get inventory_image;
+
+  /// No description provided for @inventory_imageChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر صورة'**
+  String get inventory_imageChoose;
+
+  /// No description provided for @inventory_imageChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الصورة'**
+  String get inventory_imageChange;
+
+  /// No description provided for @inventory_imageRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزل الصورة'**
+  String get inventory_imageRemove;
+
+  /// No description provided for @inventory_imageHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'JPEG أو PNG أو WebP، بحد أقصى 5 ميغابايت.'**
+  String get inventory_imageHint;
+
+  /// No description provided for @inventory_imageInvalidType.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر صورة JPEG أو PNG أو WebP.'**
+  String get inventory_imageInvalidType;
+
+  /// No description provided for @inventory_imageTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الصورة أكبر من 5 ميغابايت.'**
+  String get inventory_imageTooLarge;
+
   /// No description provided for @inventory_minStockLevel.
   ///
   /// In ar, this message translates to:

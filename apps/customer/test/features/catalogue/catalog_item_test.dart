@@ -87,6 +87,23 @@ void main() {
       expect(read.priceFor(Quantity.parse('10')).toApiString(), '90.000000');
     });
 
+    test('keeps the image key and signed link, and old cache rows read as none', () {
+      final CatalogItem item = catalogItem(
+        imageKey: 'items/item-1.png',
+        imageUrl: 'https://media.example/items/item-1.png?signature=x',
+      );
+      final CatalogItem read = CatalogItem.fromJson(item.toJson());
+      expect(read.imageKey, 'items/item-1.png');
+      expect(read.imageUrl, 'https://media.example/items/item-1.png?signature=x');
+
+      final Map<String, Object?> oldRow = item.toJson()
+        ..remove('imageKey')
+        ..remove('imageUrl');
+      final CatalogItem cached = CatalogItem.fromJson(oldRow);
+      expect(cached.imageKey, isNull);
+      expect(cached.imageUrl, isNull);
+    });
+
     test('a page keeps its paging metadata', () {
       final CatalogPage page = catalogPage(items: <CatalogItem>[catalogItem()], total: 101);
 

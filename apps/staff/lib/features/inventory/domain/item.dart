@@ -49,6 +49,8 @@ final class Item {
     this.categoryId,
     this.minStockLevel,
     this.allowNegative,
+    this.imageKey,
+    this.imageUrl,
   });
 
   factory Item.fromJson(Map<String, Object?> json) {
@@ -67,6 +69,8 @@ final class Item {
       categoryId: _optionalString(json, 'categoryId'),
       minStockLevel: _optionalString(json, 'minStockLevel'),
       allowNegative: json['allowNegative'] is bool ? json['allowNegative'] as bool : null,
+      imageKey: _optionalString(json, 'imageKey'),
+      imageUrl: _optionalString(json, 'imageUrl'),
     );
   }
 
@@ -89,6 +93,12 @@ final class Item {
   final String? categoryId;
   final String? minStockLevel;
   final bool? allowNegative;
+
+  /// Object-store key of the item's picture, when it has one.
+  final String? imageKey;
+
+  /// Short-lived signed link to the picture, or null when there is none.
+  final String? imageUrl;
 
   /// `Name (Name EN)` for the pickers, like the sales catalogue.
   String get label => nameEn == null || nameEn!.isEmpty ? name : '$name ($nameEn)';

@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/item.dart';
+import '../domain/item_image.dart';
 import '../domain/item_write.dart';
 import 'inventory_providers.dart';
 import 'items_controller.dart';
@@ -38,6 +40,15 @@ final class ItemWrites {
     _after(itemId);
     return updated;
   }
+
+  /// Uploads the bytes; the caller attaches the returned key to the item.
+  Future<ItemImageUpload> uploadImage(
+    Uint8List bytes,
+    String contentType, {
+    required String idempotencyKey,
+  }) => _ref
+      .read(itemsRepositoryProvider)
+      .uploadImage(bytes, contentType, idempotencyKey: idempotencyKey);
 
   /// Archives the item: it leaves every picker and stays in the ledger.
   Future<Item> archive(String itemId, {required String idempotencyKey}) async {

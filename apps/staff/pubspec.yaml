@@ -48,6 +48,7 @@ dependencies:
   # Design/07: connectivity is a hint for the offline banner and disabled
   # online-only actions; the real offline signal is a request failure.
   connectivity_plus: ^6.1.4
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:

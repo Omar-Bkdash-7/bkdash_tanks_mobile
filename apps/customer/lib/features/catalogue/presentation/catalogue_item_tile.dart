@@ -37,6 +37,15 @@ class CatalogueItemTile extends ConsumerWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
+              if (item.imageUrl != null) ...<Widget>[
+                BkdItemImage(
+                  key: Key('catalogue_item_image_${item.id}'),
+                  url: item.imageUrl,
+                  size: 56,
+                  semanticLabel: item.name,
+                ),
+                const SizedBox(width: BkdSpacing.sm),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

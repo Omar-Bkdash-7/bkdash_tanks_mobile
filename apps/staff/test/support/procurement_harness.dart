@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:bkdash_api_client/bkdash_api_client.dart' show SystemConfig;
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
@@ -10,6 +12,7 @@ import 'package:bkdash_staff/features/finance/domain/account.dart';
 import 'package:bkdash_staff/features/inventory/application/inventory_providers.dart';
 import 'package:bkdash_staff/features/inventory/data/items_repository.dart';
 import 'package:bkdash_staff/features/inventory/domain/item.dart';
+import 'package:bkdash_staff/features/inventory/domain/item_image.dart';
 import 'package:bkdash_staff/features/inventory/domain/item_write.dart';
 import 'package:bkdash_staff/features/procurement/application/purchase_invoices_controller.dart';
 import 'package:bkdash_staff/features/procurement/application/supplier_payments_controller.dart';
@@ -330,6 +333,13 @@ final class FakePickerItems implements ItemsSource {
   @override
   Future<Item> archive(String itemId, {required String idempotencyKey}) =>
       throw UnimplementedError();
+
+  @override
+  Future<ItemImageUpload> uploadImage(
+    Uint8List bytes,
+    String contentType, {
+    required String idempotencyKey,
+  }) => throw UnimplementedError();
 }
 
 /// Two accounts, one per currency, for the payment and pay forms.

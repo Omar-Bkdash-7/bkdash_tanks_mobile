@@ -28,6 +28,23 @@ void main() {
       expect(find.text('Stock value'), findsOneWidget);
     });
 
+    testWidgets('a balance row renders the item picture when the link is present', (tester) async {
+      await pumpInventory(
+        tester,
+        location: '/inventory/balances',
+        stock: FakeStock(
+          balances: <Map<String, Object?>>[
+            balanceRow(
+              imageKey: 'items/tank.png',
+              imageUrl: 'https://media.example/items/tank.png',
+            ),
+          ],
+        ),
+      );
+
+      expect(find.byKey(const Key('balance_image_i-1')), findsOneWidget);
+    });
+
     testWidgets('a response without costs never invents a money column', (tester) async {
       await pumpInventory(
         tester,

@@ -52,6 +52,30 @@ void main() {
     expect(find.text('Quantity pricing'), findsOneWidget);
   });
 
+  testWidgets('a row shows the item picture when the link is present', (tester) async {
+    final CatalogItem item = catalogItem(
+      imageKey: 'items/item-1.png',
+      imageUrl: 'https://media.example/items/item-1.png',
+    );
+
+    await pumpCustomer(
+      tester,
+      session: signedInSession(),
+      responder: (request) async {
+        if (request.path == '/v1/me') {
+          return jsonResponse(meJson(status: 'ACTIVE'));
+        }
+        if (request.path == '/v1/me/catalog') {
+          return jsonResponse(catalogPageJson(catalogPage(items: <CatalogItem>[item], total: 1)));
+        }
+        return jsonResponse(<String, Object?>{'code': 'not_found'}, statusCode: 404);
+      },
+      overrides: <Override>[plainNumbers()],
+    );
+
+    expect(find.byKey(const Key('catalogue_item_image_item-1')), findsOneWidget);
+  });
+
   testWidgets('search is sent to the contract and replaces the rows', (tester) async {
     final List<String?> searches = <String?>[];
     final CatalogItem cement = catalogItem(id: 'a', sku: 'A', name: 'Cement');

@@ -1,7 +1,11 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:dio/dio.dart';
 
 import '../domain/item.dart';
+import '../domain/item_image.dart';
 import '../domain/item_write.dart';
 
 /// What the inventory screens need from `GET /v1/items` and its writes.
@@ -26,6 +30,13 @@ abstract interface class ItemsSource {
   });
 
   Future<Item> archive(String itemId, {required String idempotencyKey});
+
+  /// `POST /v1/items/images`: stores the bytes and returns the key to attach.
+  Future<ItemImageUpload> uploadImage(
+    Uint8List bytes,
+    String contentType, {
+    required String idempotencyKey,
+  });
 }
 
 /// `GET/POST/PATCH /v1/items`, all under `inventory:read`/`inventory:adjust`.
@@ -102,6 +113,20 @@ final class ItemsRepository implements ItemsSource {
       options: _keyed(idempotencyKey),
     );
     return _itemOf(response, 'POST /v1/items/:id/archive');
+  }
+
+  @override
+  Future<ItemImageUpload> uploadImage(
+    Uint8List bytes,
+    String contentType, {
+    required String idempotencyKey,
+  }) async {
+    final Response<dynamic> response = await _dio.post<dynamic>(
+      '/v1/items/images',
+      data: <String, Object?>{'contentType': contentType, 'dataBase64': base64Encode(bytes)},
+      options: _keyed(idempotencyKey),
+    );
+    return ItemImageUpload.fromJson(_object(response.data, 'POST /v1/items/images'));
   }
 
   Item _itemOf(Response<dynamic> response, String route) {

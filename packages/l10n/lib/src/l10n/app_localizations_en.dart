@@ -2896,6 +2896,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventory_description => 'Description';
 
   @override
+  String get inventory_image => 'Image';
+
+  @override
+  String get inventory_imageChoose => 'Choose image';
+
+  @override
+  String get inventory_imageChange => 'Change image';
+
+  @override
+  String get inventory_imageRemove => 'Remove image';
+
+  @override
+  String get inventory_imageHint => 'JPEG, PNG or WebP, up to 5 MiB.';
+
+  @override
+  String get inventory_imageInvalidType => 'Choose a JPEG, PNG or WebP image.';
+
+  @override
+  String get inventory_imageTooLarge => 'The image is larger than 5 MiB.';
+
+  @override
   String get inventory_minStockLevel => 'Minimum stock';
 
   @override

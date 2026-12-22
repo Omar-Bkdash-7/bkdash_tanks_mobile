@@ -25,6 +25,7 @@ export 'src/widgets/document_header.dart';
 export 'src/widgets/failure_presentation.dart';
 export 'src/widgets/fields.dart';
 export 'src/widgets/illustrations.dart';
+export 'src/widgets/item_image.dart';
 export 'src/widgets/offline_banner.dart';
 export 'src/widgets/overview.dart';
 export 'src/widgets/paged_list.dart';

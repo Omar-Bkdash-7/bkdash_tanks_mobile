@@ -10,6 +10,8 @@ CatalogItem catalogItem({
   String unitPrice = '100.00',
   List<CatalogTier>? tiers,
   CatalogAvailability? availability,
+  String? imageKey,
+  String? imageUrl,
 }) {
   return CatalogItem(
     id: id,
@@ -25,6 +27,8 @@ CatalogItem catalogItem({
           CatalogTier(minQty: Quantity.parse('100'), unitPrice: UnitPrice.parse('80.50', currency)),
         ],
     availability: availability,
+    imageKey: imageKey,
+    imageUrl: imageUrl,
   );
 }
 
