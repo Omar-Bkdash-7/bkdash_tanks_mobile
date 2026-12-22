@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/misc.dart';
 
 import '../features/app_lock/application/app_lock_controller.dart';
 import '../features/app_lock/presentation/app_lock_screen.dart';
+import '../features/notifications/application/notification_tap_sync.dart';
 import '../features/notifications/application/push_registration.dart';
 import '../features/permissions/application/permissions_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
@@ -97,6 +98,9 @@ class _BkdashStaffAppState extends ConsumerState<BkdashStaffApp> with WidgetsBin
     // P0.7: the device row follows the session — registered on sign-in,
     // removed on sign-out (and on a session that ends on its own).
     ref.watch(pushSessionSyncProvider);
+    // Audit 2.9: a tapped notification opens its order or invoice through the
+    // normal redirect and permission guards.
+    ref.watch(notificationTapSyncProvider);
 
     return MaterialApp.router(
       // The environment badge already marks every non-production build; the

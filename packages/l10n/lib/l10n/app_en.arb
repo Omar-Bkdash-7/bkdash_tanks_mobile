@@ -3393,5 +3393,15 @@
   "@update_soft_body": {"placeholders": {"latest": {"type": "String"}, "current": {"type": "String"}}},
   "update_soft_later": "Later",
   "device_root_warning_title": "This device appears to be rooted",
-  "device_root_warning_body": "This is only a warning. The app still works, and the server keeps checking every action. For payroll and payment work, use a phone that is not rooted."
+  "device_root_warning_body": "This is only a warning. The app still works, and the server keeps checking every action. For payroll and payment work, use a phone that is not rooted.",
+  "diagnostics_timings": "API timings",
+  "diagnostics_noTimings": "No requests yet",
+  "notifications_permission_title": "Turn on notifications?",
+  "notifications_permission_body": "Get notified about order updates and account activity. You can skip this and the app still works.",
+  "notifications_permission_allow": "Turn on",
+  "notifications_permission_not_now": "Not now",
+  "settings_notifications": "Notifications",
+  "notifications_status_on": "Notifications are on for this device.",
+  "notifications_status_off": "Notifications are off. Turn them on to get order and account updates.",
+  "notifications_status_blocked": "Notifications are blocked. Allow them in your phone's settings."
 }

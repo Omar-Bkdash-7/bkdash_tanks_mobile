@@ -71,6 +71,25 @@ class BkdDiagnosticsView extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: BkdSpacing.md),
+        BkdCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(l10n.diagnostics_timings, style: theme.textTheme.titleMedium),
+              const SizedBox(height: BkdSpacing.sm),
+              if (report.requestTimings.isEmpty)
+                Text(
+                  l10n.diagnostics_noTimings,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                )
+              else
+                SelectableText(report.requestTimings.join('\n')),
+            ],
+          ),
+        ),
         const SizedBox(height: BkdSpacing.lg),
         BkdButton(label: l10n.diagnostics_share, onPressed: onShare),
       ],

@@ -10976,6 +10976,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هذا تنبيه فقط. يستمر التطبيق في العمل، ويواصل الخادم التحقق من كل عملية. لأعمال الرواتب والمدفوعات، استخدم هاتفاً غير مُتجذَّر.'**
   String get device_root_warning_body;
+
+  /// No description provided for @diagnostics_timings.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزمنة استجابة الخادم'**
+  String get diagnostics_timings;
+
+  /// No description provided for @diagnostics_noTimings.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات بعد'**
+  String get diagnostics_noTimings;
+
+  /// No description provided for @notifications_permission_title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الإشعارات؟'**
+  String get notifications_permission_title;
+
+  /// No description provided for @notifications_permission_body.
+  ///
+  /// In ar, this message translates to:
+  /// **'احصل على تنبيه عند تحديث الطلبات أو حسابك. يمكنك التخطي والتطبيق يعمل كما هو.'**
+  String get notifications_permission_body;
+
+  /// No description provided for @notifications_permission_allow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل'**
+  String get notifications_permission_allow;
+
+  /// No description provided for @notifications_permission_not_now.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس الآن'**
+  String get notifications_permission_not_now;
+
+  /// No description provided for @settings_notifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get settings_notifications;
+
+  /// No description provided for @notifications_status_on.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات مفعّلة على هذا الجهاز.'**
+  String get notifications_status_on;
+
+  /// No description provided for @notifications_status_off.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات متوقفة. فعّلها لتصلك تحديثات الطلبات والحساب.'**
+  String get notifications_status_off;
+
+  /// No description provided for @notifications_status_blocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات محظورة. اسمح بها من إعدادات الهاتف.'**
+  String get notifications_status_blocked;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

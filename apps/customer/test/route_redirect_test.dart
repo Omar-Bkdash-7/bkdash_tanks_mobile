@@ -180,4 +180,43 @@ void main() {
       expect(AppRoutes.withFrom('/welcome', null), '/welcome');
     });
   });
+
+  group('App Links and cold start', () {
+    const String host = 'dev.bkdash.example';
+
+    test('accepts an https link on this host and keeps its path and query', () {
+      expect(AppRoutes.coldStartLocation('https://$host/order/o-1', linkHost: host), '/order/o-1');
+      expect(
+        AppRoutes.coldStartLocation('https://$host/orders?status=REQUESTED', linkHost: host),
+        '/orders?status=REQUESTED',
+      );
+      expect(AppRoutes.coldStartLocation('/order/o-1', linkHost: host), '/order/o-1');
+    });
+
+    test('rejects another host, scheme, credentials, port and non-destination', () {
+      expect(AppRoutes.coldStartLocation('https://evil.example/order/o-1', linkHost: host), isNull);
+      expect(AppRoutes.coldStartLocation('http://$host/order/o-1', linkHost: host), isNull);
+      expect(AppRoutes.coldStartLocation('https://user@$host/order/o-1', linkHost: host), isNull);
+      expect(AppRoutes.coldStartLocation('https://$host:8443/order/o-1', linkHost: host), isNull);
+      expect(AppRoutes.coldStartLocation('https://$host/pending', linkHost: host), isNull);
+      expect(AppRoutes.coldStartLocation('https://$host/no-such-screen', linkHost: host), isNull);
+      expect(AppRoutes.coldStartLocation('/', linkHost: host), isNull);
+      expect(AppRoutes.coldStartLocation(null, linkHost: host), isNull);
+      expect(AppRoutes.coldStartLocation('', linkHost: host), isNull);
+    });
+
+    test('warm links pass the same host check', () {
+      expect(AppRoutes.isTrustedLinkUri(Uri.parse('https://$host/orders'), linkHost: host), isTrue);
+      expect(AppRoutes.isTrustedLinkUri(Uri.parse('/orders'), linkHost: host), isTrue);
+      expect(
+        AppRoutes.isTrustedLinkUri(Uri.parse('https://evil.example/orders'), linkHost: host),
+        isFalse,
+      );
+      expect(AppRoutes.isTrustedLinkUri(Uri.parse('http://$host/orders'), linkHost: host), isFalse);
+      expect(
+        AppRoutes.isTrustedLinkUri(Uri.parse('https://$host:444/orders'), linkHost: host),
+        isFalse,
+      );
+    });
+  });
 }

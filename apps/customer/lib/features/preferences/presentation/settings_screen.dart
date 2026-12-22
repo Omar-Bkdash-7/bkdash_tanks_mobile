@@ -1,8 +1,14 @@
+import 'package:bkdash_api_client/bkdash_api_client.dart';
+import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/bootstrap.dart';
+import '../../../app/diagnostics.dart';
+import '../../notifications/application/push_permission_controller.dart';
+import '../../notifications/domain/push_permission.dart';
 import '../application/preferences_controller.dart';
 import '../domain/app_preferences.dart';
 
@@ -21,6 +27,10 @@ class SettingsScreen extends ConsumerWidget {
     final ThemeData theme = Theme.of(context);
     final AppPreferences preferences = ref.watch(preferencesProvider);
     final PreferencesController controller = ref.read(preferencesProvider.notifier);
+    final Bootstrap? bootstrap = ref.watch(bootstrapProvider).value;
+    final SystemConfig? config = bootstrap?.systemConfig;
+    final bool updateAvailable = bootstrap?.update == UpdateRequirement.soft;
+    final PushPermission? permission = ref.watch(pushPermissionProvider).value?.permission;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings_title)),
@@ -125,6 +135,79 @@ class SettingsScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
+                    ],
+                  ),
+                ),
+                if (permission != null && permission != PushPermission.unavailable) ...<Widget>[
+                  const SizedBox(height: BkdSpacing.xl),
+                  Text(l10n.settings_notifications, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: BkdSpacing.sm),
+                  BkdCard(
+                    key: const Key('settings_notifications'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Icon(
+                              permission == PushPermission.granted
+                                  ? Icons.notifications_active_outlined
+                                  : Icons.notifications_off_outlined,
+                              size: 20,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: BkdSpacing.xs),
+                            Expanded(
+                              child: Text(switch (permission) {
+                                PushPermission.granted => l10n.notifications_status_on,
+                                PushPermission.denied => l10n.notifications_status_blocked,
+                                PushPermission.notDetermined ||
+                                PushPermission.unavailable => l10n.notifications_status_off,
+                              }, style: theme.textTheme.bodyMedium),
+                            ),
+                          ],
+                        ),
+                        if (permission != PushPermission.granted) ...<Widget>[
+                          const SizedBox(height: BkdSpacing.sm),
+                          BkdButton(
+                            key: const Key('settings_notifications_enable'),
+                            label: l10n.notifications_permission_allow,
+                            variant: BkdButtonVariant.secondary,
+                            expand: true,
+                            onPressed: () => ref.read(pushPermissionProvider.notifier).request(),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: BkdSpacing.xl),
+                Text(l10n.settings_about, style: theme.textTheme.titleMedium),
+                const SizedBox(height: BkdSpacing.sm),
+                BkdCard(
+                  key: const Key('settings_about_card'),
+                  child: Column(
+                    children: <Widget>[
+                      BkdKeyValueRow(label: l10n.diagnostics_app, value: l10n.app_title),
+                      BkdKeyValueRow(
+                        label: l10n.settings_version,
+                        value: '$appVersion+$buildNumber',
+                      ),
+                      if (config != null && config.contractVersion.isNotEmpty)
+                        BkdKeyValueRow(
+                          label: l10n.settings_contract,
+                          value: config.contractVersion,
+                        ),
+                      if (updateAvailable)
+                        BkdKeyValueRow(
+                          key: const Key('settings_update_available'),
+                          label: l10n.settings_updates,
+                          value: l10n.settings_update_available(
+                            config?.latestAppVersion ?? '—',
+                            appVersion,
+                          ),
+                        ),
                     ],
                   ),
                 ),

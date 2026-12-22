@@ -5712,4 +5712,35 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get device_root_warning_body =>
       'هذا تنبيه فقط. يستمر التطبيق في العمل، ويواصل الخادم التحقق من كل عملية. لأعمال الرواتب والمدفوعات، استخدم هاتفاً غير مُتجذَّر.';
+
+  @override
+  String get diagnostics_timings => 'أزمنة استجابة الخادم';
+
+  @override
+  String get diagnostics_noTimings => 'لا توجد طلبات بعد';
+
+  @override
+  String get notifications_permission_title => 'تفعيل الإشعارات؟';
+
+  @override
+  String get notifications_permission_body =>
+      'احصل على تنبيه عند تحديث الطلبات أو حسابك. يمكنك التخطي والتطبيق يعمل كما هو.';
+
+  @override
+  String get notifications_permission_allow => 'تفعيل';
+
+  @override
+  String get notifications_permission_not_now => 'ليس الآن';
+
+  @override
+  String get settings_notifications => 'الإشعارات';
+
+  @override
+  String get notifications_status_on => 'الإشعارات مفعّلة على هذا الجهاز.';
+
+  @override
+  String get notifications_status_off => 'الإشعارات متوقفة. فعّلها لتصلك تحديثات الطلبات والحساب.';
+
+  @override
+  String get notifications_status_blocked => 'الإشعارات محظورة. اسمح بها من إعدادات الهاتف.';
 }

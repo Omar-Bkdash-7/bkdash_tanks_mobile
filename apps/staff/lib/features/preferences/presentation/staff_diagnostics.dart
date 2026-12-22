@@ -21,6 +21,13 @@ DiagnosticsReport currentStaffDiagnostics(WidgetRef ref) {
     systemConfig: systemConfig,
     generatedAt: ref.read(clockProvider).now(),
     correlationIds: ref.read(correlationHistoryProvider).codes,
+    requestTimings: ref
+        .read(authStackProvider)
+        .http
+        .timings
+        .top()
+        .map((EndpointTiming timing) => timing.describe())
+        .toList(growable: false),
   );
 }
 

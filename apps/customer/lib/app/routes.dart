@@ -77,6 +77,50 @@ abstract final class AppRoutes {
       path.startsWith('$catalogueItem/') ||
       path.startsWith('$order/');
 
+  /// Whether [path] is a signed-in destination a deep link may carry.
+  ///
+  /// Segment `..` (including its percent-encoded form, which [Uri.path]
+  /// decodes) is rejected so a crafted link cannot climb out of a permitted
+  /// prefix and land on sign-in or another gate.
+  static bool isIntendedPath(String path) {
+    final List<String> segments = path.split('/');
+    if (segments.contains('.') || segments.contains('..')) return false;
+    return isSignedInLocation(path);
+  }
+
+  /// Whether [uri] is an in-app path or an https link on this build's host.
+  ///
+  /// The Android App Links filter already restricts the host; this check is
+  /// the second line of defence for an explicit intent that bypasses it and
+  /// for warm link updates that arrive after launch.
+  static bool isTrustedLinkUri(Uri uri, {required String linkHost}) {
+    if (uri.hasScheme || uri.hasAuthority) {
+      return uri.scheme == 'https' &&
+          uri.hasAuthority &&
+          uri.host == linkHost &&
+          uri.userInfo.isEmpty &&
+          (!uri.hasPort || uri.port == 443);
+    }
+    return uri.path.startsWith('/') && !uri.path.startsWith('//');
+  }
+
+  /// The in-app location a platform cold-start route asks for, or null.
+  ///
+  /// Android hands the launch intent URI to Flutter as its initial route: a
+  /// path-only route (`/order/o-1`) or a full https App Link
+  /// (`https://<host>/order/o-1`). Only this deployment's host and a signed-in
+  /// destination are honoured; anything else starts the app normally.
+  static String? coldStartLocation(String? raw, {required String linkHost}) {
+    if (raw == null) return null;
+    final String trimmed = raw.trim();
+    if (trimmed.isEmpty || trimmed == '/') return null;
+    final Uri? uri = Uri.tryParse(trimmed);
+    if (uri == null) return null;
+    if (!isTrustedLinkUri(uri, linkHost: linkHost)) return null;
+    final String candidate = uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
+    return intendedTarget(candidate);
+  }
+
   /// Every route this app defines, used to tell an unknown deep link from a
   /// destination a redirect may compute.
   static const Set<String> known = {...startup, ...public, onboarding, ...gate, ...signedInOnly};
@@ -100,7 +144,7 @@ abstract final class AppRoutes {
 
     final Uri? uri = Uri.tryParse(raw);
     if (uri == null || uri.hasScheme || uri.hasAuthority) return null;
-    if (!isSignedInLocation(uri.path)) return null;
+    if (!isIntendedPath(uri.path)) return null;
     return uri.toString();
   }
 

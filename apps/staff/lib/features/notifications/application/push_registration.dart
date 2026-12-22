@@ -153,8 +153,12 @@ final pushRegistrationProvider = Provider<PushRegistration?>((ref) {
   final FirebaseMessaging messaging = FirebaseMessaging.instance;
   return PushRegistration(
     requestToken: () async {
-      final NotificationSettings settings = await messaging.requestPermission();
-      if (settings.authorizationStatus == AuthorizationStatus.denied) {
+      // Registration never prompts on its own: the priming dialog and the
+      // settings action own the OS request. Without permission the token read
+      // is skipped and a later grant resyncs this session.
+      final NotificationSettings settings = await messaging.getNotificationSettings();
+      if (settings.authorizationStatus != AuthorizationStatus.authorized &&
+          settings.authorizationStatus != AuthorizationStatus.provisional) {
         return null;
       }
       // Subscribe before register(), so the first token is not missed.

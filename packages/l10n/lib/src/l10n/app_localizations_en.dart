@@ -5742,4 +5742,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get device_root_warning_body =>
       'This is only a warning. The app still works, and the server keeps checking every action. For payroll and payment work, use a phone that is not rooted.';
+
+  @override
+  String get diagnostics_timings => 'API timings';
+
+  @override
+  String get diagnostics_noTimings => 'No requests yet';
+
+  @override
+  String get notifications_permission_title => 'Turn on notifications?';
+
+  @override
+  String get notifications_permission_body =>
+      'Get notified about order updates and account activity. You can skip this and the app still works.';
+
+  @override
+  String get notifications_permission_allow => 'Turn on';
+
+  @override
+  String get notifications_permission_not_now => 'Not now';
+
+  @override
+  String get settings_notifications => 'Notifications';
+
+  @override
+  String get notifications_status_on => 'Notifications are on for this device.';
+
+  @override
+  String get notifications_status_off =>
+      'Notifications are off. Turn them on to get order and account updates.';
+
+  @override
+  String get notifications_status_blocked =>
+      'Notifications are blocked. Allow them in your phone\'s settings.';
 }

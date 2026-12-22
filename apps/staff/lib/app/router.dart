@@ -1,6 +1,6 @@
 import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -20,6 +20,7 @@ import 'bootstrap.dart';
 import 'navigation/route_redirect.dart';
 import 'navigation/staff_shell_routes.dart';
 import 'navigation/unknown_route_screen.dart';
+import 'providers.dart';
 import 'routes.dart';
 
 /// The one router of the app.
@@ -38,14 +39,33 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(preferencesProvider, (_, _) => refresh.ping());
   ref.onDispose(refresh.dispose);
 
+  final AppConfig appConfig = ref.read(appConfigProvider);
+  final String linkHost = appConfig.environment.appLinkHost;
+  // Cold start: sanitise the platform's launch route ourselves instead of
+  // letting go_router adopt it verbatim. A valid App Link keeps its in-app
+  // path (carried through splash, login and onboarding); an invalid host or an
+  // unknown path starts the app normally.
+  final String initialLocation =
+      AppRoutes.coldStartLocation(
+        WidgetsBinding.instance.platformDispatcher.defaultRouteName,
+        linkHost: linkHost,
+      ) ??
+      AppRoutes.splash;
+
   final router = GoRouter(
-    initialLocation: AppRoutes.splash,
+    initialLocation: initialLocation,
+    overridePlatformDefaultLocation: true,
     refreshListenable: refresh,
     redirect: (context, state) {
+      // Warm links (and explicit intents that bypass the manifest filter) pass
+      // through the same host check; an untrusted URI is dropped to the splash.
+      if (!AppRoutes.isTrustedLinkUri(state.uri, linkHost: linkHost)) {
+        return AppRoutes.splash;
+      }
       final stage = _stage(ref);
       final location = state.matchedLocation;
       final carried = AppRoutes.intendedTarget(state.uri.queryParameters['from']);
-      final intended = carried ?? _requestedTarget(state, location);
+      final intended = carried ?? _requestedTarget(state.uri, location);
       return redirectFor(
         stage: stage,
         location: location,
@@ -80,9 +100,10 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 /// A deep link's own location, when it is a signed-in destination worth
 /// carrying through login and onboarding.
-String? _requestedTarget(GoRouterState state, String location) {
+String? _requestedTarget(Uri uri, String location) {
   if (!AppRoutes.isIntendedPath(location)) return null;
-  return AppRoutes.intendedTarget(state.uri.toString());
+  final String candidate = uri.hasQuery ? '$location?${uri.query}' : location;
+  return AppRoutes.intendedTarget(candidate);
 }
 
 /// The current stage of the redirect chain.

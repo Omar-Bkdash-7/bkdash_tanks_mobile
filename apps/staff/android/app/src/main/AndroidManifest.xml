@@ -2,6 +2,9 @@
     <!-- Release builds need this too; the Flutter template only adds it to the
          debug and profile manifests, where the tool needs it for hot reload. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Android 13+ runtime notification permission (audit 2.9). FCM asks the
+         user through the app's priming flow; declared here for all flavors. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- S0.3: the app lock delegates to the system biometric prompt. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
 
@@ -34,6 +37,30 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- App Links (audit 2.9): this flavor's https host only. Host
+                 placeholder comes from app/build.gradle.kts; the assetlinks.json
+                 that verifies ownership is documented in
+                 docs/platform/docs/release/app-links.md. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="${appLinkHost}"/>
+                <data android:pathPrefix="/sales/orders/"/>
+            </intent-filter>
+            <!-- App Links (audit 2.9): this flavor's https host only. Host
+                 placeholder comes from app/build.gradle.kts; the assetlinks.json
+                 that verifies ownership is documented in
+                 docs/platform/docs/release/app-links.md. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="${appLinkHost}"/>
+                <data android:pathPrefix="/sales/invoices/"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
