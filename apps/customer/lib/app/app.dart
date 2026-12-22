@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/misc.dart';
 
 import '../features/account/application/account_controller.dart';
 import '../features/notifications/application/notification_tap_sync.dart';
+import '../features/notifications/application/push_permission_controller.dart';
 import '../features/notifications/application/push_registration.dart';
 import '../features/orders/application/orders_badge_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
@@ -66,6 +67,8 @@ class _BkdashCustomerAppState extends ConsumerState<BkdashCustomerApp> with Widg
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
+    // The OS permission can change in phone settings while the app is away.
+    unawaited(ref.read(pushPermissionProvider.notifier).refresh());
     final SessionState session = ref.read(sessionStateProvider);
     if (session is! SessionSignedIn && session is! SessionExpired) return;
 

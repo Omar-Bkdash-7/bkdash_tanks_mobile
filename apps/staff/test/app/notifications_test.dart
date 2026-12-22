@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_staff/app/router.dart';
 import 'package:bkdash_staff/features/notifications/application/notification_tap_sync.dart';
 import 'package:bkdash_staff/features/notifications/application/push_permission_controller.dart';
+import 'package:bkdash_staff/features/notifications/application/push_registration.dart';
 import 'package:bkdash_staff/features/notifications/domain/push_permission.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,6 +52,15 @@ final class _FakeTapSource implements NotificationTapSource {
 
   @override
   Stream<Map<String, Object?>> get opened => _opened;
+}
+
+void backgroundAndResume(WidgetTester tester) {
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
 }
 
 Future<void> openSettings(WidgetTester tester) async {
@@ -134,6 +145,46 @@ void main() {
       expect(gateway.requests, 1);
       expect(find.text('Notifications are on for this device.'), findsOneWidget);
       expect(find.byKey(const Key('settings_notifications_enable')), findsNothing);
+    });
+
+    testWidgets('resuming re-reads permission, updates Settings and resyncs registration', (
+      tester,
+    ) async {
+      final _FakeGateway gateway = _FakeGateway(permission: PushPermission.denied);
+      int tokenReads = 0;
+      final PushRegistration registration = PushRegistration(
+        requestToken: () async {
+          tokenReads++;
+          return null;
+        },
+        tokenRefreshes: const Stream<String>.empty(),
+        register: (String token, String locale) async => throw StateError('not used'),
+        remove: (String deviceId) async {},
+        preferences: () async => throw StateError('not used'),
+        storageKey: 'bkdash.push.device.test',
+        logger: const NoopLogger(),
+      );
+      await pumpStaff(
+        tester,
+        session: staffSession(permissions: const <String>['sales:read']),
+        overrides: <Override>[
+          pushPermissionGatewayProvider.overrideWithValue(gateway),
+          pushRegistrationProvider.overrideWithValue(registration),
+        ],
+      );
+      await openSettings(tester);
+      await scrollTo(tester, const Key('settings_notifications'));
+      expect(find.textContaining('Notifications are blocked'), findsOneWidget);
+      final int readsBefore = tokenReads;
+
+      // The user allows notifications in phone settings and returns to the app.
+      gateway.permission = PushPermission.granted;
+      backgroundAndResume(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Notifications are on for this device.'), findsOneWidget);
+      expect(find.byKey(const Key('settings_notifications_enable')), findsNothing);
+      expect(tokenReads, greaterThan(readsBefore));
     });
   });
 

@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/misc.dart';
 import '../features/app_lock/application/app_lock_controller.dart';
 import '../features/app_lock/presentation/app_lock_screen.dart';
 import '../features/notifications/application/notification_tap_sync.dart';
+import '../features/notifications/application/push_permission_controller.dart';
 import '../features/notifications/application/push_registration.dart';
 import '../features/permissions/application/permissions_controller.dart';
 import '../features/preferences/application/preferences_controller.dart';
@@ -72,6 +73,8 @@ class _BkdashStaffAppState extends ConsumerState<BkdashStaffApp> with WidgetsBin
     }
     if (state != AppLifecycleState.resumed) return;
     lock.resumed();
+    // The OS permission can change in phone settings while the app is away.
+    unawaited(ref.read(pushPermissionProvider.notifier).refresh());
 
     final SessionState session = ref.read(sessionStateProvider);
     if (session is! SessionSignedIn && session is! SessionExpired) return;

@@ -148,6 +148,47 @@ final class PushPermissionController extends AsyncNotifier<PushPermissionState> 
     }
   }
 
+  /// Re-reads the OS permission after an app resume.
+  ///
+  /// The user can change notifications in phone settings while the app is in
+  /// the background. A new grant registers the device for the current session,
+  /// and a revocation removes the device row so the server stops sending to a
+  /// device that cannot show the notification.
+  Future<void> refresh() async {
+    final PushPermissionGateway? gateway = ref.read(pushPermissionGatewayProvider);
+    if (gateway == null) return;
+    final PushPermissionState? current = state.value;
+    try {
+      final PushPermission next = await gateway.current();
+      if (current == null) {
+        final bool dismissed = await gateway.promptDismissed();
+        state = AsyncData(PushPermissionState(permission: next, promptDismissed: dismissed));
+        if (next == PushPermission.granted) {
+          await _resyncRegistration();
+        }
+        return;
+      }
+      if (next == current.permission) return;
+      state = AsyncData(
+        PushPermissionState(permission: next, promptDismissed: current.promptDismissed),
+      );
+      if (next == PushPermission.granted) {
+        await _resyncRegistration();
+      } else {
+        await _stopRegistration();
+      }
+    } on Object catch (error, stackTrace) {
+      ref
+          .read(loggerProvider)
+          .log(
+            LogLevel.warning,
+            'notification permission could not be re-read on resume',
+            error: error,
+            stackTrace: stackTrace,
+          );
+    }
+  }
+
   /// Remembers "Not now" so the priming explanation is not repeated on restart.
   Future<void> dismissPrompt() async {
     final PushPermissionGateway? gateway = ref.read(pushPermissionGatewayProvider);
@@ -155,6 +196,12 @@ final class PushPermissionController extends AsyncNotifier<PushPermissionState> 
     if (gateway == null || current == null) return;
     await gateway.markPromptDismissed();
     state = AsyncData(PushPermissionState(permission: current.permission, promptDismissed: true));
+  }
+
+  Future<void> _stopRegistration() async {
+    final PushRegistration? registration = ref.read(pushRegistrationProvider);
+    if (registration == null) return;
+    await registration.stop();
   }
 
   Future<void> _resyncRegistration() async {
