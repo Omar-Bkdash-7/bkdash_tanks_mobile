@@ -65,7 +65,7 @@ final class SessionController {
   SessionState _state = const SessionUnknown();
   Future<Session>? _refreshing;
   int _revision = 0;
-  Future<void> _mutations = Future<void>.value();
+  Future<void>? _mutations;
 
   SessionState get state => _state;
 
@@ -341,13 +341,17 @@ final class SessionController {
   /// (write, clear, publish) is serialized, so a claims update and a rotation
   /// can never overwrite each other with an older pair.
   Future<T> _locked<T>(Future<T> Function() action) async {
-    final Future<void> previous = _mutations;
+    final Future<void>? previous = _mutations;
     final Completer<void> done = Completer<void>();
-    _mutations = done.future;
-    await previous;
+    final Future<void> current = done.future;
+    _mutations = current;
+    if (previous != null) {
+      await previous;
+    }
     try {
       return await action();
     } finally {
+      if (identical(_mutations, current)) _mutations = null;
       done.complete();
     }
   }
