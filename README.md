@@ -1,159 +1,344 @@
-# Bkdash Mobile — Implementation Plan Kit
+# Bkdash Mobile
 
-Plan for the Flutter apps that sit on top of the Bkdash backend (NestJS, ~144 gateway routes, passwordless OTP auth, dual currency SYP/USD). It uses the same method that built the backend: **design → tasks → one task per PR → verification record**.
+![Flutter](https://img.shields.io/badge/Flutter-3.47.9-02569B?logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-3.13-0175C2?logo=dart&logoColor=white)
+![Riverpod](https://img.shields.io/badge/Riverpod-3.5-0553B1?logo=flutter&logoColor=white)
+![Android](https://img.shields.io/badge/Android-API%2024--36-3DDC84?logo=android&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-Crashlytics%20%2B%20FCM-FFCA28?logo=firebase&logoColor=black)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF?logo=githubactions&logoColor=white)
 
-This folder is the root of the Flutter workspace. The backend it targets is the sibling repository `../bkdash_backend`; its frozen contract is pinned in [`contracts/`](contracts/README.md), copied from the backend's `docs/openapi/openapi.json` and `docs/openapi/error-codes.json`.
+Flutter workspace for the Bkdash factory ERP: two Android applications and the
+shared Dart packages they use. The apps talk to the sibling backend
+(`../bkdash_backend`) through its pinned OpenAPI contract.
 
-## Run it on Android
+## Contents
 
-The workspace has product flavors (`dev`, `staging`, `prod`). An **unflavored**
-`flutter run` is not supported: Gradle then looks for `assembleDebug`, which does
-not exist, and Flutter reports that it could not find an APK. Always pass the
-flavor and the matching config file.
+- [Applications](#applications)
+- [Shared packages](#shared-packages)
+- [Technology stack](#technology-stack)
+- [Project structure](#project-structure)
+- [Prerequisites](#prerequisites)
+- [Install and run](#install-and-run)
+- [Build and containers](#build-and-containers)
+- [Release versions](#release-versions)
+- [Contract workflow](#contract-workflow)
+- [Security](#security)
+- [Availability](#availability)
+- [Checks and CI/CD](#checks-and-cicd)
+- [Troubleshooting](#troubleshooting)
 
-The quickest path is the script. For a phone it detects the host's LAN address
-and compiles it in; `-Transport adb-reverse` forces a tunnel and `127.0.0.1`
-instead. It uses the built-in Windows PowerShell, so `pwsh` is not required:
+## Applications
+
+| App | Package | Description | Audience |
+|---|---|---|---|
+| Customer | `apps/customer` (`bkdash_customer`) | OTP login, own-priced catalog, orders, statement, account deletion, notifications, settings | Wholesale customers |
+| Staff | `apps/staff` (`bkdash_staff`) | Permission-driven dashboard, sales, payments, inventory, procurement, production, HR/payroll, finance, user admin, app lock | Owner, managers and staff |
+
+Both apps use:
+
+- Passwordless email OTP login with token refresh and revocation handling.
+- Arabic (RTL, default) and English, light and dark themes, text scaling.
+- Exact decimal money as strings; no floating-point money.
+- Offline hints and cached catalog data with Drift.
+- Optional Firebase Crashlytics crash reporting and FCM push notifications.
+- Runtime update gate driven by `minAppVersion` from `GET /v1/config`.
+
+Android application IDs:
+
+| Flavor | Customer | Staff |
+|---|---|---|
+| dev | `com.bkdash.tanks.customer.dev` | `com.bkdash.tanks.staff.dev` |
+| staging | `com.bkdash.tanks.customer.staging` | `com.bkdash.tanks.staff.staging` |
+| prod | `com.bkdash.tanks.customer` | `com.bkdash.tanks.staff` |
+
+## Shared packages
+
+| Package | Purpose |
+|---|---|
+| `packages/core` | Shared app core and environment wiring |
+| `packages/api_client` | Generated API client and HTTP stack (Dio), errors and retries |
+| `packages/auth` | OTP session state machine, token storage and refresh, secure cache |
+| `packages/money` | Decimal-safe money and quantity types |
+| `packages/design_system` | Theme, components, accessibility and golden tests |
+| `packages/l10n` | Arabic and English localisation |
+| `packages/data_cache` | Drift database for offline catalog cache |
+| `packages/observability` | Structured diagnostics, PII-free logs, crash reporting seam |
+| `packages/testing` | Shared test fixtures and harnesses |
+
+## Technology stack
+
+| Area | Technology |
+|---|---|
+| Workspace | Dart pub workspace with `apps/` and `packages/` |
+| Framework | Flutter 3.47.9, Dart 3.13 |
+| State and routing | `flutter_riverpod` 3.5.0, `go_router` 18.2.1 |
+| HTTP | Dio 5.11.1 with generated API client |
+| Local data | Drift (`bkdash_data_cache`), `shared_preferences` |
+| Security | `local_auth` 3.0.4, Flutter secure storage, encrypted cache box |
+| Backend services | Firebase Core 5.3.0, Firebase Messaging 17.2.0, Crashlytics |
+| UI and utilities | `fl_chart`, `bkdash_design_system`, `image_picker`, `connectivity_plus`, `share_plus`, `url_launcher`, `country_picker` |
+| Money | `decimal` 3.2.7 and internal string-only money rules |
+| Code generation | `swagger_parser` 2.5.0, Riverpod lints 3.2.0 |
+| Build tools | Gradle, Kotlin, Android SDK 36, Java 17 |
+| CI/CD | GitHub Actions |
+
+## Project structure
+
+```text
+bkdash_frontend/
+├── apps/
+│   ├── customer/             # wholesale customer app
+│   └── staff/                # permission-driven staff app
+├── packages/                 # shared Dart workspace packages
+├── contracts/                # pinned backend OpenAPI, errors, permissions
+├── config/                   # dev, dev-device, staging, prod JSON configs
+├── tool/                     # run, sync, generate and check scripts
+├── docs/
+│   ├── platform/             # shared foundation plan and release checklist
+│   ├── customer-app/         # customer app design and tasks
+│   └── staff-app/            # staff app design and tasks
+└── .github/workflows/        # CI, release, nightly e2e, dependencies, secrets
+```
+
+## Prerequisites
+
+- Flutter 3.47.9 and Dart 3.13 (`.fvmrc` pins Flutter 3.47.9)
+- Android Studio with Android SDK 36, build-tools 36, platform-tools
+- JDK 17
+- A physical Android device or an emulator
+- The backend gateway running locally on port 8081 for dev builds
+
+On Windows, run Flutter natively, not from WSL on `/mnt/c`: the SDK shell scripts
+have CRLF line endings and fail under WSL.
+
+## Install and run
+
+```bash
+flutter pub get
+```
+
+### Quick start scripts
+
+The scripts use built-in Windows PowerShell, so `pwsh` is not required:
 
 ```powershell
 tool\run_dev.cmd -App customer -Target usb
 tool\run_dev.cmd -App staff -Target emulator
 ```
 
-Before launching, the script checks `GET /v1/config` through the origin it chose
-and stops with the expected URL if the gateway is not there; pass
-`-SkipBackendCheck` to launch anyway.
+- **USB phone:** `run_dev.cmd` detects the host LAN address and compiles it in.
+  The phone and host must share Wi-Fi and the firewall must allow the port.
+- **Emulator:** uses `10.0.2.2` to reach the host.
+- **Isolated network:** pass `-Transport adb-reverse` to run
+  `adb reverse tcp:8081 tcp:8081` and use `127.0.0.1`.
+- The script checks `GET /v1/config` before launching. Pass `-SkipBackendCheck`
+  to skip that check.
 
-From an app folder the wrapper defaults to the USB phone:
+From an app folder:
 
 ```powershell
 cd apps\customer
 .\run.cmd
 ```
 
-Or run Flutter directly (the command must name a flavor):
+### Direct Flutter commands
 
-```powershell
+A bare `flutter run` is not supported. Gradle rejects it because every variant
+belongs to a flavor:
+
+```bash
 cd apps/customer
 flutter run --flavor dev --dart-define-from-file=../../config/dev.json          # emulator
-flutter run --flavor dev --dart-define-from-file=../../config/dev-device.json   # USB, after adb reverse
+flutter run --flavor dev --dart-define-from-file=../../config/dev-device.json   # USB after adb reverse
 ```
 
-A bare `flutter run` is now rejected by Gradle with the command to use, instead
-of the misleading "Gradle build failed to produce an .apk file".
+IDE run configurations in `apps/*/.vscode` and `apps/*/.idea` pass the flavor
+and config file automatically. In VS Code, open `bkdash.code-workspace` from the
+parent folder or the frontend folder and choose a **dev, USB phone** config.
 
-For a physical phone, `10.0.2.2` is not the host. The script uses the machine's
-LAN address (for example `http://192.168.1.105:8081`); the phone must be on the
-same Wi-Fi and the port must be allowed through Windows Firewall. If the network
-isolates clients, run `adb reverse tcp:8081 tcp:8081` and pass
-`-Transport adb-reverse` (or use `config/dev-device.json`, which points at
-`127.0.0.1:8081`). `config/dev.json` expects the gateway on `8081`, the
-`GATEWAY_PORT` in `../bkdash_backend/deploy/compose/.env` (the kind cluster owns
-`8080`, so the two can run together). If your compose gateway is on another
-port, pass `-Port <port>` to the script. To run the backend gateway from source,
-use `npm run dev` in `../bkdash_backend` (or `npm run start:dev -- gateway`); it
-loads `.env` when present and listens on `PORT` (default 3000). The compose
-image remains the path that serves port 8081 to the mobile apps.
+If a dev build cannot read the server configuration, the startup error screen
+offers a **Server address** field. The override is stored on the device and is
+ignored by staging and production builds.
 
-If the app still cannot read the configuration — an IDE launch, a stale APK, or
-a phone on another network — the startup error screen in a **dev** build now
-shows a **Server address** field. Enter the machine's LAN origin (for example
-`192.168.1.105:8081`), tap **Use this server**, and the app stores it and
-retries. The override survives a restart and is ignored by staging and
-production builds; **Reset to build default** removes it.
+### Configuration files
 
-In Android Studio, open `apps/customer` or `apps/staff` and choose the
-**main.dart (dev)** run configuration. The **main.dart (dev, USB device)** one
-uses the reverse-tunnel config; run `adb reverse tcp:8081 tcp:8081` once first.
-Both
-configurations pass the flavor and the config file, so the APK is produced under
-`apps/<app>/build/app/outputs/flutter-apk/`.
+| File | Environment | API base URL |
+|---|---|---|
+| `config/dev.json` | dev, emulator | `http://10.0.2.2:8081` |
+| `config/dev-device.json` | dev, USB reverse tunnel | `http://127.0.0.1:8081` |
+| `config/staging.json` | staging | `https://api.staging.bkdash.example` |
+| `config/prod.json` | production | `https://api.bkdash.example` |
 
-In VS Code, open `bkdash.code-workspace` (or the `bkdash_frontend` folder),
-choose **Customer (dev, USB phone)** / **Staff (dev, USB phone)** and press F5;
-the `adb reverse` task runs first. The same configurations live in each app's
-`.vscode/` folder, so opening `apps/customer` or `apps/staff` directly also
-works. Pressing F5 on a bare generated "Dart & Flutter" configuration bypasses
-the folder configs and is not supported. If the tunnel task cannot run on your
-machine, launch the configuration anyway and use the startup screen's server
-address field.
+## Build and containers
 
-Build without running:
+The project produces Android APKs. There are no server containers in this
+repository; the backend runs in Docker Compose or Kubernetes.
+
+Build a debug APK:
 
 ```bash
 cd apps/customer
 flutter build apk --debug --flavor dev --dart-define-from-file=../../config/dev.json
 ```
 
-The same command works in `apps/staff`. CI builds both flavors this way.
+Build an unsigned local release APK:
 
-> **SDK XML warning.** `Warning: SDK processing. This version only understands
-> SDK XML versions up to 3 but an SDK XML file of version 4 was encountered` is
-> emitted by the Android SDK tooling when the command-line tools and the
-> installed platform packages come from different releases. It is not fatal;
-> `flutter doctor` and the builds pass. Update Android Studio and the SDK
-> command-line tools together when a newer package is available.
+```bash
+cd apps/staff
+flutter build apk --release --flavor prod \
+  --dart-define-from-file=../../config/prod.json \
+  --obfuscate --split-debug-info=../../build/symbols/staff
+```
 
-## When `pub get` fails
+Output path: `apps/<app>/build/app/outputs/flutter-apk/`. Release builds use
+R8 minification and resource shrinking. With no local `android/key.properties`,
+the release build uses the debug key; CI always signs with the upload key and
+refuses to publish otherwise.
 
-`flutter pub cache repair` is not a routine fix: it deletes and re-downloads
-every hosted package. A burst of requests can make pub.dev answer `403`
-(`Authentication error (403)`), and if the repair stops there the cache is left
-with missing packages. In that state `dart pub token list` shows no token, so
-there are no credentials to add. Wait a few minutes, then run
-`flutter pub get` again; if it still fails, check the network/VPN and retry. A
-solver message such as `riverpod_lint 3.2.0 which doesn't match any versions` is
-a side effect of the same fetch failure — 3.2.0 is published.
+The `android` CI job builds dev debug and dev release APKs for both apps,
+checks 16 KB page alignment, and uploads a size report.
+
+## Release versions
+
+Each app releases on its own tag:
+
+| App | Tag format | Example |
+|---|---|---|
+| Customer | `customer-vX.Y.Z` | `customer-v1.4.0` |
+| Staff | `staff-vX.Y.Z` | `staff-v1.4.0` |
+
+Create a release by pushing a tag:
+
+```bash
+git tag customer-v1.4.0
+git push origin customer-v1.4.0
+```
+
+Or run the **Release** workflow manually and pick the app and version.
+
+The release workflow:
+
+1. resolves the app and validates `X.Y.Z`;
+2. writes `google-services.json` from repository secrets;
+3. writes the upload keystore and `key.properties` from secrets;
+4. builds a signed, obfuscated `prod` APK with `--split-debug-info`;
+5. verifies the APK signature has `CN=Bkdash` using `apksigner`;
+6. creates a size report;
+7. uploads Crashlytics symbols when configured;
+8. publishes the APK to `<DISTRIBUTION_URL>/<app>/<version>/bkdash-<app>-<version>.apk` when configured;
+9. uploads the APK, size report and symbols as workflow artifacts.
+
+Required repository secrets:
+
+| Secret | Purpose |
+|---|---|
+| `KEYSTORE_BASE64` | Base64 of the upload keystore |
+| `KEYSTORE_PASSWORD` | Keystore password |
+| `KEY_ALIAS` | Key alias |
+| `KEY_PASSWORD` | Key password |
+| `GOOGLE_SERVICES_JSON_CUSTOMER` | Base64 of the customer `google-services.json` |
+| `GOOGLE_SERVICES_JSON_STAFF` | Base64 of the staff `google-services.json` |
+
+Optional secrets: `DISTRIBUTION_URL`, `DISTRIBUTION_TOKEN`, `FIREBASE_TOKEN`,
+`CRASHLYTICS_APP_ID_CUSTOMER`, `CRASHLYTICS_APP_ID_STAFF`.
+
+Keystore generation and rotation are described in
+[`docs/platform/docs/release/android-signing.md`](docs/platform/docs/release/android-signing.md).
+The release checklist is in
+[`docs/platform/docs/release/release-checklist.md`](docs/platform/docs/release/release-checklist.md).
+
+Rollback: stop distribution, keep `minAppVersion` unchanged or lower, and
+publish the previous signed APK as the next version. The update gate cannot
+force a downgrade.
 
 ## Contract workflow
 
-The frontend never reads `../bkdash_backend` in CI. It reads the pinned bundle:
+The backend is the source of truth. This repository pins a copy in
+`contracts/` so CI does not need the sibling checkout:
 
 ```bash
-dart run tool/sync_contract.dart ../bkdash_backend  # after a backend contract change
-dart run tool/check_contract.dart                   # CI and local check
-dart run tool/gen_error_codes.dart                  # after a contract sync
-dart run tool/gen_error_codes.dart --check          # CI staleness check
+dart run tool/sync_contract.dart ../bkdash_backend
+dart run tool/check_contract.dart
+dart run tool/gen_error_codes.dart
+dart run tool/gen_error_codes.dart --check
 ```
 
 `contracts/contract.lock.json` records the backend commit, contract version,
-counts and SHA-256 of each file. See [`contracts/README.md`](contracts/README.md).
-The backend remains the source of truth; if the contract cannot express what a
-screen needs, open a backend task instead of hand-editing the bundle or the
-generated client.
+counts and SHA-256 of each file. Do not hand-edit files in `contracts/` or the
+generated API client. See [`contracts/README.md`](contracts/README.md).
 
-## Structure
+## Security
 
-| Folder | What it is | When |
+- **Transport:** staging and production builds use HTTPS; cleartext traffic is
+  allowed only by the debug network security config.
+- **Tokens:** access and refresh tokens live in secure device storage; the
+  secure cache uses an encrypted box. Tokens, OTPs and personal data are
+  redacted from logs and crash breadcrumbs; CI scans for PII in logs.
+- **App lock:** staff can enable device-credential or biometric lock on cold
+  start and after a timeout.
+- **Authorization:** permissions in the JWT drive the UI; the server remains
+  the authority and 403 responses show a permission message.
+- **Release hardening:** R8 minification, resource shrinking, obfuscation with
+  split debug info, signed release checks, no debug key in CI releases.
+- **Supply chain:** dependency audit workflow, dependency update workflow,
+  secret scan workflow, custom checks for no binary floats in money paths,
+  package boundaries, generated code freshness and accessible names.
+
+## Availability
+
+- **Offline support:** catalog data is cached in a local Drift database;
+  connectivity changes drive an offline banner and disable online-only actions.
+  The real offline signal is a failed request.
+- **Resilience:** the shared HTTP stack handles token refresh, retries and
+  error mapping; localisation covers Arabic RTL and English.
+- **Updates:** `GET /v1/config` drives soft or hard update prompts through
+  `minAppVersion` and `latestAppVersion`.
+- **Observability:** PII-free diagnostics screen with correlation ids and
+  optional Crashlytics reporting; symbols are uploaded for each release.
+- **Startup recovery:** dev builds accept a runtime server address override;
+  staging and production ignore it.
+
+## Checks and CI/CD
+
+Local checks:
+
+```bash
+dart format --output=none --set-exit-if-changed .
+flutter analyze --fatal-infos
+dart run tool/check_boundaries.dart
+dart run tool/check_contract.dart
+dart run tool/gen_error_codes.dart --check
+flutter test
+```
+
+GitHub Actions workflows:
+
+| Workflow | Trigger | Purpose |
 |---|---|---|
-| `docs/platform/` | Backend readiness gate (P0), workspace/tooling/core (P1), API client, auth, design system, release plumbing (P2). Shared by both apps. | First |
-| `docs/customer-app/` | Wholesale **customer** app: register/login by OTP, catalog with the customer's prices, orders, statement. Milestones C0–C5. | After P2 |
-| `docs/staff-app/` | **Staff/admin** app, permission-driven: dashboard, sales, payments, inventory, procurement, production, HR/payroll, finance, user admin. Milestones S0–S9. | After P2 |
+| `ci.yml` | Pull request and main | contract checks, format, analyze, boundaries, codegen freshness, float and PII scans, coverage floors, API client regeneration check, Android builds for both apps, 16 KB alignment, size report |
+| `release.yml` | `customer-v*` / `staff-v*` tag or manual | signed, obfuscated release APK per app, signature check, symbols, optional distribution |
+| `nightly-e2e.yml` | Schedule / manual | end-to-end journeys against staging |
+| `dependencies.yml` | Schedule | dependency update checks |
+| `secrets.yml` | Pull request / push | secret scanning |
 
-Each folder is self-contained (`docs/design`, `docs/tasks`, `docs/adr`). Task IDs are globally unique (`P*`, `C*`, `S*`), so cross-folder dependencies are written as plain IDs (e.g. `Depends on: P2.4`). `docs/platform/.kiro/steering` and `docs/platform/docs/prompts` apply to the whole repository.
+CI pins Flutter 3.47.9 and Java 17. Coverage floors are enforced per package and
+per app.
 
-The Flutter code itself is created by P1.1–P1.2 at the root of this folder, next to `docs/`: `apps/customer`, `apps/staff`, `packages/*` (Dart pub workspace).
+## Troubleshooting
 
-## Why one workspace and two apps
-Two separate apps is the right product split (different audiences, store listings, release cadence and security posture). But both need the same auth/token refresh, HTTP stack, money types, error mapping, localisation and design system. Duplicating them in two projects doubles maintenance and lets the apps drift in the riskiest code (money and tokens). So the shared foundation is planned once (in `docs/platform`) and built as packages in one **monorepo** (Dart pub workspace): `apps/customer`, `apps/staff`, `packages/*`. If you prefer two fully independent repositories, publish the packages privately and keep the same plans; only the dependency declarations change (ADR-001).
+| Symptom | Cause | Fix |
+|---|---|---|
+| `Gradle build failed to produce an .apk file` | Unflavored `flutter run` | Use `.\run.cmd`, an IDE **dev** configuration, or pass `--flavor dev --dart-define-from-file=../../config/dev.json` |
+| Phone requests fail but emulator works | `10.0.2.2` is the emulator host alias | Use `run_dev.cmd -Target usb` with host and phone on the same Wi-Fi, or `-Transport adb-reverse` |
+| “We could not read the service configuration” | Gateway is not reachable at the compiled origin | Check `curl http://localhost:8081/v1/config`, start the Compose gateway, or use the dev server address field |
+| `pub get` returns 403 | pub.dev rate limit | Wait a few minutes and retry. Do not run `flutter pub cache repair` as routine maintenance |
+| SDK XML version warning | SDK tools and platform packages differ | Non-fatal; update Android Studio and command-line tools together |
 
-## Execution order
-1. **P0** (backend gate) in the backend repository (`../bkdash_backend`). P0.1–P0.4 must pass before P2.1; P0.5 and P0.9 before the customer app’s C0.2.
-2. **P1 → P2** (workspace, core, client, auth, design system).
-3. **Walking skeleton** (end-to-end value early): `S0` + `S2.1–S2.4` (staff can approve customers and handle orders) in parallel with `C0–C3` (customer can order). Then continue by value in the exact order given in `docs/staff-app/docs/tasks/README.md`; customer C4–C5 in parallel.
-4. Release each app on its own schedule (C5, S9).
+## Documentation
 
-## How to work one task
-Open the task, paste `docs/platform/docs/prompts/task-prompt.md` filled with the task ID into your AI assistant, review the PR against the Definition of Done in `docs/tasks/00-conventions.md`, write `docs/tasks/verification/<id>-verification.md`, merge. One task = one PR. Never batch tasks.
-
-## Ground rules (full text in each `00-conventions.md`)
-- The OpenAPI contract is the only source of API truth; the client is generated, never hand-edited. If the API is insufficient, open a backend task — do not work around it in the app.
-- Money and quantities are decimal **strings** end to end; never `double`.
-- Every state-changing call carries an `Idempotency-Key`; every document edit carries its `version`.
-- Arabic (RTL) is the default locale; English must also work.
-- Permissions in the JWT drive the UI, the server remains the authority.
-
-## What this kit does NOT claim
-- No Flutter SDK was available while writing: nothing here was compiled or run. Package versions are **not pinned** — P1.1 pins them after checking pub.dev (Flutter 3.50 / Dart 3.14 were current at the time of writing).
-- Backend behaviours marked **“to confirm”** are deliberately left as spike tasks (C0.2, S-tasks “Verify against staging”) instead of being guessed.
-- Regional availability of Google/Apple services and store accounts is a business decision to settle early (ADR-006).
+- [`contracts/README.md`](contracts/README.md) — pinned contract bundle
+- [`docs/platform/`](docs/platform/README.md) — shared foundation and release plan
+- [`docs/customer-app/`](docs/customer-app/README.md) — customer app plan
+- [`docs/staff-app/`](docs/staff-app/README.md) — staff app plan
+- [`docs/platform/docs/release/release-checklist.md`](docs/platform/docs/release/release-checklist.md) — release checklist
+- [`../bkdash_backend/README.md`](../bkdash_backend/README.md) — backend platform
