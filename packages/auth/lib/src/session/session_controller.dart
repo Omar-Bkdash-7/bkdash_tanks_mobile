@@ -20,10 +20,14 @@ typedef RefreshTokens = Future<TokenPair> Function(String refreshToken);
 /// It is provider-agnostic: the first Riverpod provider belongs to P2.2's graph
 /// (ADR-002), so the app watches [states] and wraps it.
 ///
-/// Three rules are the whole point of the file:
+/// Four rules are the whole point of the file:
 /// * **single flight** — every concurrent 401, a request about to use a token
 ///   inside [proactiveWindow], and a resume inside it await one shared refresh,
 ///   because a second refresh with the old token revokes the family;
+/// * **one session lineage** — a refresh result is applied only while the
+///   session it started from is still the current one, and every store write
+///   goes through one queue, so a slow refresh cannot resurrect a signed-out
+///   session or put an already-rotated refresh token back on the disk;
 /// * **persist before release** — the rotated pair reaches the store before a
 ///   waiter is released, so a request never retries with a token the disk does
 ///   not have;
@@ -35,6 +39,10 @@ typedef RefreshTokens = Future<TokenPair> Function(String refreshToken);
 /// app comes back inside the window, [restore] refreshes an expiring pair
 /// before the first screen asks for data, and [accessToken] checks again before
 /// any request leaves. All of them share [refresh].
+///
+/// This controller is the app's only refresher. The apps are Android-only and
+/// run one UI isolate per app process, so all requests share this instance;
+/// background isolates never call [refresh] or [accessToken] (design/04).
 final class SessionController {
   SessionController({
     required this.store,
@@ -56,6 +64,8 @@ final class SessionController {
   final StreamController<SessionState> _states = StreamController<SessionState>.broadcast();
   SessionState _state = const SessionUnknown();
   Future<Session>? _refreshing;
+  int _revision = 0;
+  Future<void> _mutations = Future<void>.value();
 
   SessionState get state => _state;
 
@@ -75,10 +85,12 @@ final class SessionController {
   /// shows the login screen, and the warning names the keystore rather than the
   /// user's token.
   Future<void> restore() async {
+    final int revision = _revision;
     final Session? stored;
     try {
       stored = await store.read();
     } catch (error, stackTrace) {
+      if (_revision != revision) return;
       logger.log(
         LogLevel.warning,
         'the session store could not be read',
@@ -88,6 +100,7 @@ final class SessionController {
       _set(const SessionSignedOut());
       return;
     }
+    if (_revision != revision) return;
     if (stored == null) {
       _set(const SessionSignedOut());
       return;
@@ -126,9 +139,21 @@ final class SessionController {
   Future<Session> refresh() {
     final pending = _refreshing;
     if (pending != null) return pending;
-    final future = _refreshOnce();
-    _refreshing = future;
-    return future.whenComplete(() => _refreshing = null);
+
+    final Completer<Session> completer = Completer<Session>();
+    final Future<Session> shared = completer.future;
+    _refreshing = shared;
+    _refreshOnce().then(
+      (session) {
+        if (identical(_refreshing, shared)) _refreshing = null;
+        completer.complete(session);
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        if (identical(_refreshing, shared)) _refreshing = null;
+        completer.completeError(error, stackTrace);
+      },
+    );
+    return shared;
   }
 
   /// Opens the session `verifyOtp` answered, and stores it before returning.
@@ -137,8 +162,13 @@ final class SessionController {
       claims: TokenClaims.fromAccessToken(tokens.accessToken),
       tokens: tokens,
     );
-    await store.write(session);
-    _set(SessionSignedIn(session));
+    // A refresh of the previous session must never be joined or applied once a
+    // new login is under way.
+    _refreshing = null;
+    await _locked(() async {
+      await store.write(session);
+      _set(SessionSignedIn(session));
+    });
     return session;
   }
 
@@ -152,26 +182,38 @@ final class SessionController {
   /// The write is best effort: a keystore that refuses the updated record must
   /// not hide a permission the server just granted, and the next `/auth/me`
   /// after a restart will write it again.
-  Future<Session> applyClaims(TokenClaims claims) async {
-    final Session? current = session;
-    if (current == null) {
-      throw const UnauthorizedFailure(message: 'there is no session to update');
-    }
+  ///
+  /// It runs on the same queue as a rotation and always merges into the pair
+  /// that is current when it runs: a claims response from before a sign-out or
+  /// a different login is refused, and a response racing a rotation cannot put
+  /// the pre-rotation refresh token back on the disk.
+  Future<Session> applyClaims(TokenClaims claims) {
+    return _locked(() async {
+      final Session? current = session;
+      if (current == null) {
+        throw const UnauthorizedFailure(message: 'there is no session to update');
+      }
+      if (current.userId != claims.userId || current.sid != claims.sid) {
+        throw const UnauthorizedFailure(
+          message: 'the session changed while its claims were being read',
+        );
+      }
 
-    final updated = Session(claims: claims, tokens: current.tokens);
-    try {
-      await store.write(updated);
-    } catch (error, stackTrace) {
-      logger.log(
-        LogLevel.warning,
-        'the refreshed claims could not be stored',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
+      final updated = Session(claims: claims, tokens: current.tokens);
+      try {
+        await store.write(updated);
+      } catch (error, stackTrace) {
+        logger.log(
+          LogLevel.warning,
+          'the refreshed claims could not be stored',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
 
-    _set(_state is SessionExpired ? SessionExpired(updated) : SessionSignedIn(updated));
-    return updated;
+      _set(_state is SessionExpired ? SessionExpired(updated) : SessionSignedIn(updated));
+      return updated;
+    });
   }
 
   /// Refreshes on resume when the token is inside the window; otherwise it
@@ -192,40 +234,46 @@ final class SessionController {
   /// answer: a device that kept the previous user's session after a failed
   /// logout would hand it to the next person who signs in.
   Future<void> signOut() async {
-    try {
-      await store.clear();
-    } catch (error, stackTrace) {
-      logger.log(
-        LogLevel.error,
-        'the session store could not be cleared on sign-out',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-    _set(const SessionSignedOut());
+    // Detach an in-flight refresh immediately: its answer belongs to the
+    // session being discarded and must not be joined by a later caller.
+    _refreshing = null;
+    await _locked(() async {
+      try {
+        await store.clear();
+      } catch (error, stackTrace) {
+        logger.log(
+          LogLevel.error,
+          'the session store could not be cleared on sign-out',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
+      _set(const SessionSignedOut());
+    });
   }
 
   /// Releases the stream; the app calls it when the scope is disposed.
   Future<void> dispose() => _states.close();
 
   Future<Session> _refreshOnce() async {
-    final current = session;
-    if (current == null) {
+    final Session? started = session;
+    if (started == null) {
       throw const UnauthorizedFailure(message: 'there is no session to refresh');
     }
+    final String refreshToken = started.tokens.refreshToken;
 
     final TokenPair rotated;
     try {
-      rotated = await refreshTokens(current.tokens.refreshToken);
+      rotated = await refreshTokens(refreshToken);
     } on UnauthorizedFailure catch (failure) {
       // invalid, reused or revoked: the family is dead on the server, and
       // keeping the record would only fail the next request again.
-      await _lose(SessionLostReason.revoked, failure.correlationId, failure);
+      await _loseIfCurrent(refreshToken, SessionLostReason.revoked, failure.correlationId, failure);
       rethrow;
     } on NetworkFailure catch (failure) {
       // Offline keeps the session (design/04): the lists stay readable and the
       // expiry is visible instead of a login screen nobody asked for.
-      _expireOrKeep(current);
+      await _keepOnFailure(refreshToken, started);
       logger.log(
         LogLevel.info,
         'the session refresh could not reach the server',
@@ -234,7 +282,7 @@ final class SessionController {
       );
       rethrow;
     } on TimeoutFailure catch (failure) {
-      _expireOrKeep(current);
+      await _keepOnFailure(refreshToken, started);
       logger.log(
         LogLevel.info,
         'the session refresh timed out',
@@ -243,13 +291,19 @@ final class SessionController {
       );
       rethrow;
     } on AppFailure {
-      _expireOrKeep(current);
+      await _keepOnFailure(refreshToken, started);
       rethrow;
     } catch (error, stackTrace) {
       // The refresh answer is not a pair this build can read. The server has
       // already rotated the family, so the old token is dead: keeping the
       // session would only fail the next request, and a loud end is honest.
-      await _lose(SessionLostReason.refused, null, error, stackTrace: stackTrace);
+      await _loseIfCurrent(
+        refreshToken,
+        SessionLostReason.refused,
+        null,
+        error,
+        stackTrace: stackTrace,
+      );
       throw const UnauthorizedFailure(message: 'the refresh answer cannot be read');
     }
 
@@ -257,27 +311,72 @@ final class SessionController {
     try {
       claims = TokenClaims.fromAccessToken(rotated.accessToken);
     } on FormatException catch (error) {
-      await _lose(SessionLostReason.refused, null, error);
+      await _loseIfCurrent(refreshToken, SessionLostReason.refused, null, error);
       throw const UnauthorizedFailure(message: 'the rotated access token cannot be read');
     }
 
     final refreshed = Session(claims: claims, tokens: rotated);
-    try {
-      await store.write(refreshed);
-    } catch (error, stackTrace) {
-      // The server rotated and the device could not keep the pair: the old
-      // refresh token is already dead, so this session cannot be recovered.
-      await _lose(SessionLostReason.refused, null, error, stackTrace: stackTrace);
-      throw const UnauthorizedFailure(message: 'the rotated session could not be stored');
-    }
-
-    // Only now are the waiters released: the token they are about to use is
-    // the one on the disk, so a kill right here leaves a working session.
-    _set(SessionSignedIn(refreshed));
-    return refreshed;
+    return _locked(() async {
+      if (!_isCurrent(refreshToken)) {
+        throw const UnauthorizedFailure(message: 'the session changed while refreshing');
+      }
+      try {
+        await store.write(refreshed);
+      } catch (error, stackTrace) {
+        // The server rotated and the device could not keep the pair: the old
+        // refresh token is already dead, so this session cannot be recovered.
+        await _loseLocked(SessionLostReason.refused, null, error, stackTrace: stackTrace);
+        throw const UnauthorizedFailure(message: 'the rotated session could not be stored');
+      }
+      // Only now are the waiters released: the token they are about to use is
+      // the one on the disk, so a kill right here leaves a working session.
+      _set(SessionSignedIn(refreshed));
+      return refreshed;
+    });
   }
 
-  Future<void> _lose(
+  /// Runs a store mutation and its state publish in call order.
+  ///
+  /// The network refresh happens outside this queue; only the local decision
+  /// (write, clear, publish) is serialized, so a claims update and a rotation
+  /// can never overwrite each other with an older pair.
+  Future<T> _locked<T>(Future<T> Function() action) async {
+    final Future<void> previous = _mutations;
+    final Completer<void> done = Completer<void>();
+    _mutations = done.future;
+    await previous;
+    try {
+      return await action();
+    } finally {
+      done.complete();
+    }
+  }
+
+  bool _isCurrent(String refreshToken) => session?.tokens.refreshToken == refreshToken;
+
+  Future<void> _keepOnFailure(String refreshToken, Session started) async {
+    await _locked(() async {
+      if (!_isCurrent(refreshToken)) return;
+      _expireOrKeep(started);
+    });
+  }
+
+  Future<void> _loseIfCurrent(
+    String refreshToken,
+    SessionLostReason reason,
+    String? correlationId,
+    Object? error, {
+    StackTrace? stackTrace,
+  }) async {
+    await _locked(() async {
+      if (!_isCurrent(refreshToken)) return;
+      await _loseLocked(reason, correlationId, error, stackTrace: stackTrace);
+    });
+  }
+
+  /// Clears the store and publishes the notice. Caller holds [_locked] and
+  /// already established that the session is still current.
+  Future<void> _loseLocked(
     SessionLostReason reason,
     String? correlationId,
     Object? error, {
@@ -323,6 +422,7 @@ final class SessionController {
 
   void _set(SessionState state) {
     _state = state;
+    _revision++;
     if (_states.isClosed) return;
     _states.add(state);
   }
