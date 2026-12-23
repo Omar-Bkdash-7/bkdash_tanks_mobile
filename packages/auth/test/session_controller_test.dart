@@ -378,4 +378,183 @@ void main() {
       expect(refreshes, 1);
     });
   });
+
+  group('concurrent session changes', () {
+    test('a claims write racing a rotation cannot put the old refresh token back', () async {
+      final controller = await expired();
+      final rotationGate = Completer<TokenPair>();
+      onRefresh = (refreshToken) => rotationGate.future;
+
+      final rotation = controller.refresh();
+
+      final writeEntered = Completer<void>();
+      final releaseWrite = Completer<void>();
+      store.beforeWrite = (session) async {
+        store.beforeWrite = null;
+        writeEntered.complete();
+        await releaseWrite.future;
+      };
+
+      final updated = TokenClaims.fromJson(
+        claims(permissions: <String>['sales:read', 'inventory:read']),
+      );
+      final claimsUpdate = controller.applyClaims(updated);
+      await writeEntered.future;
+
+      // The refresh answer is ready while the claims write is still held open.
+      rotationGate.complete(rotated);
+      await pumpEventQueue();
+      releaseWrite.complete();
+
+      await claimsUpdate;
+      final refreshed = await rotation;
+
+      expect(refreshed.tokens.refreshToken, 'refresh-2');
+      expect(controller.session!.tokens.refreshToken, 'refresh-2');
+      expect(store.session!.tokens.refreshToken, 'refresh-2');
+      expect(store.writes.map((session) => session.tokens.refreshToken), [
+        'refresh-1',
+        'refresh-2',
+      ]);
+    });
+
+    test('claims applied after a rotation keep the rotated pair', () async {
+      final controller = await expired();
+      await controller.refresh();
+
+      await controller.applyClaims(
+        TokenClaims.fromJson(claims(permissions: <String>['sales:read', 'inventory:read'])),
+      );
+
+      expect(controller.session!.tokens.refreshToken, 'refresh-2');
+      expect(store.session!.tokens.refreshToken, 'refresh-2');
+      expect(controller.session!.permissions, contains(Permission.inventoryRead));
+    });
+
+    test('claims from a previous session are refused after a new login', () async {
+      final controller = controllerWith(session: sessionAt(now.add(const Duration(minutes: 5))));
+      await controller.restore();
+      final oldClaims = controller.session!.claims;
+
+      await controller.signIn(
+        pair(
+          expiresAt: now.add(const Duration(minutes: 15)),
+          access: 'new-1',
+          refresh: 'refresh-new',
+          sid: 'sid-2',
+        ),
+      );
+
+      await expectLater(controller.applyClaims(oldClaims), throwsA(isA<UnauthorizedFailure>()));
+
+      expect(controller.session!.sid, 'sid-2');
+      expect(store.session!.tokens.refreshToken, 'refresh-new');
+      expect(store.writes.map((session) => session.tokens.refreshToken), ['refresh-new']);
+    });
+
+    test('signing out during a rotation does not resurrect the session', () async {
+      final controller = await expired();
+      final gate = Completer<TokenPair>();
+      onRefresh = (refreshToken) => gate.future;
+
+      final rotation = controller.refresh();
+      final rotationFailed = expectLater(rotation, throwsA(isA<UnauthorizedFailure>()));
+
+      await controller.signOut();
+      gate.complete(rotated);
+
+      await rotationFailed;
+      expect(controller.state, isA<SessionSignedOut>());
+      expect((controller.state as SessionSignedOut).notice, isNull);
+      expect(store.session, isNull);
+      expect(store.clears, 1);
+      expect(store.writes, isEmpty);
+    });
+
+    test('a revoked rotation after sign-out leaves no notice and no extra wipe', () async {
+      final controller = await expired();
+      final gate = Completer<TokenPair>();
+      onRefresh = (refreshToken) => gate.future;
+
+      final rotation = controller.refresh();
+      final rotationFailed = expectLater(rotation, throwsA(isA<UnauthorizedFailure>()));
+
+      await controller.signOut();
+      gate.completeError(const UnauthorizedFailure(correlationId: 'corr-old'));
+
+      await rotationFailed;
+      final state = controller.state as SessionSignedOut;
+      expect(state.notice, isNull);
+      expect(store.clears, 1);
+      expect(logger.messages.join(' '), isNot(contains('revoked')));
+    });
+
+    test('a network failure of an old rotation cannot sign the user back in', () async {
+      final controller = await expired();
+      final gate = Completer<TokenPair>();
+      onRefresh = (refreshToken) => gate.future;
+
+      final rotation = controller.refresh();
+      final rotationFailed = expectLater(rotation, throwsA(isA<NetworkFailure>()));
+
+      await controller.signOut();
+      gate.completeError(const NetworkFailure());
+
+      await rotationFailed;
+      expect(controller.state, isA<SessionSignedOut>());
+      expect((controller.state as SessionSignedOut).notice, isNull);
+      expect(store.clears, 1);
+    });
+
+    test('a login during an old rotation gets its own single-flight refresh', () async {
+      final controller = await expired();
+      final oldGate = Completer<TokenPair>();
+      final newGate = Completer<TokenPair>();
+      final calls = <String>[];
+      onRefresh = (refreshToken) {
+        calls.add(refreshToken);
+        return refreshToken == 'refresh-1' ? oldGate.future : newGate.future;
+      };
+
+      final oldRotation = controller.refresh();
+      final oldFailed = expectLater(oldRotation, throwsA(isA<UnauthorizedFailure>()));
+
+      await controller.signIn(
+        pair(
+          expiresAt: now.add(const Duration(minutes: 15)),
+          access: 'new-1',
+          refresh: 'refresh-new',
+          sid: 'sid-2',
+        ),
+      );
+      expect(store.session!.tokens.refreshToken, 'refresh-new');
+
+      final newRotation = controller.refresh();
+      final joined = controller.refresh();
+      expect(calls, ['refresh-1', 'refresh-new']);
+
+      // The old rotation finishing must neither overwrite the new session nor
+      // clear the new in-flight refresh from the single-flight slot.
+      oldGate.complete(rotated);
+      await oldFailed;
+      expect(controller.session!.tokens.refreshToken, 'refresh-new');
+      expect(store.session!.tokens.refreshToken, 'refresh-new');
+
+      final joinedAgain = controller.refresh();
+      expect(calls, ['refresh-1', 'refresh-new']);
+
+      newGate.complete(
+        pair(
+          expiresAt: now.add(const Duration(minutes: 15)),
+          access: 'new-2',
+          refresh: 'refresh-new-2',
+          sid: 'sid-2',
+        ),
+      );
+      final results = await Future.wait<Session>([newRotation, joined, joinedAgain]);
+      expect(results.map((session) => session.tokens.refreshToken).toSet(), {'refresh-new-2'});
+      expect(controller.session!.tokens.refreshToken, 'refresh-new-2');
+      expect(store.session!.tokens.refreshToken, 'refresh-new-2');
+    });
+  });
 }

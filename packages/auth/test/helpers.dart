@@ -63,6 +63,10 @@ final class MemorySessionStore implements SessionStore {
   /// Makes the next read throw, as an unreadable keystore would.
   bool failNextRead = false;
 
+  /// Runs before a write takes effect, so a test can hold one storage call
+  /// open while another operation reaches the controller.
+  Future<void> Function(Session session)? beforeWrite;
+
   @override
   Future<Session?> read() async {
     if (failNextRead) {
@@ -78,6 +82,7 @@ final class MemorySessionStore implements SessionStore {
       failNextWrite = false;
       throw StateError('the keystore is full');
     }
+    await beforeWrite?.call(session);
     writes.add(session);
     this.session = session;
   }
