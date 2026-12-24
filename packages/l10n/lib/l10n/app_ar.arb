@@ -2494,10 +2494,61 @@
   "inventory_categoryName": "اسم الفئة",
   "inventory_categoryNew": "فئة جديدة",
   "inventory_categoryCreated": "تم إنشاء الفئة",
+  "inventory_categoryUpdated": "تم تحديث الفئة",
+  "inventory_categoryDeleted": "تم حذف الفئة",
+  "inventory_categoryEdit": "تعديل الفئة",
+  "inventory_categoryDelete": "حذف الفئة",
+  "inventory_categoryDeleteConfirm": "حذف {name}؟ الأصناف التي تستخدمه ستمنع الحذف.",
+  "@inventory_categoryDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "inventory_categoriesTitle": "الفئات",
   "inventory_categoriesEmpty": "لا توجد فئات",
-  "inventory_categoriesNote": "العقد يسمح بإنشاء فئة فقط. التعديل والأرشفة يحتاجان تغييراً في الخادم.",
+  "inventory_categoriesNote": "تحمل الفئات سعات الخزانات وصورة. يمكن للمسؤول إضافة فئة أو تعديلها أو حذفها.",
+  "inventory_categorySizes": "السعات بالليتر",
+  "inventory_categorySizesHint": "أرقام صحيحة موجبة بالليتر، مفصولة بفواصل مثل 500، 1000",
+  "inventory_categorySizesInvalid": "أدخل أرقاماً صحيحة موجبة بالليتر مفصولة بفواصل.",
   "inventory_sortOrder": "ترتيب العرض",
+  "inventory_sortOrderInvalid": "أدخل رقماً صحيحاً بين -1000 و1000.",
+  "inventory_tankSize": "{liters} ليتر ({barrels} برميل)",
+  "@inventory_tankSize": {
+    "placeholders": {
+      "liters": {
+        "type": "int"
+      },
+      "barrels": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_tankSizeOne": "{liters} ليتر ({barrels} برميل)",
+  "@inventory_tankSizeOne": {
+    "placeholders": {
+      "liters": {
+        "type": "int"
+      },
+      "barrels": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_tankSpec": "مواصفات الخزان",
+  "inventory_tankShape": "شكل الخزان",
+  "inventory_shapeVerticalCylinder": "أسطواني عمودي",
+  "inventory_shapeHorizontalCylinder": "أسطواني أفقي",
+  "inventory_shapeRectangular": "مستطيل",
+  "inventory_shapeConical": "مخروطي",
+  "inventory_shapeOther": "آخر",
+  "inventory_tankColor": "اللون",
+  "inventory_tankColorRequired": "أدخل لون الخزان.",
+  "inventory_tankCapacity": "السعة بالليتر",
+  "inventory_tankCapacityHint": "اختر سعة من الفئة أو اكتب السعة.",
+  "inventory_tankCapacityRequired": "أدخل سعة صحيحة بالليتر.",
+  "inventory_litersUnit": "ليتر",
   "inventory_quantity": "الكمية",
   "inventory_quantityInvalid": "رقم بثلاث خانات عشرية كحد أقصى",
   "inventory_onHand": "الموجود",

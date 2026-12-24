@@ -9,6 +9,7 @@ import 'package:bkdash_staff/features/inventory/data/items_repository.dart';
 import 'package:bkdash_staff/features/inventory/data/reference_repository.dart';
 import 'package:bkdash_staff/features/inventory/data/stock_repository.dart';
 import 'package:bkdash_staff/features/inventory/domain/item.dart';
+import 'package:bkdash_staff/features/inventory/domain/item_image.dart';
 import 'package:bkdash_staff/features/inventory/domain/item_write.dart';
 import 'package:bkdash_staff/features/inventory/domain/stock.dart';
 import 'package:bkdash_staff/features/inventory/domain/stock_adjustment.dart';
@@ -312,7 +313,7 @@ void main() {
   });
 
   group('ReferenceRepository', () {
-    test('categories send the include-archived flag and keep both kinds', () async {
+    test('categories send the include-inactive flag and keep both kinds', () async {
       final adapter = MockDioAdapter.json(<String, Object?>{
         'categories': <Map<String, Object?>>[
           <String, Object?>{
@@ -334,11 +335,11 @@ void main() {
       });
 
       final CategoryPage page = await ReferenceRepository(_dio(adapter))
-          .categories(includeArchived: true);
+          .categories(includeInactive: true);
 
       expect(page.categories, hasLength(2));
       expect(adapter.requests.single.queryParameters, <String, Object?>{
-        'includeArchived': 'true',
+        'includeInactive': 'true',
         'limit': 100,
         'offset': 0,
       });
@@ -361,6 +362,72 @@ void main() {
       expect(category.categoryId, 'cat-3');
       _expectKey(adapter.requests.single, 'key-0001');
       expect(adapter.requests.single.data, <String, Object?>{'name': 'Hoses', 'sortOrder': 0});
+    });
+
+    test('a category update patches the id with the sizes and image', () async {
+      final adapter = MockDioAdapter.json(<String, Object?>{
+        'category': <String, Object?>{
+          'categoryId': 'cat-3',
+          'name': 'Hoses',
+          'nameEn': null,
+          'sortOrder': 2,
+          'isActive': true,
+          'sizes': <int>[500, 1000],
+          'imageKey': null,
+          'imageUrl': null,
+        },
+      });
+
+      final ItemCategory category = await ReferenceRepository(_dio(adapter)).updateCategory(
+        'cat-3',
+        const CategoryUpdate(name: 'Hoses', sortOrder: 2, sizes: <int>[500, 1000]),
+        idempotencyKey: 'key-0002',
+      );
+
+      expect(category.categoryId, 'cat-3');
+      expect(category.sizes, <int>[500, 1000]);
+      final RequestOptions request = adapter.requests.single;
+      expect(request.method, 'PATCH');
+      expect(request.path, '/v1/categories/cat-3');
+      _expectKey(request, 'key-0002');
+      expect(request.data, <String, Object?>{
+        'name': 'Hoses',
+        'nameEn': null,
+        'sortOrder': 2,
+        'sizes': <int>[500, 1000],
+        'imageKey': null,
+      });
+    });
+
+    test('a category delete sends the id and the key', () async {
+      final adapter = MockDioAdapter.json(<String, Object?>{'categoryId': 'cat-3'});
+
+      await ReferenceRepository(_dio(adapter)).deleteCategory('cat-3', idempotencyKey: 'key-0003');
+
+      final RequestOptions request = adapter.requests.single;
+      expect(request.method, 'DELETE');
+      expect(request.path, '/v1/categories/cat-3');
+      _expectKey(request, 'key-0003');
+    });
+
+    test('a category image upload sends base64 and returns its key', () async {
+      final adapter = MockDioAdapter.json(<String, Object?>{
+        'imageKey': 'categories/pic.png',
+        'imageUrl': 'https://media.example/categories/pic.png',
+      });
+      final Uint8List bytes = Uint8List.fromList(<int>[1, 2, 3]);
+
+      final ItemImageUpload image = await ReferenceRepository(_dio(adapter))
+          .uploadCategoryImage(bytes, 'image/png', idempotencyKey: 'key-img3');
+
+      expect(image.imageKey, 'categories/pic.png');
+      final RequestOptions request = adapter.requests.single;
+      expect(request.path, '/v1/categories/images');
+      _expectKey(request, 'key-img3');
+      expect(request.data, <String, Object?>{
+        'contentType': 'image/png',
+        'dataBase64': base64Encode(bytes),
+      });
     });
 
     test('units are read from the answer', () async {

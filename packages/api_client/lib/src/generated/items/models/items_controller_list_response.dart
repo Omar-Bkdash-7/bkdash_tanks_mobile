@@ -6,24 +6,23 @@ class ItemsControllerListResponse {
     required this.total,
     required this.limit,
     required this.offset,
-    this.additionalProperties = const {},
   });
 
-  factory ItemsControllerListResponse.fromJson(Map<String, Object?> json) =>
-      ItemsControllerListResponse(
-        items: (json["items"] as List<Object?>)
-            .map(
-              (item) => ItemsControllerListResponseItemsItem.fromJson(item as Map<String, Object?>),
-            )
-            .toList(),
-        total: _readJsonInteger(json["total"]),
-        limit: _readJsonInteger(json["limit"]),
-        offset: _readJsonInteger(json["offset"]),
-        additionalProperties: {
-          for (final entry in json.entries)
-            if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-        },
-      );
+  factory ItemsControllerListResponse.fromJson(Map<String, Object?> json) {
+    if (json.keys.any((key) => !_knownKeys.contains(key))) {
+      throw ArgumentError('Unexpected JSON property.');
+    }
+    return ItemsControllerListResponse(
+      items: (json["items"] as List<Object?>)
+          .map(
+            (item) => ItemsControllerListResponseItemsItem.fromJson(item as Map<String, Object?>),
+          )
+          .toList(),
+      total: _readJsonInteger(json["total"]),
+      limit: _readJsonInteger(json["limit"]),
+      offset: _readJsonInteger(json["offset"]),
+    );
+  }
 
   final List<ItemsControllerListResponseItemsItem> items;
 
@@ -35,11 +34,7 @@ class ItemsControllerListResponse {
 
   static const _knownKeys = <String>{"items", "total", "limit", "offset"};
 
-  final Map<String, Object?> additionalProperties;
-
   Map<String, Object?> toJson() => {
-    for (final entry in additionalProperties.entries)
-      if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "items": this.items.map((item) => item.toJson()).toList(),
     "total": this.total,
     "limit": this.limit,

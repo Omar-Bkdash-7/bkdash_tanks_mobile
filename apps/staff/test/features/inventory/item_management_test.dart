@@ -112,6 +112,15 @@ Future<void> _fillCreate(WidgetTester tester, {String barcode = 'TANK-1'}) async
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('inventory_unit_PCS')));
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('inventory_category')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('inventory_category_cat-1')));
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.byKey(const Key('inventory_capacity_1000')));
+  await tester.tap(find.byKey(const Key('inventory_capacity_1000')));
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.byKey(const Key('inventory_color')));
+  await tester.enterText(find.byKey(const Key('inventory_color')), 'blue');
 }
 
 void main() {
@@ -241,8 +250,34 @@ void main() {
       expect(items.lastCreate?.sku, 'TANK-2000');
       expect(items.lastCreate?.barcode, 'TANK-1');
       expect(items.lastCreate?.unitCode, 'PCS');
+      expect(items.lastCreate?.categoryId, 'cat-1');
+      expect(items.lastCreate?.tankSpec?.capacityLiters, 1000);
+      expect(items.lastCreate?.tankSpec?.color, 'blue');
       expect(items.keys, hasLength(1));
       expect(find.text('items'), findsOneWidget, reason: 'it returns to the list');
+    });
+
+    testWidgets('a category size shows its barrel count and fills the capacity', (tester) async {
+      final items = FakeItems();
+      await _pumpForm(tester, items: items);
+
+      await tester.enterText(find.byKey(const Key('inventory_sku')), 'TANK-2000');
+      await tester.enterText(find.byKey(const Key('inventory_name')), 'Tank 2000 L');
+      await tester.tap(find.byKey(const Key('inventory_unit')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('inventory_unit_PCS')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('inventory_category')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('inventory_category_cat-1')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('500 liters (2.5 barrels)'), findsOneWidget);
+      expect(find.text('1000 liters (5 barrels)'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('inventory_capacity_500')));
+      await tester.tap(find.byKey(const Key('inventory_capacity_500')));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(BkdNumericField, '500'), findsOneWidget);
     });
 
     testWidgets('a create uploads the picked image first and attaches its key', (tester) async {

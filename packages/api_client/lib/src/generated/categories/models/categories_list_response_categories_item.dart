@@ -5,6 +5,9 @@ class CategoriesListResponseCategoriesItem {
     required this.nameEn,
     required this.sortOrder,
     required this.isActive,
+    this.sizes,
+    this.imageKey,
+    this.imageUrl,
   });
 
   factory CategoriesListResponseCategoriesItem.fromJson(Map<String, Object?> json) {
@@ -20,6 +23,11 @@ class CategoriesListResponseCategoriesItem {
       nameEn: json["nameEn"] as String?,
       sortOrder: _readJsonInteger(json["sortOrder"]),
       isActive: json["isActive"] as bool,
+      sizes: json.containsKey("sizes")
+          ? (json["sizes"] as List<Object?>).map((item) => _readJsonInteger(item)).toList()
+          : null,
+      imageKey: json.containsKey("imageKey") ? json["imageKey"] as String? : null,
+      imageUrl: json.containsKey("imageUrl") ? json["imageUrl"] as String? : null,
     );
   }
 
@@ -33,7 +41,22 @@ class CategoriesListResponseCategoriesItem {
 
   final bool isActive;
 
-  static const _knownKeys = <String>{"categoryId", "name", "nameEn", "sortOrder", "isActive"};
+  final List<int>? sizes;
+
+  final String? imageKey;
+
+  final String? imageUrl;
+
+  static const _knownKeys = <String>{
+    "categoryId",
+    "name",
+    "nameEn",
+    "sortOrder",
+    "isActive",
+    "sizes",
+    "imageKey",
+    "imageUrl",
+  };
 
   Map<String, Object?> toJson() => {
     "categoryId": this.categoryId,
@@ -41,6 +64,9 @@ class CategoriesListResponseCategoriesItem {
     "nameEn": this.nameEn,
     "sortOrder": this.sortOrder,
     "isActive": this.isActive,
+    if (this.sizes != null) "sizes": this.sizes?.map((item) => item).toList(),
+    if (this.imageKey != null) "imageKey": this.imageKey,
+    if (this.imageUrl != null) "imageUrl": this.imageUrl,
   };
 }
 

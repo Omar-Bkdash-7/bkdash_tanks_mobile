@@ -110,6 +110,12 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "Body failed schema validation",
     ar: "فشل جسم الطلب في التحقق",
   ),
+  "category_in_use": BackendErrorCode(
+    code: "category_in_use",
+    status: 409,
+    en: "The category is still used by items",
+    ar: "الفئة مستخدمة في أصناف",
+  ),
   "credit_limit_exceeded": BackendErrorCode(
     code: "credit_limit_exceeded",
     status: 409,

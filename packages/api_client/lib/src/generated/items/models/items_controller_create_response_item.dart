@@ -15,8 +15,8 @@ class ItemsControllerCreateResponseItem {
     required this.minStockLevel,
     required this.groupCode,
     required this.categoryId,
-    required this.imageKey,
-    required this.imageUrl,
+    this.imageKey,
+    this.imageUrl,
     required this.isActive,
     required this.version,
     required this.tankSpec,
@@ -41,12 +41,6 @@ class ItemsControllerCreateResponseItem {
     if (!json.containsKey("categoryId")) {
       throw ArgumentError("Missing required property: categoryId");
     }
-    if (!json.containsKey("imageKey")) {
-      throw ArgumentError("Missing required property: imageKey");
-    }
-    if (!json.containsKey("imageUrl")) {
-      throw ArgumentError("Missing required property: imageUrl");
-    }
     if (!json.containsKey("tankSpec")) {
       throw ArgumentError("Missing required property: tankSpec");
     }
@@ -63,8 +57,8 @@ class ItemsControllerCreateResponseItem {
       minStockLevel: json["minStockLevel"] as String?,
       groupCode: json["groupCode"] as String?,
       categoryId: json["categoryId"] as String?,
-      imageKey: json["imageKey"] as String?,
-      imageUrl: json["imageUrl"] as String?,
+      imageKey: json.containsKey("imageKey") ? json["imageKey"] as String? : null,
+      imageUrl: json.containsKey("imageUrl") ? json["imageUrl"] as String? : null,
       isActive: json["isActive"] as bool,
       version: _readJsonInteger(json["version"]),
       tankSpec: json["tankSpec"] == null
@@ -142,8 +136,8 @@ class ItemsControllerCreateResponseItem {
     "minStockLevel": this.minStockLevel,
     "groupCode": this.groupCode,
     "categoryId": this.categoryId,
-    "imageKey": this.imageKey,
-    "imageUrl": this.imageUrl,
+    if (this.imageKey != null) "imageKey": this.imageKey,
+    if (this.imageUrl != null) "imageUrl": this.imageUrl,
     "isActive": this.isActive,
     "version": this.version,
     "tankSpec": this.tankSpec?.toJson(),

@@ -3,6 +3,7 @@ import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:bkdash_staff/app/bootstrap.dart';
 import 'package:bkdash_staff/features/inventory/application/inventory_providers.dart';
+import 'package:bkdash_staff/features/inventory/application/item_image_picker.dart';
 import 'package:bkdash_staff/features/inventory/domain/item.dart';
 import 'package:bkdash_staff/features/inventory/domain/stock.dart';
 import 'package:bkdash_staff/features/inventory/presentation/adjustment_detail_screen.dart';
@@ -31,6 +32,7 @@ Future<GoRouter> pumpInventory(
   FakeStock? stock,
   FakeReference? reference,
   FakeAdjustments? adjustments,
+  ItemImagePick? pickImage,
   List<String> permissions = const <String>['inventory:read', 'inventory:adjust'],
   Size size = const Size(900, 2200),
 }) async {
@@ -102,6 +104,7 @@ Future<GoRouter> pumpInventory(
         stockRepositoryProvider.overrideWithValue(stock ?? FakeStock()),
         referenceRepositoryProvider.overrideWithValue(reference ?? FakeReference()),
         adjustmentsRepositoryProvider.overrideWithValue(adjustments ?? FakeAdjustments()),
+        if (pickImage != null) itemImagePickerProvider.overrideWithValue(pickImage),
         systemConfigProvider.overrideWith((ref) async => staffTestConfig()),
       ],
       child: MaterialApp.router(

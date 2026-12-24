@@ -2,13 +2,15 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
-import 'models/item_image.dart' as models show ItemImage;
+import '../categories/models/categories_controller_upload_image_request.dart'
+    as models
+    show CategoriesControllerUploadImageRequest;
 import 'models/items_controller_create_request.dart' as models show ItemsControllerCreateRequest;
 import 'models/items_controller_create_response.dart' as models show ItemsControllerCreateResponse;
 import 'models/items_controller_list_response.dart' as models show ItemsControllerListResponse;
-import 'models/items_controller_upload_image_request.dart'
+import 'models/items_controller_upload_image_response.dart'
     as models
-    show ItemsControllerUploadImageRequest;
+    show ItemsControllerUploadImageResponse;
 
 class ItemsClient {
   ItemsClient(this._transport);
@@ -195,7 +197,7 @@ class ItemsClient {
   /// Upload an item image
   ///
   /// JPEG, PNG or WebP up to 5 MiB, as base64 JSON. Returns an `imageKey` and a short-lived signed `imageUrl`; attach the key to an item with `POST /items` or `PATCH /items/{itemId}`. The bucket stays private and the signed URL expires after one hour.
-  Future<models.ItemImage> itemsControllerUploadImage({
+  Future<models.ItemsControllerUploadImageResponse> itemsControllerUploadImage({
     Map<String, Object?> extra = const {
       "openapi.servers": [
         {
@@ -215,7 +217,7 @@ class ItemsClient {
 
     /// Send one on every write. The same key with the same body replays the first answer instead of performing the write twice; the same key with a different body is 409 key_conflict; an identical request still running is 409 request_in_progress. 8–100 characters, unique per user intent. Auth/session routes and the read-only stock-availability POST are exempt.
     String? idempotencyKey,
-    required models.ItemsControllerUploadImageRequest body,
+    required models.CategoriesControllerUploadImageRequest body,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "POST",
@@ -236,6 +238,8 @@ class ItemsClient {
       data: convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
-    return models.ItemImage.fromJson(response.data as Map<String, Object?>);
+    return models.ItemsControllerUploadImageResponse.fromJson(
+      response.data as Map<String, Object?>,
+    );
   }
 }

@@ -2944,6 +2944,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventory_categoryCreated => 'Category created';
 
   @override
+  String get inventory_categoryUpdated => 'Category updated';
+
+  @override
+  String get inventory_categoryDeleted => 'Category deleted';
+
+  @override
+  String get inventory_categoryEdit => 'Edit category';
+
+  @override
+  String get inventory_categoryDelete => 'Delete category';
+
+  @override
+  String inventory_categoryDeleteConfirm(String name) {
+    return 'Delete $name? Items that still use it refuse the delete.';
+  }
+
+  @override
   String get inventory_categoriesTitle => 'Categories';
 
   @override
@@ -2951,10 +2968,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventory_categoriesNote =>
-      'The contract allows creating a category only. Editing and archiving need a server change.';
+      'Categories carry tank sizes and a picture. Admins can add, edit or delete a category.';
+
+  @override
+  String get inventory_categorySizes => 'Sizes in liters';
+
+  @override
+  String get inventory_categorySizesHint =>
+      'Positive whole numbers in liters, separated by commas, e.g. 500, 1000';
+
+  @override
+  String get inventory_categorySizesInvalid =>
+      'Enter positive whole numbers in liters, separated by commas.';
 
   @override
   String get inventory_sortOrder => 'Sort order';
+
+  @override
+  String get inventory_sortOrderInvalid => 'Enter a whole number between -1000 and 1000.';
+
+  @override
+  String inventory_tankSize(int liters, String barrels) {
+    return '$liters liters ($barrels barrels)';
+  }
+
+  @override
+  String inventory_tankSizeOne(int liters, String barrels) {
+    return '$liters liters ($barrels barrel)';
+  }
+
+  @override
+  String get inventory_tankSpec => 'Tank specification';
+
+  @override
+  String get inventory_tankShape => 'Tank shape';
+
+  @override
+  String get inventory_shapeVerticalCylinder => 'Vertical cylinder';
+
+  @override
+  String get inventory_shapeHorizontalCylinder => 'Horizontal cylinder';
+
+  @override
+  String get inventory_shapeRectangular => 'Rectangular';
+
+  @override
+  String get inventory_shapeConical => 'Conical';
+
+  @override
+  String get inventory_shapeOther => 'Other';
+
+  @override
+  String get inventory_tankColor => 'Color';
+
+  @override
+  String get inventory_tankColorRequired => 'Enter the tank color.';
+
+  @override
+  String get inventory_tankCapacity => 'Capacity in liters';
+
+  @override
+  String get inventory_tankCapacityHint => 'Choose a category size or type a capacity.';
+
+  @override
+  String get inventory_tankCapacityRequired => 'Enter a valid capacity in liters.';
+
+  @override
+  String get inventory_litersUnit => 'L';
 
   @override
   String get inventory_quantity => 'Quantity';

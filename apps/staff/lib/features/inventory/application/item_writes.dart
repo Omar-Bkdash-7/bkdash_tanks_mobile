@@ -67,7 +67,7 @@ final class ItemWrites {
 
 final itemWritesProvider = Provider<ItemWrites>(ItemWrites.new);
 
-/// The category write of S4.4.
+/// The category writes of S4.4, each refreshing the shared category list.
 final categoryWritesProvider = Provider<CategoryWrites>(CategoryWrites.new);
 
 final class CategoryWrites {
@@ -82,4 +82,32 @@ final class CategoryWrites {
     _ref.invalidate(itemCategoriesProvider);
     return category;
   }
+
+  Future<ItemCategory> update(
+    String categoryId,
+    CategoryUpdate write, {
+    required String idempotencyKey,
+  }) async {
+    final ItemCategory category = await _ref
+        .read(referenceRepositoryProvider)
+        .updateCategory(categoryId, write, idempotencyKey: idempotencyKey);
+    _ref.invalidate(itemCategoriesProvider);
+    return category;
+  }
+
+  Future<void> delete(String categoryId, {required String idempotencyKey}) async {
+    await _ref
+        .read(referenceRepositoryProvider)
+        .deleteCategory(categoryId, idempotencyKey: idempotencyKey);
+    _ref.invalidate(itemCategoriesProvider);
+  }
+
+  /// Uploads the bytes; the caller attaches the returned key to the category.
+  Future<ItemImageUpload> uploadImage(
+    Uint8List bytes,
+    String contentType, {
+    required String idempotencyKey,
+  }) => _ref
+      .read(referenceRepositoryProvider)
+      .uploadCategoryImage(bytes, contentType, idempotencyKey: idempotencyKey);
 }
