@@ -111,6 +111,24 @@ abstract class AppLocalizations {
   /// **'إلغاء'**
   String get common_actionCancel;
 
+  /// No description provided for @common_exitTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخروج من التطبيق؟'**
+  String get common_exitTitle;
+
+  /// No description provided for @common_exitBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد إغلاق التطبيق؟'**
+  String get common_exitBody;
+
+  /// No description provided for @common_exitConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'خروج'**
+  String get common_exitConfirm;
+
   /// Loading placeholder text.
   ///
   /// In ar, this message translates to:

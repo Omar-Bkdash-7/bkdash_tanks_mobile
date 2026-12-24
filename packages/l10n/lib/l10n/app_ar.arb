@@ -9,6 +9,9 @@
     "description": "Retry button on a failed load."
   },
   "common_actionCancel": "إلغاء",
+  "common_exitTitle": "الخروج من التطبيق؟",
+  "common_exitBody": "هل تريد إغلاق التطبيق؟",
+  "common_exitConfirm": "خروج",
   "@common_actionCancel": {
     "description": "Cancel button, the safe choice in a dialog."
   },

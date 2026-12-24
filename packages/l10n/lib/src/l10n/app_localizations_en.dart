@@ -19,6 +19,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_actionCancel => 'Cancel';
 
   @override
+  String get common_exitTitle => 'Exit app?';
+
+  @override
+  String get common_exitBody => 'Do you want to close the app?';
+
+  @override
+  String get common_exitConfirm => 'Exit';
+
+  @override
   String get common_loading => 'Loading…';
 
   @override

@@ -6,6 +6,7 @@ import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
@@ -80,8 +81,23 @@ class _BkdashCustomerAppState extends ConsumerState<BkdashCustomerApp> with Widg
   }
 
   @override
+  Future<bool> didPopRoute() async {
+    if (!mounted) return true;
+    final router = ref.read(routerProvider);
+    final BuildContext? navigatorContext = router.routerDelegate.navigatorKey.currentContext;
+    if (navigatorContext == null) return false;
+    // Let the router pop a page or close a dialog first. Only a back press
+    // that would close the app asks for confirmation.
+    final bool handled = await router.routerDelegate.popRoute();
+    if (handled || !mounted || !navigatorContext.mounted) return true;
+    final bool exit = await showBkdExitDialog(navigatorContext);
+    if (!exit || !mounted) return true;
+    await SystemNavigator.pop();
+    return true;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final config = ref.watch(appConfigProvider);
     final router = ref.watch(routerProvider);
     final preferences = ref.watch(preferencesProvider);
     final bool offline = ref.watch(offlineProvider);
@@ -117,13 +133,8 @@ class _BkdashCustomerAppState extends ConsumerState<BkdashCustomerApp> with Widg
         CountryLocalizations.delegate,
       ],
       routerConfig: router,
-      builder: (context, child) => BkdOfflineScope(
-        offline: offline,
-        child: EnvironmentBadge(
-          environment: config.environment,
-          child: child ?? const SizedBox.shrink(),
-        ),
-      ),
+      builder: (context, child) =>
+          BkdOfflineScope(offline: offline, child: child ?? const SizedBox.shrink()),
     );
   }
 }

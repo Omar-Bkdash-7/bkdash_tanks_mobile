@@ -19,6 +19,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_actionCancel => 'إلغاء';
 
   @override
+  String get common_exitTitle => 'الخروج من التطبيق؟';
+
+  @override
+  String get common_exitBody => 'هل تريد إغلاق التطبيق؟';
+
+  @override
+  String get common_exitConfirm => 'خروج';
+
+  @override
   String get common_loading => 'جارٍ التحميل…';
 
   @override
