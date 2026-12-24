@@ -35,7 +35,7 @@ void main() {
       }
     }
 
-    expect(count, 154);
+    expect(count, 157);
     expect(missing, isEmpty);
   });
 
