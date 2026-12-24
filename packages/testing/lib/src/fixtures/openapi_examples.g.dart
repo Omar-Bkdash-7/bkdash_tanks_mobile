@@ -102,6 +102,7 @@ const Map<String, Object?> categoriesControllerCreateRequestTanksJson = {
   "name": "خزانات",
   "nameEn": "Tanks",
   "sortOrder": 10,
+  "sizes": [500, 1000],
 };
 
 CategoriesControllerCreateRequest get categoriesControllerCreateRequestTanks =>
@@ -313,13 +314,26 @@ const Map<String, Object?> itemsControllerListResponseExampleJson = {
     {
       "itemId": "018f0000-0000-7cc2-9d3e-0000000000a1",
       "sku": "TANK-1000-L",
+      "barcode": null,
       "name": "Tank 1000 L",
+      "nameEn": "Tank 1000 L",
       "type": "FINISHED_GOOD",
       "unitCode": "PCS",
+      "unitName": "Piece",
+      "allowNegative": false,
+      "minStockLevel": "0",
+      "groupCode": "TANKS",
+      "categoryId": null,
       "imageKey": null,
       "imageUrl": null,
       "isActive": true,
       "version": 1,
+      "tankSpec": {
+        "itemId": "018f0000-0000-7cc2-9d3e-0000000000a1",
+        "capacityLiters": 1000,
+        "shape": "VERTICAL_CYLINDER",
+        "color": "blue",
+      },
     },
   ],
   "total": 1,
