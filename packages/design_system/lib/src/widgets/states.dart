@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../tokens/bkd_colors.dart';
 import '../tokens/bkd_tokens.dart';
 import 'buttons.dart';
+import 'shimmer.dart';
 
 /// A calm empty state with an optional next action.
 class BkdEmptyState extends StatelessWidget {
@@ -144,57 +145,37 @@ class BkdForbiddenState extends StatelessWidget {
 }
 
 /// A placeholder block that keeps the final layout from jumping.
-class BkdSkeleton extends StatefulWidget {
-  const BkdSkeleton({super.key, this.width, this.height = 16, this.borderRadius});
+///
+/// While motion is allowed the block shimmers with a highlight that sweeps in
+/// the reading direction; with reduced motion it rests on [BkdColors.skeletonBase].
+class BkdSkeleton extends StatelessWidget {
+  const BkdSkeleton({
+    super.key,
+    this.width,
+    this.height = 16,
+    this.borderRadius,
+    this.shimmer = true,
+  });
 
   final double? width;
   final double height;
   final BorderRadius? borderRadius;
 
-  @override
-  State<BkdSkeleton> createState() => _BkdSkeletonState();
-}
-
-class _BkdSkeletonState extends State<BkdSkeleton> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: BkdMotion.slow,
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.repeat(reverse: true);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (BkdMotion.reduced(context)) {
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  /// Whether the block runs its own [BkdShimmer] sweep. [BkdSkeletonList] turns
+  /// this off because it shimmers the whole column once.
+  final bool shimmer;
 
   @override
   Widget build(BuildContext context) {
-    final colors = BkdColors.of(context);
-    final color = BkdMotion.reduced(context)
-        ? colors.skeletonBase
-        : Color.lerp(colors.skeletonBase, colors.skeletonHighlight, _controller.value)!;
-
-    return Container(
-      width: widget.width,
-      height: widget.height,
-      decoration: BoxDecoration(color: color, borderRadius: widget.borderRadius ?? BkdRadii.smAll),
+    final Widget block = Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: BkdColors.of(context).skeletonBase,
+        borderRadius: borderRadius ?? BkdRadii.smAll,
+      ),
     );
+    return shimmer ? BkdShimmer(child: block) : block;
   }
 }
 
@@ -222,16 +203,20 @@ class BkdSkeletonList extends StatelessWidget {
       liveRegion: true,
       label: AppLocalizations.of(context).common_loading,
       excludeSemantics: true,
-      child: SingleChildScrollView(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: padding,
-        child: Column(
-          children: [
-            for (var index = 0; index < itemCount; index++) ...[
-              BkdSkeleton(height: itemHeight, borderRadius: BkdRadii.mdAll),
-              if (index != itemCount - 1) const SizedBox(height: BkdSpacing.sm),
+      // One sweep for the whole column, not one ticker and mask per row: the
+      // highlight crosses every placeholder as one surface.
+      child: BkdShimmer(
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: padding,
+          child: Column(
+            children: [
+              for (var index = 0; index < itemCount; index++) ...[
+                BkdSkeleton(height: itemHeight, borderRadius: BkdRadii.mdAll, shimmer: false),
+                if (index != itemCount - 1) const SizedBox(height: BkdSpacing.sm),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

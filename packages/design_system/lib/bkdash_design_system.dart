@@ -32,6 +32,7 @@ export 'src/widgets/paged_list.dart';
 export 'src/widgets/processing_banner.dart';
 export 'src/widgets/search_bar.dart';
 export 'src/widgets/segmented_switch.dart';
+export 'src/widgets/shimmer.dart';
 export 'src/widgets/snackbar.dart';
 export 'src/widgets/splash.dart';
 export 'src/widgets/states.dart';
