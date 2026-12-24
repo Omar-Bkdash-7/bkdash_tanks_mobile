@@ -3,6 +3,7 @@ import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_staff/app/diagnostics.dart';
 import 'package:bkdash_staff/features/preferences/domain/app_preferences.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/staff_harness.dart';
@@ -15,10 +16,10 @@ Iterable<Banner> environmentBanners(WidgetTester tester) =>
 const AppPreferences _returningUser = AppPreferences.chosen(language: AppLanguage.en);
 
 void main() {
-  testWidgets('a dev build shows its environment badge and its origin', (tester) async {
+  testWidgets('a dev build has no environment banner and shows its origin', (tester) async {
     await pumpStaff(tester, session: staffSession(), storedPreferences: _returningUser);
 
-    expect(environmentBanners(tester).single.message, 'DEV');
+    expect(environmentBanners(tester), isEmpty);
     // The home is a lazy list; the origin sits below the dashboard and the
     // queue, so it is built only after a scroll on a phone-sized surface.
     await tester.scrollUntilVisible(find.textContaining('api.bkdash.example'), 200);
@@ -35,7 +36,7 @@ void main() {
     expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).darkTheme, isNotNull);
   });
 
-  testWidgets('a staging build is badged', (tester) async {
+  testWidgets('a staging build has no environment banner', (tester) async {
     await pumpStaff(
       tester,
       config: staffConfig('staging'),
@@ -43,7 +44,7 @@ void main() {
       storedPreferences: _returningUser,
     );
 
-    expect(environmentBanners(tester).single.message, 'STAGING');
+    expect(environmentBanners(tester), isEmpty);
   });
 
   testWidgets('a production build is not badged', (tester) async {
@@ -55,6 +56,40 @@ void main() {
     );
 
     expect(environmentBanners(tester), isEmpty);
+  });
+
+  testWidgets('the system back asks before closing the staff app', (tester) async {
+    await pumpStaff(tester, session: staffSession(), storedPreferences: _returningUser);
+    final List<MethodCall> platformCalls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
+      platformCalls.add(call);
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    final Future<bool> firstBack = tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('exit_confirm_dialog')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('exit_confirm_cancel')));
+    await tester.pumpAndSettle();
+    expect(await firstBack, isTrue);
+    expect(find.byKey(const Key('exit_confirm_dialog')), findsNothing);
+    expect(platformCalls.where((call) => call.method == 'SystemNavigator.pop'), isEmpty);
+
+    final Future<bool> secondBack = tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('exit_confirm_exit')));
+    await tester.pumpAndSettle();
+    expect(await secondBack, isTrue);
+    expect(platformCalls.where((call) => call.method == 'SystemNavigator.pop'), isNotEmpty);
   });
 
   test('the diagnostics report reads the compiled configuration', () {

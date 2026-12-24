@@ -21,6 +21,37 @@ Future<T?> showBkdBottomSheet<T>({
   );
 }
 
+/// Confirms that the user wants to close the app on a system back press.
+///
+/// Returns true only when the user chooses to exit; cancel and dismissal keep
+/// the app open.
+Future<bool> showBkdExitDialog(BuildContext context) async {
+  final bool? confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) {
+      final l10n = AppLocalizations.of(context);
+      return AlertDialog(
+        key: const Key('exit_confirm_dialog'),
+        title: Text(l10n.common_exitTitle),
+        content: Text(l10n.common_exitBody),
+        actions: <Widget>[
+          TextButton(
+            key: const Key('exit_confirm_cancel'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.common_actionCancel),
+          ),
+          FilledButton(
+            key: const Key('exit_confirm_exit'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.common_exitConfirm),
+          ),
+        ],
+      );
+    },
+  );
+  return confirmed ?? false;
+}
+
 /// Asks for a typed reason before a destructive action (cancel, void, reject).
 ///
 /// Returns the trimmed reason, or `null` when the user backs out. The caller

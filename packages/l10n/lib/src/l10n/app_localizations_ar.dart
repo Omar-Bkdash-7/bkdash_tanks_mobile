@@ -19,6 +19,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_actionCancel => 'إلغاء';
 
   @override
+  String get common_exitTitle => 'الخروج من التطبيق؟';
+
+  @override
+  String get common_exitBody => 'هل تريد إغلاق التطبيق؟';
+
+  @override
+  String get common_exitConfirm => 'خروج';
+
+  @override
   String get common_loading => 'جارٍ التحميل…';
 
   @override
@@ -2931,6 +2940,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get inventory_categoryCreated => 'تم إنشاء الفئة';
 
   @override
+  String get inventory_categoryUpdated => 'تم تحديث الفئة';
+
+  @override
+  String get inventory_categoryDeleted => 'تم حذف الفئة';
+
+  @override
+  String get inventory_categoryEdit => 'تعديل الفئة';
+
+  @override
+  String get inventory_categoryDelete => 'حذف الفئة';
+
+  @override
+  String inventory_categoryDeleteConfirm(String name) {
+    return 'حذف $name؟ الأصناف التي تستخدمه ستمنع الحذف.';
+  }
+
+  @override
   String get inventory_categoriesTitle => 'الفئات';
 
   @override
@@ -2938,10 +2964,90 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inventory_categoriesNote =>
-      'العقد يسمح بإنشاء فئة فقط. التعديل والأرشفة يحتاجان تغييراً في الخادم.';
+      'تحمل الفئات سعات الخزانات وصورة. يمكن للمسؤول إضافة فئة أو تعديلها أو حذفها.';
+
+  @override
+  String get inventory_categorySizes => 'السعات بالليتر';
+
+  @override
+  String get inventory_categorySizesHint =>
+      'أرقام صحيحة موجبة بالليتر، مفصولة بفواصل مثل 500، 1000';
+
+  @override
+  String get inventory_categorySizesInvalid => 'أدخل أرقاماً صحيحة موجبة بالليتر مفصولة بفواصل.';
 
   @override
   String get inventory_sortOrder => 'ترتيب العرض';
+
+  @override
+  String get inventory_sortOrderInvalid => 'أدخل رقماً صحيحاً بين -1000 و1000.';
+
+  @override
+  String inventory_tankSize(int liters, String barrels) {
+    return '$liters ليتر ($barrels برميل)';
+  }
+
+  @override
+  String inventory_tankSizeOne(int liters, String barrels) {
+    return '$liters ليتر ($barrels برميل)';
+  }
+
+  @override
+  String get inventory_tankSpec => 'مواصفات الخزان';
+
+  @override
+  String get inventory_tankShape => 'شكل الخزان';
+
+  @override
+  String get inventory_shapeVerticalCylinder => 'أسطواني عمودي';
+
+  @override
+  String get inventory_shapeHorizontalCylinder => 'أسطواني أفقي';
+
+  @override
+  String get inventory_shapeRectangular => 'مستطيل';
+
+  @override
+  String get inventory_shapeConical => 'مخروطي';
+
+  @override
+  String get inventory_shapeOther => 'آخر';
+
+  @override
+  String get inventory_tankColor => 'اللون';
+
+  @override
+  String get inventory_tankColorRequired => 'اختر لون الخزان.';
+
+  @override
+  String get inventory_colorRed => 'أحمر';
+
+  @override
+  String get inventory_colorWhite => 'أبيض';
+
+  @override
+  String get inventory_colorBlack => 'أسود';
+
+  @override
+  String get inventory_colorGray => 'رمادي';
+
+  @override
+  String get inventory_tankCapacity => 'السعة بالليتر';
+
+  @override
+  String get inventory_tankCapacityHint => 'اختر سعة من الفئة المختارة.';
+
+  @override
+  String get inventory_tankCapacityRequired => 'اختر السعة بالليتر.';
+
+  @override
+  String get inventory_tankCapacitySelect => 'اختر السعة';
+
+  @override
+  String get inventory_tankCapacityNeedCategory => 'اختر فئة أولاً.';
+
+  @override
+  String get inventory_litersUnit => 'ليتر';
 
   @override
   String get inventory_quantity => 'الكمية';

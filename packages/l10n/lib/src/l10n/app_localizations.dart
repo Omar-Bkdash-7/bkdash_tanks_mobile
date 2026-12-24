@@ -111,6 +111,24 @@ abstract class AppLocalizations {
   /// **'إلغاء'**
   String get common_actionCancel;
 
+  /// No description provided for @common_exitTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخروج من التطبيق؟'**
+  String get common_exitTitle;
+
+  /// No description provided for @common_exitBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد إغلاق التطبيق؟'**
+  String get common_exitBody;
+
+  /// No description provided for @common_exitConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'خروج'**
+  String get common_exitConfirm;
+
   /// Loading placeholder text.
   ///
   /// In ar, this message translates to:
@@ -5565,6 +5583,36 @@ abstract class AppLocalizations {
   /// **'تم إنشاء الفئة'**
   String get inventory_categoryCreated;
 
+  /// No description provided for @inventory_categoryUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث الفئة'**
+  String get inventory_categoryUpdated;
+
+  /// No description provided for @inventory_categoryDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف الفئة'**
+  String get inventory_categoryDeleted;
+
+  /// No description provided for @inventory_categoryEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الفئة'**
+  String get inventory_categoryEdit;
+
+  /// No description provided for @inventory_categoryDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الفئة'**
+  String get inventory_categoryDelete;
+
+  /// No description provided for @inventory_categoryDeleteConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف {name}؟ الأصناف التي تستخدمه ستمنع الحذف.'**
+  String inventory_categoryDeleteConfirm(String name);
+
   /// No description provided for @inventory_categoriesTitle.
   ///
   /// In ar, this message translates to:
@@ -5580,14 +5628,164 @@ abstract class AppLocalizations {
   /// No description provided for @inventory_categoriesNote.
   ///
   /// In ar, this message translates to:
-  /// **'العقد يسمح بإنشاء فئة فقط. التعديل والأرشفة يحتاجان تغييراً في الخادم.'**
+  /// **'تحمل الفئات سعات الخزانات وصورة. يمكن للمسؤول إضافة فئة أو تعديلها أو حذفها.'**
   String get inventory_categoriesNote;
+
+  /// No description provided for @inventory_categorySizes.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعات بالليتر'**
+  String get inventory_categorySizes;
+
+  /// No description provided for @inventory_categorySizesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرقام صحيحة موجبة بالليتر، مفصولة بفواصل مثل 500، 1000'**
+  String get inventory_categorySizesHint;
+
+  /// No description provided for @inventory_categorySizesInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل أرقاماً صحيحة موجبة بالليتر مفصولة بفواصل.'**
+  String get inventory_categorySizesInvalid;
 
   /// No description provided for @inventory_sortOrder.
   ///
   /// In ar, this message translates to:
   /// **'ترتيب العرض'**
   String get inventory_sortOrder;
+
+  /// No description provided for @inventory_sortOrderInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقماً صحيحاً بين -1000 و1000.'**
+  String get inventory_sortOrderInvalid;
+
+  /// No description provided for @inventory_tankSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'{liters} ليتر ({barrels} برميل)'**
+  String inventory_tankSize(int liters, String barrels);
+
+  /// No description provided for @inventory_tankSizeOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'{liters} ليتر ({barrels} برميل)'**
+  String inventory_tankSizeOne(int liters, String barrels);
+
+  /// No description provided for @inventory_tankSpec.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواصفات الخزان'**
+  String get inventory_tankSpec;
+
+  /// No description provided for @inventory_tankShape.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل الخزان'**
+  String get inventory_tankShape;
+
+  /// No description provided for @inventory_shapeVerticalCylinder.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسطواني عمودي'**
+  String get inventory_shapeVerticalCylinder;
+
+  /// No description provided for @inventory_shapeHorizontalCylinder.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسطواني أفقي'**
+  String get inventory_shapeHorizontalCylinder;
+
+  /// No description provided for @inventory_shapeRectangular.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستطيل'**
+  String get inventory_shapeRectangular;
+
+  /// No description provided for @inventory_shapeConical.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخروطي'**
+  String get inventory_shapeConical;
+
+  /// No description provided for @inventory_shapeOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر'**
+  String get inventory_shapeOther;
+
+  /// No description provided for @inventory_tankColor.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللون'**
+  String get inventory_tankColor;
+
+  /// No description provided for @inventory_tankColorRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر لون الخزان.'**
+  String get inventory_tankColorRequired;
+
+  /// No description provided for @inventory_colorRed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحمر'**
+  String get inventory_colorRed;
+
+  /// No description provided for @inventory_colorWhite.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبيض'**
+  String get inventory_colorWhite;
+
+  /// No description provided for @inventory_colorBlack.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسود'**
+  String get inventory_colorBlack;
+
+  /// No description provided for @inventory_colorGray.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمادي'**
+  String get inventory_colorGray;
+
+  /// No description provided for @inventory_tankCapacity.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعة بالليتر'**
+  String get inventory_tankCapacity;
+
+  /// No description provided for @inventory_tankCapacityHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر سعة من الفئة المختارة.'**
+  String get inventory_tankCapacityHint;
+
+  /// No description provided for @inventory_tankCapacityRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر السعة بالليتر.'**
+  String get inventory_tankCapacityRequired;
+
+  /// No description provided for @inventory_tankCapacitySelect.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر السعة'**
+  String get inventory_tankCapacitySelect;
+
+  /// No description provided for @inventory_tankCapacityNeedCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر فئة أولاً.'**
+  String get inventory_tankCapacityNeedCategory;
+
+  /// No description provided for @inventory_litersUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليتر'**
+  String get inventory_litersUnit;
 
   /// No description provided for @inventory_quantity.
   ///

@@ -3,6 +3,9 @@
   "app_title": "Bkdash",
   "common_actionRetry": "Retry",
   "common_actionCancel": "Cancel",
+  "common_exitTitle": "Exit app?",
+  "common_exitBody": "Do you want to close the app?",
+  "common_exitConfirm": "Exit",
   "common_loading": "Loading…",
   "common_empty": "Nothing here yet",
   "common_offline": "No internet connection",
@@ -2286,10 +2289,67 @@
   "inventory_categoryName": "Category name",
   "inventory_categoryNew": "New category",
   "inventory_categoryCreated": "Category created",
+  "inventory_categoryUpdated": "Category updated",
+  "inventory_categoryDeleted": "Category deleted",
+  "inventory_categoryEdit": "Edit category",
+  "inventory_categoryDelete": "Delete category",
+  "inventory_categoryDeleteConfirm": "Delete {name}? Items that still use it refuse the delete.",
+  "@inventory_categoryDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "inventory_categoriesTitle": "Categories",
   "inventory_categoriesEmpty": "No categories",
-  "inventory_categoriesNote": "The contract allows creating a category only. Editing and archiving need a server change.",
+  "inventory_categoriesNote": "Categories carry tank sizes and a picture. Admins can add, edit or delete a category.",
+  "inventory_categorySizes": "Sizes in liters",
+  "inventory_categorySizesHint": "Positive whole numbers in liters, separated by commas, e.g. 500, 1000",
+  "inventory_categorySizesInvalid": "Enter positive whole numbers in liters, separated by commas.",
   "inventory_sortOrder": "Sort order",
+  "inventory_sortOrderInvalid": "Enter a whole number between -1000 and 1000.",
+  "inventory_tankSize": "{liters} liters ({barrels} barrels)",
+  "@inventory_tankSize": {
+    "placeholders": {
+      "liters": {
+        "type": "int"
+      },
+      "barrels": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_tankSizeOne": "{liters} liters ({barrels} barrel)",
+  "@inventory_tankSizeOne": {
+    "placeholders": {
+      "liters": {
+        "type": "int"
+      },
+      "barrels": {
+        "type": "String"
+      }
+    }
+  },
+  "inventory_tankSpec": "Tank specification",
+  "inventory_tankShape": "Tank shape",
+  "inventory_shapeVerticalCylinder": "Vertical cylinder",
+  "inventory_shapeHorizontalCylinder": "Horizontal cylinder",
+  "inventory_shapeRectangular": "Rectangular",
+  "inventory_shapeConical": "Conical",
+  "inventory_shapeOther": "Other",
+  "inventory_tankColor": "Color",
+  "inventory_tankColorRequired": "Choose the tank color.",
+  "inventory_colorRed": "Red",
+  "inventory_colorWhite": "White",
+  "inventory_colorBlack": "Black",
+  "inventory_colorGray": "Gray",
+  "inventory_tankCapacity": "Capacity in liters",
+  "inventory_tankCapacityHint": "Choose a size from the selected category.",
+  "inventory_tankCapacityRequired": "Choose the capacity in liters.",
+  "inventory_tankCapacitySelect": "Choose a size",
+  "inventory_tankCapacityNeedCategory": "Choose a category first.",
+  "inventory_litersUnit": "L",
   "inventory_quantity": "Quantity",
   "inventory_quantityInvalid": "A number with up to three decimals",
   "inventory_onHand": "On hand",

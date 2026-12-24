@@ -10,8 +10,8 @@ class MeControllerCatalogResponseItemsItem {
     required this.unitPrice,
     required this.tiers,
     required this.availability,
-    required this.imageKey,
-    required this.imageUrl,
+    this.imageKey,
+    this.imageUrl,
   });
 
   factory MeControllerCatalogResponseItemsItem.fromJson(Map<String, Object?> json) {
@@ -20,12 +20,6 @@ class MeControllerCatalogResponseItemsItem {
     }
     if (!json.containsKey("availability")) {
       throw ArgumentError("Missing required property: availability");
-    }
-    if (!json.containsKey("imageKey")) {
-      throw ArgumentError("Missing required property: imageKey");
-    }
-    if (!json.containsKey("imageUrl")) {
-      throw ArgumentError("Missing required property: imageUrl");
     }
     return MeControllerCatalogResponseItemsItem(
       itemId: json["itemId"] as String,
@@ -45,8 +39,8 @@ class MeControllerCatalogResponseItemsItem {
           : MeControllerCatalogResponseItemsItemAvailability.fromJson(
               json["availability"] as Map<String, Object?>,
             ),
-      imageKey: json["imageKey"] as String?,
-      imageUrl: json["imageUrl"] as String?,
+      imageKey: json.containsKey("imageKey") ? json["imageKey"] as String? : null,
+      imageUrl: json.containsKey("imageUrl") ? json["imageUrl"] as String? : null,
     );
   }
 
@@ -88,7 +82,7 @@ class MeControllerCatalogResponseItemsItem {
     "unitPrice": this.unitPrice,
     "tiers": this.tiers.map((item) => item.toJson()).toList(),
     "availability": this.availability?.toJson(),
-    "imageKey": this.imageKey,
-    "imageUrl": this.imageUrl,
+    if (this.imageKey != null) "imageKey": this.imageKey,
+    if (this.imageUrl != null) "imageUrl": this.imageUrl,
   };
 }

@@ -8,6 +8,7 @@ import 'package:bkdash_customer/features/auth/domain/otp_cooldown.dart';
 import 'package:bkdash_customer/features/statement/presentation/statement_screen.dart';
 import 'package:bkdash_testing/bkdash_testing.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +26,63 @@ void main() {
     expect(find.text('Order from the factory'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testWidgets('a dev build has no environment banner', (tester) async {
+    await pumpCustomer(tester);
+
+    final Iterable<Banner> banners = tester
+        .widgetList<Banner>(find.byType(Banner))
+        .where((banner) => banner.message != 'DEBUG');
+    expect(banners, isEmpty);
+  });
+
+  testWidgets('the system back on an inner screen pops it without an exit prompt', (tester) async {
+    await pumpCustomer(tester);
+
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('login_email')), findsOneWidget);
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('login_email')), findsNothing);
+    expect(find.byKey(const Key('exit_confirm_dialog')), findsNothing);
+  });
+
+  testWidgets('the system back at the root asks before closing the customer app', (tester) async {
+    await pumpCustomer(tester, session: signedInSession());
+    final List<MethodCall> platformCalls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
+      platformCalls.add(call);
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    final Future<bool> firstBack = tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('exit_confirm_dialog')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('exit_confirm_cancel')));
+    await tester.pumpAndSettle();
+    expect(await firstBack, isTrue);
+    expect(find.byKey(const Key('exit_confirm_dialog')), findsNothing);
+    expect(platformCalls.where((call) => call.method == 'SystemNavigator.pop'), isEmpty);
+
+    final Future<bool> secondBack = tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('exit_confirm_exit')));
+    await tester.pumpAndSettle();
+    expect(await secondBack, isTrue);
+    expect(platformCalls.where((call) => call.method == 'SystemNavigator.pop'), isNotEmpty);
   });
 
   testWidgets('a restored active session opens the four-tab shell', (tester) async {

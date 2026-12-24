@@ -329,15 +329,22 @@ class FakeStock implements StockSource {
   }
 }
 
-/// Categories, units and the category create.
+/// Categories, units and the category writes.
 class FakeReference implements ReferenceSource {
   FakeReference({this.categoriesUnreadable = false});
 
   bool categoriesUnreadable;
   CategoryWrite? lastCategory;
+  String? lastUpdateId;
+  CategoryUpdate? lastUpdate;
+  String? lastDeleteId;
+  AppFailure? deleteFailure;
+  AppFailure? writeFailure;
+  Uint8List? lastUploadBytes;
+  String? lastUploadContentType;
 
   @override
-  Future<CategoryPage> categories({bool includeArchived = false, int limit = 100}) async {
+  Future<CategoryPage> categories({bool includeInactive = false, int limit = 100}) async {
     if (categoriesUnreadable) throw const ForbiddenFailure(message: 'no inventory:read');
     return CategoryPage.fromJson(<String, Object?>{
       'categories': <Map<String, Object?>>[
@@ -347,6 +354,7 @@ class FakeReference implements ReferenceSource {
           'nameEn': 'Tanks',
           'sortOrder': 1,
           'isActive': true,
+          'sizes': <int>[500, 1000],
         },
         <String, Object?>{
           'categoryId': 'cat-2',
@@ -364,6 +372,7 @@ class FakeReference implements ReferenceSource {
 
   @override
   Future<ItemCategory> createCategory(CategoryWrite write, {required String idempotencyKey}) async {
+    if (writeFailure != null) throw writeFailure!;
     lastCategory = write;
     return ItemCategory.fromJson(<String, Object?>{
       'categoryId': 'cat-3',
@@ -371,7 +380,50 @@ class FakeReference implements ReferenceSource {
       'nameEn': write.nameEn,
       'sortOrder': write.sortOrder,
       'isActive': true,
+      'sizes': write.sizes,
+      'imageKey': write.imageKey,
     });
+  }
+
+  @override
+  Future<ItemCategory> updateCategory(
+    String categoryId,
+    CategoryUpdate write, {
+    required String idempotencyKey,
+  }) async {
+    if (writeFailure != null) throw writeFailure!;
+    lastUpdateId = categoryId;
+    lastUpdate = write;
+    return ItemCategory.fromJson(<String, Object?>{
+      'categoryId': categoryId,
+      'name': write.name,
+      'nameEn': write.nameEn,
+      'sortOrder': write.sortOrder,
+      'isActive': true,
+      'sizes': write.sizes,
+      'imageKey': write.imageKey,
+    });
+  }
+
+  @override
+  Future<void> deleteCategory(String categoryId, {required String idempotencyKey}) async {
+    if (deleteFailure != null) throw deleteFailure!;
+    lastDeleteId = categoryId;
+  }
+
+  @override
+  Future<ItemImageUpload> uploadCategoryImage(
+    Uint8List bytes,
+    String contentType, {
+    required String idempotencyKey,
+  }) async {
+    if (writeFailure != null) throw writeFailure!;
+    lastUploadBytes = bytes;
+    lastUploadContentType = contentType;
+    return const ItemImageUpload(
+      imageKey: 'categories/test-image.png',
+      imageUrl: 'https://media.example/categories/test-image.png',
+    );
   }
 
   @override

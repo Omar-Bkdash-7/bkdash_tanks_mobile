@@ -190,6 +190,9 @@ final class ItemIdentity {
 }
 
 /// A category of `GET /v1/categories`.
+///
+/// A category carries the tank capacities (liters, ascending) the finished-good
+/// form offers and an optional picture.
 final class ItemCategory {
   const ItemCategory({
     required this.categoryId,
@@ -197,6 +200,9 @@ final class ItemCategory {
     required this.sortOrder,
     required this.isActive,
     this.nameEn,
+    this.sizes = const <int>[],
+    this.imageKey,
+    this.imageUrl,
   });
 
   factory ItemCategory.fromJson(Map<String, Object?> json) {
@@ -205,12 +211,24 @@ final class ItemCategory {
     final Object? nameEn = json['nameEn'];
     final Object? sortOrder = json['sortOrder'];
     final Object? isActive = json['isActive'];
+    final Object? sizes = json['sizes'];
+    final Object? imageKey = json['imageKey'];
+    final Object? imageUrl = json['imageUrl'];
     if (categoryId is! String ||
         name is! String ||
         sortOrder is! int ||
         isActive is! bool ||
-        (nameEn != null && nameEn is! String)) {
+        (nameEn != null && nameEn is! String) ||
+        (imageKey != null && imageKey is! String) ||
+        (imageUrl != null && imageUrl is! String)) {
       throw const FormatException('a category needs categoryId, name, sortOrder and isActive');
+    }
+    List<int> parsedSizes = const <int>[];
+    if (sizes != null) {
+      if (sizes is! List<Object?> || sizes.any((size) => size is! int)) {
+        throw const FormatException('a category needs categoryId, name, sortOrder and isActive');
+      }
+      parsedSizes = List<int>.unmodifiable(sizes.cast<int>());
     }
     return ItemCategory(
       categoryId: categoryId,
@@ -218,6 +236,9 @@ final class ItemCategory {
       nameEn: nameEn as String?,
       sortOrder: sortOrder,
       isActive: isActive,
+      sizes: parsedSizes,
+      imageKey: imageKey as String?,
+      imageUrl: imageUrl as String?,
     );
   }
 
@@ -226,6 +247,11 @@ final class ItemCategory {
   final String? nameEn;
   final int sortOrder;
   final bool isActive;
+
+  /// Tank capacities in liters, ascending and unique.
+  final List<int> sizes;
+  final String? imageKey;
+  final String? imageUrl;
 
   String get label => nameEn == null || nameEn!.isEmpty ? name : '$name ($nameEn)';
 }
@@ -257,17 +283,58 @@ final class CategoryPage {
 
 /// The create body of a category.
 final class CategoryWrite {
-  const CategoryWrite({required this.name, this.nameEn, this.sortOrder = 0});
+  const CategoryWrite({
+    required this.name,
+    this.nameEn,
+    this.sortOrder = 0,
+    this.sizes = const <int>[],
+    this.imageKey,
+  });
 
   final String name;
   final String? nameEn;
   final int sortOrder;
+  final List<int> sizes;
+  final String? imageKey;
 
   Map<String, Object?> toJson() => <String, Object?>{
     'name': name,
     if (nameEn != null && nameEn!.trim().isNotEmpty) 'nameEn': nameEn!.trim(),
     'sortOrder': sortOrder,
+    if (sizes.isNotEmpty) 'sizes': sizes,
+    if (imageKey != null) 'imageKey': imageKey,
   };
+}
+
+/// The edit body of `PATCH /v1/categories/:id`.
+///
+/// Every editable field travels, so clearing the English name or the picture
+/// arrives as an explicit null.
+final class CategoryUpdate {
+  const CategoryUpdate({
+    required this.name,
+    required this.sortOrder,
+    this.nameEn,
+    this.sizes = const <int>[],
+    this.imageKey,
+  });
+
+  final String name;
+  final String? nameEn;
+  final int sortOrder;
+  final List<int> sizes;
+  final String? imageKey;
+
+  Map<String, Object?> toJson() {
+    final String? english = nameEn?.trim();
+    return <String, Object?>{
+      'name': name.trim(),
+      'nameEn': english == null || english.isEmpty ? null : english,
+      'sortOrder': sortOrder,
+      'sizes': sizes,
+      'imageKey': imageKey,
+    };
+  }
 }
 
 /// One unit of `GET /v1/units`. Units are read-only (design/04).

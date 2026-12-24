@@ -1,7 +1,7 @@
 {
   "_comment": "Snapshot of the backend permission catalogue; regenerate with tool/sync_permissions.dart after the backend adds one.",
   "source": "bkdash_backend/libs/common/src/permissions.ts",
-  "sourceCommit": "0b930fb",
+  "sourceCommit": "0c98237",
   "modules": {
     "users": [
       "users:manage"

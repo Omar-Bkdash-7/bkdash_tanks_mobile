@@ -1,9 +1,31 @@
+import 'dart:typed_data';
+
+import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_staff/features/inventory/application/item_image_picker.dart';
 import 'package:bkdash_staff/features/inventory/domain/stock_adjustment.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/inventory_fakes.dart';
 import '../../support/inventory_harness.dart';
+
+final Uint8List _categoryPngBytes = Uint8List.fromList(<int>[
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+]);
+
+PickedItemImage _pickedCategoryPng() =>
+    PickedItemImage(bytes: _categoryPngBytes, contentType: 'image/png');
 
 void main() {
   group('AdjustmentsScreen', () {
@@ -142,21 +164,88 @@ void main() {
   });
 
   group('CategoriesScreen', () {
-    testWidgets('renders the active categories only and says what the contract allows', (
-      tester,
-    ) async {
+    testWidgets('renders the active categories with sizes and admin actions', (tester) async {
       await pumpInventory(tester, location: '/inventory/categories');
 
       expect(find.text('Categories'), findsOneWidget);
       expect(find.text('Tanks'), findsOneWidget);
       expect(find.byKey(const Key('category_cat-1')), findsOneWidget);
       expect(find.byKey(const Key('category_cat-2')), findsNothing);
-      expect(
-        find.text(
-          'The contract allows creating a category only. Editing and archiving need a server change.',
-        ),
-        findsOneWidget,
+      expect(find.text('500 liters (2.5 barrels) · 1000 liters (5 barrels)'), findsOneWidget);
+      expect(find.byKey(const Key('category_edit_cat-1')), findsOneWidget);
+      expect(find.byKey(const Key('category_delete_cat-1')), findsOneWidget);
+    });
+
+    testWidgets('an edit sends the new name, sizes and sort order', (tester) async {
+      final reference = FakeReference();
+      await pumpInventory(tester, location: '/inventory/categories', reference: reference);
+
+      await tester.tap(find.byKey(const Key('category_edit_cat-1')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('category_name')), 'Tanks updated');
+      await tester.enterText(find.byKey(const Key('category_sizes')), '750, 200, 750');
+      await tester.tap(find.byKey(const Key('category_save')));
+      await tester.pumpAndSettle();
+
+      expect(reference.lastUpdateId, 'cat-1');
+      expect(reference.lastUpdate?.name, 'Tanks updated');
+      expect(reference.lastUpdate?.sizes, <int>[200, 750]);
+      expect(reference.lastUpdate?.sortOrder, 1);
+      expect(find.text('Category updated'), findsOneWidget);
+    });
+
+    testWidgets('a delete asks first, then removes the category', (tester) async {
+      final reference = FakeReference();
+      await pumpInventory(tester, location: '/inventory/categories', reference: reference);
+
+      await tester.tap(find.byKey(const Key('category_delete_cat-1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete Tanks? Items that still use it refuse the delete.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('category_delete_confirm')));
+      await tester.pumpAndSettle();
+
+      expect(reference.lastDeleteId, 'cat-1');
+      expect(find.text('Category deleted'), findsOneWidget);
+    });
+
+    testWidgets('a delete refused because items use the category shows the reason', (tester) async {
+      final reference = FakeReference()
+        ..deleteFailure = const BusinessFailure('category_in_use', message: 'used');
+      await pumpInventory(tester, location: '/inventory/categories', reference: reference);
+
+      await tester.tap(find.byKey(const Key('category_delete_cat-1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('category_delete_confirm')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('The category is still used by items'), findsOneWidget);
+    });
+
+    testWidgets('a new category with a picture uploads it first and attaches its key', (
+      tester,
+    ) async {
+      final reference = FakeReference();
+      await pumpInventory(
+        tester,
+        location: '/inventory/categories',
+        reference: reference,
+        pickImage: () async => _pickedCategoryPng(),
       );
+
+      await tester.tap(find.byKey(const Key('inventory_category_new')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('category_name')), 'Hoses');
+      await tester.ensureVisible(find.byKey(const Key('category_image_pick')));
+      await tester.tap(find.byKey(const Key('category_image_pick')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('category_save')));
+      await tester.tap(find.byKey(const Key('category_save')));
+      await tester.pumpAndSettle();
+
+      expect(reference.lastUploadBytes, _categoryPngBytes);
+      expect(reference.lastUploadContentType, 'image/png');
+      expect(reference.lastCategory?.imageKey, 'categories/test-image.png');
+      expect(find.text('Category created'), findsOneWidget);
     });
 
     testWidgets('a create asks for a name and sends it once', (tester) async {
@@ -194,6 +283,8 @@ void main() {
       );
 
       expect(find.byKey(const Key('inventory_category_new')), findsNothing);
+      expect(find.byKey(const Key('category_edit_cat-1')), findsNothing);
+      expect(find.byKey(const Key('category_delete_cat-1')), findsNothing);
       expect(find.text('Tanks'), findsOneWidget);
     });
 

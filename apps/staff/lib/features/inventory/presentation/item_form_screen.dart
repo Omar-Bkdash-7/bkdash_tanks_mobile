@@ -51,6 +51,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   ItemType _type = ItemType.finishedGood;
   String? _unitCode;
   String? _categoryId;
+  TankShape _shape = TankShape.verticalCylinder;
+  int? _capacityLiters;
+  String? _tankColor;
 
   /// The identity the form opened with, so a `PATCH` sends only the changes.
   ItemIdentity? _baseline;
@@ -267,8 +270,12 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
         _CategoryField(
           categories: categories,
           categoryId: _categoryId,
-          onChanged: (id) => setState(() => _categoryId = id),
+          onChanged: (id) => _onCategoryChanged(id, categories),
         ),
+        if (_type == ItemType.finishedGood) ...<Widget>[
+          const SizedBox(height: BkdSpacing.md),
+          ..._tankSpecFields(l10n, categories, theme),
+        ],
         const SizedBox(height: BkdSpacing.sm),
         BkdTextField(
           key: const Key('inventory_group'),
@@ -313,6 +320,79 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     );
   }
 
+  void _onCategoryChanged(String? id, List<ItemCategory> categories) {
+    setState(() {
+      _categoryId = id;
+      final ItemCategory? category = id == null ? null : categoryById(categories, id);
+      if (category != null) {
+        final TankShape? shape = tankShapeForCategory(category);
+        if (shape != null) _shape = shape;
+      }
+      final List<int> sizes = category?.sizes ?? const <int>[];
+      if (_capacityLiters != null && !sizes.contains(_capacityLiters)) {
+        _capacityLiters = null;
+      }
+    });
+  }
+
+  /// The fields a finished-good create requires: capacity (from the category's
+  /// sizes when it has them), shape and color.
+  List<Widget> _tankSpecFields(
+    AppLocalizations l10n,
+    List<ItemCategory> categories,
+    ThemeData theme,
+  ) {
+    final ItemCategory? category = _categoryId == null
+        ? null
+        : categoryById(categories, _categoryId!);
+    final List<int> sizes = category?.sizes ?? const <int>[];
+    return <Widget>[
+      BkdSectionHeader(title: l10n.inventory_tankSpec),
+      _CapacityField(
+        sizes: sizes,
+        capacityLiters: _capacityLiters,
+        errorText: _fieldErrors['capacityLiters'],
+        onChanged: (size) => setState(() => _capacityLiters = size),
+      ),
+      const SizedBox(height: BkdSpacing.sm),
+      Text(l10n.inventory_tankShape, style: theme.textTheme.labelLarge),
+      const SizedBox(height: BkdSpacing.xxs),
+      Wrap(
+        spacing: BkdSpacing.xs,
+        runSpacing: BkdSpacing.xxs,
+        children: <Widget>[
+          for (final shape in TankShape.values)
+            ChoiceChip(
+              key: Key('inventory_shape_${shape.wireName}'),
+              label: Text(tankShapeLabel(l10n, shape)),
+              selected: _shape == shape,
+              onSelected: (_) => setState(() => _shape = shape),
+            ),
+        ],
+      ),
+      const SizedBox(height: BkdSpacing.sm),
+      Text(l10n.inventory_tankColor, style: theme.textTheme.labelLarge),
+      const SizedBox(height: BkdSpacing.xxs),
+      Wrap(
+        spacing: BkdSpacing.xs,
+        runSpacing: BkdSpacing.xxs,
+        children: <Widget>[
+          for (final color in tankColors)
+            ChoiceChip(
+              key: Key('inventory_color_$color'),
+              label: Text(tankColorLabel(l10n, color)),
+              selected: _tankColor == color,
+              onSelected: (_) => setState(() => _tankColor = color),
+            ),
+        ],
+      ),
+      if (_fieldErrors['color'] != null) ...<Widget>[
+        const SizedBox(height: BkdSpacing.xxs),
+        Text(_fieldErrors['color']!, style: TextStyle(color: theme.colorScheme.error)),
+      ],
+    ];
+  }
+
   Future<void> _pickImage() async {
     final PickedItemImage? picked = await ref.read(itemImagePickerProvider)();
     if (!mounted || picked == null) return;
@@ -351,6 +431,13 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     final String name = _name.text.trim();
     final String unitCode = _unitCode ?? '';
     final String minStockLevel = _minStockLevel.text.trim();
+    final bool isTank = _type == ItemType.finishedGood;
+    final bool tankRequired =
+        isTank &&
+        (!_editing ||
+            _baseline?.type != ItemType.finishedGood ||
+            _capacityLiters != null ||
+            _tankColor != null);
 
     final Map<String, String> errors = <String, String>{
       if (!RegExp(r'^[A-Za-z0-9._-]{1,40}$').hasMatch(sku)) 'sku': l10n.inventory_skuInvalid,
@@ -358,6 +445,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       if (unitCode.isEmpty) 'unitCode': l10n.inventory_unitRequired,
       if (minStockLevel.isNotEmpty && !RegExp(r'^\d{1,15}(\.\d{1,3})?$').hasMatch(minStockLevel))
         'minStockLevel': l10n.inventory_quantityInvalid,
+      if (tankRequired &&
+          (_capacityLiters == null || _capacityLiters! < 1 || _capacityLiters! > 1000000))
+        'capacityLiters': l10n.inventory_tankCapacityRequired,
+      if (tankRequired && _tankColor == null) 'color': l10n.inventory_tankColorRequired,
     };
     setState(() {
       _fieldErrors
@@ -396,6 +487,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       categoryId: _categoryId,
       groupCode: _groupCode.text,
       minStockLevel: minStockLevel,
+      tankSpec: tankRequired && _capacityLiters != null && _tankColor != null
+          ? TankSpecWrite(capacityLiters: _capacityLiters!, shape: _shape, color: _tankColor!)
+          : null,
       imageKey: imageKey,
     );
 
@@ -564,6 +658,81 @@ class _CategoryField extends StatelessWidget {
         ),
         child: Text(selected?.label ?? l10n.inventory_categoryNone),
       ),
+    );
+  }
+}
+
+/// The capacity picker: the sizes come from the selected category, so it is a
+/// sheet like the unit and category fields.
+class _CapacityField extends StatelessWidget {
+  const _CapacityField({
+    required this.sizes,
+    required this.capacityLiters,
+    required this.onChanged,
+    this.errorText,
+  });
+
+  final List<int> sizes;
+  final int? capacityLiters;
+  final ValueChanged<int> onChanged;
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bool hasSizes = sizes.isNotEmpty;
+    final int? selected = capacityLiters != null && sizes.contains(capacityLiters)
+        ? capacityLiters
+        : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        InkWell(
+          key: const Key('inventory_capacity'),
+          onTap: hasSizes
+              ? () async {
+                  final int? picked = await showModalBottomSheet<int>(
+                    context: context,
+                    showDragHandle: true,
+                    builder: (context) => ListView(
+                      children: <Widget>[
+                        for (final size in sizes)
+                          ListTile(
+                            key: Key('inventory_capacity_$size'),
+                            title: Text(tankSizeLabel(l10n, size)),
+                            selected: size == selected,
+                            onTap: () => Navigator.of(context).pop(size),
+                          ),
+                      ],
+                    ),
+                  );
+                  if (picked != null) onChanged(picked);
+                }
+              : null,
+          child: InputDecorator(
+            decoration: InputDecoration(
+              labelText: l10n.inventory_tankCapacity,
+              errorText: errorText,
+              enabled: hasSizes,
+              suffixIcon: const Icon(Icons.arrow_drop_down),
+            ),
+            child: Text(
+              selected != null
+                  ? tankSizeLabel(l10n, selected)
+                  : hasSizes
+                  ? l10n.inventory_tankCapacitySelect
+                  : l10n.inventory_tankCapacityNeedCategory,
+            ),
+          ),
+        ),
+        const SizedBox(height: BkdSpacing.xxs),
+        Text(
+          l10n.inventory_tankCapacityHint,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+      ],
     );
   }
 }
