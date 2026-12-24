@@ -3031,16 +3031,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventory_tankColor => 'Color';
 
   @override
-  String get inventory_tankColorRequired => 'Enter the tank color.';
+  String get inventory_tankColorRequired => 'Choose the tank color.';
+
+  @override
+  String get inventory_colorRed => 'Red';
+
+  @override
+  String get inventory_colorWhite => 'White';
+
+  @override
+  String get inventory_colorBlack => 'Black';
+
+  @override
+  String get inventory_colorGray => 'Gray';
 
   @override
   String get inventory_tankCapacity => 'Capacity in liters';
 
   @override
-  String get inventory_tankCapacityHint => 'Choose a category size or type a capacity.';
+  String get inventory_tankCapacityHint => 'Choose a size from the selected category.';
 
   @override
-  String get inventory_tankCapacityRequired => 'Enter a valid capacity in liters.';
+  String get inventory_tankCapacityRequired => 'Choose the capacity in liters.';
+
+  @override
+  String get inventory_tankCapacitySelect => 'Choose a size';
+
+  @override
+  String get inventory_tankCapacityNeedCategory => 'Choose a category first.';
 
   @override
   String get inventory_litersUnit => 'L';

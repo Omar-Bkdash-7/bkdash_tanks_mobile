@@ -5724,8 +5724,32 @@ abstract class AppLocalizations {
   /// No description provided for @inventory_tankColorRequired.
   ///
   /// In ar, this message translates to:
-  /// **'أدخل لون الخزان.'**
+  /// **'اختر لون الخزان.'**
   String get inventory_tankColorRequired;
+
+  /// No description provided for @inventory_colorRed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحمر'**
+  String get inventory_colorRed;
+
+  /// No description provided for @inventory_colorWhite.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبيض'**
+  String get inventory_colorWhite;
+
+  /// No description provided for @inventory_colorBlack.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسود'**
+  String get inventory_colorBlack;
+
+  /// No description provided for @inventory_colorGray.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمادي'**
+  String get inventory_colorGray;
 
   /// No description provided for @inventory_tankCapacity.
   ///
@@ -5736,14 +5760,26 @@ abstract class AppLocalizations {
   /// No description provided for @inventory_tankCapacityHint.
   ///
   /// In ar, this message translates to:
-  /// **'اختر سعة من الفئة أو اكتب السعة.'**
+  /// **'اختر سعة من الفئة المختارة.'**
   String get inventory_tankCapacityHint;
 
   /// No description provided for @inventory_tankCapacityRequired.
   ///
   /// In ar, this message translates to:
-  /// **'أدخل سعة صحيحة بالليتر.'**
+  /// **'اختر السعة بالليتر.'**
   String get inventory_tankCapacityRequired;
+
+  /// No description provided for @inventory_tankCapacitySelect.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر السعة'**
+  String get inventory_tankCapacitySelect;
+
+  /// No description provided for @inventory_tankCapacityNeedCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر فئة أولاً.'**
+  String get inventory_tankCapacityNeedCategory;
 
   /// No description provided for @inventory_litersUnit.
   ///

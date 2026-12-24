@@ -54,6 +54,18 @@ BkdDocumentStatus adjustmentDocumentStatus(AdjustmentStatus status) => switch (s
   AdjustmentStatus.cancelled => BkdDocumentStatus.cancelled,
 };
 
+/// The wire values offered for the tank color.
+const List<String> tankColors = <String>['Red', 'White', 'Black', 'Gray'];
+
+/// The localised tank color.
+String tankColorLabel(AppLocalizations l10n, String color) => switch (color) {
+  'Red' => l10n.inventory_colorRed,
+  'White' => l10n.inventory_colorWhite,
+  'Black' => l10n.inventory_colorBlack,
+  'Gray' => l10n.inventory_colorGray,
+  _ => color,
+};
+
 /// The localised tank shape.
 String tankShapeLabel(AppLocalizations l10n, TankShape shape) => switch (shape) {
   TankShape.verticalCylinder => l10n.inventory_shapeVerticalCylinder,

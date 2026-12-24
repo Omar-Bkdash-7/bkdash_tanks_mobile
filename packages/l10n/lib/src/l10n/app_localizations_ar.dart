@@ -3017,16 +3017,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get inventory_tankColor => 'اللون';
 
   @override
-  String get inventory_tankColorRequired => 'أدخل لون الخزان.';
+  String get inventory_tankColorRequired => 'اختر لون الخزان.';
+
+  @override
+  String get inventory_colorRed => 'أحمر';
+
+  @override
+  String get inventory_colorWhite => 'أبيض';
+
+  @override
+  String get inventory_colorBlack => 'أسود';
+
+  @override
+  String get inventory_colorGray => 'رمادي';
 
   @override
   String get inventory_tankCapacity => 'السعة بالليتر';
 
   @override
-  String get inventory_tankCapacityHint => 'اختر سعة من الفئة أو اكتب السعة.';
+  String get inventory_tankCapacityHint => 'اختر سعة من الفئة المختارة.';
 
   @override
-  String get inventory_tankCapacityRequired => 'أدخل سعة صحيحة بالليتر.';
+  String get inventory_tankCapacityRequired => 'اختر السعة بالليتر.';
+
+  @override
+  String get inventory_tankCapacitySelect => 'اختر السعة';
+
+  @override
+  String get inventory_tankCapacityNeedCategory => 'اختر فئة أولاً.';
 
   @override
   String get inventory_litersUnit => 'ليتر';
