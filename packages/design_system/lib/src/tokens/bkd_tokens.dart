@@ -43,6 +43,13 @@ abstract final class BkdMotion {
   static const Duration normal = Duration(milliseconds: 180);
   static const Duration slow = Duration(milliseconds: 200);
 
+  /// One sweep of the highlight across a loading placeholder.
+  ///
+  /// A continuous loading loop, not a transition, so it sits outside the
+  /// 200 ms cap: a sweep that short would read as a flicker rather than a
+  /// shimmer. It still respects [reduced].
+  static const Duration shimmer = Duration(milliseconds: 1400);
+
   /// Whether the platform asks the app to avoid animations.
   ///
   /// Reading it through `MediaQuery.maybeOf` keeps the system usable in a
