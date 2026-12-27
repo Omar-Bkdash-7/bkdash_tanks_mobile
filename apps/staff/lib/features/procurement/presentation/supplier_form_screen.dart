@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
 import '../../permissions/application/permissions_controller.dart';
+import '../../sales/application/sales_config.dart';
 import '../application/suppliers_controller.dart';
 import '../domain/supplier.dart';
 
@@ -82,9 +83,7 @@ class _FormState extends ConsumerState<_Form> {
   late final TextEditingController _taxNumber = TextEditingController(
     text: widget.supplier?.taxNumber,
   );
-  late final TextEditingController _currency = TextEditingController(
-    text: widget.supplier?.defaultCurrency,
-  );
+  late String? _currency = _normalizeCurrency(widget.supplier?.defaultCurrency);
   late final TextEditingController _terms = TextEditingController(
     text: widget.supplier?.paymentTermsDays?.toString(),
   );
@@ -102,7 +101,6 @@ class _FormState extends ConsumerState<_Form> {
       _email,
       _address,
       _taxNumber,
-      _currency,
       _terms,
       _notes,
     ]) {
@@ -116,6 +114,15 @@ class _FormState extends ConsumerState<_Form> {
     final l10n = AppLocalizations.of(context);
     final Permissions? permissions = ref.watch(permissionsProvider);
     final bool canWrite = permissions?.can(Permission.procurementWrite) ?? false;
+    final List<String> configured = salesCurrencies(ref);
+    final String? savedCurrency = _currency;
+    final List<String> currencies = <String>[
+      ...configured,
+      // Keep a legacy code the deployment no longer configures selectable so
+      // editing another field does not silently drop it.
+      if (savedCurrency != null && !configured.contains(savedCurrency)) savedCurrency,
+    ];
+    final String selectedCurrency = savedCurrency ?? '';
 
     return Scaffold(
       appBar: AppBar(title: Text(_isEdit ? l10n.suppliers_edit : l10n.suppliers_new)),
@@ -200,15 +207,21 @@ class _FormState extends ConsumerState<_Form> {
                           ],
                         ),
                         const SizedBox(height: BkdSpacing.sm),
-                        BkdTextField(
-                          controller: _currency,
-                          label: l10n.suppliers_defaultCurrency,
-                          textCapitalization: TextCapitalization.characters,
-                          inputFormatters: <TextInputFormatter>[
-                            FilteringTextInputFormatter.allow(RegExp('[A-Za-z]')),
-                            LengthLimitingTextInputFormatter(3),
+                        DropdownButtonFormField<String>(
+                          key: const Key('supplier_default_currency'),
+                          initialValue: selectedCurrency,
+                          isExpanded: true,
+                          decoration: InputDecoration(labelText: l10n.suppliers_defaultCurrency),
+                          items: <DropdownMenuItem<String>>[
+                            DropdownMenuItem<String>(
+                              value: '',
+                              child: Text(l10n.suppliers_defaultCurrencyNone),
+                            ),
+                            for (final currency in currencies)
+                              DropdownMenuItem<String>(value: currency, child: Text(currency)),
                           ],
-                          validator: (value) => _validateCurrency(l10n, value),
+                          onChanged: (value) =>
+                              setState(() => _currency = _normalizeCurrency(value)),
                         ),
                         const SizedBox(height: BkdSpacing.sm),
                         BkdTextField(
@@ -260,7 +273,7 @@ class _FormState extends ConsumerState<_Form> {
     email: _optional(_email),
     address: _optional(_address),
     taxNumber: _optional(_taxNumber),
-    defaultCurrency: _optional(_currency)?.toUpperCase(),
+    defaultCurrency: _currency,
     paymentTermsDays: int.tryParse(_terms.text.trim()),
     notes: _optional(_notes),
   );
@@ -268,6 +281,13 @@ class _FormState extends ConsumerState<_Form> {
   static String? _optional(TextEditingController controller) {
     final String value = controller.text.trim();
     return value.isEmpty ? null : value;
+  }
+
+  /// The contract stores a three-letter uppercase code; a legacy lowercase
+  /// value is normalised on load and an empty value means no default currency.
+  static String? _normalizeCurrency(String? value) {
+    final String currency = value?.trim().toUpperCase() ?? '';
+    return currency.isEmpty ? null : currency;
   }
 
   Future<void> _save(String idempotencyKey) async {
@@ -322,12 +342,6 @@ class _FormState extends ConsumerState<_Form> {
     final String email = value?.trim() ?? '';
     if (email.isEmpty) return null;
     return SupplierWrite.emailPattern.hasMatch(email) ? null : l10n.suppliers_fieldEmail;
-  }
-
-  String? _validateCurrency(AppLocalizations l10n, String? value) {
-    final String currency = value?.trim() ?? '';
-    if (currency.isEmpty) return null;
-    return RegExp(r'^[A-Za-z]{3}$').hasMatch(currency) ? null : l10n.suppliers_fieldCurrency;
   }
 
   String? _validateTerms(AppLocalizations l10n, String? value) {

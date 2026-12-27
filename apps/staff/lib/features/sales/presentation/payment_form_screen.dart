@@ -246,21 +246,25 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
                   },
                 ),
                 const SizedBox(height: BkdSpacing.xs),
-                if (!_manualAllocation)
-                  Text(
+                BkdAnimatedReveal(
+                  visible: !_manualAllocation,
+                  child: Text(
                     l10n.payments_allocationAutoHint,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
-                  )
-                else
-                  PaymentAllocationSection(
+                  ),
+                ),
+                BkdAnimatedReveal(
+                  visible: _manualAllocation,
+                  child: PaymentAllocationSection(
                     invoices: _invoices,
                     loading: _loadingInvoices,
                     error: _invoicesError,
                     amounts: _allocationAmounts,
                     onChanged: () => setState(() {}),
                   ),
+                ),
                 const SizedBox(height: BkdSpacing.lg),
                 PaymentPreview(
                   tenderCurrency: tenderCurrency,

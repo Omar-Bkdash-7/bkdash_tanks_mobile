@@ -6399,6 +6399,12 @@ abstract class AppLocalizations {
   /// **'العملة الافتراضية'**
   String get suppliers_defaultCurrency;
 
+  /// No description provided for @suppliers_defaultCurrencyNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون عملة افتراضية'**
+  String get suppliers_defaultCurrencyNone;
+
   /// No description provided for @suppliers_paymentTerms.
   ///
   /// In ar, this message translates to:
@@ -6464,12 +6470,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'البريد الإلكتروني غير صالح.'**
   String get suppliers_fieldEmail;
-
-  /// No description provided for @suppliers_fieldCurrency.
-  ///
-  /// In ar, this message translates to:
-  /// **'استخدم رمز عملة من ثلاثة أحرف.'**
-  String get suppliers_fieldCurrency;
 
   /// No description provided for @suppliers_fieldTerms.
   ///

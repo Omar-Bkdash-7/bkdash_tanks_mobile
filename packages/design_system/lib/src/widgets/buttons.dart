@@ -21,6 +21,7 @@ class BkdButton extends StatelessWidget {
     this.icon,
     this.loading = false,
     this.expand = false,
+    this.animateIcon = false,
   });
 
   final String label;
@@ -34,11 +35,20 @@ class BkdButton extends StatelessWidget {
   /// Stretch to the width of the parent (the usual primary action on a phone).
   final bool expand;
 
+  /// Pops the icon in with a short scale when it changes; used for the success
+  /// check of [BkdIdempotentButton]. Reduced motion renders the icon plainly.
+  final bool animateIcon;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final effectiveOnPressed = loading ? null : onPressed;
-    final child = _ButtonContent(label: label, icon: icon, loading: loading);
+    final child = _ButtonContent(
+      label: label,
+      icon: icon,
+      loading: loading,
+      animateIcon: animateIcon,
+    );
 
     final button = switch (variant) {
       BkdButtonVariant.primary => FilledButton(onPressed: effectiveOnPressed, child: child),
@@ -168,6 +178,7 @@ class _BkdIdempotentButtonState extends State<BkdIdempotentButton> {
       onPressed: hasAction && !offline ? _handle : null,
       variant: widget.variant,
       expand: widget.expand,
+      animateIcon: _completed,
     );
     if (!offline) return button;
     return Column(
@@ -183,11 +194,17 @@ class _BkdIdempotentButtonState extends State<BkdIdempotentButton> {
 }
 
 class _ButtonContent extends StatelessWidget {
-  const _ButtonContent({required this.label, this.icon, required this.loading});
+  const _ButtonContent({
+    required this.label,
+    this.icon,
+    required this.loading,
+    this.animateIcon = false,
+  });
 
   final String label;
   final IconData? icon;
   final bool loading;
+  final bool animateIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -211,10 +228,23 @@ class _ButtonContent extends StatelessWidget {
 
     if (icon == null) return Text(label, overflow: TextOverflow.ellipsis);
 
+    Widget iconWidget = Icon(icon, size: 18);
+    if (animateIcon && !BkdMotion.reduced(context)) {
+      iconWidget = TweenAnimationBuilder<double>(
+        key: ValueKey<IconData>(icon!),
+        tween: Tween<double>(begin: 0.6, end: 1),
+        duration: BkdMotion.fast,
+        curve: Curves.easeOutBack,
+        builder: (BuildContext context, double scale, Widget? child) =>
+            Transform.scale(scale: scale, child: child),
+        child: iconWidget,
+      );
+    }
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 18),
+        iconWidget,
         const SizedBox(width: BkdSpacing.xs),
         Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
       ],

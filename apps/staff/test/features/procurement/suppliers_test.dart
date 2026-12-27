@@ -243,6 +243,66 @@ void main() {
       expect(find.text('Use 1 to 20 letters, digits, dot, dash or underscore.'), findsOneWidget);
     });
 
+    testWidgets('chooses the default currency from the configured ones', (tester) async {
+      final FakeSuppliers suppliers = FakeSuppliers();
+      await pumpProcurement(tester, suppliers: suppliers, location: '/more/procurement/new');
+
+      await tester.tap(find.byKey(const Key('supplier_default_currency')));
+      await tester.pumpAndSettle();
+      expect(find.text('SYP'), findsWidgets);
+      expect(find.text('USD'), findsWidgets);
+      expect(find.text('No default currency'), findsWidgets);
+      await tester.tap(find.text('USD').last);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('supplier_code')), 'SUP-9');
+      await tester.enterText(find.byKey(const Key('supplier_name')), 'Nine Co');
+      await tester.tap(find.byKey(const Key('supplier_save')));
+      await tester.pumpAndSettle();
+
+      expect(suppliers.lastCreate!.defaultCurrency, 'USD');
+    });
+
+    testWidgets('an edit normalises and keeps a legacy currency', (tester) async {
+      final FakeSuppliers suppliers = FakeSuppliers(
+        rows: <Map<String, Object?>>[supplierBody(defaultCurrency: 'gbp')],
+      );
+      await pumpProcurement(tester, suppliers: suppliers, location: '/more/procurement/sup-1/edit');
+
+      expect(find.text('gbp'), findsNothing);
+      expect(find.text('GBP'), findsWidgets);
+
+      await tester.ensureVisible(find.byKey(const Key('supplier_save')));
+      await tester.tap(find.byKey(const Key('supplier_save')));
+      await tester.pumpAndSettle();
+
+      expect(suppliers.lastUpdate!.defaultCurrency, 'GBP');
+    });
+
+    testWidgets('an edit can clear the default currency', (tester) async {
+      final FakeSuppliers suppliers = FakeSuppliers(
+        rows: <Map<String, Object?>>[supplierBody(defaultCurrency: 'usd')],
+      );
+      await pumpProcurement(tester, suppliers: suppliers, location: '/more/procurement/sup-1/edit');
+
+      expect(find.text('usd'), findsNothing);
+      expect(find.text('USD'), findsWidgets);
+
+      await tester.ensureVisible(find.byKey(const Key('supplier_default_currency')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('supplier_default_currency')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('No default currency').last);
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const Key('supplier_save')));
+      await tester.tap(find.byKey(const Key('supplier_save')));
+      await tester.pumpAndSettle();
+
+      expect(suppliers.lastUpdate!.defaultCurrency, isNull);
+      expect(suppliers.lastUpdate!.toJson(includeNulls: true)['defaultCurrency'], isNull);
+    });
+
     testWidgets('deactivates only after the confirmation', (tester) async {
       final FakeSuppliers suppliers = FakeSuppliers();
       await pumpProcurement(tester, suppliers: suppliers, location: '/more/procurement/sup-1');

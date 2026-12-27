@@ -124,10 +124,12 @@ class _PayrollPaySheetState extends ConsumerState<PayrollPaySheet> {
                 onChanged: (value) =>
                     setState(() => _accountId = value == null || value.isEmpty ? null : value),
               ),
+            const SizedBox(height: BkdSpacing.sm),
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.payroll_payDate),
               subtitle: Text(_date.iso8601),
+              onTap: _pickDate,
               trailing: IconButton(
                 key: const Key('payroll_pay_date'),
                 tooltip: l10n.payroll_payDate,
@@ -135,7 +137,7 @@ class _PayrollPaySheetState extends ConsumerState<PayrollPaySheet> {
                 onPressed: _pickDate,
               ),
             ),
-            const SizedBox(height: BkdSpacing.xs),
+            const SizedBox(height: BkdSpacing.sm),
             BkdTextField(
               key: const Key('payroll_pay_reference'),
               controller: _reference,

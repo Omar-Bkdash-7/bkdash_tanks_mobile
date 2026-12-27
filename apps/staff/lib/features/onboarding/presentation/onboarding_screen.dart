@@ -44,7 +44,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       _finish();
       return;
     }
-    _controller.animateToPage(_index + 1, duration: BkdMotion.slow, curve: Curves.easeOutCubic);
+    if (BkdMotion.reduced(context)) {
+      _controller.jumpToPage(_index + 1);
+    } else {
+      _controller.animateToPage(_index + 1, duration: BkdMotion.slow, curve: Curves.easeOutCubic);
+    }
   }
 
   @override
@@ -195,7 +199,7 @@ class _PageDots extends StatelessWidget {
             for (int dot = 0; dot < count; dot++) ...<Widget>[
               if (dot > 0) const SizedBox(width: BkdSpacing.xs),
               AnimatedContainer(
-                duration: BkdMotion.normal,
+                duration: BkdMotion.reduced(context) ? Duration.zero : BkdMotion.normal,
                 curve: Curves.easeOut,
                 width: dot == index ? 22 : 8,
                 height: 8,

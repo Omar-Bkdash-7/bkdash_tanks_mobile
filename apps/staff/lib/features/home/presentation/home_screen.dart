@@ -107,99 +107,136 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
               child: ListView(
                 padding: const EdgeInsets.all(BkdSpacing.md),
                 children: <Widget>[
-                  Text(l10n.staff_home_heading, style: theme.textTheme.headlineSmall),
-                  const SizedBox(height: BkdSpacing.xs),
-                  Text(
-                    l10n.staff_home_subtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  if (rooted) ...<Widget>[
-                    const SizedBox(height: BkdSpacing.md),
-                    BkdCard(
-                      key: const Key('root_warning'),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Icon(Icons.gpp_maybe_outlined, color: theme.colorScheme.error, size: 24),
-                          const SizedBox(width: BkdSpacing.sm),
-                          Expanded(
-                            child: Column(
+                  BkdFadeSlideIn(
+                    duration: BkdMotion.fast,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Text(l10n.staff_home_heading, style: theme.textTheme.headlineSmall),
+                        const SizedBox(height: BkdSpacing.xs),
+                        Text(
+                          l10n.staff_home_subtitle,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        if (rooted) ...<Widget>[
+                          const SizedBox(height: BkdSpacing.md),
+                          BkdCard(
+                            key: const Key('root_warning'),
+                            child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                Text(
-                                  l10n.device_root_warning_title,
-                                  style: theme.textTheme.titleMedium,
+                                Icon(
+                                  Icons.gpp_maybe_outlined,
+                                  color: theme.colorScheme.error,
+                                  size: 24,
                                 ),
-                                const SizedBox(height: BkdSpacing.xxs),
-                                Text(
-                                  l10n.device_root_warning_body,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
+                                const SizedBox(width: BkdSpacing.sm),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Text(
+                                        l10n.device_root_warning_title,
+                                        style: theme.textTheme.titleMedium,
+                                      ),
+                                      const SizedBox(height: BkdSpacing.xxs),
+                                      Text(
+                                        l10n.device_root_warning_body,
+                                        style: theme.textTheme.bodyMedium?.copyWith(
+                                          color: theme.colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
                           ),
                         ],
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: BkdSpacing.lg),
-                  const DashboardSection(),
-                  const SizedBox(height: BkdSpacing.xl),
-                  const ActionQueueSection(),
-                  const SizedBox(height: BkdSpacing.xl),
-                  const QuickActionsSection(),
-                  const SizedBox(height: BkdSpacing.xl),
-                  BkdCard(
-                    child: Column(
-                      children: <Widget>[
-                        BkdKeyValueRow(
-                          label: l10n.staff_home_environment,
-                          value: config.environment.label,
-                        ),
-                        const SizedBox(height: BkdSpacing.xs),
-                        BkdKeyValueRow(
-                          label: l10n.staff_home_origin,
-                          value: config.apiBaseUrl.host,
-                        ),
                       ],
                     ),
                   ),
+                  const SizedBox(height: BkdSpacing.lg),
+                  BkdFadeSlideIn(
+                    duration: BkdMotion.fast,
+                    delay: BkdMotion.stagger,
+                    child: const DashboardSection(),
+                  ),
                   const SizedBox(height: BkdSpacing.xl),
-                  Text(l10n.staff_modules_title, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: BkdSpacing.xxs),
-                  Text(
-                    l10n.staff_home_open_module,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  BkdFadeSlideIn(
+                    duration: BkdMotion.fast,
+                    delay: BkdMotion.stagger * 2,
+                    child: const ActionQueueSection(),
+                  ),
+                  const SizedBox(height: BkdSpacing.xl),
+                  BkdFadeSlideIn(
+                    duration: BkdMotion.fast,
+                    delay: BkdMotion.stagger * 3,
+                    child: const QuickActionsSection(),
+                  ),
+                  const SizedBox(height: BkdSpacing.xl),
+                  BkdFadeSlideIn(
+                    duration: BkdMotion.fast,
+                    delay: BkdMotion.stagger * 4,
+                    child: BkdCard(
+                      child: Column(
+                        children: <Widget>[
+                          BkdKeyValueRow(
+                            label: l10n.staff_home_environment,
+                            value: config.environment.label,
+                          ),
+                          const SizedBox(height: BkdSpacing.xs),
+                          BkdKeyValueRow(
+                            label: l10n.staff_home_origin,
+                            value: config.apiBaseUrl.host,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(height: BkdSpacing.sm),
-                  if (modules.isEmpty)
-                    BkdCard(
-                      child: Text(
-                        l10n.staff_modules_empty,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                  const SizedBox(height: BkdSpacing.xl),
+                  BkdFadeSlideIn(
+                    duration: BkdMotion.fast,
+                    delay: BkdMotion.stagger * 4,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Text(l10n.staff_modules_title, style: theme.textTheme.titleMedium),
+                        const SizedBox(height: BkdSpacing.xxs),
+                        Text(
+                          l10n.staff_home_open_module,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
-                      ),
-                    )
-                  else
-                    for (final module in modules) ...<Widget>[
-                      BkdCard(
-                        padding: EdgeInsets.zero,
-                        child: BkdListTile(
-                          leading: Icon(module.icon),
-                          title: staffModuleLabel(l10n, module.id),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => context.go(module.route),
-                        ),
-                      ),
-                      const SizedBox(height: BkdSpacing.xs),
-                    ],
+                        const SizedBox(height: BkdSpacing.sm),
+                        if (modules.isEmpty)
+                          BkdCard(
+                            child: Text(
+                              l10n.staff_modules_empty,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          )
+                        else
+                          for (final module in modules) ...<Widget>[
+                            BkdCard(
+                              padding: EdgeInsets.zero,
+                              child: BkdListTile(
+                                leading: Icon(module.icon),
+                                title: staffModuleLabel(l10n, module.id),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => context.go(module.route),
+                              ),
+                            ),
+                            const SizedBox(height: BkdSpacing.xs),
+                          ],
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),

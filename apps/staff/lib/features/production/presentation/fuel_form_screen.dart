@@ -83,24 +83,32 @@ class _FuelFormScreenState extends ConsumerState<FuelFormScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      BkdListTile(
+                      ListTile(
                         key: const Key('fuel_equipment_pick'),
-                        title: l10n.fuel_equipment,
-                        subtitle: _equipment == null
-                            ? l10n.run_pickEquipment
-                            : '${_equipment!.name} · ${_equipment!.code}',
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.fuel_equipment),
+                        subtitle: Text(
+                          _equipment == null
+                              ? l10n.run_pickEquipment
+                              : '${_equipment!.name} · ${_equipment!.code}',
+                        ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: _pickEquipment,
                       ),
-                      BkdListTile(
+                      const SizedBox(height: BkdSpacing.sm),
+                      ListTile(
                         key: const Key('fuel_item_pick'),
-                        title: l10n.fuel_item,
-                        subtitle: _fuelItem == null
-                            ? l10n.production_pickItem
-                            : '${_fuelItem!.label} · ${_fuelItem!.sku}',
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.fuel_item),
+                        subtitle: Text(
+                          _fuelItem == null
+                              ? l10n.production_pickItem
+                              : '${_fuelItem!.label} · ${_fuelItem!.sku}',
+                        ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: _pickItem,
                       ),
+                      const SizedBox(height: BkdSpacing.sm),
                       BkdTextField(
                         key: const Key('fuel_quantity'),
                         controller: _quantity,
@@ -110,6 +118,7 @@ class _FuelFormScreenState extends ConsumerState<FuelFormScreen> {
                           FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                         ],
                       ),
+                      const SizedBox(height: BkdSpacing.sm),
                       ListTile(
                         key: const Key('fuel_date'),
                         contentPadding: EdgeInsets.zero,
@@ -118,6 +127,7 @@ class _FuelFormScreenState extends ConsumerState<FuelFormScreen> {
                         trailing: const Icon(Icons.calendar_today_outlined),
                         onTap: _pickDate,
                       ),
+                      const SizedBox(height: BkdSpacing.sm),
                       BkdTextField(
                         key: const Key('fuel_hours'),
                         controller: _hours,
@@ -127,6 +137,7 @@ class _FuelFormScreenState extends ConsumerState<FuelFormScreen> {
                           FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                         ],
                       ),
+                      const SizedBox(height: BkdSpacing.sm),
                       BkdTextField(
                         key: const Key('fuel_note'),
                         controller: _note,

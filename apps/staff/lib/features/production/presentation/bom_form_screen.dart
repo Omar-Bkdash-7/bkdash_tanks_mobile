@@ -165,6 +165,7 @@ class _FormState extends ConsumerState<_Form> {
                           contentPadding: EdgeInsets.zero,
                           title: Text(l10n.bom_finishedItem),
                           subtitle: Text(itemLabel),
+                          onTap: _isEdit || !canEdit ? null : _pickFinishedItem,
                           trailing: IconButton(
                             key: const Key('bom_pick_item'),
                             tooltip: l10n.production_pickItem,

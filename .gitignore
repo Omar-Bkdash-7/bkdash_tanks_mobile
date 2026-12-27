@@ -44,6 +44,9 @@ size-report.md
 .env
 .env.*
 config/local.json
+# Local config files (machine-specific)
+config/dev-custom.json
+config/prod-tunnel.json
 # Firebase configuration files contain project-specific IDs
 **/android/app/google-services.json
 

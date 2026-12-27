@@ -102,6 +102,7 @@ class _CompleteSheetState extends State<_CompleteSheet> {
                       '${output.itemName} (${output.itemSku})',
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
+                    const SizedBox(height: BkdSpacing.sm),
                     BkdTextField(
                       key: Key('run_actual_${output.lineId}'),
                       controller: _outputs[output.lineId],
@@ -111,6 +112,7 @@ class _CompleteSheetState extends State<_CompleteSheet> {
                         FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                       ],
                     ),
+                    const SizedBox(height: BkdSpacing.xs),
                     BkdTextField(
                       key: Key('run_reject_${output.lineId}'),
                       controller: _rejects[output.lineId],
@@ -124,10 +126,13 @@ class _CompleteSheetState extends State<_CompleteSheet> {
                   ],
                   BkdSectionHeader(title: l10n.run_materials),
                   for (final line in widget.run.materials)
-                    _MaterialField(
-                      line: line,
-                      controller: _materials[line.lineId]!,
-                      onChanged: () => setState(() {}),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: BkdSpacing.sm),
+                      child: _MaterialField(
+                        line: line,
+                        controller: _materials[line.lineId]!,
+                        onChanged: () => setState(() {}),
+                      ),
                     ),
                   if (_error != null) ...<Widget>[
                     const SizedBox(height: BkdSpacing.sm),
@@ -241,7 +246,7 @@ final class _MaterialField extends StatelessWidget {
         ),
         if (planned.isNotEmpty || variance != null)
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: BkdSpacing.xxs, bottom: BkdSpacing.sm),
+            padding: const EdgeInsetsDirectional.only(start: BkdSpacing.xxs),
             child: Text(
               <String>[
                 if (planned.isNotEmpty) '${l10n.run_planned}: $planned',

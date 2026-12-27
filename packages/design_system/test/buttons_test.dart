@@ -167,5 +167,36 @@ void main() {
       await pumpBkd(tester, const BkdIdempotentButton(label: 'Submit', onPressed: null));
       expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
     });
+
+    testWidgets('the success icon pops in', (tester) async {
+      await pumpBkd(
+        tester,
+        BkdIdempotentButton(label: 'Submit', completedLabel: 'Submitted', onPressed: () async {}),
+        locale: en,
+      );
+
+      await tester.tap(find.text('Submit'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Submitted'), findsOneWidget);
+      expect(find.byType(TweenAnimationBuilder<double>), findsOneWidget);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('the success icon renders plainly when motion is reduced', (tester) async {
+      await pumpBkd(
+        tester,
+        BkdIdempotentButton(label: 'Submit', completedLabel: 'Submitted', onPressed: () async {}),
+        locale: en,
+        disableAnimations: true,
+      );
+
+      await tester.tap(find.text('Submit'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Submitted'), findsOneWidget);
+      expect(find.byIcon(Icons.check), findsOneWidget);
+      expect(find.byType(TweenAnimationBuilder<double>), findsNothing);
+    });
   });
 }

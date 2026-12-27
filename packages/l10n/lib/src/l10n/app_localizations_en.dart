@@ -3394,6 +3394,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suppliers_defaultCurrency => 'Default currency';
 
   @override
+  String get suppliers_defaultCurrencyNone => 'No default currency';
+
+  @override
   String get suppliers_paymentTerms => 'Payment terms in days';
 
   @override
@@ -3425,9 +3428,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suppliers_fieldEmail => 'This is not an e-mail address.';
-
-  @override
-  String get suppliers_fieldCurrency => 'Use a three-letter currency code.';
 
   @override
   String get suppliers_fieldTerms => 'Use 0 to 365 days.';

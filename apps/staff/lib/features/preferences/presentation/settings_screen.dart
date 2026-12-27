@@ -180,35 +180,45 @@ class SettingsScreen extends ConsumerWidget {
                   onChanged: (bool enabled) =>
                       controller.setAppLock(preferences.appLock.copyWith(enabled: enabled)),
                 ),
-                if (preferences.appLock.enabled) ...<Widget>[
-                  const SizedBox(height: BkdSpacing.sm),
-                  _LockDelayField(
-                    key: const Key('settings_app_lock_background'),
-                    label: l10n.settings_app_lock_background,
-                    helper: l10n.settings_app_lock_background_helper,
-                    value: preferences.appLock.background,
-                    l10n: l10n,
-                    onChanged: (AppLockDelay delay) =>
-                        controller.setAppLock(preferences.appLock.copyWith(background: delay)),
-                  ),
-                  const SizedBox(height: BkdSpacing.md),
-                  _LockDelayField(
-                    key: const Key('settings_app_lock_inactivity'),
-                    label: l10n.settings_app_lock_inactivity,
-                    helper: l10n.settings_app_lock_inactivity_helper,
-                    value: preferences.appLock.inactivity,
-                    l10n: l10n,
-                    onChanged: (AppLockDelay delay) =>
-                        controller.setAppLock(preferences.appLock.copyWith(inactivity: delay)),
-                  ),
-                  const SizedBox(height: BkdSpacing.sm),
-                  Text(
-                    l10n.settings_app_lock_device_note,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                BkdAnimatedReveal(
+                  visible: preferences.appLock.enabled,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: BkdSpacing.sm),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        _LockDelayField(
+                          key: const Key('settings_app_lock_background'),
+                          label: l10n.settings_app_lock_background,
+                          helper: l10n.settings_app_lock_background_helper,
+                          value: preferences.appLock.background,
+                          l10n: l10n,
+                          onChanged: (AppLockDelay delay) => controller.setAppLock(
+                            preferences.appLock.copyWith(background: delay),
+                          ),
+                        ),
+                        const SizedBox(height: BkdSpacing.md),
+                        _LockDelayField(
+                          key: const Key('settings_app_lock_inactivity'),
+                          label: l10n.settings_app_lock_inactivity,
+                          helper: l10n.settings_app_lock_inactivity_helper,
+                          value: preferences.appLock.inactivity,
+                          l10n: l10n,
+                          onChanged: (AppLockDelay delay) => controller.setAppLock(
+                            preferences.appLock.copyWith(inactivity: delay),
+                          ),
+                        ),
+                        const SizedBox(height: BkdSpacing.sm),
+                        Text(
+                          l10n.settings_app_lock_device_note,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
                 const SizedBox(height: BkdSpacing.xl),
                 Text(l10n.settings_sessions, style: theme.textTheme.titleMedium),
                 const SizedBox(height: BkdSpacing.xxs),

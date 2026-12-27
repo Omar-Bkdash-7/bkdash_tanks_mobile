@@ -66,15 +66,19 @@ class _RunPlanScreenState extends ConsumerState<RunPlanScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      BkdListTile(
+                      ListTile(
                         key: const Key('run_bom_pick'),
-                        title: l10n.run_bom,
-                        subtitle: _bom == null
-                            ? l10n.run_pickBom
-                            : '${_bom!.name ?? _bom!.itemName} · ${_bom!.itemSku}',
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.run_bom),
+                        subtitle: Text(
+                          _bom == null
+                              ? l10n.run_pickBom
+                              : '${_bom!.name ?? _bom!.itemName} · ${_bom!.itemSku}',
+                        ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: _pickBom,
                       ),
+                      const SizedBox(height: BkdSpacing.sm),
                       BkdTextField(
                         key: const Key('run_goodQty'),
                         controller: _quantity,
@@ -85,19 +89,22 @@ class _RunPlanScreenState extends ConsumerState<RunPlanScreen> {
                         ],
                       ),
                       const SizedBox(height: BkdSpacing.sm),
-                      BkdListTile(
+                      ListTile(
                         key: const Key('run_equipment_pick'),
-                        title: l10n.run_equipment,
-                        subtitle: _equipment?.name ?? l10n.run_pickEquipment,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.run_equipment),
+                        subtitle: Text(_equipment?.name ?? l10n.run_pickEquipment),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: _pickEquipment,
                       ),
+                      const SizedBox(height: BkdSpacing.sm),
                       BkdTextField(
                         key: const Key('run_shift'),
                         controller: _shift,
                         label: l10n.run_shift,
                         inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(20)],
                       ),
+                      const SizedBox(height: BkdSpacing.sm),
                       ListTile(
                         key: const Key('run_plannedDate'),
                         contentPadding: EdgeInsets.zero,
@@ -106,6 +113,7 @@ class _RunPlanScreenState extends ConsumerState<RunPlanScreen> {
                         trailing: const Icon(Icons.calendar_today_outlined),
                         onTap: _pickDate,
                       ),
+                      const SizedBox(height: BkdSpacing.sm),
                       BkdTextField(
                         key: const Key('run_note'),
                         controller: _note,

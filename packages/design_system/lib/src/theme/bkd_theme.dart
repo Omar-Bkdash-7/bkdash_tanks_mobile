@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../tokens/bkd_colors.dart';
 import '../tokens/bkd_tokens.dart';
 import '../tokens/bkd_typography.dart';
+import '../widgets/motion.dart';
 
 /// The two product brands that share the design system.
 enum BkdBrand {
@@ -74,6 +75,16 @@ abstract final class BkdTheme {
       splashColor: scheme.primary.withValues(alpha: 0.12),
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: <TargetPlatform, PageTransitionsBuilder>{
+          TargetPlatform.android: BkdPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: BkdPageTransitionsBuilder(),
+          TargetPlatform.iOS: BkdPageTransitionsBuilder(),
+          TargetPlatform.linux: BkdPageTransitionsBuilder(),
+          TargetPlatform.macOS: BkdPageTransitionsBuilder(),
+          TargetPlatform.windows: BkdPageTransitionsBuilder(),
+        },
+      ),
       appBarTheme: AppBarThemeData(
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,

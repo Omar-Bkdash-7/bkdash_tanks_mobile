@@ -314,6 +314,37 @@ class _DocumentKitScreenState extends ConsumerState<DocumentKitScreen> {
     );
   }
 
+  void _showDocument(BuildContext context, AppLocalizations l10n, _KitDocument document) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            BkdSpacing.lg,
+            BkdSpacing.xs,
+            BkdSpacing.lg,
+            BkdSpacing.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(document.number, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: BkdSpacing.xs),
+              Text(
+                document.confirmed
+                    ? l10n.document_kit_statusConfirmed
+                    : l10n.document_kit_statusDraft,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _listsTab(AppLocalizations l10n) {
     final matches = _visibleDocuments;
 
@@ -341,6 +372,7 @@ class _DocumentKitScreenState extends ConsumerState<DocumentKitScreen> {
                     ? l10n.document_kit_statusConfirmed
                     : l10n.document_kit_statusDraft,
                 trailing: const Icon(Icons.chevron_right),
+                onTap: () => _showDocument(context, l10n, document),
               ),
             ),
             searchHint: l10n.document_kit_search,

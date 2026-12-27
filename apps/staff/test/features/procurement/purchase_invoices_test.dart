@@ -354,6 +354,22 @@ void main() {
   });
 
   group('purchase invoice form', () {
+    testWidgets('tapping the supplier row opens the supplier picker', (tester) async {
+      final FakePurchaseInvoices purchases = FakePurchaseInvoices();
+      await pumpProcurement(
+        tester,
+        purchases: purchases,
+        location: '/more/procurement/invoices/new',
+      );
+
+      await tester.tap(find.byKey(const Key('purchase_supplier')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('procurement_supplier_sup-1')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Damascus Steel'), findsOneWidget);
+    });
+
     testWidgets('writes the supplier, the lines and the fx rate', (tester) async {
       final FakePurchaseInvoices purchases = FakePurchaseInvoices();
       await pumpProcurement(

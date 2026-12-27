@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../tokens/bkd_colors.dart';
 import '../tokens/bkd_tokens.dart';
 import 'buttons.dart';
+import 'motion.dart';
 import 'shimmer.dart';
 
 /// A calm empty state with an optional next action.
@@ -290,7 +291,7 @@ class BkdAsyncView<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return switch (state) {
+    final Widget child = switch (state) {
       BkdAsyncData<T>(:final value, :final stale) => Stack(
         children: [
           builder(context, value),
@@ -330,6 +331,14 @@ class BkdAsyncView<T> extends StatelessWidget {
         child: BkdForbiddenState(message: message),
       ),
     };
+    // A new state kind fades in; updates within the same kind (a refreshed
+    // value or the stale flag) keep the subtree and do not replay the entrance.
+    return BkdFadeSlideIn(
+      key: ValueKey<Type>(state.runtimeType),
+      duration: BkdMotion.normal,
+      rise: 8,
+      child: child,
+    );
   }
 }
 
