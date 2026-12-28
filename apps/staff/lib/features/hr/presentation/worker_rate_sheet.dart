@@ -97,6 +97,7 @@ class _WorkerRateSheetState extends ConsumerState<WorkerRateSheet> {
                 pickKey: const Key('worker_rate_from'),
                 onPick: () => _pickDate(from: true),
               ),
+              const SizedBox(height: BkdSpacing.xs),
               HrDateTile(
                 label: l10n.workers_effectiveTo,
                 date: _to,

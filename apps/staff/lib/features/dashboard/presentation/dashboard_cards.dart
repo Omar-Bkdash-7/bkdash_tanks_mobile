@@ -29,6 +29,50 @@ final class DashboardCards extends ConsumerWidget {
 
     void retry() => ref.read(dashboardProvider.notifier).refresh();
 
+    final List<Widget> cards = <Widget>[
+      DashboardPartCard<Receivables>(
+        label: l10n.dashboard_receivables,
+        icon: Icons.account_balance_wallet_outlined,
+        part: snapshot.receivables,
+        onRetry: retry,
+        value: (data) => amounts.convert(data.totalExposureBase),
+        caption: (data) =>
+            '${l10n.dashboard_customerCount(data.customers)} · '
+            '${l10n.dashboard_overLimit(data.overLimit)}',
+      ),
+      DashboardPartCard<Payables>(
+        label: l10n.dashboard_payables,
+        icon: Icons.local_shipping_outlined,
+        part: snapshot.payables,
+        onRetry: retry,
+        value: (data) => amounts.pick(data.payables),
+      ),
+      DashboardPartCard<StockValue>(
+        label: l10n.dashboard_stockValue,
+        icon: Icons.inventory_2_outlined,
+        part: snapshot.stock,
+        onRetry: retry,
+        value: (data) => amounts.convert(data.valueBase),
+        caption: (data) =>
+            '${l10n.dashboard_itemCount(data.items)} · '
+            '${l10n.dashboard_lowStock(data.lowStock)}',
+      ),
+      DashboardPartCard<Cash>(
+        label: l10n.dashboard_cash,
+        icon: Icons.savings_outlined,
+        part: snapshot.cash,
+        onRetry: retry,
+        value: (data) => amounts.pick(data.totals),
+      ),
+      DashboardPartCard<TodaySales>(
+        label: l10n.dashboard_todaySales,
+        icon: Icons.trending_up,
+        part: snapshot.todaySales,
+        onRetry: retry,
+        value: (data) => amounts.convert(data.revenueBase),
+      ),
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -45,47 +89,12 @@ final class DashboardCards extends ConsumerWidget {
         ],
         DashboardCardGrid(
           children: <Widget>[
-            DashboardPartCard<Receivables>(
-              label: l10n.dashboard_receivables,
-              icon: Icons.account_balance_wallet_outlined,
-              part: snapshot.receivables,
-              onRetry: retry,
-              value: (data) => amounts.convert(data.totalExposureBase),
-              caption: (data) =>
-                  '${l10n.dashboard_customerCount(data.customers)} · '
-                  '${l10n.dashboard_overLimit(data.overLimit)}',
-            ),
-            DashboardPartCard<Payables>(
-              label: l10n.dashboard_payables,
-              icon: Icons.local_shipping_outlined,
-              part: snapshot.payables,
-              onRetry: retry,
-              value: (data) => amounts.pick(data.payables),
-            ),
-            DashboardPartCard<StockValue>(
-              label: l10n.dashboard_stockValue,
-              icon: Icons.inventory_2_outlined,
-              part: snapshot.stock,
-              onRetry: retry,
-              value: (data) => amounts.convert(data.valueBase),
-              caption: (data) =>
-                  '${l10n.dashboard_itemCount(data.items)} · '
-                  '${l10n.dashboard_lowStock(data.lowStock)}',
-            ),
-            DashboardPartCard<Cash>(
-              label: l10n.dashboard_cash,
-              icon: Icons.savings_outlined,
-              part: snapshot.cash,
-              onRetry: retry,
-              value: (data) => amounts.pick(data.totals),
-            ),
-            DashboardPartCard<TodaySales>(
-              label: l10n.dashboard_todaySales,
-              icon: Icons.trending_up,
-              part: snapshot.todaySales,
-              onRetry: retry,
-              value: (data) => amounts.convert(data.revenueBase),
-            ),
+            for (var index = 0; index < cards.length; index++)
+              BkdFadeSlideIn(
+                duration: BkdMotion.fast,
+                delay: BkdMotion.stagger * index,
+                child: cards[index],
+              ),
           ],
         ),
       ],

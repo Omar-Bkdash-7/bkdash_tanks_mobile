@@ -101,6 +101,7 @@ class HrDateTile extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       title: Text(label),
       subtitle: Text(value?.iso8601 ?? emptyText),
+      onTap: onPick,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[

@@ -31,19 +31,28 @@ class _BkdSplashScreenState extends State<BkdSplashScreen> with SingleTickerProv
     vsync: this,
     duration: const Duration(milliseconds: 700),
   );
-  late final Animation<double> _entrance = CurvedAnimation(
+  late final CurvedAnimation _entrance = CurvedAnimation(
     parent: _controller,
     curve: Curves.easeOutCubic,
   );
+  late final Animation<double> _scale = Tween<double>(begin: 0.94, end: 1).animate(_entrance);
+  bool _started = false;
 
   @override
-  void initState() {
-    super.initState();
-    _controller.forward();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (BkdMotion.reduced(context)) {
+      _controller.value = 1;
+    } else {
+      _controller.forward();
+    }
   }
 
   @override
   void dispose() {
+    _entrance.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -52,6 +61,46 @@ class _BkdSplashScreenState extends State<BkdSplashScreen> with SingleTickerProv
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
+    final Widget content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        BkdBrandMark(size: 88, wordmark: widget.wordmark, showWordmark: false),
+        const SizedBox(height: BkdSpacing.md),
+        Text(
+          widget.wordmark,
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.5,
+          ),
+        ),
+        if (widget.tagline case final String tagline) ...<Widget>[
+          const SizedBox(height: BkdSpacing.xs),
+          Text(
+            tagline,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ],
+        const SizedBox(height: BkdSpacing.xl),
+        SizedBox(
+          width: 132,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(BkdRadii.sm),
+            child: LinearProgressIndicator(
+              minHeight: 4,
+              backgroundColor: scheme.surfaceContainerHighest,
+              semanticsLabel: widget.label,
+            ),
+          ),
+        ),
+        const SizedBox(height: BkdSpacing.sm),
+        Text(
+          widget.label,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+        ),
+      ],
+    );
 
     return Scaffold(
       body: DecoratedBox(
@@ -84,56 +133,12 @@ class _BkdSplashScreenState extends State<BkdSplashScreen> with SingleTickerProv
               child: Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(BkdSpacing.lg),
-                  child: FadeTransition(
-                    opacity: _entrance,
-                    child: ScaleTransition(
-                      scale: Tween<double>(begin: 0.94, end: 1).animate(_entrance),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          BkdBrandMark(size: 88, wordmark: widget.wordmark, showWordmark: false),
-                          const SizedBox(height: BkdSpacing.md),
-                          Text(
-                            widget.wordmark,
-                            style: theme.textTheme.headlineMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          if (widget.tagline case final String tagline) ...<Widget>[
-                            const SizedBox(height: BkdSpacing.xs),
-                            Text(
-                              tagline,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyLarge?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: BkdSpacing.xl),
-                          SizedBox(
-                            width: 132,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(BkdRadii.sm),
-                              child: LinearProgressIndicator(
-                                minHeight: 4,
-                                backgroundColor: scheme.surfaceContainerHighest,
-                                semanticsLabel: widget.label,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: BkdSpacing.sm),
-                          Text(
-                            widget.label,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  child: BkdMotion.reduced(context)
+                      ? content
+                      : FadeTransition(
+                          opacity: _entrance,
+                          child: ScaleTransition(scale: _scale, child: content),
+                        ),
                 ),
               ),
             ),

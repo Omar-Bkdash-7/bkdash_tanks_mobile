@@ -155,10 +155,12 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
                           kind: BkdNumericKind.money,
                           validator: _validateAmount,
                         ),
+                        const SizedBox(height: BkdSpacing.sm),
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(l10n.finance_openingDate),
                           subtitle: Text(_openingDate.iso8601),
+                          onTap: _pickDate,
                           trailing: IconButton(
                             key: const Key('finance_opening_date'),
                             tooltip: l10n.finance_openingDate,

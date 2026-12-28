@@ -162,6 +162,15 @@ void main() {
 
       expect(workers.lastCreate!.hireDate?.iso8601, expected);
     });
+
+    testWidgets('tapping the hire date row opens the calendar', (tester) async {
+      await pumpHr(tester, workers: FakeWorkers(), location: '/more/hr/workers/new');
+
+      await tester.tap(find.text('Hire date'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+    });
   });
 
   group('WorkerDetailScreen rates (S7.1)', () {

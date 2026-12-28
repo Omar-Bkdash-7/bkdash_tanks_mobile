@@ -347,6 +347,22 @@ void main() {
       expect(payments.lastCreate!.supplierId, 'sup-1');
     });
 
+    testWidgets('tapping the supplier row opens the picker', (tester) async {
+      await pumpProcurement(
+        tester,
+        payments: FakePayments(),
+        location: '/more/procurement/payments/new',
+        permissions: const <String>['procurement:read', 'procurement:pay'],
+      );
+
+      await tester.tap(find.byKey(const Key('supplier_payment_supplier')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('procurement_supplier_sup-1')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Damascus Steel'), findsOneWidget);
+    });
+
     testWidgets('stops a payment without a supplier', (tester) async {
       final FakePayments payments = FakePayments();
       await pumpProcurement(

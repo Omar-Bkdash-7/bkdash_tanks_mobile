@@ -161,6 +161,7 @@ class _FormState extends ConsumerState<_Form> {
                           subtitle: _controller.supplierName == null
                               ? Text(_controller.supplierId ?? l10n.purchase_needSupplier)
                               : Text(_controller.supplierName!),
+                          onTap: _controller.isEdit ? null : _pickSupplier,
                           trailing: IconButton(
                             icon: const Icon(Icons.search),
                             tooltip: l10n.purchase_supplier,

@@ -62,6 +62,24 @@ void main() {
     expect(find.text('Staff sign in'), findsOneWidget);
   });
 
+  testWidgets('reduced motion jumps between onboarding pages', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pumpStaff(tester, storedPreferences: null);
+
+    await tester.tap(find.byKey(const Key('onboarding_next')));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Take orders and record payments'), findsOneWidget);
+    final AnimatedContainer dot = tester.widget<AnimatedContainer>(
+      find.byType(AnimatedContainer).first,
+    );
+    expect(dot.duration, Duration.zero);
+  });
+
   testWidgets('a returning user never sees onboarding', (tester) async {
     await pumpStaff(
       tester,

@@ -154,6 +154,24 @@ void main() {
       expect(privacy.calls, <bool>[true]);
     });
 
+    testWidgets('tapping the payment date row opens the calendar', (tester) async {
+      await pumpHr(
+        tester,
+        payroll: approvedPayroll(),
+        permissions: const <String>['hr:read', 'payroll:pay'],
+        location: '/more/hr/payroll/pp-1',
+      );
+
+      await tester.tap(find.byKey(const Key('payroll_pay_pi-1')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Payment date'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Payment date'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+    });
+
     testWidgets('dismissing the confirmation sends nothing', (tester) async {
       final FakePayroll payroll = approvedPayroll();
       await pumpHr(

@@ -32,48 +32,75 @@ class WelcomeScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  const SizedBox(height: BkdSpacing.xl),
-                  const Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: BkdBrandMark(size: 44),
-                  ),
-                  const SizedBox(height: BkdSpacing.xl),
-                  Text(l10n.welcome_headline, style: theme.textTheme.headlineMedium),
-                  const SizedBox(height: BkdSpacing.sm),
-                  Text(
-                    l10n.welcome_body,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  BkdFadeSlideIn(
+                    duration: BkdMotion.fast,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        const SizedBox(height: BkdSpacing.xl),
+                        const Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: BkdBrandMark(size: 44),
+                        ),
+                        const SizedBox(height: BkdSpacing.xl),
+                        Text(l10n.welcome_headline, style: theme.textTheme.headlineMedium),
+                        const SizedBox(height: BkdSpacing.sm),
+                        Text(
+                          l10n.welcome_body,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: BkdSpacing.xl),
-                  BkdButton(
-                    key: const Key('welcome_sign_in'),
-                    label: l10n.welcome_sign_in,
-                    expand: true,
-                    // A deep link arrived here through a redirect; the auth
-                    // screen has to carry its target, or signing in would land
-                    // on the catalogue instead of the link's destination.
-                    onPressed: () =>
-                        context.push(AppRoutes.withFrom(AppRoutes.login, _intendedTarget(context))),
-                  ),
-                  const SizedBox(height: BkdSpacing.sm),
-                  BkdButton(
-                    key: const Key('welcome_create_account'),
-                    label: l10n.welcome_create_account,
-                    variant: BkdButtonVariant.secondary,
-                    expand: true,
-                    onPressed: () => context.push(
-                      AppRoutes.withFrom(AppRoutes.register, _intendedTarget(context)),
+                  BkdFadeSlideIn(
+                    duration: BkdMotion.fast,
+                    delay: BkdMotion.stagger,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        BkdButton(
+                          key: const Key('welcome_sign_in'),
+                          label: l10n.welcome_sign_in,
+                          expand: true,
+                          // A deep link arrived here through a redirect; the auth
+                          // screen has to carry its target, or signing in would land
+                          // on the catalogue instead of the link's destination.
+                          onPressed: () => context.push(
+                            AppRoutes.withFrom(AppRoutes.login, _intendedTarget(context)),
+                          ),
+                        ),
+                        const SizedBox(height: BkdSpacing.sm),
+                        BkdButton(
+                          key: const Key('welcome_create_account'),
+                          label: l10n.welcome_create_account,
+                          variant: BkdButtonVariant.secondary,
+                          expand: true,
+                          onPressed: () => context.push(
+                            AppRoutes.withFrom(AppRoutes.register, _intendedTarget(context)),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: BkdSpacing.lg),
-                  TextButton.icon(
-                    icon: const Icon(Icons.bug_report_outlined, size: 18),
-                    label: Text(l10n.account_diagnostics),
-                    onPressed: () => openCustomerDiagnostics(context, ref),
+                  BkdFadeSlideIn(
+                    duration: BkdMotion.fast,
+                    delay: BkdMotion.stagger * 2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        TextButton.icon(
+                          icon: const Icon(Icons.bug_report_outlined, size: 18),
+                          label: Text(l10n.account_diagnostics),
+                          onPressed: () => openCustomerDiagnostics(context, ref),
+                        ),
+                        LegalLinksRow(links: systemConfig?.legal),
+                      ],
+                    ),
                   ),
-                  LegalLinksRow(links: systemConfig?.legal),
                 ],
               ),
             ),

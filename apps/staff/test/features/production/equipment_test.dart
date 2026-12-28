@@ -137,6 +137,18 @@ void main() {
       expect(equipment.lastUpdate!.status, EquipmentStatus.maintenance);
     });
 
+    testWidgets('tapping the default fuel row opens the item picker', (tester) async {
+      await pumpProduction(tester, location: '/production/new');
+
+      await tester.tap(find.byKey(const Key('equipment_fuel_item')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('production_item_item-1')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Steel bar'), findsOneWidget);
+      expect(find.byKey(const Key('equipment_clear_fuel')), findsOneWidget);
+    });
+
     testWidgets('an invalid code stops the request', (tester) async {
       final FakeEquipment equipment = FakeEquipment();
       await pumpProduction(tester, equipment: equipment, location: '/production/new');

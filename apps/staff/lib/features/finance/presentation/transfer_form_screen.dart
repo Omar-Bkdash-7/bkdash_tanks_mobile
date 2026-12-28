@@ -252,21 +252,24 @@ class _TransferFormScreenState extends ConsumerState<TransferFormScreen> {
                           onChanged: (_) => setState(() {}),
                           validator: _validateAmount,
                         ),
-                        if (crossCurrency) ...<Widget>[
-                          const SizedBox(height: BkdSpacing.sm),
-                          BkdNumericField(
-                            key: const Key('finance_transfer_rate'),
-                            controller: _rate,
-                            label: l10n.finance_transferRate,
-                            helperText: rateHelper,
-                            suffixText: nonBaseCurrency == null
-                                ? null
-                                : '$baseCurrency/$nonBaseCurrency',
-                            kind: BkdNumericKind.rate,
-                            onChanged: (_) => setState(() {}),
-                            validator: (value) => _validateRate(value, nonBase: nonBaseCurrency),
+                        BkdAnimatedReveal(
+                          visible: crossCurrency,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: BkdSpacing.sm),
+                            child: BkdNumericField(
+                              key: const Key('finance_transfer_rate'),
+                              controller: _rate,
+                              label: l10n.finance_transferRate,
+                              helperText: rateHelper,
+                              suffixText: nonBaseCurrency == null
+                                  ? null
+                                  : '$baseCurrency/$nonBaseCurrency',
+                              kind: BkdNumericKind.rate,
+                              onChanged: (_) => setState(() {}),
+                              validator: (value) => _validateRate(value, nonBase: nonBaseCurrency),
+                            ),
                           ),
-                        ],
+                        ),
                         const SizedBox(height: BkdSpacing.sm),
                         ListTile(
                           contentPadding: EdgeInsets.zero,
@@ -295,21 +298,26 @@ class _TransferFormScreenState extends ConsumerState<TransferFormScreen> {
                       ],
                     ),
                   ),
-                  if (fromAccount != null && toAccount != null) ...<Widget>[
-                    const SizedBox(height: BkdSpacing.md),
-                    TransferPreviewCard(
-                      key: const Key('finance_transfer_preview'),
-                      fromAccount: fromAccount,
-                      toAccount: toAccount,
-                      amountText: amountText,
-                      amountValid: selection.amountValid,
-                      quote: quote,
-                      crossCurrency: crossCurrency,
-                      nonBaseCurrency: nonBaseCurrency,
-                      baseCurrency: baseCurrency,
-                      rateDiffers: rateDiffers,
-                    ),
-                  ],
+                  BkdAnimatedReveal(
+                    visible: fromAccount != null && toAccount != null,
+                    child: fromAccount != null && toAccount != null
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: BkdSpacing.md),
+                            child: TransferPreviewCard(
+                              key: const Key('finance_transfer_preview'),
+                              fromAccount: fromAccount,
+                              toAccount: toAccount,
+                              amountText: amountText,
+                              amountValid: selection.amountValid,
+                              quote: quote,
+                              crossCurrency: crossCurrency,
+                              nonBaseCurrency: nonBaseCurrency,
+                              baseCurrency: baseCurrency,
+                              rateDiffers: rateDiffers,
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                   const SizedBox(height: BkdSpacing.lg),
                   BkdIdempotentButton(
                     key: const Key('finance_transfer_save'),

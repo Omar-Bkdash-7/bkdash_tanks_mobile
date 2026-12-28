@@ -43,6 +43,12 @@ abstract final class BkdMotion {
   static const Duration normal = Duration(milliseconds: 180);
   static const Duration slow = Duration(milliseconds: 200);
 
+  /// The gap between consecutive items of a short entrance stagger.
+  ///
+  /// Pair it with [fast] and cap the index at four so the last item still
+  /// finishes within the 200 ms transition budget.
+  static const Duration stagger = Duration(milliseconds: 20);
+
   /// One sweep of the highlight across a loading placeholder.
   ///
   /// A continuous loading loop, not a transition, so it sits outside the

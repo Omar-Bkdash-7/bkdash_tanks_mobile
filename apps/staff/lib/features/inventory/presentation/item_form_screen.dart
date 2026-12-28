@@ -272,10 +272,16 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           categoryId: _categoryId,
           onChanged: (id) => _onCategoryChanged(id, categories),
         ),
-        if (_type == ItemType.finishedGood) ...<Widget>[
-          const SizedBox(height: BkdSpacing.md),
-          ..._tankSpecFields(l10n, categories, theme),
-        ],
+        BkdAnimatedReveal(
+          visible: _type == ItemType.finishedGood,
+          child: Padding(
+            padding: const EdgeInsets.only(top: BkdSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: _tankSpecFields(l10n, categories, theme),
+            ),
+          ),
+        ),
         const SizedBox(height: BkdSpacing.sm),
         BkdTextField(
           key: const Key('inventory_group'),

@@ -176,7 +176,7 @@ class BkdDocumentScaffold extends StatelessWidget {
             ignoring: !actionsEnabled,
             child: AnimatedOpacity(
               opacity: actionsEnabled ? 1 : 0.5,
-              duration: BkdMotion.fast,
+              duration: BkdMotion.reduced(context) ? Duration.zero : BkdMotion.fast,
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   BkdSpacing.md,

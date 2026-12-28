@@ -132,6 +132,7 @@ class _SupplierPaymentFormScreenState extends ConsumerState<SupplierPaymentFormS
                                 _controller.supplierId ??
                                 l10n.supplierPayments_needSupplier,
                           ),
+                          onTap: _pickSupplier,
                           trailing: IconButton(
                             key: const Key('supplier_payment_pick_supplier'),
                             icon: const Icon(Icons.search),

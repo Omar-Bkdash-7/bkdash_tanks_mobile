@@ -3376,6 +3376,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get suppliers_defaultCurrency => 'العملة الافتراضية';
 
   @override
+  String get suppliers_defaultCurrencyNone => 'بدون عملة افتراضية';
+
+  @override
   String get suppliers_paymentTerms => 'مهلة الدفع بالأيام';
 
   @override
@@ -3407,9 +3410,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get suppliers_fieldEmail => 'البريد الإلكتروني غير صالح.';
-
-  @override
-  String get suppliers_fieldCurrency => 'استخدم رمز عملة من ثلاثة أحرف.';
 
   @override
   String get suppliers_fieldTerms => 'استخدم من 0 إلى 365 يوماً.';

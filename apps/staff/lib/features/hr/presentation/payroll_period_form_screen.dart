@@ -82,7 +82,9 @@ class _PayrollPeriodFormScreenState extends ConsumerState<PayrollPeriodFormScree
                             icon: const Icon(Icons.event_outlined),
                             onPressed: () => _pickDate(start: true),
                           ),
+                          onTap: () => _pickDate(start: true),
                         ),
+                        const SizedBox(height: BkdSpacing.xs),
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(l10n.payroll_endDate),
@@ -93,6 +95,7 @@ class _PayrollPeriodFormScreenState extends ConsumerState<PayrollPeriodFormScree
                             icon: const Icon(Icons.event_outlined),
                             onPressed: () => _pickDate(start: false),
                           ),
+                          onTap: () => _pickDate(start: false),
                         ),
                       ],
                     ),

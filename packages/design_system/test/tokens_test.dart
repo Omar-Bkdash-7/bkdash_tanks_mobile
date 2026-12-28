@@ -25,9 +25,19 @@ void main() {
     });
 
     test('motion never exceeds 200 ms', () {
-      for (final duration in [BkdMotion.fast, BkdMotion.normal, BkdMotion.slow]) {
+      for (final duration in [
+        BkdMotion.fast,
+        BkdMotion.normal,
+        BkdMotion.slow,
+        BkdMotion.stagger,
+      ]) {
         expect(duration.inMilliseconds, lessThanOrEqualTo(200));
       }
+      // Four stagger steps plus a fast entrance stay inside the budget.
+      expect((BkdMotion.stagger * 4 + BkdMotion.fast).inMilliseconds, lessThanOrEqualTo(200));
+      const pageTransitions = BkdPageTransitionsBuilder();
+      expect(pageTransitions.transitionDuration, BkdMotion.slow);
+      expect(pageTransitions.reverseTransitionDuration, BkdMotion.slow);
     });
 
     test('radii and elevations are ordered', () {
@@ -113,6 +123,11 @@ void main() {
         expect(theme.inputDecorationTheme.filled, isTrue);
         expect(theme.snackBarTheme.showCloseIcon, isTrue);
         expect(theme.filledButtonTheme.style!.minimumSize!.resolve({}), const Size(48, 48));
+        for (final platform in TargetPlatform.values) {
+          final builder = theme.pageTransitionsTheme.builders[platform];
+          expect(builder, isA<BkdPageTransitionsBuilder>());
+          expect(builder!.transitionDuration, lessThanOrEqualTo(BkdMotion.slow));
+        }
       });
     }
 

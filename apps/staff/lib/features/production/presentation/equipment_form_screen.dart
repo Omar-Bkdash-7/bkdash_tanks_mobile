@@ -181,6 +181,7 @@ class _FormState extends ConsumerState<_Form> {
                                     ? l10n.equipment_noFuel
                                     : l10n.equipment_fuelSet),
                           ),
+                          onTap: _pickFuelItem,
                           trailing: IconButton(
                             key: const Key('equipment_pick_fuel'),
                             tooltip: l10n.production_pickItem,

@@ -106,6 +106,17 @@ void main() {
   });
 
   group('recipe form', () {
+    testWidgets('tapping the finished item row opens the item picker', (tester) async {
+      await pumpProduction(tester, location: '/production/boms/new', boms: FakeBoms());
+
+      await tester.tap(find.byKey(const Key('bom_finished_item')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('production_item_item-9')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Water tank 500 L (TANK-500)'), findsOneWidget);
+    });
+
     testWidgets('a create posts the item and the component once', (tester) async {
       final FakeBoms boms = FakeBoms();
       await pumpProduction(tester, location: '/production/boms/new', boms: boms);
