@@ -27,12 +27,17 @@ final class AutoRefresh {
   final void Function() onTick;
 
   Timer? _timer;
+  bool _ticking = false;
 
   bool get running => _timer != null;
 
   /// Starts the chain if it is not already running.
+  ///
+  /// A listener that fires during [onTick] (for example a provider state
+  /// change that re-arms the screen) must not add a second timer while the
+  /// tick still owns the chain; otherwise timers multiply on every tick.
   void start() {
-    if (_timer != null) return;
+    if (_timer != null || _ticking) return;
     if (!shouldContinue() || !isVisible()) return;
     _schedule();
   }
@@ -50,7 +55,12 @@ final class AutoRefresh {
   void _tick() {
     _timer = null;
     if (!shouldContinue() || !isVisible()) return;
-    onTick();
+    _ticking = true;
+    try {
+      onTick();
+    } finally {
+      _ticking = false;
+    }
     if (shouldContinue() && isVisible()) _schedule();
   }
 }
