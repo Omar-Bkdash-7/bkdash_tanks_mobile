@@ -149,7 +149,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
     final MoneyScale? saleScale = moneyScaleOf(ref);
     final Money? total = saleScale == null
         ? null
-        : cashSaleTotal(_lines, _prices, currency, saleScale);
+        : cashSaleTotal(_lines, _prices, currency, saleScale, rates: rates);
     final Money? change = saleScale == null
         ? null
         : cashSaleChangeFor(
@@ -204,7 +204,7 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
                   onSearch: _findItems,
                   onAdd: _addItem,
                   lines: _lines,
-                  amountOf: (line) => _lineAmount(line, currency),
+                  amountOf: (line) => _lineAmount(line, currency, rates),
                   onQuantityChanged: () => setState(() {}),
                   onRemove: (line) => setState(() {
                     _lines.remove(line);
@@ -259,9 +259,11 @@ class _CashSaleScreenState extends ConsumerState<CashSaleScreen> {
     );
   }
 
-  String _lineAmount(CashSaleDraftLine line, String currency) {
+  String _lineAmount(CashSaleDraftLine line, String currency, OfficialRates rates) {
     final MoneyScale? scale = moneyScaleOf(ref);
-    final Money? total = scale == null ? null : cashSaleLineTotal(line, _prices, currency, scale);
+    final Money? total = scale == null
+        ? null
+        : cashSaleLineTotal(line, _prices, currency, scale, rates: rates);
     return total == null ? '—' : formatAmountWithCurrency(ref, total.toApiString(), currency);
   }
 

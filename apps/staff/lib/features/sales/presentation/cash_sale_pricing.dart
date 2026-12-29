@@ -1,5 +1,6 @@
 import 'package:bkdash_money/bkdash_money.dart';
 
+import '../domain/official_rates.dart';
 import '../domain/payment.dart';
 import '../domain/price_list.dart';
 import 'cash_sale_draft_line.dart';
@@ -16,13 +17,63 @@ Quantity? cashSaleQuantity(String raw) {
   }
 }
 
-/// The price of one line from the customer's list, or null when the list has
-/// no tier for this item in the sale currency.
-UnitPrice? cashSalePriceOf(PriceListDetail? prices, CashSaleDraftLine line, String currency) {
+/// The price of one line from the customer's list, or null when neither the
+/// sale currency nor the deployment's other configured currency has a tier the
+/// quantity reaches.
+///
+/// An explicit tier in the sale currency wins. Otherwise the tier of the other
+/// configured currency is converted with the official rate — base units per
+/// one secondary unit, rounded half-up at the sale currency's scale — exactly
+/// as the server prices the line. Without a usable rate there is no price: the
+/// screen never guesses an exchange rate.
+UnitPrice? cashSalePriceOf(
+  PriceListDetail? prices,
+  CashSaleDraftLine line,
+  String currency, {
+  required OfficialRates rates,
+  required MoneyScale scale,
+}) {
   if (prices == null) return null;
   final Quantity? quantity = cashSaleQuantity(line.quantity.text);
   if (quantity == null) return null;
-  return prices.priceAt(line.item.itemId, currency, quantity)?.unitPrice;
+  final String target = MoneyScale.canonicalCode(currency);
+  final PriceListItem? explicit = prices.priceAt(line.item.itemId, target, quantity);
+  if (explicit != null) return explicit.unitPrice;
+  final String? sourceCurrency = _otherConfiguredCurrency(target, scale);
+  if (sourceCurrency == null) return null;
+  final PriceListItem? fallback = prices.priceAt(line.item.itemId, sourceCurrency, quantity);
+  if (fallback == null) return null;
+  return _convertedPrice(fallback, sourceCurrency, target, rates, scale);
+}
+
+String? _otherConfiguredCurrency(String currency, MoneyScale scale) {
+  if (currency == scale.baseCurrency) return scale.secondaryCurrency;
+  if (currency == scale.secondaryCurrency) return scale.baseCurrency;
+  return null;
+}
+
+UnitPrice? _convertedPrice(
+  PriceListItem tier,
+  String from,
+  String to,
+  OfficialRates rates,
+  MoneyScale scale,
+) {
+  if (MoneyScale.canonicalCode(rates.baseCurrency) != scale.baseCurrency) return null;
+  final String? rawRate = rates.rateOf(scale.secondaryCurrency);
+  if (rawRate == null) return null;
+  try {
+    final Rate rate = Rate.parse(rawRate);
+    final Money source = Money(tier.unitPrice.value, from, scale);
+    final Money converted = from == scale.secondaryCurrency
+        ? toBase(source, rate, to, scale)
+        : convertSettle(source, Rate(Decimal.one), to, rate, scale);
+    return UnitPrice(converted.amount, to);
+  } on MoneyException {
+    return null;
+  } on FormatException {
+    return null;
+  }
 }
 
 /// The priced total of one line, or null while its quantity or price is missing.
@@ -30,10 +81,11 @@ Money? cashSaleLineTotal(
   CashSaleDraftLine line,
   PriceListDetail? prices,
   String currency,
-  MoneyScale scale,
-) {
+  MoneyScale scale, {
+  required OfficialRates rates,
+}) {
   final Quantity? quantity = cashSaleQuantity(line.quantity.text);
-  final UnitPrice? price = cashSalePriceOf(prices, line, currency);
+  final UnitPrice? price = cashSalePriceOf(prices, line, currency, rates: rates, scale: scale);
   if (quantity == null || price == null) return null;
   return lineTotal(quantity, price, scale);
 }
@@ -43,12 +95,13 @@ Money? cashSaleTotal(
   List<CashSaleDraftLine> lines,
   PriceListDetail? prices,
   String currency,
-  MoneyScale scale,
-) {
+  MoneyScale scale, {
+  required OfficialRates rates,
+}) {
   if (lines.isEmpty) return null;
   Money total = Money.zero(currency, scale);
   for (final CashSaleDraftLine line in lines) {
-    final Money? amount = cashSaleLineTotal(line, prices, currency, scale);
+    final Money? amount = cashSaleLineTotal(line, prices, currency, scale, rates: rates);
     if (amount == null) return null;
     total = total.add(amount);
   }
