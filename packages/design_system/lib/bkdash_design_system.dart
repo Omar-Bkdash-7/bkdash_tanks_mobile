@@ -30,6 +30,7 @@ export 'src/widgets/motion.dart';
 export 'src/widgets/offline_banner.dart';
 export 'src/widgets/overview.dart';
 export 'src/widgets/paged_list.dart';
+export 'src/widgets/phone_field.dart';
 export 'src/widgets/processing_banner.dart';
 export 'src/widgets/search_bar.dart';
 export 'src/widgets/segmented_switch.dart';

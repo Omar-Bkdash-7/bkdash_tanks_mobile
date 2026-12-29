@@ -584,7 +584,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(users.lastCreate, isNull);
-      expect(find.textContaining('international format'), findsOneWidget);
+      expect(find.text('Enter a valid phone number for the selected country'), findsOneWidget);
     });
   });
 }

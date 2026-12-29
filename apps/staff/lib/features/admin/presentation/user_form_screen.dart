@@ -36,7 +36,7 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _fullName = TextEditingController();
   final TextEditingController _email = TextEditingController();
-  final TextEditingController _phone = TextEditingController();
+  final BkdPhoneController _phone = BkdPhoneController();
 
   AdminUserRole _role = AdminUserRole.staff;
   String _locale = 'ar';
@@ -95,14 +95,10 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen> {
                           validator: _validateEmail,
                         ),
                         const SizedBox(height: BkdSpacing.sm),
-                        BkdTextField(
-                          key: const Key('admin_phone'),
+                        BkdPhoneField(
                           controller: _phone,
-                          label: l10n.admin_phone,
-                          keyboardType: TextInputType.phone,
-                          inputFormatters: <TextInputFormatter>[
-                            LengthLimitingTextInputFormatter(16),
-                          ],
+                          fieldKey: const Key('admin_phone'),
+                          countryKey: const Key('admin_phone_country'),
                           validator: _validatePhone,
                         ),
                         const SizedBox(height: BkdSpacing.sm),
@@ -206,10 +202,11 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen> {
 
   String? _validatePhone(String? value) {
     final l10n = AppLocalizations.of(context);
-    final String phone = value?.trim() ?? '';
-    if (phone.isEmpty) return l10n.admin_fieldRequired;
-    if (!AdminUserCreate.phonePattern.hasMatch(phone)) return l10n.admin_fieldPhone;
-    return null;
+    return switch (_phone.problem()) {
+      null => null,
+      PhoneProblem.required => l10n.phone_required,
+      PhoneProblem.invalid => l10n.phone_invalid,
+    };
   }
 
   Future<void> _save(String idempotencyKey) async {
@@ -217,7 +214,7 @@ class _UserFormScreenState extends ConsumerState<UserFormScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) throw const _InvalidForm();
     final AdminUserCreate write = AdminUserCreate(
       email: _email.text.trim(),
-      phone: _phone.text.trim(),
+      phone: _phone.e164 ?? _phone.text,
       fullName: _fullName.text.trim(),
       role: _role,
       locale: _locale,

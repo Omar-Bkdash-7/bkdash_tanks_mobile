@@ -32,7 +32,7 @@ class CheckoutForm extends StatelessWidget {
   final FulfilmentMethod method;
   final TextEditingController address;
   final TextEditingController contactName;
-  final TextEditingController contactPhone;
+  final BkdPhoneController contactPhone;
   final TextEditingController note;
   final BusinessDate? requestedDate;
 
@@ -96,12 +96,11 @@ class CheckoutForm extends StatelessWidget {
             errorText: errorText(CheckoutField.contactName),
           ),
           const SizedBox(height: BkdSpacing.sm),
-          BkdTextField(
-            key: const Key('checkout_contactPhone'),
+          BkdPhoneField(
             controller: contactPhone,
+            fieldKey: const Key('checkout_contactPhone'),
+            countryKey: const Key('checkout_contactPhoneCountry'),
             label: l10n.checkout_contactPhone,
-            hint: '+963…',
-            keyboardType: TextInputType.phone,
             errorText: errorText(CheckoutField.contactPhone),
           ),
         ],

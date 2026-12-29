@@ -38,7 +38,7 @@ enum _Step { form, review }
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final TextEditingController _address = TextEditingController();
   final TextEditingController _contactName = TextEditingController();
-  final TextEditingController _contactPhone = TextEditingController();
+  final BkdPhoneController _contactPhone = BkdPhoneController();
   final TextEditingController _note = TextEditingController();
 
   _Step _step = _Step.form;
@@ -131,7 +131,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       method: _method,
       address: _address.text,
       contactName: _contactName.text,
-      contactPhone: _contactPhone.text,
+      contactPhone: _phoneForDisplay(),
       note: _note.text,
       requestedDateLabel: _requestedDate == null
           ? null
@@ -155,6 +155,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       address: _address.text,
       contactName: _contactName.text,
       contactPhone: _contactPhone.text,
+      contactIsoCode: _contactPhone.country.isoCode,
+      contactCallingCode: _contactPhone.country.callingCode,
       requestedDate: _requestedDate,
       factoryToday: today,
     );
@@ -183,7 +185,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       method: _method,
       address: _method == FulfilmentMethod.delivery ? _address.text : null,
       contactName: _method == FulfilmentMethod.delivery ? _contactName.text : null,
-      contactPhone: _method == FulfilmentMethod.delivery ? _contactPhone.text : null,
+      contactPhone: _method == FulfilmentMethod.delivery ? _contactPhone.e164 : null,
       requestedDate: _requestedDate,
       note: _note.text,
       lines: <({String itemId, String quantity})>[
@@ -213,11 +215,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     });
   }
 
+  String _phoneForDisplay() => _contactPhone.e164 ?? _contactPhone.text;
+
   String? _errorText(AppLocalizations l10n, CheckoutField field) {
     return switch (_errors[field]) {
       CheckoutProblem.required => l10n.checkout_required,
       CheckoutProblem.tooLong => l10n.checkout_tooLong,
-      CheckoutProblem.invalidPhone => l10n.checkout_phoneInvalid,
+      CheckoutProblem.invalidPhone => l10n.phone_invalid,
       CheckoutProblem.dateInPast => l10n.checkout_dateInPast,
       null => null,
     };

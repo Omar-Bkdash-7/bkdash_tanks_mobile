@@ -362,6 +362,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_register_country_search => 'ابحث بالاسم أو الرمز';
 
   @override
+  String get phone_countryCode => 'رمز الدولة';
+
+  @override
+  String get phone_number => 'رقم الهاتف';
+
+  @override
+  String get phone_required => 'أدخل رقم الهاتف';
+
+  @override
+  String get phone_invalid => 'أدخل رقم هاتف صالحاً للدولة المختارة';
+
+  @override
+  String get phone_countrySearch => 'ابحث بالاسم أو الرمز';
+
+  @override
   String get auth_register_locale => 'لغة الرسائل';
 
   @override

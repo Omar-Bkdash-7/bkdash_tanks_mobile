@@ -24,7 +24,7 @@ void main() {
         method: FulfilmentMethod.delivery,
         address: '  ',
         contactName: '',
-        contactPhone: '0999 123 456',
+        contactPhone: '0912345678',
         requestedDate: null,
         factoryToday: BusinessDate(2026, 1, 1),
       );

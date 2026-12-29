@@ -1,3 +1,5 @@
+import 'package:bkdash_core/bkdash_core.dart' as core;
+
 import 'email_rules.dart';
 
 export 'email_rules.dart';
@@ -49,9 +51,6 @@ abstract final class RegistrationRules {
   /// `z.string().trim().min(1).max(120)`.
   static const int maxFullNameLength = 120;
 
-  /// ITU-T E.164 as the contract states it: `+`, 1–15 digits, first digit 1–9.
-  static final RegExp _e164 = RegExp(r'^\+[1-9]\d{1,14}$');
-
   /// Syria's country calling code, the form's default (design/05).
   static const String syriaCallingCode = '963';
 
@@ -66,39 +65,39 @@ abstract final class RegistrationRules {
     return null;
   }
 
-  /// The problem with [raw] as a phone number in [callingCode]'s country.
+  /// The problem with [raw] as a phone number in [isoCode]'s country.
   ///
   /// The national form a person types is accepted too: separators are dropped,
   /// a single trunk `0` is removed, `00` reads as the international prefix, and
-  /// a full `+…` number is kept as typed. The result must be E.164; the
-  /// contract checks that shape, not the country's national numbering plan.
-  static PhoneProblem? phoneProblem({required String callingCode, required String? raw}) {
-    final String value = raw?.trim() ?? '';
-    if (value.isEmpty) return PhoneProblem.required;
-    return toE164(callingCode: callingCode, input: value) == null ? PhoneProblem.invalid : null;
+  /// a full `+…` number is kept. The number must match the selected country's
+  /// numbering plan as well as the E.164 shape.
+  static PhoneProblem? phoneProblem({
+    required String callingCode,
+    String isoCode = core.PhoneRules.defaultIsoCode,
+    required String? raw,
+  }) {
+    final core.PhoneProblem? problem = core.PhoneRules.problem(
+      isoCode: isoCode,
+      callingCode: callingCode,
+      raw: raw,
+    );
+    return switch (problem) {
+      null => null,
+      core.PhoneProblem.required => PhoneProblem.required,
+      core.PhoneProblem.invalid => PhoneProblem.invalid,
+    };
   }
 
-  /// The E.164 number [input] describes in [callingCode]'s country, or null
-  /// when it cannot be read as one.
+  /// The E.164 number [input] describes in [isoCode]'s country, or null when
+  /// it is not a valid number for that country.
   ///
   /// [callingCode] is the digits only (`963`); a leading `+` is tolerated so a
   /// caller cannot accidentally compose `++963`.
-  static String? toE164({required String callingCode, required String input}) {
-    final String typed = input.replaceAll(RegExp(r'[\s\-().]'), '');
-    if (typed.isEmpty) return null;
-
-    final String candidate;
-    if (typed.startsWith('+')) {
-      candidate = typed;
-    } else if (typed.startsWith('00')) {
-      candidate = '+${typed.substring(2)}';
-    } else {
-      final String national = typed.startsWith('0') ? typed.substring(1) : typed;
-      candidate = '+${callingCode.replaceFirst('+', '')}$national';
-    }
-
-    return _e164.hasMatch(candidate) ? candidate : null;
-  }
+  static String? toE164({
+    required String callingCode,
+    String isoCode = core.PhoneRules.defaultIsoCode,
+    required String input,
+  }) => core.PhoneRules.toE164(isoCode: isoCode, callingCode: callingCode, input: input);
 }
 
 /// The fields a registration request carries, already trimmed and in E.164.

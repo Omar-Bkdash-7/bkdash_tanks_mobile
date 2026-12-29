@@ -454,6 +454,11 @@
     "description": "Tooltip and label of the phone country picker."
   },
   "auth_register_country_search": "ابحث بالاسم أو الرمز",
+  "phone_countryCode": "رمز الدولة",
+  "phone_number": "رقم الهاتف",
+  "phone_required": "أدخل رقم الهاتف",
+  "phone_invalid": "أدخل رقم هاتف صالحاً للدولة المختارة",
+  "phone_countrySearch": "ابحث بالاسم أو الرمز",
   "@auth_register_country_search": {
     "description": "Hint of the country list's search field."
   },

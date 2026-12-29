@@ -357,6 +357,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_register_country_search => 'Search by name or code';
 
   @override
+  String get phone_countryCode => 'Country code';
+
+  @override
+  String get phone_number => 'Phone number';
+
+  @override
+  String get phone_required => 'Enter a phone number';
+
+  @override
+  String get phone_invalid => 'Enter a valid phone number for the selected country';
+
+  @override
+  String get phone_countrySearch => 'Search by name or code';
+
+  @override
   String get auth_register_locale => 'Message language';
 
   @override

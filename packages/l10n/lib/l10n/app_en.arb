@@ -372,6 +372,26 @@
     "description": "Tooltip and label of the phone country picker."
   },
   "auth_register_country_search": "Search by name or code",
+  "phone_countryCode": "Country code",
+  "@phone_countryCode": {
+    "description": "Label of the phone country code field."
+  },
+  "phone_number": "Phone number",
+  "@phone_number": {
+    "description": "Label of the phone number field."
+  },
+  "phone_required": "Enter a phone number",
+  "@phone_required": {
+    "description": "Validation when the phone number is empty."
+  },
+  "phone_invalid": "Enter a valid phone number for the selected country",
+  "@phone_invalid": {
+    "description": "Validation when the phone number does not match the selected country's numbering plan."
+  },
+  "phone_countrySearch": "Search by name or code",
+  "@phone_countrySearch": {
+    "description": "Search hint in the phone country picker."
+  },
   "@auth_register_country_search": {
     "description": "Hint of the country list's search field."
   },

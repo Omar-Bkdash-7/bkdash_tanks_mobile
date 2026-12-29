@@ -4,7 +4,6 @@ import 'package:bkdash_auth/bkdash_auth.dart';
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
-import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -128,9 +127,9 @@ class _BkdashCustomerAppState extends ConsumerState<BkdashCustomerApp> with Widg
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: <LocalizationsDelegate<dynamic>>[
         ...AppLocalizations.localizationsDelegates,
-        // The registration phone field opens the bundled country list; its
-        // names follow the same app locale as every other string.
-        CountryLocalizations.delegate,
+        // The phone fields open the bundled country list; its names follow
+        // the same app locale as every other string.
+        bkdCountryLocalizationsDelegate,
       ],
       routerConfig: router,
       builder: (context, child) =>

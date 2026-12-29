@@ -79,15 +79,14 @@ abstract final class CheckoutRules {
   /// `customerNote`: room for an instruction, not a document.
   static const int maxNoteLength = 500;
 
-  /// ITU-T E.164: `+`, 1–15 digits, first digit 1–9.
-  static final RegExp _e164 = RegExp(r'^\+[1-9]\d{1,14}$');
-
   /// Every problem the form can show for one draft.
   static Map<CheckoutField, CheckoutProblem?> validate({
     required FulfilmentMethod method,
     required String? address,
     required String? contactName,
     required String? contactPhone,
+    String contactIsoCode = PhoneRules.defaultIsoCode,
+    String contactCallingCode = PhoneRules.defaultCallingCode,
     required BusinessDate? requestedDate,
     required BusinessDate factoryToday,
   }) {
@@ -97,7 +96,11 @@ abstract final class CheckoutRules {
           ? contactNameProblem(contactName)
           : null,
       CheckoutField.contactPhone: method == FulfilmentMethod.delivery
-          ? contactPhoneProblem(contactPhone)
+          ? contactPhoneProblem(
+              contactPhone,
+              isoCode: contactIsoCode,
+              callingCode: contactCallingCode,
+            )
           : null,
       CheckoutField.requestedDate: dateProblem(requestedDate, factoryToday),
     };
@@ -117,11 +120,21 @@ abstract final class CheckoutRules {
     return null;
   }
 
-  static CheckoutProblem? contactPhoneProblem(String? raw) {
-    final String value = raw?.trim() ?? '';
-    if (value.isEmpty) return CheckoutProblem.required;
-    final String normalised = value.replaceAll(RegExp(r'[\s\-().]'), '');
-    return _e164.hasMatch(normalised) ? null : CheckoutProblem.invalidPhone;
+  static CheckoutProblem? contactPhoneProblem(
+    String? raw, {
+    String isoCode = PhoneRules.defaultIsoCode,
+    String callingCode = PhoneRules.defaultCallingCode,
+  }) {
+    final PhoneProblem? problem = PhoneRules.problem(
+      isoCode: isoCode,
+      callingCode: callingCode,
+      raw: raw,
+    );
+    return switch (problem) {
+      null => null,
+      PhoneProblem.required => CheckoutProblem.required,
+      PhoneProblem.invalid => CheckoutProblem.invalidPhone,
+    };
   }
 
   /// A requested day may be today or later, never a past factory day.

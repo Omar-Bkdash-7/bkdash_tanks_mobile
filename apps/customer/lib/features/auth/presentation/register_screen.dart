@@ -1,8 +1,7 @@
-import 'package:bkdash_core/bkdash_core.dart';
+import 'package:bkdash_core/bkdash_core.dart' hide PhoneProblem;
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -34,12 +33,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _email = TextEditingController();
   final TextEditingController _fullName = TextEditingController();
-  final TextEditingController _phone = TextEditingController();
+  final BkdPhoneController _phone = BkdPhoneController();
 
   /// The server's messages by field, kept until that field changes.
   final Map<RegistrationField, String> _serverErrors = <RegistrationField, String>{};
 
-  PhoneCountry _country = PhoneCountry.syria;
   late RegistrationLocale _locale;
   bool _submitting = false;
   RegistrationDuplicate? _duplicate;
@@ -115,30 +113,24 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 onChanged: (_) => _clearServerError(RegistrationField.fullName),
               ),
               const SizedBox(height: BkdSpacing.md),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  _CountryButton(country: _country, enabled: !_submitting, onPressed: _pickCountry),
-                  const SizedBox(width: BkdSpacing.sm),
-                  Expanded(
-                    child: BkdTextField(
-                      key: const Key('register_phone'),
-                      controller: _phone,
-                      label: l10n.auth_register_phone,
-                      hint: l10n.auth_register_phone_hint,
-                      keyboardType: TextInputType.phone,
-                      textInputAction: TextInputAction.done,
-                      inputFormatters: <TextInputFormatter>[
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9+()\-\s]')),
-                      ],
-                      autofillHints: const <String>[AutofillHints.telephoneNumber],
-                      enabled: !_submitting,
-                      validator: _validatePhone,
-                      onChanged: (_) => _clearServerError(RegistrationField.phone),
-                      onSubmitted: (_) => _submit(),
-                    ),
-                  ),
-                ],
+              BkdPhoneField(
+                controller: _phone,
+                fieldKey: const Key('register_phone'),
+                countryKey: const Key('register_country'),
+                label: l10n.phone_number,
+                hint: l10n.auth_register_phone_hint,
+                enabled: !_submitting,
+                validator: _validatePhone,
+                onChanged: (_) => _clearServerError(RegistrationField.phone),
+                onSubmitted: (_) => _submit(),
+                onCountryChanged: (_) => _onCountryChanged(),
+                picker: (BuildContext context) async {
+                  final PhoneCountryPicker pick = ref.read(phoneCountryPickerProvider);
+                  final PhoneCountry? chosen = await pick(context);
+                  return chosen == null
+                      ? null
+                      : BkdPhoneCountry(isoCode: chosen.isoCode, callingCode: chosen.callingCode);
+                },
               ),
               const SizedBox(height: BkdSpacing.lg),
               Text(l10n.auth_register_locale, style: theme.textTheme.labelLarge),
@@ -225,10 +217,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (server != null) return server;
 
     final l10n = AppLocalizations.of(context);
-    return switch (RegistrationRules.phoneProblem(callingCode: _country.callingCode, raw: raw)) {
+    return switch (RegistrationRules.phoneProblem(
+      callingCode: _phone.country.callingCode,
+      isoCode: _phone.country.isoCode,
+      raw: raw,
+    )) {
       null => null,
-      PhoneProblem.required => l10n.auth_register_phone_required,
-      PhoneProblem.invalid => l10n.auth_register_phone_invalid,
+      PhoneProblem.required => l10n.phone_required,
+      PhoneProblem.invalid => l10n.phone_invalid,
     };
   }
 
@@ -245,16 +241,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     });
   }
 
-  Future<void> _pickCountry() async {
-    final PhoneCountryPicker picker = ref.read(phoneCountryPickerProvider);
-    final PhoneCountry? chosen = await picker(context);
-    if (!mounted || chosen == null) return;
-
-    setState(() {
-      _country = chosen;
-      _serverErrors.remove(RegistrationField.phone);
-      _duplicate = null;
-    });
+  void _onCountryChanged() {
+    if (_serverErrors.containsKey(RegistrationField.phone) || _duplicate != null) {
+      setState(() {
+        _serverErrors.remove(RegistrationField.phone);
+        _duplicate = null;
+      });
+    }
     _formKey.currentState?.validate();
   }
 
@@ -263,16 +256,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final String? phone = RegistrationRules.toE164(
-      callingCode: _country.callingCode,
-      input: _phone.text,
-    );
+    final String? phone = _phone.e164;
     if (phone == null) {
       // The field validator just accepted the pair, so this is only a race with
       // the country: surface it on the field rather than sending a bad body.
       setState(() {
-        _serverErrors[RegistrationField.phone] = AppLocalizations.of(context)
-            .auth_register_phone_invalid;
+        _serverErrors[RegistrationField.phone] = AppLocalizations.of(context).phone_invalid;
       });
       _formKey.currentState?.validate();
       return;
@@ -329,7 +318,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         _serverErrors[field] = switch (field) {
           RegistrationField.email => l10n.auth_register_email_invalid,
           RegistrationField.fullName => l10n.auth_register_full_name_invalid,
-          RegistrationField.phone => l10n.auth_register_phone_invalid,
+          RegistrationField.phone => l10n.phone_invalid,
         };
       }
     });
@@ -355,44 +344,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   /// The signed-in destination the deep link carried to this form, or null.
   String? _intendedFrom() {
     return AppRoutes.intendedTarget(GoRouterState.of(context).uri.queryParameters['from']);
-  }
-}
-
-/// The dial-code chooser beside the phone field.
-class _CountryButton extends StatelessWidget {
-  const _CountryButton({required this.country, required this.enabled, required this.onPressed});
-
-  final PhoneCountry country;
-  final bool enabled;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return Tooltip(
-      message: AppLocalizations.of(context).auth_register_country,
-      child: OutlinedButton(
-        key: const Key('register_country'),
-        onPressed: enabled ? onPressed : null,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(88, 56),
-          padding: const EdgeInsets.symmetric(horizontal: BkdSpacing.sm),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          backgroundColor: scheme.surfaceContainerLow,
-          side: BorderSide(color: scheme.outlineVariant),
-          shape: const RoundedRectangleBorder(borderRadius: BkdRadii.mdAll),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            // A dial code is read left-to-right even on an Arabic screen.
-            Directionality(textDirection: TextDirection.ltr, child: Text(country.dialCode)),
-            const Icon(Icons.arrow_drop_down),
-          ],
-        ),
-      ),
-    );
   }
 }
 

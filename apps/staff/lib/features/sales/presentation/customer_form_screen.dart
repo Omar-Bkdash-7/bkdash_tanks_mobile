@@ -82,7 +82,7 @@ class _FormState extends ConsumerState<_Form> {
   late final TextEditingController _contact = TextEditingController(
     text: widget.customer?.contactName,
   );
-  late final TextEditingController _phone = TextEditingController(text: widget.customer?.phone);
+  late final BkdPhoneController _phone = BkdPhoneController(initialValue: widget.customer?.phone);
   late final TextEditingController _email = TextEditingController(text: widget.customer?.email);
   late final TextEditingController _city = TextEditingController(text: widget.customer?.city);
   late final TextEditingController _address = TextEditingController(text: widget.customer?.address);
@@ -107,7 +107,6 @@ class _FormState extends ConsumerState<_Form> {
       _code,
       _name,
       _contact,
-      _phone,
       _email,
       _city,
       _address,
@@ -118,6 +117,7 @@ class _FormState extends ConsumerState<_Form> {
     ]) {
       controller.dispose();
     }
+    _phone.dispose();
     super.dispose();
   }
 
@@ -184,14 +184,10 @@ class _FormState extends ConsumerState<_Form> {
                           ],
                         ),
                         const SizedBox(height: BkdSpacing.sm),
-                        BkdTextField(
+                        BkdPhoneField(
                           controller: _phone,
-                          label: l10n.customers_phone,
-                          keyboardType: TextInputType.phone,
-                          inputFormatters: <TextInputFormatter>[
-                            FilteringTextInputFormatter.allow(RegExp(r'[0-9+\- ]')),
-                            LengthLimitingTextInputFormatter(20),
-                          ],
+                          fieldKey: const Key('customer_phone'),
+                          countryKey: const Key('customer_phone_country'),
                           validator: (value) => _validatePhone(l10n, value),
                         ),
                         const SizedBox(height: BkdSpacing.sm),
@@ -286,7 +282,7 @@ class _FormState extends ConsumerState<_Form> {
     type: _type,
     name: _name.text.trim(),
     contactName: _optional(_contact),
-    phone: _optional(_phone),
+    phone: _phone.isEmpty ? null : _phone.e164,
     email: _optional(_email),
     address: _optional(_address),
     city: _optional(_city),
@@ -338,10 +334,8 @@ class _FormState extends ConsumerState<_Form> {
   }
 
   String? _validatePhone(AppLocalizations l10n, String? value) {
-    final String phone = value?.trim() ?? '';
-    if (phone.isEmpty) return null;
-    if (phone.replaceAll(RegExp(r'\D'), '').length < 6) return l10n.customers_fieldPhone;
-    return null;
+    final PhoneProblem? problem = _phone.problem(required: false);
+    return problem == PhoneProblem.invalid ? l10n.phone_invalid : null;
   }
 
   String? _validateEmail(AppLocalizations l10n, String? value) {

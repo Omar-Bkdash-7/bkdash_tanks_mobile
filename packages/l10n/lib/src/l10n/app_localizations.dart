@@ -711,6 +711,36 @@ abstract class AppLocalizations {
   /// **'ابحث بالاسم أو الرمز'**
   String get auth_register_country_search;
 
+  /// No description provided for @phone_countryCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الدولة'**
+  String get phone_countryCode;
+
+  /// No description provided for @phone_number.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف'**
+  String get phone_number;
+
+  /// No description provided for @phone_required.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم الهاتف'**
+  String get phone_required;
+
+  /// No description provided for @phone_invalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم هاتف صالحاً للدولة المختارة'**
+  String get phone_invalid;
+
+  /// No description provided for @phone_countrySearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو الرمز'**
+  String get phone_countrySearch;
+
   /// Label of the account message-language choice.
   ///
   /// In ar, this message translates to:
