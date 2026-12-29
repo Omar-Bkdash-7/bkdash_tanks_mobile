@@ -114,10 +114,21 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           BkdFilterOption(id: 'REJECTED', label: l10n.orders_statusRejected),
           BkdFilterOption(id: 'CANCELLED', label: l10n.orders_statusCancelled),
         ],
-        selectedFilters: <String>{state.status ?? 'all'},
+        selectedFilters: state.statuses.isEmpty ? <String>{'all'} : state.statuses,
         onFiltersChanged: (selection) {
-          final String status = selection.firstWhere((id) => id != 'all', orElse: () => 'all');
-          ref.read(ordersStatusFilterProvider.notifier).select(status == 'all' ? null : status);
+          final Set<String> current = ref.read(ordersStatusFilterProvider);
+          final Set<String> statuses;
+          if (selection.contains('all')) {
+            // "All" is shown selected while no status is chosen. Tapping a
+            // status then keeps only the new statuses; tapping "All" while a
+            // status is chosen clears every status.
+            statuses = current.isEmpty
+                ? selection.where((id) => id != 'all').toSet()
+                : const <String>{};
+          } else {
+            statuses = selection.where((id) => id != 'all').toSet();
+          }
+          ref.read(ordersStatusFilterProvider.notifier).setAll(statuses);
         },
         empty: BkdEmptyState(
           icon: Icons.receipt_long_outlined,

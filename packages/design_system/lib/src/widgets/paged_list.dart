@@ -147,7 +147,7 @@ class _BkdPagedListState<T> extends State<BkdPagedList<T>> {
         ),
       );
     } else if (widget.items.isEmpty) {
-      body =
+      final Widget empty =
           widget.empty ??
           BkdEmptyState(
             actionLabel: widget.onRefresh == null ? null : l10n.common_actionRetry,
@@ -157,6 +157,35 @@ class _BkdPagedListState<T> extends State<BkdPagedList<T>> {
                     await widget.onRefresh!();
                   },
           );
+      final bool hasFooter = widget.hasMore || widget.loadingMore || widget.footerError != null;
+      if (!hasFooter) {
+        body = empty;
+      } else {
+        // A filtered page can be empty while later pages still hold matching
+        // rows (or the page that failed). Keep the footer reachable so the
+        // empty state cannot strand the person with no way to load more.
+        final Widget list = ListView(
+          controller: widget.controller,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: widget.padding,
+          children: <Widget>[
+            empty,
+            _Footer(
+              hasMore: widget.hasMore,
+              loadingMore: widget.loadingMore,
+              onLoadMore: widget.onLoadMore,
+              footerError: widget.footerError,
+              onRetryLoadMore: widget.onRetryLoadMore,
+            ),
+          ],
+        );
+        body = NotificationListener<ScrollNotification>(
+          onNotification: _onScroll,
+          child: widget.onRefresh == null
+              ? list
+              : RefreshIndicator(onRefresh: widget.onRefresh!, child: list),
+        );
+      }
     } else {
       final list = ListView.separated(
         controller: widget.controller,

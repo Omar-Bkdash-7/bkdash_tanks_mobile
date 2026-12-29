@@ -32,6 +32,25 @@ void main() {
     expect(refreshed, 1);
   });
 
+  testWidgets('an empty filtered page keeps the load-more footer reachable', (tester) async {
+    var loads = 0;
+    await pumpBkd(
+      tester,
+      BkdPagedList<String>(
+        items: const [],
+        hasMore: true,
+        onLoadMore: () => loads++,
+        itemBuilder: (context, item) => Text(item),
+      ),
+    );
+
+    expect(find.byType(BkdEmptyState), findsOneWidget);
+    expect(find.text(l10n.common_loadMore), findsOneWidget);
+    await tester.tap(find.text(l10n.common_loadMore));
+    await tester.pump();
+    expect(loads, 1);
+  });
+
   testWidgets('renders items and the end-of-list note', (tester) async {
     await pumpBkd(
       tester,
