@@ -5,6 +5,7 @@ import 'package:bkdash_customer/features/account/application/account_controller.
 import 'package:bkdash_customer/features/account/application/account_providers.dart';
 import 'package:bkdash_customer/features/account/domain/account_profile.dart';
 import 'package:bkdash_customer/features/account/domain/account_state.dart';
+import 'package:bkdash_testing/bkdash_testing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,13 +23,16 @@ Future<void> settle({int turns = 4}) async {
 ProviderContainer containerWith(
   FakeMeBackend backend, {
   Session? session,
+  DioResponder? responder,
   List<Duration> delays = const <Duration>[Duration(seconds: 2)],
   bool dispose = true,
 }) {
   final container = ProviderContainer(
     overrides: <Override>[
       ...customerAppOverrides(configFor('dev')),
-      authStackProvider.overrideWithValue(authModuleFor(session: session, backend: backend)),
+      authStackProvider.overrideWithValue(
+        authModuleFor(session: session, backend: backend, responder: responder),
+      ),
       accountPollDelaysProvider.overrideWithValue(delays),
     ],
   );
@@ -171,6 +175,37 @@ void main() {
     expect(state, isA<AccountUnavailable>());
     expect(backend.calls, 1, reason: 'the retryable screen owns the retry');
     expect(container.read(accountProfileProvider).isLoading, isFalse);
+  });
+
+  test('a server failure on refresh does not loop an expired session', () async {
+    final backend = FakeMeBackend(status: 'ACTIVE');
+    var refreshes = 0;
+    final container = containerWith(
+      backend,
+      session: expiredSession(),
+      responder: (request) async {
+        if (request.path == '/v1/auth/refresh') {
+          refreshes++;
+          return jsonResponse(<String, Object?>{
+            'code': 'internal_error',
+            'message': 'the identity service is unavailable',
+          }, statusCode: 502);
+        }
+        return backend.responder(request);
+      },
+    );
+    final subscription = container.listen(accountProfileProvider, (previous, next) {});
+    addTearDown(subscription.close);
+
+    await container.read(sessionControllerProvider).restore();
+    await container.read(accountProfileProvider.future);
+    await settle();
+
+    // The restore refresh and /me's request for the expired token share one
+    // single flight; a failure must settle on the retryable error screen,
+    // never re-trigger /me from a re-emitted session state.
+    expect(refreshes, 1);
+    expect(container.read(accountProfileProvider).value, isA<AccountUnavailable>());
   });
 
   test('a failed refresh becomes an unavailable state and a retry recovers', () async {
