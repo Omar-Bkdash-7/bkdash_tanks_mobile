@@ -557,6 +557,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogue_cartFull => 'The cart is full.';
 
   @override
+  String get catalogue_cannotAddOutOfStock =>
+      'This item is out of stock and cannot be added to the cart.';
+
+  @override
+  String catalogue_exceedsStock(String quantity) {
+    return 'Only $quantity is available.';
+  }
+
+  @override
   String get catalogue_unitPrice => 'Unit price';
 
   @override
@@ -2573,6 +2582,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cart_outOfStock => 'No stock is available now.';
+
+  @override
+  String get cart_exceedsStock => 'The quantity exceeds the available stock.';
 
   @override
   String get cart_unavailableHint => 'Review these lines before you submit.';

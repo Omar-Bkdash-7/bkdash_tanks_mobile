@@ -142,6 +142,25 @@ final class CatalogItem {
   /// Null when inventory does not know this item.
   final CatalogAvailability? availability;
 
+  /// True when inventory says no stock is available now.
+  ///
+  /// A null [availability] means inventory does not know the item; it is not
+  /// an empty shelf, so the item stays purchasable.
+  bool get isOutOfStock => availability != null && !availability!.isAvailable;
+
+  /// The stock a customer may request now, or null when inventory does not
+  /// know the item.
+  Quantity? get availableStock => availability?.available;
+
+  /// True when [quantity] can be requested now: the item is not out of stock
+  /// and the quantity does not exceed the stock available.
+  bool canOrder(Quantity quantity) {
+    if (quantity.value <= Decimal.zero) return false;
+    final CatalogAvailability? stock = availability;
+    if (stock == null) return true;
+    return stock.isAvailable && quantity.value <= stock.available.value;
+  }
+
   /// The object-store key of the item's picture, when it has one.
   final String? imageKey;
 

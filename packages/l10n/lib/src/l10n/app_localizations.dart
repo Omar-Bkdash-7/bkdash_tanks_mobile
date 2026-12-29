@@ -1059,6 +1059,18 @@ abstract class AppLocalizations {
   /// **'السلة ممتلئة.'**
   String get catalogue_cartFull;
 
+  /// Refusal when the item has no available stock.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الصنف غير متوفر ولا يمكن إضافته إلى السلة.'**
+  String get catalogue_cannotAddOutOfStock;
+
+  /// Error when the requested quantity exceeds the stock available.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح فقط {quantity}.'**
+  String catalogue_exceedsStock(String quantity);
+
   /// Label of the current unit price on item detail.
   ///
   /// In ar, this message translates to:
@@ -4856,6 +4868,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا يوجد رصيد متاح الآن.'**
   String get cart_outOfStock;
+
+  /// No description provided for @cart_exceedsStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية تتجاوز الرصيد المتاح.'**
+  String get cart_exceedsStock;
 
   /// No description provided for @cart_unavailableHint.
   ///

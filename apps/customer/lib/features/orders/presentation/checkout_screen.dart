@@ -57,7 +57,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   List<CartLine> get _lines => <CartLine>[
     for (final line in ref.read(cartControllerProvider.notifier).linesIn(_currency))
-      if (!line.isUnavailable) line,
+      if (line.isOrderable) line,
   ];
 
   String get _currency => ref.read(cartEffectiveCurrencyProvider);

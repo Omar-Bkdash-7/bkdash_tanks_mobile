@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 /// A quantity field flanked by decrease and increase buttons.
 ///
 /// Shared by the catalogue detail and the cart line so both step and validate
-/// the same way; a null [onDecrease] disables the decrease button.
+/// the same way; a null [onDecrease] or [onIncrease] disables that button.
 class QuantityStepper extends StatelessWidget {
   const QuantityStepper({
     super.key,
@@ -23,7 +23,7 @@ class QuantityStepper extends StatelessWidget {
   final String label;
   final ValueChanged<String> onChanged;
   final VoidCallback? onDecrease;
-  final VoidCallback onIncrease;
+  final VoidCallback? onIncrease;
   final String? errorText;
 
   @override

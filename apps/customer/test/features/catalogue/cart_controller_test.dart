@@ -159,4 +159,34 @@ void main() {
     cart().clearCurrency('SYP');
     expect(lines().map((line) => line.currency), <String>['USD']);
   });
+
+  test('setQuantity refuses an over-stock quantity and keeps the line', () {
+    final CatalogItem item = catalogItem(
+      availability: CatalogAvailability(
+        onHand: Quantity.parse('5'),
+        reserved: Quantity.parse('0'),
+        available: Quantity.parse('5'),
+      ),
+    );
+    cart().add(item, Quantity.parse('2'));
+
+    expect(cart().setQuantity(item.id, 'SYP', Quantity.parse('9')), isFalse);
+    expect(lines().single.quantity.toApiString(), '2');
+
+    expect(cart().setQuantity(item.id, 'SYP', Quantity.parse('5')), isTrue);
+    expect(lines().single.quantity.toApiString(), '5');
+  });
+
+  test('setQuantity cannot revive an unavailable line from its stale snapshot', () {
+    final CatalogItem item = catalogItem();
+    cart().add(item, Quantity.parse('2'));
+    cart().applyRevalidation('SYP', <CartLine>[
+      lines().single.copyWith(notice: CartLineNotice.unavailable),
+    ]);
+
+    expect(cart().setQuantity(item.id, 'SYP', Quantity.parse('1')), isFalse);
+    final CartLine line = lines().single;
+    expect(line.quantity.toApiString(), '2');
+    expect(line.notice, CartLineNotice.unavailable);
+  });
 }

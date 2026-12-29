@@ -88,15 +88,24 @@ class _CatalogueItemScreenState extends ConsumerState<CatalogueItemScreen> {
       );
     }
 
+    final Quantity? stock = item.availableStock;
+    final bool outOfStock = item.isOutOfStock;
+    final bool exceedsStock = stock != null && _quantity.value > stock.value;
+    final String? quantityError =
+        _quantityError ??
+        (exceedsStock
+            ? l10n.catalogue_exceedsStock(ref.watch(moneyFormatterProvider).formatQuantity(stock))
+            : null);
+
     return _ItemBody(
       item: item,
       quantity: _quantity,
       quantityText: _quantityText,
-      quantityError: _quantityError,
+      quantityError: quantityError,
       onQuantityChanged: _onQuantityChanged,
       onDecrease: _quantity.value > _minimum.value ? _decrease : null,
-      onIncrease: _increase,
-      onAddToCart: _quantityError == null && _quantity.value > Decimal.zero
+      onIncrease: stock != null && _quantity.value >= stock.value ? null : _increase,
+      onAddToCart: !outOfStock && quantityError == null && _quantity.value > Decimal.zero
           ? () => _addToCart(item)
           : null,
     );
@@ -134,12 +143,23 @@ class _CatalogueItemScreenState extends ConsumerState<CatalogueItemScreen> {
   }
 
   void _addToCart(CatalogItem item) {
-    final bool added = ref.read(cartControllerProvider.notifier).add(item, _quantity);
+    final CartAddResult result = ref.read(cartControllerProvider.notifier).tryAdd(item, _quantity);
     final AppLocalizations l10n = AppLocalizations.of(context);
-    if (added) {
-      BkdSnackBars.success(context, l10n.catalogue_addedToCart);
-    } else {
-      BkdSnackBars.error(context, l10n.catalogue_cartFull);
+    switch (result) {
+      case CartAddResult.added:
+        BkdSnackBars.success(context, l10n.catalogue_addedToCart);
+      case CartAddResult.cartFull:
+        BkdSnackBars.error(context, l10n.catalogue_cartFull);
+      case CartAddResult.outOfStock:
+        BkdSnackBars.error(context, l10n.catalogue_cannotAddOutOfStock);
+      case CartAddResult.insufficientStock:
+        final Quantity? stock = item.availableStock;
+        BkdSnackBars.error(
+          context,
+          stock == null
+              ? l10n.catalogue_cannotAddOutOfStock
+              : l10n.catalogue_exceedsStock(ref.read(moneyFormatterProvider).formatQuantity(stock)),
+        );
     }
   }
 
@@ -168,7 +188,7 @@ class _ItemBody extends ConsumerWidget {
   final String? quantityError;
   final ValueChanged<String> onQuantityChanged;
   final VoidCallback? onDecrease;
-  final VoidCallback onIncrease;
+  final VoidCallback? onIncrease;
   final VoidCallback? onAddToCart;
 
   @override

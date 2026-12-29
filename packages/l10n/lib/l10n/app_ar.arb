@@ -729,6 +729,19 @@
   "@catalogue_cartFull": {
     "description": "Refusal when the cart already holds its 100-line cap."
   },
+  "catalogue_cannotAddOutOfStock": "هذا الصنف غير متوفر ولا يمكن إضافته إلى السلة.",
+  "@catalogue_cannotAddOutOfStock": {
+    "description": "Refusal when the item has no available stock."
+  },
+  "catalogue_exceedsStock": "المتاح فقط {quantity}.",
+  "@catalogue_exceedsStock": {
+    "description": "Error when the requested quantity exceeds the stock available.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
   "catalogue_unitPrice": "سعر الوحدة",
   "@catalogue_unitPrice": {
     "description": "Label of the current unit price on item detail."
@@ -2332,6 +2345,7 @@
   "cart_remove": "إزالة",
   "cart_unavailable": "لم يعد هذا الصنف في قائمة الأسعار.",
   "cart_outOfStock": "لا يوجد رصيد متاح الآن.",
+  "cart_exceedsStock": "الكمية تتجاوز الرصيد المتاح.",
   "cart_unavailableHint": "راجع هذه السطور قبل الإرسال.",
   "cart_checkingPrices": "جارٍ التحقق من الأسعار…",
   "cart_checkFailed": "تعذّر التحقق من الأسعار. الأسعار المعروضة هي آخر ما وصل.",

@@ -14,6 +14,9 @@ enum CartLineNotice {
   /// The item is priced but the factory reports no available stock.
   outOfStock,
 
+  /// The quantity on the line exceeds the stock available now.
+  insufficientStock,
+
   /// The catalogue now prices this quantity differently.
   priceChanged,
 }
@@ -63,6 +66,14 @@ final class CartLine {
   Money estimatedTotal(MoneyScale scale) => lineTotal(quantity, unitPrice, scale);
 
   bool get isUnavailable => notice == CartLineNotice.unavailable;
+
+  /// True when the line may be part of an order: the item is still priced, it
+  /// is not out of stock and the quantity does not exceed the stock available.
+  bool get isOrderable =>
+      notice != CartLineNotice.unavailable &&
+      notice != CartLineNotice.outOfStock &&
+      notice != CartLineNotice.insufficientStock &&
+      item.canOrder(quantity);
 
   CartLine copyWith({
     CatalogItem? item,

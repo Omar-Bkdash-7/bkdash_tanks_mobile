@@ -78,6 +78,28 @@ void main() {
       expect(result.lines, hasLength(1));
     });
 
+    test(
+      'a fallback row in another currency marks the line unavailable instead of throwing',
+      () async {
+        final CartLine line = CartLine.of(
+          catalogItem(currency: 'USD', unitPrice: '1.00'),
+          Quantity.parse('2'),
+        );
+        // The server fell back to SYP for this item because USD has no row.
+        final CatalogRepository repository = repositoryWith(<CatalogItem>[
+          catalogItem(currency: 'SYP', unitPrice: '100.00'),
+        ]);
+
+        final CartRevalidation result = await CartRevalidator(repository)
+            .revalidate(currency: 'USD', lines: <CartLine>[line]);
+
+        expect(result.failure, isNull);
+        expect(result.lines.single.notice, CartLineNotice.unavailable);
+        expect(result.lines.single.currency, 'USD');
+        expect(result.lines.single.quantity.toApiString(), '2');
+      },
+    );
+
     test('a failed catalogue read keeps the snapshot and reports the failure', () async {
       adapter = MockDioAdapter(
         (request) async =>
@@ -96,12 +118,12 @@ void main() {
   });
 
   group('order again', () {
-    CustomerOrder order() => CustomerOrder.fromJson(<String, Object?>{
+    CustomerOrder order({String currency = 'SYP'}) => CustomerOrder.fromJson(<String, Object?>{
       'orderId': 'order-1',
       'orderNo': 'SO-0001',
       'status': 'CONFIRMED',
       'reservationStatus': 'APPLIED',
-      'currency': 'SYP',
+      'currency': currency,
       'orderDate': '2026-01-01',
       'deliveryMethod': 'PICKUP',
       'deliveryFee': '0.00',
@@ -145,6 +167,19 @@ void main() {
       expect(plan.unavailable, <String>['Retired paint']);
       expect(plan.priceChanges.single.from.toApiString(), '100.000000');
       expect(plan.priceChanges.single.to.toApiString(), '120.000000');
+    });
+
+    test('a fallback price in another currency is unavailable, not a crash', () async {
+      final CatalogRepository repository = repositoryWith(<CatalogItem>[
+        catalogItem(currency: 'SYP', unitPrice: '100.00'),
+      ]);
+
+      final ReorderPlan plan = await ReorderService(repository).plan(order(currency: 'USD'));
+
+      expect(plan.failure, isNull);
+      expect(plan.lines, isEmpty);
+      expect(plan.priceChanges, isEmpty);
+      expect(plan.unavailable, <String>['Cement 50 kg', 'Retired paint']);
     });
 
     test('a failed catalogue read plans nothing and reports the failure', () async {

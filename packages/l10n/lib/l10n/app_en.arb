@@ -662,6 +662,19 @@
   "@catalogue_cartFull": {
     "description": "Refusal when the cart already holds its 100-line cap."
   },
+  "catalogue_cannotAddOutOfStock": "This item is out of stock and cannot be added to the cart.",
+  "@catalogue_cannotAddOutOfStock": {
+    "description": "Refusal when the item has no available stock."
+  },
+  "catalogue_exceedsStock": "Only {quantity} is available.",
+  "@catalogue_exceedsStock": {
+    "description": "Error when the requested quantity exceeds the stock available.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
   "catalogue_unitPrice": "Unit price",
   "@catalogue_unitPrice": {
     "description": "Label of the current unit price on item detail."
@@ -2176,6 +2189,7 @@
   "cart_remove": "Remove",
   "cart_unavailable": "This item is no longer in the price list.",
   "cart_outOfStock": "No stock is available now.",
+  "cart_exceedsStock": "The quantity exceeds the available stock.",
   "cart_unavailableHint": "Review these lines before you submit.",
   "cart_checkingPrices": "Checking the prices…",
   "cart_checkFailed": "Could not check the prices. These are the last prices that arrived.",

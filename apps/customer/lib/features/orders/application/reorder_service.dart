@@ -53,8 +53,8 @@ final class ReorderService {
   static const int maxPages = 10;
 
   Future<ReorderPlan> plan(CustomerOrder order) async {
-    final Map<String, CatalogItem> current = <String, CatalogItem>{};
     try {
+      final Map<String, CatalogItem> current = <String, CatalogItem>{};
       for (var page = 0; page < maxPages; page++) {
         final CatalogPage result = await _repository.page(
           currency: order.currency,
@@ -66,46 +66,51 @@ final class ReorderService {
         }
         if (!result.hasMore || result.items.isEmpty) break;
       }
+
+      final List<CartLine> lines = <CartLine>[];
+      final List<String> unavailable = <String>[];
+      final List<ReorderPriceChange> changes = <ReorderPriceChange>[];
+
+      for (final line in order.lines) {
+        final CatalogItem? item = current[line.itemId];
+        // A fallback price in another currency is not a price for this order's
+        // currency, and comparing the two currencies is meaningless.
+        if (item == null || item.currency != order.currency) {
+          unavailable.add(line.name);
+          continue;
+        }
+        final Quantity quantity = Quantity.parse(line.quantity);
+        if (!item.canOrder(quantity)) {
+          unavailable.add(line.name);
+          continue;
+        }
+        final CartLine cartLine = CartLine.of(item, quantity);
+        if (cartLine.unitPrice.compareTo(UnitPrice.parse(line.unitPrice, order.currency)) != 0) {
+          changes.add(
+            ReorderPriceChange(
+              name: line.name,
+              from: UnitPrice.parse(line.unitPrice, order.currency),
+              to: cartLine.unitPrice,
+            ),
+          );
+        }
+        lines.add(cartLine);
+      }
+
+      return ReorderPlan(lines: lines, unavailable: unavailable, priceChanges: changes);
     } on AppFailure catch (failure) {
-      return ReorderPlan(
-        lines: const <CartLine>[],
-        unavailable: const <String>[],
-        priceChanges: const <ReorderPriceChange>[],
-        failure: failure,
-      );
+      return _failed(failure);
     } on Object catch (error) {
-      return ReorderPlan(
-        lines: const <CartLine>[],
-        unavailable: const <String>[],
-        priceChanges: const <ReorderPriceChange>[],
-        failure: UnknownFailure(cause: error.toString()),
-      );
+      return _failed(UnknownFailure(cause: error.toString()));
     }
+  }
 
-    final List<CartLine> lines = <CartLine>[];
-    final List<String> unavailable = <String>[];
-    final List<ReorderPriceChange> changes = <ReorderPriceChange>[];
-
-    for (final line in order.lines) {
-      final CatalogItem? item = current[line.itemId];
-      if (item == null) {
-        unavailable.add(line.name);
-        continue;
-      }
-      final Quantity quantity = Quantity.parse(line.quantity);
-      final CartLine cartLine = CartLine.of(item, quantity);
-      if (cartLine.unitPrice.compareTo(UnitPrice.parse(line.unitPrice, order.currency)) != 0) {
-        changes.add(
-          ReorderPriceChange(
-            name: line.name,
-            from: UnitPrice.parse(line.unitPrice, order.currency),
-            to: cartLine.unitPrice,
-          ),
-        );
-      }
-      lines.add(cartLine);
-    }
-
-    return ReorderPlan(lines: lines, unavailable: unavailable, priceChanges: changes);
+  static ReorderPlan _failed(AppFailure failure) {
+    return ReorderPlan(
+      lines: const <CartLine>[],
+      unavailable: const <String>[],
+      priceChanges: const <ReorderPriceChange>[],
+      failure: failure,
+    );
   }
 }

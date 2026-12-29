@@ -559,6 +559,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get catalogue_cartFull => 'السلة ممتلئة.';
 
   @override
+  String get catalogue_cannotAddOutOfStock => 'هذا الصنف غير متوفر ولا يمكن إضافته إلى السلة.';
+
+  @override
+  String catalogue_exceedsStock(String quantity) {
+    return 'المتاح فقط $quantity.';
+  }
+
+  @override
   String get catalogue_unitPrice => 'سعر الوحدة';
 
   @override
@@ -2565,6 +2573,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cart_outOfStock => 'لا يوجد رصيد متاح الآن.';
+
+  @override
+  String get cart_exceedsStock => 'الكمية تتجاوز الرصيد المتاح.';
 
   @override
   String get cart_unavailableHint => 'راجع هذه السطور قبل الإرسال.';

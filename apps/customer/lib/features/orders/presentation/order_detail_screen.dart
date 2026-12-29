@@ -138,7 +138,19 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
 
   Future<void> _orderAgain(BuildContext context, CustomerOrder order) async {
     final l10n = AppLocalizations.of(context);
-    final ReorderPlan plan = await ref.read(reorderServiceProvider).plan(order);
+    final ReorderPlan plan;
+    try {
+      plan = await ref.read(reorderServiceProvider).plan(order);
+    } on Object catch (error) {
+      // The service maps its failures; this guard keeps an unexpected error
+      // from leaving the tap unhandled on the detail screen.
+      if (!mounted || !context.mounted) return;
+      BkdSnackBars.error(
+        context,
+        failureMessage(l10n, error is AppFailure ? error : UnknownFailure(cause: error.toString())),
+      );
+      return;
+    }
     if (!mounted || !context.mounted) return;
 
     if (plan.failure != null) {
