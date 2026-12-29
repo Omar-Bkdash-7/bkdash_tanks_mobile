@@ -7,13 +7,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/failure_messages.dart';
 import '../../../app/routes.dart';
-import '../../cart/application/cart_controller.dart';
 import '../application/auto_refresh.dart';
 import '../application/order_providers.dart';
-import '../application/reorder_service.dart';
 import '../domain/customer_order.dart';
 import 'order_detail_body.dart';
-import 'reorder_sheet.dart';
 
 /// One order: its timeline, lines, totals and what the stock check said.
 ///
@@ -90,11 +87,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
               ),
       ),
       body: order != null
-          ? OrderDetailBody(
-              orderId: widget.orderId,
-              order: order,
-              onOrderAgain: () => _orderAgain(context, order),
-            )
+          ? OrderDetailBody(orderId: widget.orderId, order: order)
           : detail.hasError
           ? _errorState(context, l10n, detail)
           : const BkdSkeletonList(itemCount: 5),
@@ -134,43 +127,5 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
         onRetry: () => ref.invalidate(orderDetailProvider(widget.orderId)),
       ),
     );
-  }
-
-  Future<void> _orderAgain(BuildContext context, CustomerOrder order) async {
-    final l10n = AppLocalizations.of(context);
-    final ReorderPlan plan;
-    try {
-      plan = await ref.read(reorderServiceProvider).plan(order);
-    } on Object catch (error) {
-      // The service maps its failures; this guard keeps an unexpected error
-      // from leaving the tap unhandled on the detail screen.
-      if (!mounted || !context.mounted) return;
-      BkdSnackBars.error(
-        context,
-        failureMessage(l10n, error is AppFailure ? error : UnknownFailure(cause: error.toString())),
-      );
-      return;
-    }
-    if (!mounted || !context.mounted) return;
-
-    if (plan.failure != null) {
-      BkdSnackBars.error(context, failureMessage(l10n, plan.failure!));
-      return;
-    }
-
-    final bool? confirmed = await showBkdBottomSheet<bool>(
-      context: context,
-      builder: (sheetContext) => ReorderSheet(plan: plan, currency: order.currency),
-    );
-    if (confirmed != true || !mounted || !context.mounted) return;
-
-    final notifier = ref.read(cartControllerProvider.notifier);
-    var added = 0;
-    for (final line in plan.lines) {
-      if (notifier.add(line.item, line.quantity)) added++;
-    }
-    ref.read(cartCurrencyProvider.notifier).select(order.currency);
-    BkdSnackBars.success(context, l10n.reorder_added);
-    if (added > 0) context.go(AppRoutes.cart);
   }
 }

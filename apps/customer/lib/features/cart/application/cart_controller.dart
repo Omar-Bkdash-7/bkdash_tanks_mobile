@@ -241,14 +241,6 @@ final class CartController extends Notifier<CartState> {
   /// Clears every line; the cart screen's "empty the cart" and the tests use it.
   void clear() => _setLines(const <CartLine>[]);
 
-  /// Replaces the cart's lines with [lines]; Order again uses it.
-  ///
-  /// The cap still applies: a reorder that would exceed 100 lines keeps as many
-  /// as fit and the caller reports the rest as not added.
-  void replaceWith(List<CartLine> lines) {
-    _setLines(<CartLine>[...lines].take(maxLines).toList(growable: false));
-  }
-
   void _setLines(List<CartLine> next) {
     _mutated = true;
     state = state.copyWith(lines: List<CartLine>.unmodifiable(next), loading: false);

@@ -1,5 +1,4 @@
 import 'package:bkdash_customer/app/routes.dart';
-import 'package:bkdash_customer/features/catalogue/domain/catalog_item.dart';
 import 'package:bkdash_customer/features/orders/domain/customer_order.dart';
 import 'package:bkdash_customer/features/orders/presentation/order_status_labels.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
@@ -13,7 +12,6 @@ import 'package:go_router/go_router.dart';
 import '../../support/app_harness.dart';
 import '../../support/fake_me_backend.dart';
 import '../../support/order_fixture.dart';
-import '../catalogue/catalogue_fixture.dart';
 
 void main() {
   testWidgets('every order status has a chip label', (tester) async {
@@ -70,9 +68,6 @@ void main() {
         if (request.path == '/v1/me/orders/order-1') {
           return jsonResponse(orderResponseJson());
         }
-        if (request.path == '/v1/me/catalog') {
-          return jsonResponse(catalogPageJson(catalogPage(items: <CatalogItem>[catalogItem()])));
-        }
         return jsonResponse(<String, Object?>{'code': 'not_found'}, statusCode: 404);
       },
     );
@@ -89,24 +84,6 @@ void main() {
 
     expect(find.text('Checking stock…'), findsOneWidget);
     expect(find.text('Order date'), findsOneWidget);
-    expect(find.text('Order again'), findsOneWidget);
-
-    // Order again reports the moved price in the one text form the app uses,
-    // not the six-decimal wire form.
-    await tester.tap(find.text('Order again'));
-    await tester.pumpAndSettle();
-    expect(find.text('Prices that changed'), findsOneWidget);
-    expect(find.textContaining(RegExp(r'90\.00.*→.*100\.00')), findsOneWidget);
-    expect(find.textContaining('90.000000'), findsNothing);
-
-    await tester.ensureVisible(find.text('Add to the cart'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Add to the cart'));
-    await tester.pumpAndSettle();
-
-    // Confirming copies the planned line into the cart and opens it.
-    expect(find.text('Cement 50 kg'), findsOneWidget);
-    expect(find.text('Your cart is empty'), findsNothing);
   });
 
   testWidgets('another customer’s order id shows the not-found state', (tester) async {

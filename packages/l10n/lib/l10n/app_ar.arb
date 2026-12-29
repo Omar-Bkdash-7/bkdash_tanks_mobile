@@ -2402,7 +2402,6 @@
   "orderDetail_reservationNotRequired": "لا يلزم حجز مخزون.",
   "orderDetail_deliveryTo": "التوصيل إلى",
   "orderDetail_pickupAt": "الاستلام من المعمل",
-  "orderDetail_orderAgain": "اطلب مرة أخرى",
   "orderDetail_note": "ملاحظتك",
   "orderDetail_placedAt": "تاريخ الطلب",
   "orderDetail_requestedFor": "مطلوب في",
@@ -2417,27 +2416,6 @@
     "placeholders": {
       "time": {
         "type": "String"
-      }
-    }
-  },
-  "reorder_title": "اطلب مرة أخرى",
-  "reorder_unavailableTitle": "غير متوفر في قائمة الأسعار",
-  "reorder_priceChangesTitle": "أسعار تغيّرت",
-  "reorder_add": "أضف إلى السلة",
-  "reorder_cancel": "إلغاء",
-  "reorder_added": "أُضيفت الأصناف إلى السلة.",
-  "reorder_nothing": "لا يوجد صنف يمكن إضافته.",
-  "reorder_summary": "{added} إلى السلة، {changed} سعر تغيّر، {unavailable} غير متوفر.",
-  "@reorder_summary": {
-    "placeholders": {
-      "added": {
-        "type": "int"
-      },
-      "changed": {
-        "type": "int"
-      },
-      "unavailable": {
-        "type": "int"
       }
     }
   },

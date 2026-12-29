@@ -2740,9 +2740,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderDetail_pickupAt => 'Pick up at the factory';
 
   @override
-  String get orderDetail_orderAgain => 'Order again';
-
-  @override
   String get orderDetail_note => 'Your note';
 
   @override
@@ -2772,32 +2769,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String orderDetail_updatedAt(String time) {
     return 'Updated $time';
-  }
-
-  @override
-  String get reorder_title => 'Order again';
-
-  @override
-  String get reorder_unavailableTitle => 'Not in the price list';
-
-  @override
-  String get reorder_priceChangesTitle => 'Prices that changed';
-
-  @override
-  String get reorder_add => 'Add to the cart';
-
-  @override
-  String get reorder_cancel => 'Cancel';
-
-  @override
-  String get reorder_added => 'The items were added to the cart.';
-
-  @override
-  String get reorder_nothing => 'No item can be added.';
-
-  @override
-  String reorder_summary(int added, int changed, int unavailable) {
-    return '$added added, $changed with a new price, $unavailable unavailable.';
   }
 
   @override

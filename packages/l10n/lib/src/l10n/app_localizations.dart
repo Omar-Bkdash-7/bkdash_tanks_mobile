@@ -5169,12 +5169,6 @@ abstract class AppLocalizations {
   /// **'الاستلام من المعمل'**
   String get orderDetail_pickupAt;
 
-  /// No description provided for @orderDetail_orderAgain.
-  ///
-  /// In ar, this message translates to:
-  /// **'اطلب مرة أخرى'**
-  String get orderDetail_orderAgain;
-
   /// No description provided for @orderDetail_note.
   ///
   /// In ar, this message translates to:
@@ -5234,54 +5228,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'آخر تحديث {time}'**
   String orderDetail_updatedAt(String time);
-
-  /// No description provided for @reorder_title.
-  ///
-  /// In ar, this message translates to:
-  /// **'اطلب مرة أخرى'**
-  String get reorder_title;
-
-  /// No description provided for @reorder_unavailableTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'غير متوفر في قائمة الأسعار'**
-  String get reorder_unavailableTitle;
-
-  /// No description provided for @reorder_priceChangesTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أسعار تغيّرت'**
-  String get reorder_priceChangesTitle;
-
-  /// No description provided for @reorder_add.
-  ///
-  /// In ar, this message translates to:
-  /// **'أضف إلى السلة'**
-  String get reorder_add;
-
-  /// No description provided for @reorder_cancel.
-  ///
-  /// In ar, this message translates to:
-  /// **'إلغاء'**
-  String get reorder_cancel;
-
-  /// No description provided for @reorder_added.
-  ///
-  /// In ar, this message translates to:
-  /// **'أُضيفت الأصناف إلى السلة.'**
-  String get reorder_added;
-
-  /// No description provided for @reorder_nothing.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا يوجد صنف يمكن إضافته.'**
-  String get reorder_nothing;
-
-  /// No description provided for @reorder_summary.
-  ///
-  /// In ar, this message translates to:
-  /// **'{added} إلى السلة، {changed} سعر تغيّر، {unavailable} غير متوفر.'**
-  String reorder_summary(int added, int changed, int unavailable);
 
   /// No description provided for @cart_priceChanged.
   ///
