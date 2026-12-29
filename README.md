@@ -331,6 +331,7 @@ per app.
 | `Gradle build failed to produce an .apk file` | Unflavored `flutter run` | Use `.\run.cmd`, an IDE **dev** configuration, or pass `--flavor dev --dart-define-from-file=../../config/dev.json` |
 | Phone requests fail but emulator works | `10.0.2.2` is the emulator host alias | Use `run_dev.cmd -Target usb` with host and phone on the same Wi-Fi, or `-Transport adb-reverse` |
 | “We could not read the service configuration” | Gateway is not reachable at the compiled origin | Check `curl http://localhost:8081/v1/config`, start the Compose gateway, or use the dev server address field |
+| `POST /v1/auth/refresh failed (server)` repeats in the console | Gateway answers 502 because Auth cannot reach PostgreSQL | Check `docker ps` / `docker logs bkdash-postgres`; recreate Postgres with `docker compose --profile apps up -d --force-recreate --no-deps postgres` from `bkdash_backend/deploy/compose`, then relaunch the app |
 | `pub get` returns 403 | pub.dev rate limit | Wait a few minutes and retry. Do not run `flutter pub cache repair` as routine maintenance |
 | SDK XML version warning | SDK tools and platform packages differ | Non-fatal; update Android Studio and command-line tools together |
 
