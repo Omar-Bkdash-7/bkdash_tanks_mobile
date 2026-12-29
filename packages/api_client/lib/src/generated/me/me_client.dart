@@ -127,7 +127,7 @@ class MeClient {
     /// Matches the SKU or the name.
     String? search,
 
-    /// Only rows of this currency.
+    /// Preferred currency. An item without a price row in it is converted from the other configured currency at the current official rate, so both selections show the same items priced in the selected currency; without a rate it falls back to the base currency (or its first priced currency). Each item carries the currency it is priced in.
     String? currency,
   }) async {
     final _options = (options ?? Options()).copyWith(
