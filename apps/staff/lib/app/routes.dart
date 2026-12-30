@@ -85,6 +85,9 @@ abstract final class AppRoutes {
   /// The categories of S4.4.
   static const categories = '$inventory/categories';
 
+  /// The measurement units and their item-type options.
+  static const units = '$inventory/units';
+
   /// The adjustment documents and the counting loop (S4.5).
   static const stocktakes = '$inventory/stocktakes';
   static const stocktakeNew = '$stocktakes/new';
@@ -235,6 +238,7 @@ abstract final class AppRoutes {
     ledger,
     availability,
     categories,
+    units,
     stocktakes,
     stocktakeNew,
     production,
@@ -302,6 +306,7 @@ abstract final class AppRoutes {
     ledger,
     availability,
     categories,
+    units,
     stocktakes,
     stocktakeNew,
     production,

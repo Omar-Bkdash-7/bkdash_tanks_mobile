@@ -2910,6 +2910,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get inventory_imageTooLarge => 'حجم الصورة أكبر من 5 ميغابايت.';
 
   @override
+  String get inventory_imageRequired => 'اختر صورة للصنف.';
+
+  @override
   String get inventory_minStockLevel => 'الحد الأدنى للمخزون';
 
   @override
@@ -2920,6 +2923,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inventory_unitsUnavailable => 'الوحدات غير متاحة. تحقق من صلاحيتك.';
+
+  @override
+  String get inventory_unitsForTypeEmpty =>
+      'لا توجد وحدات محددة لهذا النوع من الأصناف. اطلب من المشرف إضافتها.';
+
+  @override
+  String get inventory_unitsTitle => 'الوحدات';
+
+  @override
+  String get inventory_unitsNote =>
+      'تظهر الوحدات لأنواع الأصناف المختارة هنا. يمكن للمشرف إضافة وحدة أو تعديلها.';
+
+  @override
+  String get inventory_unitNew => 'وحدة جديدة';
+
+  @override
+  String get inventory_unitEdit => 'تعديل الوحدة';
+
+  @override
+  String get inventory_unitCreated => 'تم إنشاء الوحدة';
+
+  @override
+  String get inventory_unitUpdated => 'تم تحديث الوحدة';
+
+  @override
+  String get inventory_unitCode => 'رمز الوحدة';
+
+  @override
+  String get inventory_unitName => 'اسم الوحدة';
+
+  @override
+  String get inventory_unitCodeHint => 'من 1 إلى 10 أحرف أو أرقام أو نقطة أو شرطة أو شرطة سفلية';
+
+  @override
+  String get inventory_unitCodeInvalid =>
+      'أدخل من 1 إلى 10 أحرف أو أرقام أو نقطة أو شرطة أو شرطة سفلية.';
+
+  @override
+  String get inventory_unitKind => 'نوع الوحدة';
+
+  @override
+  String get inventory_unitKindWeight => 'الوزن';
+
+  @override
+  String get inventory_unitKindVolume => 'الحجم';
+
+  @override
+  String get inventory_unitKindCount => 'العدد';
+
+  @override
+  String get inventory_unitKindLength => 'الطول';
+
+  @override
+  String get inventory_itemTypes => 'أنواع الأصناف';
+
+  @override
+  String get inventory_itemTypeAll => 'كل أنواع الأصناف';
+
+  @override
+  String get inventory_unitItemTypesHint =>
+      'اترك الكل غير محدد لإظهار هذه الوحدة لكل أنواع الأصناف.';
 
   @override
   String get inventory_category => 'الفئة';
@@ -2961,7 +3025,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inventory_categoriesNote =>
-      'تحمل الفئات سعات الخزانات وصورة. يمكن للمسؤول إضافة فئة أو تعديلها أو حذفها.';
+      'تحمل الفئات نوع الصنف وسعات الخزانات وصورة. يمكن للمسؤول إضافة فئة أو تعديلها أو حذفها.';
+
+  @override
+  String get inventory_categoryItemTypeHint =>
+      'تظهر هذه الفئة فقط لنوع الصنف المختار. اختر كل أنواع الأصناف لإظهارها لكل الأنواع.';
+
+  @override
+  String get inventory_categoriesForTypeEmpty =>
+      'لا توجد فئات محددة لهذا النوع من الأصناف. اطلب من المشرف إضافتها.';
 
   @override
   String get inventory_categorySizes => 'السعات بالليتر';

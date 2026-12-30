@@ -9,6 +9,7 @@ import '../../permissions/application/permissions_controller.dart';
 import '../application/item_image_picker.dart';
 import '../application/item_writes.dart';
 import '../application/reference_controller.dart';
+import '../domain/item.dart';
 import '../domain/item_image.dart';
 import '../domain/item_write.dart';
 import 'inventory_labels.dart';
@@ -131,6 +132,12 @@ class _CategoryCard extends StatelessWidget {
                       category.nameEn!.isNotEmpty &&
                       category.nameEn != category.name)
                     Text(category.nameEn!, style: detailStyle),
+                  Text(
+                    '${l10n.inventory_itemType}: '
+                    '${category.itemType == null ? l10n.inventory_itemTypeAll : itemTypeLabel(l10n, category.itemType!)}',
+                    key: Key('category_type_${category.categoryId}'),
+                    style: detailStyle,
+                  ),
                   Text('${l10n.inventory_sortOrder}: ${category.sortOrder}', style: detailStyle),
                   if (category.sizes.isNotEmpty)
                     Text(
@@ -226,6 +233,7 @@ Future<void> showCategoryForm(BuildContext context, WidgetRef ref, {ItemCategory
         CategoryWrite(
           name: draft.name,
           nameEn: draft.nameEn,
+          itemType: draft.itemType,
           sortOrder: draft.sortOrder,
           sizes: draft.sizes,
           imageKey: imageKey,
@@ -240,6 +248,7 @@ Future<void> showCategoryForm(BuildContext context, WidgetRef ref, {ItemCategory
         CategoryUpdate(
           name: draft.name,
           nameEn: draft.nameEn,
+          itemType: draft.itemType,
           sortOrder: draft.sortOrder,
           sizes: draft.sizes,
           imageKey: imageKey,
@@ -259,6 +268,7 @@ class _CategoryDraft {
   const _CategoryDraft({
     required this.name,
     required this.nameEn,
+    required this.itemType,
     required this.sortOrder,
     required this.sizes,
     required this.imageRemoved,
@@ -268,6 +278,7 @@ class _CategoryDraft {
 
   final String name;
   final String? nameEn;
+  final ItemType? itemType;
   final int sortOrder;
   final List<int> sizes;
   final bool imageRemoved;
@@ -294,6 +305,7 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
   String? _sortOrderError;
   String? _sizesError;
   String? _imageError;
+  ItemType? _itemType;
 
   Uint8List? _pickedBytes;
   String? _pickedContentType;
@@ -314,6 +326,7 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
     _nameEn = TextEditingController(text: category?.nameEn ?? '');
     _sortOrder = TextEditingController(text: '${category?.sortOrder ?? 0}');
     _sizes = TextEditingController(text: category?.sizes.join(', ') ?? '');
+    _itemType = category?.itemType;
   }
 
   @override
@@ -357,6 +370,33 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
               controller: _nameEn,
               label: l10n.inventory_nameEn,
               inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(80)],
+            ),
+            const SizedBox(height: BkdSpacing.sm),
+            Text(l10n.inventory_itemType, style: theme.textTheme.labelLarge),
+            const SizedBox(height: BkdSpacing.xxs),
+            Wrap(
+              spacing: BkdSpacing.xs,
+              runSpacing: BkdSpacing.xxs,
+              children: <Widget>[
+                ChoiceChip(
+                  key: const Key('category_type_all'),
+                  label: Text(l10n.inventory_itemTypeAll),
+                  selected: _itemType == null,
+                  onSelected: (_) => setState(() => _itemType = null),
+                ),
+                for (final type in ItemType.values)
+                  ChoiceChip(
+                    key: Key('category_type_${type.wireName}'),
+                    label: Text(itemTypeLabel(l10n, type)),
+                    selected: _itemType == type,
+                    onSelected: (_) => setState(() => _itemType = type),
+                  ),
+              ],
+            ),
+            const SizedBox(height: BkdSpacing.xxs),
+            Text(
+              l10n.inventory_categoryItemTypeHint,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: BkdSpacing.sm),
             BkdTextField(
@@ -489,6 +529,7 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
       _CategoryDraft(
         name: name,
         nameEn: nameEn,
+        itemType: _itemType,
         sortOrder: sortOrder!,
         sizes: sizes!,
         imageRemoved: _imageRemoved,

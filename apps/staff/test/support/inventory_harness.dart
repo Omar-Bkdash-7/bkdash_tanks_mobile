@@ -14,6 +14,7 @@ import 'package:bkdash_staff/features/inventory/presentation/categories_screen.d
 import 'package:bkdash_staff/features/inventory/presentation/item_detail_screen.dart';
 import 'package:bkdash_staff/features/inventory/presentation/items_screen.dart';
 import 'package:bkdash_staff/features/inventory/presentation/ledger_screen.dart';
+import 'package:bkdash_staff/features/inventory/presentation/units_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -62,6 +63,7 @@ Future<GoRouter> pumpInventory(
           ),
           GoRoute(path: 'availability', builder: (context, state) => const AvailabilityScreen()),
           GoRoute(path: 'categories', builder: (context, state) => const CategoriesScreen()),
+          GoRoute(path: 'units', builder: (context, state) => const UnitsScreen()),
           GoRoute(path: 'stocktakes', builder: (context, state) => const AdjustmentsScreen()),
           GoRoute(
             path: 'stocktakes/new',

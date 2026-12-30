@@ -150,6 +150,7 @@ const Map<String, Object?> itemsControllerCreateRequestTankJson = {
   "unitCode": "PCS",
   "groupCode": "TANKS",
   "minStockLevel": "0",
+  "imageKey": "items/018f0000-0000-7cc2-9d3e-0000000000b1.png",
   "tankSpec": {"capacityLiters": 1000, "shape": "VERTICAL_CYLINDER", "color": "blue"},
 };
 
@@ -289,6 +290,17 @@ const Map<String, Object?> suppliersControllerCreateRequestSupplierJson = {
 
 SuppliersControllerCreateRequest get suppliersControllerCreateRequestSupplier =>
     SuppliersControllerCreateRequest.fromJson(suppliersControllerCreateRequestSupplierJson);
+
+const Map<String, Object?> unitsControllerCreateRequestBagJson = {
+  "code": "BAG",
+  "name": "كيس",
+  "nameEn": "Bag",
+  "kind": "COUNT",
+  "itemTypes": ["RAW_MATERIAL", "CONSUMABLE"],
+};
+
+UnitsControllerCreateRequest get unitsControllerCreateRequestBag =>
+    UnitsControllerCreateRequest.fromJson(unitsControllerCreateRequestBagJson);
 
 const Map<String, Object?> usersControllerCreateRequestStaffJson = {
   "email": "new.staff@example.com",
@@ -641,6 +653,15 @@ final List<OpenApiExampleFixture> openApiExampleFixtures = <OpenApiExampleFixtur
     dtoName: "SuppliersControllerCreateRequest",
     payload: suppliersControllerCreateRequestSupplierJson,
     decode: SuppliersControllerCreateRequest.fromJson,
+  ),
+  OpenApiExampleFixture(
+    operationId: "UnitsController_create",
+    source: "POST /v1/units request example \"bag\"",
+    direction: OpenApiExampleDirection.request,
+    schema: "UnitsController_create_request",
+    dtoName: "UnitsControllerCreateRequest",
+    payload: unitsControllerCreateRequestBagJson,
+    decode: UnitsControllerCreateRequest.fromJson,
   ),
   OpenApiExampleFixture(
     operationId: "UsersController_create",

@@ -116,6 +116,12 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     en: "The category is still used by items",
     ar: "الفئة مستخدمة في أصناف",
   ),
+  "category_not_allowed": BackendErrorCode(
+    code: "category_not_allowed",
+    status: 422,
+    en: "The category is not set for this item type",
+    ar: "الفئة غير محددة لنوع الصنف",
+  ),
   "credit_limit_exceeded": BackendErrorCode(
     code: "credit_limit_exceeded",
     status: 409,
@@ -307,6 +313,12 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     status: 400,
     en: "A required header is missing or invalid",
     ar: "عنوان مطلوب مفقود أو غير صالح",
+  ),
+  "image_required": BackendErrorCode(
+    code: "image_required",
+    status: 422,
+    en: "An item needs an image before it can be saved",
+    ar: "يحتاج الصنف إلى صورة قبل حفظه",
   ),
   "inactive_account": BackendErrorCode(
     code: "inactive_account",
@@ -847,6 +859,12 @@ const Map<String, BackendErrorCode> backendErrorCodes = <String, BackendErrorCod
     status: 409,
     en: "The unit cannot be changed after creation",
     ar: "لا يمكن تغيير الوحدة بعد إنشائها",
+  ),
+  "unit_not_allowed": BackendErrorCode(
+    code: "unit_not_allowed",
+    status: 422,
+    en: "The unit is not set for this item type",
+    ar: "الوحدة غير محددة لنوع الصنف",
   ),
   "unknown_account": BackendErrorCode(
     code: "unknown_account",

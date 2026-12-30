@@ -111,13 +111,17 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
           if (canRead || canAdjust)
             PopupMenuButton<String>(
               key: const Key('inventory_more'),
-              onSelected: (value) =>
-                  context.push(value == 'categories' ? AppRoutes.categories : AppRoutes.stocktakes),
+              onSelected: (value) => context.push(switch (value) {
+                'categories' => AppRoutes.categories,
+                'units' => AppRoutes.units,
+                _ => AppRoutes.stocktakes,
+              }),
               itemBuilder: (context) => <PopupMenuEntry<String>>[
                 PopupMenuItem<String>(
                   value: 'categories',
                   child: Text(l10n.inventory_categoriesTitle),
                 ),
+                PopupMenuItem<String>(value: 'units', child: Text(l10n.inventory_unitsTitle)),
                 PopupMenuItem<String>(
                   value: 'stocktakes',
                   child: Text(l10n.inventory_adjustmentsTitle),

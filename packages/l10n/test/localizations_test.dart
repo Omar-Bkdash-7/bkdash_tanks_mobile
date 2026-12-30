@@ -826,6 +826,7 @@ void main() {
         strings.inventory_barcodeDuplicate,
         strings.inventory_groupCode,
         strings.inventory_description,
+        strings.inventory_imageRequired,
         strings.inventory_minStockLevel,
         strings.inventory_unit,
         strings.inventory_unitRequired,

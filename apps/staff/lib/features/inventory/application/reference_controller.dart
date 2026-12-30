@@ -16,7 +16,10 @@ final itemCategoriesProvider = FutureProvider<List<ItemCategory>>((ref) async {
   ];
 });
 
-/// The measurement units; read-only by contract (design/04).
+/// The measurement units and the item types each one is offered for.
+///
+/// Shared by the item form and the units screen; [UnitWrites] invalidates this
+/// provider so a created or edited unit reaches the form.
 final measurementUnitsProvider = FutureProvider<List<MeasurementUnit>>((ref) {
   return ref.watch(referenceRepositoryProvider).units();
 });

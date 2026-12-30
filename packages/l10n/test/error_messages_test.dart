@@ -9,13 +9,18 @@ void main() {
   final en = ErrorMessageResolver(AppLocalizationsEn());
 
   test('every catalogue code has Arabic and English text', () {
-    expect(backendErrorCodes, hasLength(151));
+    expect(backendErrorCodes, hasLength(154));
     final missing = [
       for (final entry in backendErrorCodes.entries)
         if (entry.value.ar.trim().isEmpty || entry.value.en.trim().isEmpty) entry.key,
     ];
 
     expect(missing, isEmpty, reason: 'codes without a translation: $missing');
+  });
+
+  test('image_required is translated in both app languages', () {
+    expect(ar.forCode('image_required'), 'يحتاج الصنف إلى صورة قبل حفظه');
+    expect(en.forCode('image_required'), 'An item needs an image before it can be saved');
   });
 
   test('a known code shows the server message in the app language', () {

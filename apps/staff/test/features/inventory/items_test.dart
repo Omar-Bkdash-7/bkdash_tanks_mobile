@@ -266,7 +266,7 @@ void main() {
       final container = _container(FakeItems(), reference: reference);
       final List<ItemCategory> categories = await container.read(itemCategoriesProvider.future);
 
-      expect(categories.map((category) => category.categoryId), <String>['cat-1']);
+      expect(categories.map((category) => category.categoryId), <String>['cat-1', 'cat-3']);
     });
   });
 }

@@ -5523,6 +5523,12 @@ abstract class AppLocalizations {
   /// **'حجم الصورة أكبر من 5 ميغابايت.'**
   String get inventory_imageTooLarge;
 
+  /// No description provided for @inventory_imageRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر صورة للصنف.'**
+  String get inventory_imageRequired;
+
   /// No description provided for @inventory_minStockLevel.
   ///
   /// In ar, this message translates to:
@@ -5546,6 +5552,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الوحدات غير متاحة. تحقق من صلاحيتك.'**
   String get inventory_unitsUnavailable;
+
+  /// No description provided for @inventory_unitsForTypeEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد وحدات محددة لهذا النوع من الأصناف. اطلب من المشرف إضافتها.'**
+  String get inventory_unitsForTypeEmpty;
+
+  /// No description provided for @inventory_unitsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدات'**
+  String get inventory_unitsTitle;
+
+  /// No description provided for @inventory_unitsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر الوحدات لأنواع الأصناف المختارة هنا. يمكن للمشرف إضافة وحدة أو تعديلها.'**
+  String get inventory_unitsNote;
+
+  /// No description provided for @inventory_unitNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'وحدة جديدة'**
+  String get inventory_unitNew;
+
+  /// No description provided for @inventory_unitEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الوحدة'**
+  String get inventory_unitEdit;
+
+  /// No description provided for @inventory_unitCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الوحدة'**
+  String get inventory_unitCreated;
+
+  /// No description provided for @inventory_unitUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث الوحدة'**
+  String get inventory_unitUpdated;
+
+  /// No description provided for @inventory_unitCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الوحدة'**
+  String get inventory_unitCode;
+
+  /// No description provided for @inventory_unitName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الوحدة'**
+  String get inventory_unitName;
+
+  /// No description provided for @inventory_unitCodeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'من 1 إلى 10 أحرف أو أرقام أو نقطة أو شرطة أو شرطة سفلية'**
+  String get inventory_unitCodeHint;
+
+  /// No description provided for @inventory_unitCodeInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل من 1 إلى 10 أحرف أو أرقام أو نقطة أو شرطة أو شرطة سفلية.'**
+  String get inventory_unitCodeInvalid;
+
+  /// No description provided for @inventory_unitKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الوحدة'**
+  String get inventory_unitKind;
+
+  /// No description provided for @inventory_unitKindWeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوزن'**
+  String get inventory_unitKindWeight;
+
+  /// No description provided for @inventory_unitKindVolume.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم'**
+  String get inventory_unitKindVolume;
+
+  /// No description provided for @inventory_unitKindCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'العدد'**
+  String get inventory_unitKindCount;
+
+  /// No description provided for @inventory_unitKindLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطول'**
+  String get inventory_unitKindLength;
+
+  /// No description provided for @inventory_itemTypes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنواع الأصناف'**
+  String get inventory_itemTypes;
+
+  /// No description provided for @inventory_itemTypeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل أنواع الأصناف'**
+  String get inventory_itemTypeAll;
+
+  /// No description provided for @inventory_unitItemTypesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اترك الكل غير محدد لإظهار هذه الوحدة لكل أنواع الأصناف.'**
+  String get inventory_unitItemTypesHint;
 
   /// No description provided for @inventory_category.
   ///
@@ -5622,8 +5742,20 @@ abstract class AppLocalizations {
   /// No description provided for @inventory_categoriesNote.
   ///
   /// In ar, this message translates to:
-  /// **'تحمل الفئات سعات الخزانات وصورة. يمكن للمسؤول إضافة فئة أو تعديلها أو حذفها.'**
+  /// **'تحمل الفئات نوع الصنف وسعات الخزانات وصورة. يمكن للمسؤول إضافة فئة أو تعديلها أو حذفها.'**
   String get inventory_categoriesNote;
+
+  /// No description provided for @inventory_categoryItemTypeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر هذه الفئة فقط لنوع الصنف المختار. اختر كل أنواع الأصناف لإظهارها لكل الأنواع.'**
+  String get inventory_categoryItemTypeHint;
+
+  /// No description provided for @inventory_categoriesForTypeEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فئات محددة لهذا النوع من الأصناف. اطلب من المشرف إضافتها.'**
+  String get inventory_categoriesForTypeEmpty;
 
   /// No description provided for @inventory_categorySizes.
   ///

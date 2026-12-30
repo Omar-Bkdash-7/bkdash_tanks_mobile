@@ -2924,6 +2924,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventory_imageTooLarge => 'The image is larger than 5 MiB.';
 
   @override
+  String get inventory_imageRequired => 'Choose an image for the item.';
+
+  @override
   String get inventory_minStockLevel => 'Minimum stock';
 
   @override
@@ -2934,6 +2937,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventory_unitsUnavailable => 'Units are unavailable. Check your permission.';
+
+  @override
+  String get inventory_unitsForTypeEmpty =>
+      'No units are set for this item type. Ask an administrator.';
+
+  @override
+  String get inventory_unitsTitle => 'Units';
+
+  @override
+  String get inventory_unitsNote =>
+      'Units show for the item types selected here. Admins can add or edit a unit.';
+
+  @override
+  String get inventory_unitNew => 'New unit';
+
+  @override
+  String get inventory_unitEdit => 'Edit unit';
+
+  @override
+  String get inventory_unitCreated => 'Unit created';
+
+  @override
+  String get inventory_unitUpdated => 'Unit updated';
+
+  @override
+  String get inventory_unitCode => 'Unit code';
+
+  @override
+  String get inventory_unitName => 'Unit name';
+
+  @override
+  String get inventory_unitCodeHint => '1 to 10 letters, digits, dot, dash or underscore';
+
+  @override
+  String get inventory_unitCodeInvalid => 'Enter 1 to 10 letters, digits, dot, dash or underscore.';
+
+  @override
+  String get inventory_unitKind => 'Unit kind';
+
+  @override
+  String get inventory_unitKindWeight => 'Weight';
+
+  @override
+  String get inventory_unitKindVolume => 'Volume';
+
+  @override
+  String get inventory_unitKindCount => 'Count';
+
+  @override
+  String get inventory_unitKindLength => 'Length';
+
+  @override
+  String get inventory_itemTypes => 'Item types';
+
+  @override
+  String get inventory_itemTypeAll => 'All item types';
+
+  @override
+  String get inventory_unitItemTypesHint =>
+      'Leave all unselected to show this unit for every item type.';
 
   @override
   String get inventory_category => 'Category';
@@ -2975,7 +3038,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventory_categoriesNote =>
-      'Categories carry tank sizes and a picture. Admins can add, edit or delete a category.';
+      'Categories carry an item type, tank sizes and a picture. Admins can add, edit or delete a category.';
+
+  @override
+  String get inventory_categoryItemTypeHint =>
+      'This category shows only for the selected item type. Choose all item types to show it for every type.';
+
+  @override
+  String get inventory_categoriesForTypeEmpty =>
+      'No categories are set for this item type. Ask an administrator.';
 
   @override
   String get inventory_categorySizes => 'Sizes in liters';

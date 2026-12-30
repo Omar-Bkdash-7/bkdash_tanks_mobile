@@ -393,9 +393,36 @@ void main() {
       expect(request.data, <String, Object?>{
         'name': 'Hoses',
         'nameEn': null,
+        'itemType': null,
         'sortOrder': 2,
         'sizes': <int>[500, 1000],
         'imageKey': null,
+      });
+    });
+
+    test('a category create sends its item type when one is chosen', () async {
+      final adapter = MockDioAdapter.json(<String, Object?>{
+        'category': <String, Object?>{
+          'categoryId': 'cat-3',
+          'name': 'Resin',
+          'nameEn': null,
+          'itemType': 'RAW_MATERIAL',
+          'sortOrder': 0,
+          'isActive': true,
+          'sizes': <int>[],
+        },
+      });
+
+      final ItemCategory category = await ReferenceRepository(_dio(adapter)).createCategory(
+        const CategoryWrite(name: 'Resin', itemType: ItemType.rawMaterial),
+        idempotencyKey: 'key-0001',
+      );
+
+      expect(category.itemType, ItemType.rawMaterial);
+      expect(adapter.requests.single.data, <String, Object?>{
+        'name': 'Resin',
+        'itemType': 'RAW_MATERIAL',
+        'sortOrder': 0,
       });
     });
 
@@ -433,14 +460,86 @@ void main() {
     test('units are read from the answer', () async {
       final adapter = MockDioAdapter.json(<String, Object?>{
         'units': <Map<String, Object?>>[
-          <String, Object?>{'code': 'PCS', 'name': 'Piece', 'nameEn': 'Piece'},
+          <String, Object?>{
+            'code': 'PCS',
+            'name': 'Piece',
+            'nameEn': 'Piece',
+            'kind': 'COUNT',
+            'itemTypes': <String>['FINISHED_GOOD', 'TRADED_GOOD'],
+          },
         ],
       });
 
       final List<MeasurementUnit> units = await ReferenceRepository(_dio(adapter)).units();
 
       expect(units.single.code, 'PCS');
+      expect(units.single.kind, UnitKind.count);
+      expect(units.single.itemTypes, <ItemType>[ItemType.finishedGood, ItemType.tradedGood]);
       expect(adapter.requests.single.path, '/v1/units');
+    });
+
+    test('a unit create sends its normalised code, kind, item types and key', () async {
+      final adapter = MockDioAdapter.json(<String, Object?>{
+        'unit': <String, Object?>{
+          'code': 'BAG',
+          'name': 'Bag',
+          'nameEn': null,
+          'kind': 'COUNT',
+          'itemTypes': <String>['RAW_MATERIAL'],
+        },
+      });
+
+      final MeasurementUnit unit = await ReferenceRepository(_dio(adapter)).createUnit(
+        const UnitWrite(code: ' bag ', name: ' Bag ', itemTypes: <ItemType>[ItemType.rawMaterial]),
+        idempotencyKey: 'key-0004',
+      );
+
+      expect(unit.code, 'BAG');
+      final RequestOptions request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.path, '/v1/units');
+      _expectKey(request, 'key-0004');
+      expect(request.data, <String, Object?>{
+        'code': 'BAG',
+        'name': 'Bag',
+        'kind': 'COUNT',
+        'itemTypes': <String>['RAW_MATERIAL'],
+      });
+    });
+
+    test('a unit update patches the code with the edits and key', () async {
+      final adapter = MockDioAdapter.json(<String, Object?>{
+        'unit': <String, Object?>{
+          'code': 'KG',
+          'name': 'Kilogram',
+          'nameEn': null,
+          'kind': 'WEIGHT',
+          'itemTypes': <String>['RAW_MATERIAL'],
+        },
+      });
+
+      final MeasurementUnit unit = await ReferenceRepository(_dio(adapter)).updateUnit(
+        'KG',
+        const UnitUpdate(
+          name: 'Kilogram',
+          nameEn: ' ',
+          kind: UnitKind.weight,
+          itemTypes: <ItemType>[ItemType.rawMaterial],
+        ),
+        idempotencyKey: 'key-0005',
+      );
+
+      expect(unit.nameEn, isNull);
+      final RequestOptions request = adapter.requests.single;
+      expect(request.method, 'PATCH');
+      expect(request.path, '/v1/units/KG');
+      _expectKey(request, 'key-0005');
+      expect(request.data, <String, Object?>{
+        'name': 'Kilogram',
+        'nameEn': null,
+        'kind': 'WEIGHT',
+        'itemTypes': <String>['RAW_MATERIAL'],
+      });
     });
 
     test('a unit row that is not an object is refused', () async {

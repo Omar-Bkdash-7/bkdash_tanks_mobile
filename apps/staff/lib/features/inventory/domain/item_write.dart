@@ -69,8 +69,9 @@ final class TankSpecWrite {
 ///   not read (the contract has no `GET /v1/items/:id`) is never cleared by a
 ///   `PATCH` that did not mean to touch it.
 ///
-/// The item's kind and unit are sent on an edit only when they differ from
-/// [baseline], so an untouched form is not a write at all.
+/// The unit is sent on an edit only when it differs from [baseline], so an
+/// untouched form is not a write at all. The item [type] is create-only: the
+/// service keeps it immutable after creation.
 final class ItemWrite {
   const ItemWrite({
     required this.sku,
@@ -125,12 +126,14 @@ final class ItemWrite {
 
   /// The edit body: the same fields, minus the ones [baseline] already holds.
   ///
-  /// A field the clerk emptied cannot be cleared through this route, because
-  /// the app cannot tell "empty" from "not read"; the form says so where it
-  /// matters instead of sending a null the server would act on.
+  /// The item type never travels here: the contract has no `type` on the
+  /// update message, because changing an item between a tank and a material
+  /// would orphan its specs. A field the clerk emptied cannot be cleared
+  /// through this route, because the app cannot tell "empty" from "not read";
+  /// the form says so where it matters instead of sending a null the server
+  /// would act on.
   Map<String, Object?> toPatchJson(ItemIdentity baseline) => <String, Object?>{
     if (sku != baseline.sku) 'sku': sku,
-    if (type != baseline.type) 'type': type.wireName,
     if (name != baseline.name) 'name': name,
     if (unitCode != baseline.unitCode) 'unitCode': unitCode,
     if (_value(barcode) != null) 'barcode': _value(barcode),
@@ -153,7 +156,8 @@ final class ItemWrite {
 ///
 /// The contract has no `GET /v1/items/:id`, so the edit reads its starting
 /// values from the item's balance row. Comparing against this value keeps an
-/// untouched form from sending a `PATCH` at all.
+/// untouched form from sending a `PATCH` at all. [type] is recorded but never
+/// part of a patch: the service keeps an item's type immutable.
 final class ItemIdentity {
   const ItemIdentity({
     required this.sku,
@@ -191,8 +195,9 @@ final class ItemIdentity {
 
 /// A category of `GET /v1/categories`.
 ///
-/// A category carries the tank capacities (liters, ascending) the finished-good
-/// form offers and an optional picture.
+/// A category carries the item type it is offered for (null = every type), the
+/// tank capacities (liters, ascending) the finished-good form offers and an
+/// optional picture.
 final class ItemCategory {
   const ItemCategory({
     required this.categoryId,
@@ -200,6 +205,7 @@ final class ItemCategory {
     required this.sortOrder,
     required this.isActive,
     this.nameEn,
+    this.itemType,
     this.sizes = const <int>[],
     this.imageKey,
     this.imageUrl,
@@ -214,13 +220,15 @@ final class ItemCategory {
     final Object? sizes = json['sizes'];
     final Object? imageKey = json['imageKey'];
     final Object? imageUrl = json['imageUrl'];
+    final Object? itemType = json['itemType'];
     if (categoryId is! String ||
         name is! String ||
         sortOrder is! int ||
         isActive is! bool ||
         (nameEn != null && nameEn is! String) ||
         (imageKey != null && imageKey is! String) ||
-        (imageUrl != null && imageUrl is! String)) {
+        (imageUrl != null && imageUrl is! String) ||
+        (itemType != null && (itemType is! String || ItemType.tryParse(itemType) == null))) {
       throw const FormatException('a category needs categoryId, name, sortOrder and isActive');
     }
     List<int> parsedSizes = const <int>[];
@@ -236,6 +244,7 @@ final class ItemCategory {
       nameEn: nameEn as String?,
       sortOrder: sortOrder,
       isActive: isActive,
+      itemType: itemType == null ? null : ItemType.tryParse(itemType as String),
       sizes: parsedSizes,
       imageKey: imageKey as String?,
       imageUrl: imageUrl as String?,
@@ -245,6 +254,9 @@ final class ItemCategory {
   final String categoryId;
   final String name;
   final String? nameEn;
+
+  /// The item kind this category is offered for; null means every kind.
+  final ItemType? itemType;
   final int sortOrder;
   final bool isActive;
 
@@ -286,6 +298,7 @@ final class CategoryWrite {
   const CategoryWrite({
     required this.name,
     this.nameEn,
+    this.itemType,
     this.sortOrder = 0,
     this.sizes = const <int>[],
     this.imageKey,
@@ -293,6 +306,7 @@ final class CategoryWrite {
 
   final String name;
   final String? nameEn;
+  final ItemType? itemType;
   final int sortOrder;
   final List<int> sizes;
   final String? imageKey;
@@ -300,6 +314,7 @@ final class CategoryWrite {
   Map<String, Object?> toJson() => <String, Object?>{
     'name': name,
     if (nameEn != null && nameEn!.trim().isNotEmpty) 'nameEn': nameEn!.trim(),
+    if (itemType != null) 'itemType': itemType!.wireName,
     'sortOrder': sortOrder,
     if (sizes.isNotEmpty) 'sizes': sizes,
     if (imageKey != null) 'imageKey': imageKey,
@@ -315,12 +330,14 @@ final class CategoryUpdate {
     required this.name,
     required this.sortOrder,
     this.nameEn,
+    this.itemType,
     this.sizes = const <int>[],
     this.imageKey,
   });
 
   final String name;
   final String? nameEn;
+  final ItemType? itemType;
   final int sortOrder;
   final List<int> sizes;
   final String? imageKey;
@@ -330,6 +347,7 @@ final class CategoryUpdate {
     return <String, Object?>{
       'name': name.trim(),
       'nameEn': english == null || english.isEmpty ? null : english,
+      'itemType': itemType?.wireName,
       'sortOrder': sortOrder,
       'sizes': sizes,
       'imageKey': imageKey,
@@ -337,24 +355,145 @@ final class CategoryUpdate {
   }
 }
 
-/// One unit of `GET /v1/units`. Units are read-only (design/04).
+/// `units.kind` (design/05-inventory.md).
+enum UnitKind {
+  weight('WEIGHT'),
+  volume('VOLUME'),
+  count('COUNT'),
+  length('LENGTH');
+
+  const UnitKind(this.wireName);
+
+  final String wireName;
+
+  static UnitKind? tryParse(String? raw) {
+    for (final kind in UnitKind.values) {
+      if (kind.wireName == raw) return kind;
+    }
+    return null;
+  }
+}
+
+/// One unit of `GET /v1/units`.
+///
+/// `itemTypes` limits the unit to those item kinds in the form; empty means
+/// every kind. The server rejects a unit that does not apply to the item type.
 final class MeasurementUnit {
-  const MeasurementUnit({required this.code, required this.name, this.nameEn});
+  const MeasurementUnit({
+    required this.code,
+    required this.name,
+    this.nameEn,
+    this.kind = UnitKind.count,
+    this.itemTypes = const <ItemType>[],
+  });
 
   factory MeasurementUnit.fromJson(Map<String, Object?> json) {
     final Object? code = json['code'];
     final Object? name = json['name'];
     final Object? nameEn = json['nameEn'];
+    final Object? itemTypes = json['itemTypes'];
     if (code is! String || name is! String || (nameEn != null && nameEn is! String)) {
       throw const FormatException('a unit needs code and name');
     }
-    return MeasurementUnit(code: code, name: name, nameEn: nameEn as String?);
+    final Object? rawKind = json['kind'];
+    if (rawKind != null && rawKind is! String) {
+      throw const FormatException('a unit needs code, name and a valid kind');
+    }
+    final UnitKind? kind = rawKind == null ? UnitKind.count : UnitKind.tryParse(rawKind as String);
+    if (kind == null) {
+      throw const FormatException('a unit needs code, name and a valid kind');
+    }
+    List<ItemType> parsedTypes = const <ItemType>[];
+    if (itemTypes != null) {
+      if (itemTypes is! List<Object?>) {
+        throw const FormatException('a unit needs a list of item types');
+      }
+      final List<ItemType> types = <ItemType>[];
+      for (final raw in itemTypes) {
+        final ItemType? type = raw is String ? ItemType.tryParse(raw) : null;
+        if (type == null) {
+          throw const FormatException('a unit needs a list of item types');
+        }
+        types.add(type);
+      }
+      parsedTypes = List<ItemType>.unmodifiable(types);
+    }
+    return MeasurementUnit(
+      code: code,
+      name: name,
+      nameEn: nameEn as String?,
+      kind: kind,
+      itemTypes: parsedTypes,
+    );
   }
 
   final String code;
   final String name;
   final String? nameEn;
+  final UnitKind kind;
+
+  /// Item kinds the unit is offered for; empty means every kind.
+  final List<ItemType> itemTypes;
 
   String get label =>
       nameEn == null || nameEn!.isEmpty ? '$name ($code)' : '$name / $nameEn ($code)';
+}
+
+/// A unit appears for an item kind when its list is empty or names the kind.
+bool unitAppliesToItemType(MeasurementUnit unit, ItemType type) =>
+    unit.itemTypes.isEmpty || unit.itemTypes.contains(type);
+
+/// A category appears for an item kind when it is shared or names the kind.
+bool categoryAppliesToItemType(ItemCategory category, ItemType type) =>
+    category.itemType == null || category.itemType == type;
+
+/// The create body of `POST /v1/units`.
+final class UnitWrite {
+  const UnitWrite({
+    required this.code,
+    required this.name,
+    this.nameEn,
+    this.kind = UnitKind.count,
+    this.itemTypes = const <ItemType>[],
+  });
+
+  final String code;
+  final String name;
+  final String? nameEn;
+  final UnitKind kind;
+  final List<ItemType> itemTypes;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'code': code.trim().toUpperCase(),
+    'name': name.trim(),
+    if (nameEn != null && nameEn!.trim().isNotEmpty) 'nameEn': nameEn!.trim(),
+    'kind': kind.wireName,
+    'itemTypes': <String>[for (final type in itemTypes) type.wireName],
+  };
+}
+
+/// The edit body of `PATCH /v1/units/:code`. Every editable field travels, so
+/// clearing the English name sends null and item types are replaced.
+final class UnitUpdate {
+  const UnitUpdate({
+    required this.name,
+    this.nameEn,
+    this.kind = UnitKind.count,
+    this.itemTypes = const <ItemType>[],
+  });
+
+  final String name;
+  final String? nameEn;
+  final UnitKind kind;
+  final List<ItemType> itemTypes;
+
+  Map<String, Object?> toJson() {
+    final String? english = nameEn?.trim();
+    return <String, Object?>{
+      'name': name.trim(),
+      'nameEn': english == null || english.isEmpty ? null : english,
+      'kind': kind.wireName,
+      'itemTypes': <String>[for (final type in itemTypes) type.wireName],
+    };
+  }
 }

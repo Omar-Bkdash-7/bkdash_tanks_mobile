@@ -111,3 +111,32 @@ final class CategoryWrites {
       .read(referenceRepositoryProvider)
       .uploadCategoryImage(bytes, contentType, idempotencyKey: idempotencyKey);
 }
+
+/// The unit writes, each refreshing the shared unit list.
+final unitWritesProvider = Provider<UnitWrites>(UnitWrites.new);
+
+final class UnitWrites {
+  UnitWrites(this._ref);
+
+  final Ref _ref;
+
+  Future<MeasurementUnit> create(UnitWrite write, {required String idempotencyKey}) async {
+    final MeasurementUnit unit = await _ref
+        .read(referenceRepositoryProvider)
+        .createUnit(write, idempotencyKey: idempotencyKey);
+    _ref.invalidate(measurementUnitsProvider);
+    return unit;
+  }
+
+  Future<MeasurementUnit> update(
+    String code,
+    UnitUpdate write, {
+    required String idempotencyKey,
+  }) async {
+    final MeasurementUnit unit = await _ref
+        .read(referenceRepositoryProvider)
+        .updateUnit(code, write, idempotencyKey: idempotencyKey);
+    _ref.invalidate(measurementUnitsProvider);
+    return unit;
+  }
+}

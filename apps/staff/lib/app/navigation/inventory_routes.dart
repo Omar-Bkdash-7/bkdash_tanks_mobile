@@ -12,6 +12,7 @@ import '../../features/inventory/presentation/item_form_screen.dart';
 import '../../features/inventory/presentation/items_screen.dart';
 import '../../features/inventory/presentation/ledger_screen.dart';
 import '../../features/inventory/presentation/stocktake_screen.dart';
+import '../../features/inventory/presentation/units_screen.dart';
 import '../routes.dart';
 
 /// The inventory branch: items, balances, the ledger, availability, categories
@@ -55,6 +56,7 @@ StatefulShellBranch inventoryBranch() => StatefulShellBranch(
         ),
         GoRoute(path: 'availability', builder: (context, state) => const AvailabilityScreen()),
         GoRoute(path: 'categories', builder: (context, state) => const CategoriesScreen()),
+        GoRoute(path: 'units', builder: (context, state) => const UnitsScreen()),
         GoRoute(
           path: 'stocktakes',
           builder: (context, state) => const AdjustmentsScreen(),
