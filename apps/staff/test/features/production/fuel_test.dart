@@ -49,6 +49,27 @@ void main() {
       expect(find.textContaining('20.000 L'), findsOneWidget);
     });
 
+    testWidgets('a status chip replaces the previous state', (tester) async {
+      final FakeFuel fuel = FakeFuel();
+      await pumpProduction(tester, location: '/production/fuel', fuel: fuel);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Voided'));
+      await tester.pumpAndSettle();
+      expect(fuel.lastStatus, FuelStatus.voided);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Confirmed'));
+      await tester.pumpAndSettle();
+      expect(fuel.lastStatus, FuelStatus.confirmed);
+      expect(
+        tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Confirmed')).selected,
+        isTrue,
+      );
+      expect(
+        tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Voided')).selected,
+        isFalse,
+      );
+    });
+
     testWidgets('recording sends the equipment, item and quantity once', (tester) async {
       final FakeFuel fuel = FakeFuel();
       await pumpProduction(tester, location: '/production/fuel/new', fuel: fuel);

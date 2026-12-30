@@ -46,10 +46,23 @@ void main() {
       expect(find.text('Draft'), findsWidgets);
       expect(find.text('Confirmed'), findsWidgets);
 
-      await tester.tap(find.text('Confirmed').first);
+      await tester.tap(find.widgetWithText(FilterChip, 'Confirmed'));
       await tester.pumpAndSettle();
 
       expect(adjustments.lastStatus, AdjustmentStatus.confirmed);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Cancelled'));
+      await tester.pumpAndSettle();
+
+      expect(adjustments.lastStatus, AdjustmentStatus.cancelled);
+      expect(
+        tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Cancelled')).selected,
+        isTrue,
+      );
+      expect(
+        tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Confirmed')).selected,
+        isFalse,
+      );
     });
 
     testWidgets('the new-stocktake action opens the counting loop', (tester) async {

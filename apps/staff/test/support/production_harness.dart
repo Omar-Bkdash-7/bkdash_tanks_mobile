@@ -344,6 +344,7 @@ final class FakeFuel implements FuelSource {
   FakeFuel({List<Map<String, Object?>>? rows}) : rows = rows ?? <Map<String, Object?>>[fuelBody()];
 
   final List<Map<String, Object?>> rows;
+  FuelStatus? lastStatus;
   FuelWrite? lastWrite;
   String? lastVoidedId;
   String? lastVoidReason;
@@ -360,6 +361,7 @@ final class FakeFuel implements FuelSource {
     int limit = 20,
     int offset = 0,
   }) async {
+    lastStatus = status;
     return FuelPage.fromJson(<String, Object?>{
       'logs': rows.skip(offset).take(limit).toList(),
       'total': rows.length,

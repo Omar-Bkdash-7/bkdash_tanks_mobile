@@ -64,7 +64,7 @@ final class FuelController extends PagedController<FuelLog, FuelQuery> {
 
   /// A `status:` chip picks the fuel state; `all` clears the filter.
   void applyFilters(Set<String> selected) {
-    final String? id = selected.where((value) => value.startsWith('status:')).firstOrNull;
+    final String? id = selected.where((value) => value.startsWith('status:')).lastOrNull;
     final FuelQuery next = FuelQuery(
       equipmentId: state.query.equipmentId,
       status: id == null ? null : FuelStatus.parse(id.substring(7)),

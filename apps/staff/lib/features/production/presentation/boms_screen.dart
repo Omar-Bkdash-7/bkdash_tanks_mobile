@@ -57,7 +57,7 @@ class BomsScreen extends ConsumerWidget {
               ],
               selectedFilters: <String>{if (state.query.status case final status?) status.wireName},
               onFiltersChanged: (selected) {
-                final String? id = selected.firstOrNull;
+                final String? id = selected.lastOrNull;
                 controller.applyStatus(id == null ? null : BomStatus.tryParse(id));
               },
               onRefresh: controller.refresh,
