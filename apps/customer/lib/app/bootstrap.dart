@@ -20,10 +20,16 @@ final class Bootstrap {
   final UpdateRequirement update;
 }
 
+/// Riverpod 3 retries failed providers by default with backoff. The bootstrap
+/// must fail once and show the startup error screen; hidden retries would keep
+/// the splash spinning and repeat the request behind the user's back.
+Duration? _noAutoRetry(int retryCount, Object error) => null;
+
 /// The deployment configuration for this session (cached by the client).
-final systemConfigProvider = FutureProvider<SystemConfig>((ref) {
-  return ref.watch(systemConfigClientProvider).load();
-});
+final systemConfigProvider = FutureProvider<SystemConfig>(
+  (ref) => ref.watch(systemConfigClientProvider).load(),
+  retry: _noAutoRetry,
+);
 
 /// The bootstrap sequence of design/02: read the device preferences, load
 /// config → min-version gate → restore session.
@@ -41,12 +47,35 @@ final bootstrapProvider = FutureProvider<Bootstrap>((ref) async {
   // A dev build may have a saved server address from a previous failure. Load
   // it before the first config read, so a stale compiled origin never costs a
   // timeout; every other environment ignores the stored value.
-  final environment = ref.read(appConfigProvider).environment;
-  await ref.read(devServerOverrideProvider.notifier).load(environment);
+  final compiledConfig = ref.read(appConfigProvider);
+  final environment = compiledConfig.environment;
+  final devServer = ref.read(devServerOverrideProvider.notifier);
+  await devServer.load(environment);
+
+  final Uri? override = ref.read(devServerOverrideProvider);
+  final bool hasStaleOverride =
+      environment == AppEnvironment.dev &&
+      devServer.restoredFromStorage &&
+      override != null &&
+      override != compiledConfig.apiBaseUrl;
 
   final configFuture = ref.watch(systemConfigProvider.future);
   await preferences;
-  final config = await configFuture;
+  late SystemConfig config;
+  if (!hasStaleOverride) {
+    config = await configFuture;
+  } else {
+    try {
+      config = await configFuture;
+    } on Object {
+      // The saved dev address is unreachable and differs from the compiled
+      // one. Drop it and try the compiled origin once, so a rebuild with a new
+      // config is never trapped behind an old saved server address.
+      await ref.read(devServerOverrideProvider.notifier).clear();
+      ref.invalidate(systemConfigProvider);
+      config = await ref.read(systemConfigProvider.future);
+    }
+  }
 
   final current = AppVersion.tryParse(appVersion);
   final requirement = current == null
@@ -61,7 +90,7 @@ final bootstrapProvider = FutureProvider<Bootstrap>((ref) async {
   }
 
   return Bootstrap(systemConfig: config, update: requirement);
-});
+}, retry: _noAutoRetry);
 
 /// Re-runs the bootstrap after a failure or a retry from the update gate.
 void retryBootstrap(WidgetRef ref) {
