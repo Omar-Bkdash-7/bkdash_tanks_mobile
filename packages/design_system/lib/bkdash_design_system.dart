@@ -15,6 +15,7 @@ export 'src/tokens/bkd_colors.dart';
 export 'src/tokens/bkd_shadows.dart';
 export 'src/tokens/bkd_tokens.dart';
 export 'src/tokens/bkd_typography.dart';
+export 'src/widgets/async_feedback.dart';
 export 'src/widgets/badges.dart';
 export 'src/widgets/buttons.dart';
 export 'src/widgets/currency_strip.dart';

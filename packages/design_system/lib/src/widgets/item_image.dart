@@ -2,12 +2,18 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../tokens/bkd_colors.dart';
+import 'shimmer.dart';
+
 /// One item's picture: stored bytes while a pick is pending, a signed network
 /// link once the server stored it, or a neutral placeholder when neither can
 /// be shown.
 ///
-/// The signed link is private and short-lived, so a failed load is a quiet
-/// fallback instead of an error screen; the next refresh carries a new link.
+/// While the picture decodes or downloads, a shimmering skeleton in the design
+/// system's loading tones fills the frame (a still skeleton when the platform
+/// asks to reduce motion). The signed link is private and short-lived, so a
+/// failed load is a quiet placeholder instead of an error screen; the next
+/// refresh carries a new link.
 class BkdItemImage extends StatelessWidget {
   const BkdItemImage({
     super.key,
@@ -46,6 +52,19 @@ class BkdItemImage extends StatelessWidget {
         child: Icon(fallbackIcon, size: iconSize, color: theme.colorScheme.onSurfaceVariant),
       ),
     );
+    final Widget loading = BkdShimmer(child: ColoredBox(color: BkdColors.of(context).skeletonBase));
+
+    // A frame that is not ready yet shows the skeleton; once the first frame
+    // arrives the image replaces it, and a failed decode or offline request
+    // lands on the same quiet placeholder as an item without a picture.
+    Widget frameBuilder(BuildContext context, Widget child, int? frame, bool synchronous) {
+      if (synchronous || frame != null) return child;
+      return loading;
+    }
+
+    Widget errorBuilder(BuildContext context, Object error, StackTrace? stackTrace) {
+      return placeholder;
+    }
 
     final Uint8List? localBytes = bytes;
     final String? remoteUrl = url?.trim();
@@ -54,15 +73,16 @@ class BkdItemImage extends StatelessWidget {
             localBytes,
             fit: BoxFit.cover,
             gaplessPlayback: true,
-            errorBuilder: (context, error, stackTrace) => placeholder,
+            frameBuilder: frameBuilder,
+            errorBuilder: errorBuilder,
           )
         : remoteUrl != null && remoteUrl.isNotEmpty
         ? Image.network(
             remoteUrl,
             fit: BoxFit.cover,
             gaplessPlayback: true,
-            errorBuilder: (context, error, stackTrace) => placeholder,
-            loadingBuilder: (context, child, progress) => progress == null ? child : placeholder,
+            frameBuilder: frameBuilder,
+            errorBuilder: errorBuilder,
           )
         : placeholder;
 
@@ -71,11 +91,7 @@ class BkdItemImage extends StatelessWidget {
       label: semanticLabel,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius),
-        child: SizedBox(
-          width: resolvedWidth,
-          height: resolvedHeight,
-          child: Stack(fit: StackFit.expand, children: <Widget>[placeholder, picture]),
-        ),
+        child: SizedBox(width: resolvedWidth, height: resolvedHeight, child: picture),
       ),
     );
   }

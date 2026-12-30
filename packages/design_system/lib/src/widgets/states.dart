@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../tokens/bkd_colors.dart';
 import '../tokens/bkd_tokens.dart';
+import 'async_feedback.dart';
 import 'buttons.dart';
 import 'motion.dart';
 import 'shimmer.dart';
@@ -46,7 +47,7 @@ class BkdErrorState extends StatelessWidget {
     this.supportCode,
     this.onRetry,
     this.footer,
-    this.icon = Icons.error_outline,
+    this.icon = Icons.cloud_off_outlined,
   });
 
   final String? title;
@@ -65,6 +66,7 @@ class BkdErrorState extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return _StateLayout(
       icon: icon,
+      failure: true,
       title: title ?? l10n.error_unexpected,
       message: message,
       supportCode: supportCode == null ? null : l10n.error_supportCode(supportCode!),
@@ -137,7 +139,7 @@ class BkdForbiddenState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BkdErrorState(
+    return _StateLayout(
       icon: Icons.lock_outline,
       title: l10n.common_forbidden,
       message: message ?? l10n.common_askAdmin,
@@ -218,6 +220,48 @@ class BkdSkeletonList extends StatelessWidget {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The first-page waiting body: a moving loading banner over shimmer rows.
+///
+/// It keeps the final list layout stable while giving the user an explicit
+/// animated waiting state instead of silent placeholders.
+class BkdLoadingList extends StatelessWidget {
+  const BkdLoadingList({
+    super.key,
+    this.itemCount = 6,
+    this.itemHeight = 56,
+    this.padding = const EdgeInsets.all(BkdSpacing.md),
+    this.message,
+  });
+
+  final int itemCount;
+  final double itemHeight;
+  final EdgeInsetsGeometry padding;
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: message == null ? l10n.common_loading : '${l10n.common_loading}. $message',
+      excludeSemantics: true,
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: padding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            BkdLoadingBanner(label: l10n.common_loading, message: message),
+            const SizedBox(height: BkdSpacing.sm),
+            BkdSkeletonList(itemCount: itemCount, itemHeight: itemHeight, padding: EdgeInsets.zero),
+          ],
         ),
       ),
     );
@@ -306,7 +350,7 @@ class BkdAsyncView<T> extends StatelessWidget {
       ),
       BkdAsyncLoading<T>(:final skeleton) => Padding(
         padding: padding,
-        child: skeleton ?? this.skeleton ?? const BkdSkeletonList(),
+        child: skeleton ?? this.skeleton ?? const BkdLoadingList(padding: EdgeInsets.zero),
       ),
       BkdAsyncEmpty<T>(:final title, :final message, :final actionLabel, :final onAction) =>
         Padding(
@@ -351,6 +395,7 @@ class _StateLayout extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.footer,
+    this.failure = false,
   });
 
   final IconData icon;
@@ -360,6 +405,7 @@ class _StateLayout extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final Widget? footer;
+  final bool failure;
 
   @override
   Widget build(BuildContext context) {
@@ -373,13 +419,21 @@ class _StateLayout extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // The halo keeps the empty page calm: the icon sits on a tinted
-            // circle instead of floating in the middle of nothing.
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(color: scheme.surfaceContainerHigh, shape: BoxShape.circle),
-              child: Icon(icon, size: 30, color: scheme.onSurfaceVariant),
-            ),
+            // circle instead of floating in the middle of nothing. A failed
+            // load uses the animated error illustration so it reads as a
+            // distinct state, not an empty page.
+            if (failure)
+              BkdFailureArtwork(icon: icon, size: 64)
+            else
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHigh,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 30, color: scheme.onSurfaceVariant),
+              ),
             const SizedBox(height: BkdSpacing.md),
             Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
             if (message != null) ...[
