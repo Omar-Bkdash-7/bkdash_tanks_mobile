@@ -26,13 +26,17 @@ final class CartRevalidation {
   ];
 }
 
-/// Re-reads the price list for the lines of one currency.
+/// Re-reads the price list for every cart line in one currency.
 ///
 /// A line the factory reports out of stock or above the available quantity
 /// stays in the cart with a notice, but is left out of the order and estimate
-/// until the person lowers the quantity. An item that left this currency's
-/// price list is marked unavailable. A fallback price in another currency is
-/// not a price for this cart line, so it counts as unavailable here too.
+/// until the person lowers the quantity. Lines added or last priced in the
+/// other currency are replaced by the catalogue row for [currency], which the
+/// server converts at the official rate, so no item disappears on a switch and
+/// a move between currencies is not reported as a price change. An item that
+/// left this currency's price list is marked unavailable. A fallback price in
+/// another currency is not a price for this cart line, so it counts as
+/// unavailable here too.
 final class CartRevalidator {
   CartRevalidator(this._repository);
 
@@ -66,7 +70,9 @@ final class CartRevalidator {
       }
 
       return CartRevalidation(
-        lines: <CartLine>[for (final line in lines) _revalidateLine(line, current[line.itemId])],
+        lines: <CartLine>[
+          for (final line in lines) _revalidateLine(line, current[line.itemId], currency),
+        ],
       );
     } on AppFailure catch (failure) {
       return CartRevalidation(lines: lines, failure: failure);
@@ -78,16 +84,17 @@ final class CartRevalidator {
     }
   }
 
-  CartLine _revalidateLine(CartLine line, CatalogItem? fresh) {
-    if (fresh == null || fresh.currency != line.currency) {
+  CartLine _revalidateLine(CartLine line, CatalogItem? fresh, String currency) {
+    if (fresh == null || fresh.currency != currency) {
       return line.copyWith(notice: CartLineNotice.unavailable, previousUnitPrice: null);
     }
 
+    final bool sameCurrency = line.currency == fresh.currency;
     final UnitPrice previous = line.unitPrice;
     final CartLine updated = line.copyWith(item: fresh, previousUnitPrice: null);
     final UnitPrice next = updated.unitPrice;
 
-    if (next.compareTo(previous) != 0) {
+    if (sameCurrency && next.compareTo(previous) != 0) {
       return updated.copyWith(notice: CartLineNotice.priceChanged, previousUnitPrice: previous);
     }
     final availability = fresh.availability;

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:bkdash_customer/app/routes.dart';
 import 'package:bkdash_customer/features/cart/domain/cart_line.dart';
 import 'package:bkdash_customer/features/catalogue/domain/catalog_item.dart';
@@ -12,6 +14,7 @@ import 'package:go_router/go_router.dart';
 import '../../support/app_harness.dart';
 import '../../support/fake_me_backend.dart';
 import '../../support/memory_cart_store.dart';
+import '../../support/order_fixture.dart';
 import '../catalogue/catalogue_fixture.dart';
 
 void main() {
@@ -39,6 +42,124 @@ void main() {
     GoRouter.of(tester.element(find.byType(NavigationBar))).go(AppRoutes.checkout);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('a cart switched to USD checks out in USD with the converted line', (tester) async {
+    tester.view.physicalSize = const Size(900, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final CatalogItem sypItem = catalogItem();
+    final CatalogItem usdItem = catalogItem(
+      currency: 'USD',
+      unitPrice: '0.01',
+      tiers: <CatalogTier>[
+        CatalogTier(minQty: Quantity.parse('1'), unitPrice: UnitPrice.parse('0.01', 'USD')),
+      ],
+    );
+    Map<String, Object?>? submitted;
+
+    await pumpCustomer(
+      tester,
+      session: signedInSession(),
+      cartStore: MemoryCartStore(<String, List<CartLine>>{
+        meTestUserId: <CartLine>[CartLine.of(sypItem, Quantity.parse('2'))],
+      }),
+      responder: (RequestOptions request) async {
+        if (request.path == '/v1/me') return jsonResponse(meJson(status: 'ACTIVE'));
+        if (request.path == '/v1/me/catalog') {
+          final String? currency = request.queryParameters['currency'] as String?;
+          return jsonResponse(
+            catalogPageJson(
+              catalogPage(items: <CatalogItem>[currency == 'USD' ? usdItem : sypItem], total: 1),
+            ),
+          );
+        }
+        if (request.path == '/v1/me/orders' && request.method == 'POST') {
+          submitted = jsonDecode(request.data as String) as Map<String, Object?>;
+          return jsonResponse(<String, Object?>{
+            'order': orderJson(currency: 'USD'),
+          }, statusCode: 201);
+        }
+        if (request.path == '/v1/me/orders/order-1') {
+          return jsonResponse(<String, Object?>{'order': orderJson(currency: 'USD')});
+        }
+        return jsonResponse(<String, Object?>{'code': 'not_found'}, statusCode: 404);
+      },
+    );
+
+    GoRouter.of(tester.element(find.byType(NavigationBar))).go(AppRoutes.cart);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('USD'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('cart_checkout')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Review the order'), findsOneWidget);
+    expect(find.text('Cement 50 kg'), findsOneWidget);
+    expect(find.textContaining('0.01'), findsWidgets);
+    expect(find.textContaining('USD'), findsWidgets);
+
+    await tester.ensureVisible(find.byKey(const Key('checkout_submit')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('checkout_submit')));
+    await tester.pumpAndSettle();
+
+    expect(submitted?['currency'], 'USD');
+    expect(submitted?['lines'], <Map<String, Object?>>[
+      <String, Object?>{'itemId': 'item-1', 'quantity': '2'},
+    ]);
+  });
+
+  testWidgets('checkout reprices a stored cart that is in the other currency', (tester) async {
+    tester.view.physicalSize = const Size(900, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final CatalogItem sypItem = catalogItem();
+    final CatalogItem usdItem = catalogItem(
+      currency: 'USD',
+      unitPrice: '1.00',
+      tiers: <CatalogTier>[
+        CatalogTier(minQty: Quantity.parse('1'), unitPrice: UnitPrice.parse('1.00', 'USD')),
+      ],
+    );
+
+    await pumpCustomer(
+      tester,
+      session: signedInSession(),
+      cartStore: MemoryCartStore(<String, List<CartLine>>{
+        meTestUserId: <CartLine>[CartLine.of(usdItem, Quantity.parse('2'))],
+      }),
+      responder: (RequestOptions request) async {
+        if (request.path == '/v1/me') return jsonResponse(meJson(status: 'ACTIVE'));
+        if (request.path == '/v1/me/catalog') {
+          final String? currency = request.queryParameters['currency'] as String?;
+          return jsonResponse(
+            catalogPageJson(
+              catalogPage(items: <CatalogItem>[currency == 'USD' ? usdItem : sypItem], total: 1),
+            ),
+          );
+        }
+        return jsonResponse(<String, Object?>{'code': 'not_found'}, statusCode: 404);
+      },
+    );
+
+    GoRouter.of(tester.element(find.byType(NavigationBar))).go(AppRoutes.checkout);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your cart is empty'), findsNothing);
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Review the order'), findsOneWidget);
+    expect(find.text('Cement 50 kg'), findsOneWidget);
+    expect(find.textContaining('100.00'), findsWidgets);
+    expect(find.textContaining(RegExp(r'200\.00.*SYP')), findsWidgets);
+    expect(find.textContaining('USD'), findsNothing);
+  });
 
   testWidgets('a note that is too long shows its error next to the note', (tester) async {
     await openCheckout(tester);

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bkdash_customer/app/routes.dart';
 import 'package:bkdash_customer/features/cart/application/cart_controller.dart';
+import 'package:bkdash_customer/features/cart/data/cart_store.dart';
 import 'package:bkdash_customer/features/cart/domain/cart_line.dart';
 import 'package:bkdash_customer/features/cart/presentation/cart_screen.dart';
 import 'package:bkdash_customer/features/catalogue/domain/catalog_item.dart';
@@ -19,11 +20,79 @@ import '../../support/memory_cart_store.dart';
 import '../catalogue/catalogue_fixture.dart';
 
 void main() {
-  testWidgets('a currency with no lines keeps the switch to the other one', (tester) async {
+  testWidgets('an item added in one currency stays when the cart switches currency', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(900, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
+    final CatalogItem sypItem = catalogItem();
+    final CatalogItem usdItem = catalogItem(
+      currency: 'USD',
+      unitPrice: '0.01',
+      tiers: <CatalogTier>[
+        CatalogTier(minQty: Quantity.parse('1'), unitPrice: UnitPrice.parse('0.01', 'USD')),
+      ],
+    );
+    final List<String?> requestedCurrencies = <String?>[];
+
+    await pumpCustomer(
+      tester,
+      session: signedInSession(),
+      cartStore: MemoryCartStore(<String, List<CartLine>>{
+        meTestUserId: <CartLine>[CartLine.of(sypItem, Quantity.parse('2'))],
+      }),
+      responder: (RequestOptions request) async {
+        if (request.path == '/v1/me') return jsonResponse(meJson(status: 'ACTIVE'));
+        if (request.path == '/v1/me/catalog') {
+          final String? currency = request.queryParameters['currency'] as String?;
+          requestedCurrencies.add(currency);
+          return jsonResponse(
+            catalogPageJson(
+              catalogPage(items: <CatalogItem>[currency == 'USD' ? usdItem : sypItem], total: 1),
+            ),
+          );
+        }
+        return jsonResponse(<String, Object?>{'code': 'not_found'}, statusCode: 404);
+      },
+    );
+
+    GoRouter.of(tester.element(find.byType(NavigationBar))).go(AppRoutes.cart);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cement 50 kg'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'100\.00.*SYP')), findsWidgets);
+    expect(find.textContaining(RegExp(r'200\.00.*SYP')), findsWidgets);
+
+    await tester.tap(find.text('USD'));
+    await tester.pumpAndSettle();
+
+    expect(requestedCurrencies.last, 'USD');
+    expect(find.text('Cement 50 kg'), findsOneWidget);
+    expect(find.text('No items in this currency.'), findsNothing);
+    expect(find.textContaining(RegExp(r'0\.01.*USD')), findsWidgets);
+    expect(find.textContaining(RegExp(r'0\.02.*USD')), findsWidgets);
+    expect(find.textContaining(RegExp(r'100\.00.*SYP')), findsNothing);
+
+    await tester.tap(find.text('SYP'));
+    await tester.pumpAndSettle();
+
+    expect(requestedCurrencies.last, 'SYP');
+    expect(find.text('Cement 50 kg'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'100\.00.*SYP')), findsWidgets);
+    expect(find.textContaining(RegExp(r'200\.00.*SYP')), findsWidgets);
+    expect(find.textContaining(RegExp(r'0\.01.*USD')), findsNothing);
+  });
+
+  testWidgets('a stored cart that finishes loading is checked in the selected currency', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final CatalogItem sypItem = catalogItem();
     final CatalogItem usdItem = catalogItem(
       currency: 'USD',
       unitPrice: '1.00',
@@ -31,38 +100,41 @@ void main() {
         CatalogTier(minQty: Quantity.parse('1'), unitPrice: UnitPrice.parse('1.00', 'USD')),
       ],
     );
+    final _GatedCartStore store = _GatedCartStore(<CartLine>[
+      CartLine.of(usdItem, Quantity.parse('2')),
+    ]);
 
     await pumpCustomer(
       tester,
       session: signedInSession(),
-      cartStore: MemoryCartStore(<String, List<CartLine>>{
-        meTestUserId: <CartLine>[CartLine.of(usdItem, Quantity.parse('2'))],
-      }),
+      cartStore: store,
       responder: (RequestOptions request) async {
         if (request.path == '/v1/me') return jsonResponse(meJson(status: 'ACTIVE'));
         if (request.path == '/v1/me/catalog') {
+          final String? currency = request.queryParameters['currency'] as String?;
           return jsonResponse(
-            catalogPageJson(catalogPage(items: <CatalogItem>[usdItem], total: 1)),
+            catalogPageJson(
+              catalogPage(items: <CatalogItem>[currency == 'USD' ? usdItem : sypItem], total: 1),
+            ),
           );
         }
         return jsonResponse(<String, Object?>{'code': 'not_found'}, statusCode: 404);
       },
     );
 
-    // The configured base currency is SYP and the only line is USD: the cart
-    // must not look empty or hide the way back to that line.
+    // The cart is opened before the stored lines have been read.
     GoRouter.of(tester.element(find.byType(NavigationBar))).go(AppRoutes.cart);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Cement 50 kg'), findsNothing);
+
+    store.gate.complete();
     await tester.pumpAndSettle();
 
-    expect(find.text('No items in this currency.'), findsOneWidget);
-    expect(find.text('USD'), findsOneWidget);
-
-    await tester.tap(find.text('USD'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('No items in this currency.'), findsNothing);
     expect(find.text('Cement 50 kg'), findsOneWidget);
-    expect(find.textContaining(RegExp(r'2\.00.*USD')), findsWidgets);
+    expect(find.textContaining(RegExp(r'100\.00.*SYP')), findsWidgets);
+    expect(find.textContaining(RegExp(r'200\.00.*SYP')), findsWidgets);
+    expect(find.textContaining(RegExp(r'1\.00.*USD')), findsNothing);
   });
 
   testWidgets('a late answer for the previous currency cannot flag the new one', (tester) async {
@@ -74,9 +146,9 @@ void main() {
     final CatalogItem usdItem = catalogItem(
       currency: 'USD',
       name: 'Cement USD',
-      unitPrice: '1.00',
+      unitPrice: '0.01',
       tiers: <CatalogTier>[
-        CatalogTier(minQty: Quantity.parse('1'), unitPrice: UnitPrice.parse('1.00', 'USD')),
+        CatalogTier(minQty: Quantity.parse('1'), unitPrice: UnitPrice.parse('0.01', 'USD')),
       ],
     );
 
@@ -88,10 +160,7 @@ void main() {
       tester,
       session: signedInSession(),
       cartStore: MemoryCartStore(<String, List<CartLine>>{
-        meTestUserId: <CartLine>[
-          CartLine.of(sypItem, Quantity.parse('1')),
-          CartLine.of(usdItem, Quantity.parse('2')),
-        ],
+        meTestUserId: <CartLine>[CartLine.of(sypItem, Quantity.parse('1'))],
       }),
       responder: (RequestOptions request) async {
         if (request.path == '/v1/me') return jsonResponse(meJson(status: 'ACTIVE'));
@@ -116,8 +185,8 @@ void main() {
       },
     );
 
-    // The catalogue screen's own read is done; from here the cart's two reads
-    // are held so the switch can overtake the first one.
+    // The catalogue screen's own read is done; from here the cart's reads are
+    // held so the switch can overtake the first one.
     holdCatalog = true;
     GoRouter.of(tester.element(find.byType(NavigationBar))).go(AppRoutes.cart);
     await tester.pump();
@@ -125,17 +194,23 @@ void main() {
 
     await tester.tap(find.text('USD'));
     await tester.pump();
+    await tester.pump();
 
     usdGate.complete();
     await tester.pumpAndSettle();
     expect(find.text('Cement USD'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'0\.01.*USD')), findsWidgets);
 
     // The old SYP read fails after USD is already on screen. It must not paint
     // its failure over the currency the person is now looking at.
     sypGate.complete();
     await tester.pumpAndSettle();
-    expect(find.text('Could not refresh.'), findsNothing);
+    expect(
+      find.text('Could not check the prices. These are the last prices that arrived.'),
+      findsNothing,
+    );
     expect(find.text('Cement USD'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'0\.01.*USD')), findsWidgets);
   });
 
   Finder quantityField(String itemId) => find.descendant(
@@ -234,4 +309,24 @@ void main() {
     expect(after.notice, isNull);
     expect(after.isOrderable, isTrue);
   });
+}
+
+/// A store whose read stays pending until [gate] completes.
+final class _GatedCartStore implements CartStore {
+  _GatedCartStore(this._lines);
+
+  final List<CartLine> _lines;
+  final Completer<void> gate = Completer<void>();
+
+  @override
+  Future<List<CartLine>> read(String userId) async {
+    await gate.future;
+    return _lines;
+  }
+
+  @override
+  Future<void> write(String userId, List<CartLine> lines) async {}
+
+  @override
+  Future<void> clear(String userId) async {}
 }

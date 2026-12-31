@@ -24,7 +24,7 @@ Splash/bootstrap ─ config + min-version gate ─ session restore
 | Pending / Blocked | `GET /me` | explanation, pull-to-refresh, contact factory from config |
 | Catalogue | `GET /me/catalog?currency&search&limit&offset` | currency switch, debounced search, paging, availability badge, “from X” tier hint |
 | Item detail | catalogue item | tier table, quantity stepper (≤ 3 dp), estimated line total, add to cart |
-| Cart | local | per-currency, persisted per user, price/availability revalidation on open, ≤ 100 lines |
+| Cart | local | one line per item, persisted per user; currency switch and open reprice every line in the selected currency through the catalogue's official-rate conversion, price/availability revalidation, ≤ 100 lines |
 | Checkout | local → `POST /me/orders` | pickup/delivery; delivery needs address + contact name + phone; requested date (factory-tz, not in the past); note; review with “estimate” disclaimer |
 | Orders | `GET /me/orders?status&search` | status chips, paging, auto-refresh while visible if any non-terminal order; tab badge counts statuses moved since the list was last seen (C4.3) |
 | Order detail | `GET /me/orders/:id` | timeline, lines, totals, reject reason, human text for `reservationStatus` |

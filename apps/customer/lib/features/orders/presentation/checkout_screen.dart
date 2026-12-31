@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
@@ -6,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/failure_messages.dart';
 import '../../../app/formatting.dart';
 import '../../../app/providers.dart';
 import '../../../app/routes.dart';
@@ -45,6 +48,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   FulfilmentMethod _method = FulfilmentMethod.pickup;
   BusinessDate? _requestedDate;
   Map<CheckoutField, CheckoutProblem?> _errors = const <CheckoutField, CheckoutProblem?>{};
+  String? _checkedCurrency;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _revalidateIfNeeded());
+  }
 
   @override
   void dispose() {
@@ -62,14 +72,59 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   String get _currency => ref.read(cartEffectiveCurrencyProvider);
 
+  /// A cart stored in the other currency (or opened by a deep link before the
+  /// cart screen's own check) is repriced in the order's currency first, so
+  /// its lines never look absent here.
+  void _revalidateIfNeeded() {
+    if (!mounted) return;
+    final CartState cart = ref.read(cartControllerProvider);
+    if (cart.loading || cart.lines.isEmpty) return;
+    final String currency = ref.read(cartEffectiveCurrencyProvider);
+    if (_checkedCurrency == currency) return;
+    _checkedCurrency = currency;
+    if (cart.lines.any((line) => line.currency != currency)) {
+      unawaited(ref.read(cartControllerProvider.notifier).revalidate(currency));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final CartState cart = ref.watch(cartControllerProvider);
     final CheckoutState submission = ref.watch(checkoutControllerProvider);
+    final String currency = _currency;
     final List<CartLine> lines = _lines;
+    final bool currencyMismatch = cart.lines.any((line) => line.currency != currency);
 
-    if (lines.isEmpty && cart.loading == false && submission.order == null) {
+    ref.listen<CartState>(cartControllerProvider, (previous, next) {
+      if (!next.loading) _revalidateIfNeeded();
+    });
+    ref.listen<String>(cartEffectiveCurrencyProvider, (previous, next) {
+      if (previous != next) _revalidateIfNeeded();
+    });
+
+    if (lines.isEmpty && submission.order == null) {
+      if (cart.loading ||
+          cart.revalidating ||
+          (currencyMismatch && cart.revalidationFailure == null)) {
+        return Scaffold(
+          appBar: AppBar(title: Text(l10n.checkout_title)),
+          body: const BkdSkeletonList(itemCount: 4),
+        );
+      }
+      if (currencyMismatch) {
+        final AppFailure? failure = cart.revalidationFailure;
+        return Scaffold(
+          appBar: AppBar(title: Text(l10n.checkout_title)),
+          body: BkdErrorState(
+            title: l10n.cart_checkFailed,
+            message: failure == null ? l10n.error_unexpected : failureMessage(l10n, failure),
+            supportCode: failure?.correlationId,
+            onRetry: () =>
+                unawaited(ref.read(cartControllerProvider.notifier).revalidate(currency)),
+          ),
+        );
+      }
       return Scaffold(
         appBar: AppBar(title: Text(l10n.checkout_title)),
         body: BkdEmptyState(
