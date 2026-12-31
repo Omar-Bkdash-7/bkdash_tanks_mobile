@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('every OpenAPI payload example decodes into its generated DTO', () {
-    expect(openApiExampleFixtures, hasLength(34));
+    expect(openApiExampleFixtures, hasLength(35));
 
     for (final OpenApiExampleFixture fixture in openApiExampleFixtures) {
       final Object decoded = fixture.decode(fixture.payload);
