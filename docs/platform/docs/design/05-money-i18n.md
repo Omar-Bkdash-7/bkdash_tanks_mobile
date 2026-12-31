@@ -13,7 +13,7 @@ All wrap `Decimal` from the `decimal` package. No `double` anywhere in money pat
 - Every document shows its currency, the `fxRate` used, and `totalBase` when currency ≠ base.
 - Default `fxRate` = current official rate from the exchange-rate route (P0.3); the user may override only if the contract allows; a deviation shows a non-blocking warning bar driven by `X-Rate-Deviation-Warning`.
 - Payments follow the backend tender/settle model: *tender* = amount handed over in the tender currency, *settle* = amount applied to the document currency at the stated rate. The UI always shows both numbers and the rate before submit; the server result is shown as truth afterwards. Use the backend payment example as a golden test.
-- Customer app: prices are per-currency catalogs (`?currency=`); carts are per currency; never mix currencies in one order.
+- Customer app: prices are per-currency catalogs (`?currency=`); the cart holds one line per item and a currency switch reprices every line from the selected catalog (the server converts at the official rate), so an order is always in one currency.
 
 ## Input rules
 Decimal keypad; accept both `.` and `،`/`,` as separator on input but normalise immediately; strip grouping separators; reject more decimals than the field allows *while typing*; never show scientific notation; selecting a field selects all. Amount fields display with grouping, store the canonical string.

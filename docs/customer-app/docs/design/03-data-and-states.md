@@ -68,7 +68,7 @@ shows availability as information, and the app never promises stock.
 | Data | Store | Rule |
 |---|---|---|
 | Session | secure storage | platform `auth` package |
-| Cart | Drift/prefs, key = user id + currency | cleared on logout and after 201 |
+| Cart | Drift/prefs, key = user id | one line per item; a currency switch replaces each line snapshot with the selected currency's catalogue row (official rate, server-converted); cleared on logout and after 201 |
 | Catalogue cache | Drift, TTL 10 min | per currency; stale-while-revalidate; “updated hh:mm” |
 | Orders (last page) | Drift | instant reopen; refresh on open |
 | Preferences | prefs | language, theme, onboarding seen |

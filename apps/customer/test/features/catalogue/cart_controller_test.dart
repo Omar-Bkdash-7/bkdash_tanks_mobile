@@ -43,7 +43,7 @@ void main() {
     );
   });
 
-  test('the same item id in two currencies is two lines', () {
+  test('the same item added in two currencies merges into one line', () {
     final CatalogItem syp = catalogItem(currency: 'SYP');
     final CatalogItem usd = catalogItem(
       currency: 'USD',
@@ -56,12 +56,79 @@ void main() {
     cart().add(syp, Quantity.parse('1'));
     cart().add(usd, Quantity.parse('2'));
 
-    expect(lines(), hasLength(2));
+    expect(lines(), hasLength(1));
+    expect(lines().single.currency, 'USD');
+    expect(lines().single.quantity.toApiString(), '3');
+    expect(cart().linesIn('SYP'), isEmpty);
+    expect(cart().linesIn('USD'), hasLength(1));
+    expect(
+      cart().estimatedTotal('USD', testMoneyScale()),
+      Money.parse('3.00', 'USD', testMoneyScale()),
+    );
+  });
+
+  test('a revalidation in the other currency replaces the line snapshot', () {
+    final CatalogItem converted = catalogItem(
+      currency: 'USD',
+      unitPrice: '1.00',
+      tiers: <CatalogTier>[
+        CatalogTier(minQty: Quantity.parse('1'), unitPrice: UnitPrice.parse('1.00', 'USD')),
+      ],
+    );
+    cart().add(catalogItem(currency: 'SYP'), Quantity.parse('2'));
+
+    cart().applyRevalidation('USD', <CartLine>[CartLine.of(converted, Quantity.parse('2'))]);
+
+    final CartLine line = lines().single;
+    expect(line.currency, 'USD');
+    expect(line.unitPrice.toApiString(), '1.000000');
+    expect(line.quantity.toApiString(), '2');
+    expect(cart().linesIn('SYP'), isEmpty);
     expect(cart().linesIn('USD'), hasLength(1));
     expect(
       cart().estimatedTotal('USD', testMoneyScale()),
       Money.parse('2.00', 'USD', testMoneyScale()),
     );
+  });
+
+  test('a quantity edited while a currency switch is checked is kept', () {
+    final CatalogItem converted = catalogItem(
+      currency: 'USD',
+      unitPrice: '1.00',
+      tiers: <CatalogTier>[
+        CatalogTier(minQty: Quantity.parse('1'), unitPrice: UnitPrice.parse('1.00', 'USD')),
+      ],
+    );
+    cart().add(catalogItem(currency: 'SYP'), Quantity.parse('2'));
+    expect(cart().setQuantity('item-1', 'SYP', Quantity.parse('5')), isTrue);
+
+    // The answer was prepared for the quantity at the start of the check.
+    cart().applyRevalidation('USD', <CartLine>[CartLine.of(converted, Quantity.parse('2'))]);
+
+    final CartLine line = lines().single;
+    expect(line.currency, 'USD');
+    expect(line.quantity.toApiString(), '5');
+    expect(line.notice, isNull);
+    expect(
+      cart().estimatedTotal('USD', testMoneyScale()),
+      Money.parse('5.00', 'USD', testMoneyScale()),
+    );
+  });
+
+  test('a fallback row in the old currency keeps the line visible as unavailable', () {
+    cart().add(catalogItem(currency: 'SYP'), Quantity.parse('2'));
+    final CartLine unavailable = lines().single.copyWith(
+      item: catalogItem(currency: 'SYP'),
+      notice: CartLineNotice.unavailable,
+    );
+
+    cart().applyRevalidation('USD', <CartLine>[unavailable]);
+
+    final CartLine line = lines().single;
+    expect(line.currency, 'SYP');
+    expect(line.notice, CartLineNotice.unavailable);
+    expect(line.isOrderable, isFalse);
+    expect(cart().estimatedTotal('USD', testMoneyScale()), Money.zero('USD', testMoneyScale()));
   });
 
   test('the estimate leaves out a line the revalidation marked unavailable', () {
@@ -133,6 +200,67 @@ void main() {
     expect(restored.loading, isFalse);
   });
 
+  test('a converted snapshot is written and read back after a restart', () async {
+    final CatalogItem usd = catalogItem(
+      currency: 'USD',
+      unitPrice: '1.00',
+      tiers: <CatalogTier>[
+        CatalogTier(minQty: Quantity.parse('1'), unitPrice: UnitPrice.parse('1.00', 'USD')),
+      ],
+    );
+    cart().add(catalogItem(currency: 'SYP'), Quantity.parse('2'));
+    cart().applyRevalidation('USD', <CartLine>[CartLine.of(usd, Quantity.parse('2'))]);
+
+    await Future<void>.delayed(Duration.zero);
+    expect(store.stored('user-1').single.currency, 'USD');
+
+    final ProviderContainer restarted = ProviderContainer(
+      overrides: <Override>[
+        cartOwnerProvider.overrideWithValue('user-1'),
+        cartStoreProvider.overrideWithValue(store),
+      ],
+    );
+    addTearDown(restarted.dispose);
+
+    restarted.read(cartControllerProvider);
+    await Future<void>.delayed(Duration.zero);
+    final CartLine restored = restarted.read(cartControllerProvider).lines.single;
+    expect(restored.currency, 'USD');
+    expect(restored.quantity.toApiString(), '2');
+    expect(restored.unitPrice.toApiString(), '1.000000');
+  });
+
+  test('a stored per-currency duplicate is merged into one line on load', () async {
+    final MemoryCartStore legacy = MemoryCartStore(<String, List<CartLine>>{
+      'user-1': <CartLine>[
+        CartLine.of(catalogItem(currency: 'SYP'), Quantity.parse('1')),
+        CartLine.of(
+          catalogItem(
+            currency: 'USD',
+            unitPrice: '1.00',
+            tiers: <CatalogTier>[
+              CatalogTier(minQty: Quantity.parse('1'), unitPrice: UnitPrice.parse('1.00', 'USD')),
+            ],
+          ),
+          Quantity.parse('2'),
+        ),
+      ],
+    });
+    final ProviderContainer restarted = ProviderContainer(
+      overrides: <Override>[
+        cartOwnerProvider.overrideWithValue('user-1'),
+        cartStoreProvider.overrideWithValue(legacy),
+      ],
+    );
+    addTearDown(restarted.dispose);
+
+    restarted.read(cartControllerProvider);
+    await Future<void>.delayed(Duration.zero);
+    final List<CartLine> restored = restarted.read(cartControllerProvider).lines;
+    expect(restored, hasLength(1));
+    expect(restored.single.quantity.toApiString(), '3');
+  });
+
   test('an empty cart removes the stored record', () async {
     cart().add(catalogItem(), Quantity.parse('1'));
     await Future<void>.delayed(Duration.zero);
@@ -143,10 +271,12 @@ void main() {
     expect(store.stored('user-1'), isEmpty);
   });
 
-  test('a cleared currency keeps the other one', () {
-    cart().add(catalogItem(currency: 'SYP'), Quantity.parse('1'));
+  test('a cleared currency keeps another item in the other one', () {
+    cart().add(catalogItem(id: 'syp-item', sku: 'SYP', currency: 'SYP'), Quantity.parse('1'));
     cart().add(
       catalogItem(
+        id: 'usd-item',
+        sku: 'USD',
         currency: 'USD',
         unitPrice: '1.00',
         tiers: <CatalogTier>[

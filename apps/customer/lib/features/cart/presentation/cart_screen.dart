@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:bkdash_money/bkdash_money.dart';
@@ -14,14 +13,15 @@ import '../../../app/quantity_stepper.dart';
 import '../../../app/routes.dart';
 import '../../catalogue/application/catalogue_providers.dart';
 import '../application/cart_controller.dart';
-import '../application/cart_revalidation.dart';
 import '../domain/cart_line.dart';
 
-/// The local cart of one currency: lines, quantities, a revalidated estimate.
+/// The local cart: lines, quantities, a revalidated estimate.
 ///
-/// Opening the cart re-reads the price list once per currency, so a price that
-/// moved, an item that left the list and a line the factory cannot serve are
-/// visible before the person checks out (design/02).
+/// Opening the cart, or switching its currency, reads the price list in the
+/// selected currency and replaces every line's snapshot with that currency's
+/// row, so an item added in one currency stays on screen and is priced in the
+/// new one. A price that moved, an item that left the list and a line the
+/// factory cannot serve are visible before the person checks out (design/02).
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
 
@@ -32,12 +32,6 @@ class CartScreen extends ConsumerStatefulWidget {
 class _CartScreenState extends ConsumerState<CartScreen> {
   String? _checkedCurrency;
 
-  /// The currency whose catalogue read is in flight.
-  ///
-  /// A switch can start a second read before the first answers; only the
-  /// active currency may then write its result and its failure line.
-  String? _checkingCurrency;
-
   @override
   void initState() {
     super.initState();
@@ -46,45 +40,20 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
   void _revalidateIfNeeded() {
     if (!mounted) return;
+    // Opening the cart straight into a cold start can happen before the stored
+    // cart has been read; the state listener below comes back once it has.
+    final CartState cart = ref.read(cartControllerProvider);
+    if (cart.loading || cart.lines.isEmpty) return;
     final String currency = ref.read(cartEffectiveCurrencyProvider);
     if (_checkedCurrency == currency) return;
     _checkedCurrency = currency;
     unawaited(_revalidate(currency));
   }
 
-  Future<void> _revalidate(String currency) async {
-    final notifier = ref.read(cartControllerProvider.notifier);
-    final List<CartLine> lines = notifier.linesIn(currency);
-    if (lines.isEmpty) {
-      // Switching to a currency with no lines must not inherit the running
-      // flag of the currency the person just left.
-      _checkingCurrency = null;
-      notifier.setRevalidating(false);
-      return;
-    }
-
-    _checkingCurrency = currency;
-    notifier.setRevalidating(true);
-    CartRevalidation result;
-    try {
-      result = await ref.read(cartRevalidatorProvider).revalidate(currency: currency, lines: lines);
-    } on Object catch (error) {
-      // The revalidator already maps catalogue failures; this is the last
-      // guard so an unexpected error cannot leave `revalidating` stuck on.
-      result = CartRevalidation(
-        lines: lines,
-        failure: error is AppFailure ? error : UnknownFailure(cause: error.toString()),
-      );
-    }
-    if (!mounted ||
-        _checkingCurrency != currency ||
-        ref.read(cartEffectiveCurrencyProvider) != currency) {
-      return;
-    }
-    _checkingCurrency = null;
-    notifier.applyRevalidation(currency, result.lines);
-    notifier.setRevalidationFailure(result.failure);
-  }
+  /// Every line is checked in the selected currency; the server converts an
+  /// item without a row in it at the official rate.
+  Future<void> _revalidate(String currency) =>
+      ref.read(cartControllerProvider.notifier).revalidate(currency);
 
   @override
   Widget build(BuildContext context) {
@@ -92,13 +61,18 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final CartState state = ref.watch(cartControllerProvider);
     final String currency = ref.watch(cartEffectiveCurrencyProvider);
     final List<String> currencies = ref.watch(catalogueCurrencyOptionsProvider);
-    final List<CartLine> lines = ref.read(cartControllerProvider.notifier).linesIn(currency);
+    final List<CartLine> lines = state.lines;
 
     // A currency switch revalidates the currency it opened. C5.2: this was a
     // post-frame callback scheduled from `build`, so a rebuild that did not
     // change the currency still queued work; a listener runs once per switch.
     ref.listen<String>(cartEffectiveCurrencyProvider, (previous, next) {
       if (previous != next) _revalidateIfNeeded();
+    });
+    // A stored cart that finishes loading after the first frame still gets its
+    // check in the selected currency.
+    ref.listen<CartState>(cartControllerProvider, (previous, next) {
+      if (!next.loading && next.lines.isNotEmpty) _revalidateIfNeeded();
     });
 
     return Scaffold(
@@ -131,7 +105,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
     final MoneyScale scale = ref.watch(moneyScaleProvider);
     final MoneyFormatter formatter = ref.watch(moneyFormatterProvider);
-    final bool hasLines = lines.isNotEmpty;
     final Money subtotal = ref
         .read(cartControllerProvider.notifier)
         .estimatedTotal(currency, scale);
@@ -139,8 +112,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // The switch stays on screen even when this currency is empty: the
-        // other currency may be where the person's lines are.
+        // Switching reprices the same lines in the selected currency; the
+        // item never moves to a separate per-currency cart.
         if (currencies.length > 1)
           Padding(
             padding: const EdgeInsets.fromLTRB(BkdSpacing.md, BkdSpacing.xs, BkdSpacing.md, 0),
@@ -150,47 +123,35 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               onChanged: (next) => ref.read(cartCurrencyProvider.notifier).select(next),
             ),
           ),
-        if (!hasLines)
-          Expanded(
-            child: BkdEmptyState(
-              icon: Icons.shopping_cart_outlined,
-              title: l10n.cart_noLinesInCurrency,
-              message: l10n.cart_emptyBody,
-              actionLabel: l10n.cart_browseCatalogue,
-              onAction: () => context.go(AppRoutes.catalogue),
-            ),
-          )
-        else ...<Widget>[
-          if (state.revalidating)
-            _Notice(icon: Icons.sync, message: l10n.cart_checkingPrices, tone: BkdTone.info)
-          else if (state.revalidationFailure != null)
-            _Notice(icon: Icons.cloud_off, message: l10n.cart_checkFailed, tone: BkdTone.danger)
-          else if (lines.any((line) => line.notice != null))
-            _Notice(
-              icon: Icons.info_outline,
-              message: l10n.cart_unavailableHint,
-              tone: BkdTone.warning,
-            ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () => _revalidate(currency),
-              child: ListView.separated(
-                padding: const EdgeInsets.all(BkdSpacing.md),
-                physics: const AlwaysScrollableScrollPhysics(),
-                itemCount: lines.length,
-                separatorBuilder: (context, index) => const SizedBox(height: BkdSpacing.xs),
-                itemBuilder: (context, index) =>
-                    _CartLineTile(line: lines[index], scale: scale, formatter: formatter),
-              ),
+        if (state.revalidating)
+          _Notice(icon: Icons.sync, message: l10n.cart_checkingPrices, tone: BkdTone.info)
+        else if (state.revalidationFailure != null)
+          _Notice(icon: Icons.cloud_off, message: l10n.cart_checkFailed, tone: BkdTone.danger)
+        else if (lines.any((line) => line.notice != null))
+          _Notice(
+            icon: Icons.info_outline,
+            message: l10n.cart_unavailableHint,
+            tone: BkdTone.warning,
+          ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () => _revalidate(currency),
+            child: ListView.separated(
+              padding: const EdgeInsets.all(BkdSpacing.md),
+              physics: const AlwaysScrollableScrollPhysics(),
+              itemCount: lines.length,
+              separatorBuilder: (context, index) => const SizedBox(height: BkdSpacing.xs),
+              itemBuilder: (context, index) =>
+                  _CartLineTile(line: lines[index], scale: scale, formatter: formatter),
             ),
           ),
-          _Summary(
-            subtotal: subtotal,
-            currency: currency,
-            formatter: formatter,
-            onCheckout: () => context.push(AppRoutes.checkout),
-          ),
-        ],
+        ),
+        _Summary(
+          subtotal: subtotal,
+          currency: currency,
+          formatter: formatter,
+          onCheckout: () => context.push(AppRoutes.checkout),
+        ),
       ],
     );
   }

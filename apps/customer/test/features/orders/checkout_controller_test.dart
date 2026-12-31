@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:bkdash_api_client/bkdash_api_client.dart';
 import 'package:bkdash_customer/features/cart/application/cart_controller.dart';
+import 'package:bkdash_customer/features/cart/domain/cart_line.dart';
 import 'package:bkdash_customer/features/catalogue/application/catalogue_providers.dart';
+import 'package:bkdash_customer/features/catalogue/domain/catalog_item.dart';
 import 'package:bkdash_customer/features/orders/application/checkout_controller.dart';
 import 'package:bkdash_customer/features/orders/application/order_providers.dart';
 import 'package:bkdash_customer/features/orders/data/order_repository.dart';
@@ -78,6 +80,37 @@ void main() {
 
     expect(order, isNotNull);
     expect(order!.orderId, 'order-1');
+    expect(container.read(cartControllerProvider).lines, isEmpty);
+  });
+
+  test('a 201 in the converted currency clears the repriced cart', () async {
+    container = makeContainer(
+      (request) async =>
+          jsonResponse(<String, Object?>{'order': orderJson(currency: 'USD')}, statusCode: 201),
+    );
+    final cart = container.read(cartControllerProvider.notifier);
+    final CatalogItem usd = catalogItem(
+      currency: 'USD',
+      unitPrice: '1.00',
+      tiers: <CatalogTier>[
+        CatalogTier(minQty: Quantity.parse('1'), unitPrice: UnitPrice.parse('1.00', 'USD')),
+      ],
+    );
+    cart.add(catalogItem(), Quantity.parse('2'));
+    cart.applyRevalidation('USD', <CartLine>[CartLine.of(usd, Quantity.parse('2'))]);
+
+    final CustomerOrder? order = await container
+        .read(checkoutControllerProvider.notifier)
+        .submit(
+          CheckoutDraft(
+            currency: 'USD',
+            method: FulfilmentMethod.pickup,
+            requestedDate: null,
+            lines: <({String itemId, String quantity})>[(itemId: 'item-1', quantity: '2')],
+          ),
+        );
+
+    expect(order, isNotNull);
     expect(container.read(cartControllerProvider).lines, isEmpty);
   });
 

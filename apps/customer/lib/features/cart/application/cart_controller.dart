@@ -77,12 +77,16 @@ final class CartState {
   static const Object _unset = Object();
 }
 
-/// The local cart of design/03: per user, persisted, currency-separated.
+/// The local cart of design/03: per user, persisted, priced in one currency.
 ///
-/// Everything the item-detail screen needs is [add]; everything the cart and
-/// checkout screens need is [linesIn], [estimatedTotal] and [clear]. A change
-/// is written to the store behind the state, so a write that fails is logged
-/// and never blocks the tap that asked for it.
+/// A line keeps the catalogue snapshot of the currency the cart was last
+/// revalidated in; [CartRevalidator] replaces every snapshot when the selected
+/// currency changes, so the same item stays in the cart and is shown in the
+/// new currency at the server's official rate. Everything the item-detail
+/// screen needs is [add]; everything the cart and checkout screens need is
+/// [linesIn], [estimatedTotal] and [clear]. A change is written to the store
+/// behind the state, so a write that fails is logged and never blocks the tap
+/// that asked for it.
 final cartControllerProvider = NotifierProvider<CartController, CartState>(CartController.new);
 
 /// Why adding an item to the cart did or did not succeed.
@@ -93,6 +97,7 @@ final class CartController extends Notifier<CartState> {
   static const int maxLines = 100;
 
   int _generation = 0;
+  int _revalidationGeneration = 0;
   bool _mutated = false;
   bool _disposed = false;
 
@@ -100,7 +105,9 @@ final class CartController extends Notifier<CartState> {
   CartState build() {
     final String? ownerId = ref.watch(cartOwnerProvider);
     final int generation = ++_generation;
+    _revalidationGeneration++;
     _mutated = false;
+    _disposed = false;
     ref.onDispose(() {
       _disposed = true;
     });
@@ -113,7 +120,9 @@ final class CartController extends Notifier<CartState> {
 
   Future<void> _load(String ownerId, int generation) async {
     try {
-      final List<CartLine> stored = await ref.read(cartStoreProvider).read(ownerId);
+      final List<CartLine> stored = _oneLinePerItem(
+        await ref.read(cartStoreProvider).read(ownerId),
+      );
       if (!_current(generation)) return;
       // A tap that arrived before the disk read finished owns the newer state.
       if (_mutated) {
@@ -128,7 +137,8 @@ final class CartController extends Notifier<CartState> {
     }
   }
 
-  /// Lines of one currency; money of two currencies never sums.
+  /// Lines currently priced in one currency; money of two currencies never
+  /// sums. After a revalidation for the selected currency every line is in it.
   List<CartLine> linesIn(String currency) => <CartLine>[
     for (final line in state.lines)
       if (line.currency == currency) line,
@@ -148,7 +158,8 @@ final class CartController extends Notifier<CartState> {
     return total;
   }
 
-  /// Adds [quantity] of [item], merging with the same item and currency.
+  /// Adds [quantity] of [item], merging with the same item even when the
+  /// existing line was last priced in the other currency.
   ///
   /// Returns false when the cart is full, the item is out of stock or the
   /// quantity exceeds the stock available; the screen shows that as a business
@@ -157,9 +168,7 @@ final class CartController extends Notifier<CartState> {
 
   /// Adds [quantity] of [item] and says why when it is refused.
   CartAddResult tryAdd(CatalogItem item, Quantity quantity) {
-    final int index = state.lines.indexWhere(
-      (line) => line.itemId == item.id && line.currency == item.currency,
-    );
+    final int index = state.lines.indexWhere((line) => line.itemId == item.id);
     final Quantity nextQuantity = index >= 0
         ? Quantity(state.lines[index].quantity.value + quantity.value)
         : quantity;
@@ -213,21 +222,55 @@ final class CartController extends Notifier<CartState> {
   }
 
   /// Stores the result of a revalidation and flags what changed.
+  ///
+  /// Every line is matched by item id, not by its old currency: a switch to
+  /// the other currency replaces each snapshot with the catalogue's price in
+  /// the newly selected currency.
   void applyRevalidation(String currency, List<CartLine> updated) {
+    final Map<String, CartLine> byItemId = <String, CartLine>{
+      for (final line in updated) line.itemId: line,
+    };
     _setLines(<CartLine>[
       for (final line in state.lines)
-        if (line.currency == currency) _match(updated, line) ?? line else line,
+        if (byItemId[line.itemId] case final CartLine next
+            when next.currency == currency || next.notice == CartLineNotice.unavailable)
+          _adopt(line, next)
+        else
+          line,
     ]);
   }
 
-  void setRevalidating(bool value) {
+  /// Reads the price list for every line in [currency] and replaces each
+  /// snapshot with the catalogue's row in that currency.
+  ///
+  /// An answer for an older currency or an older request is dropped, so a
+  /// quick switch cannot paint the previous currency over the new one. A
+  /// failed read keeps the existing snapshots and reports the failure.
+  Future<void> revalidate(String currency) async {
     if (_disposed) return;
-    state = state.copyWith(revalidating: value, revalidationFailure: null);
-  }
-
-  void setRevalidationFailure(AppFailure? failure) {
-    if (_disposed) return;
-    state = state.copyWith(revalidationFailure: failure, revalidating: false);
+    final int generation = ++_revalidationGeneration;
+    final List<CartLine> lines = state.lines;
+    if (lines.isEmpty) {
+      state = state.copyWith(revalidating: false, revalidationFailure: null);
+      return;
+    }
+    state = state.copyWith(revalidating: true, revalidationFailure: null);
+    CartRevalidation result;
+    try {
+      result = await ref.read(cartRevalidatorProvider).revalidate(currency: currency, lines: lines);
+    } on Object catch (error) {
+      result = CartRevalidation(
+        lines: lines,
+        failure: error is AppFailure ? error : UnknownFailure(cause: error.toString()),
+      );
+    }
+    if (_disposed || generation != _revalidationGeneration) return;
+    if (ref.read(cartEffectiveCurrencyProvider) != currency) {
+      state = state.copyWith(revalidating: false);
+      return;
+    }
+    applyRevalidation(currency, result.lines);
+    state = state.copyWith(revalidating: false, revalidationFailure: result.failure);
   }
 
   /// Clears one currency's lines after that order was accepted.
@@ -264,11 +307,42 @@ final class CartController extends Notifier<CartState> {
     ref.read(loggerProvider).log(LogLevel.warning, message, error: error, stackTrace: stackTrace);
   }
 
-  static CartLine? _match(List<CartLine> updated, CartLine line) {
-    for (final candidate in updated) {
-      if (candidate.itemId == line.itemId) return candidate;
+  /// Keeps the quantity the person may have edited while the check was in
+  /// flight, and recomputes stock notices against that quantity.
+  static CartLine _adopt(CartLine current, CartLine updated) {
+    if (current.quantity == updated.quantity) return updated;
+    final CartLine next = updated.copyWith(quantity: current.quantity, previousUnitPrice: null);
+    if (next.notice == CartLineNotice.unavailable) return next;
+    final availability = next.item.availability;
+    if (availability != null) {
+      if (!availability.isAvailable) return next.copyWith(notice: CartLineNotice.outOfStock);
+      if (!next.item.canOrder(current.quantity)) {
+        return next.copyWith(notice: CartLineNotice.insufficientStock);
+      }
     }
-    return null;
+    return next.copyWith(notice: null);
+  }
+
+  /// A cart holds one line per item, even when it was written by a build that
+  /// kept a currency's lines apart. Duplicate quantities are added together.
+  static List<CartLine> _oneLinePerItem(List<CartLine> lines) {
+    final Map<String, int> indexById = <String, int>{};
+    final List<CartLine> merged = <CartLine>[];
+    for (final line in lines) {
+      final int? index = indexById[line.itemId];
+      if (index == null) {
+        indexById[line.itemId] = merged.length;
+        merged.add(line);
+        continue;
+      }
+      final CartLine existing = merged[index];
+      merged[index] = existing.copyWith(
+        quantity: Quantity(existing.quantity.value + line.quantity.value),
+        notice: null,
+        previousUnitPrice: null,
+      );
+    }
+    return merged;
   }
 }
 

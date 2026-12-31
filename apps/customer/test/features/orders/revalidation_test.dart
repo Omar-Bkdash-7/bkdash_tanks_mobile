@@ -44,6 +44,56 @@ void main() {
       expect(updated.quantity.toApiString(), '2');
     });
 
+    test('converts a line from the other currency using the requested price list', () async {
+      final CartLine line = CartLine.of(catalogItem(currency: 'SYP'), Quantity.parse('2'));
+      final CatalogItem usd = catalogItem(
+        currency: 'USD',
+        unitPrice: '0.01',
+        tiers: <CatalogTier>[
+          CatalogTier(minQty: Quantity.parse('1'), unitPrice: UnitPrice.parse('0.01', 'USD')),
+          CatalogTier(minQty: Quantity.parse('10'), unitPrice: UnitPrice.parse('0.009', 'USD')),
+        ],
+      );
+      final CatalogRepository repository = repositoryWith(<CatalogItem>[usd]);
+
+      final CartRevalidation result = await CartRevalidator(repository)
+          .revalidate(currency: 'USD', lines: <CartLine>[line]);
+
+      expect(adapter.requests.single.queryParameters['currency'], 'USD');
+      final CartLine updated = result.lines.single;
+      expect(result.failure, isNull);
+      expect(result.changed, isEmpty);
+      expect(updated.currency, 'USD');
+      expect(updated.unitPrice.toApiString(), '0.010000');
+      expect(updated.quantity.toApiString(), '2');
+      expect(updated.notice, isNull);
+      expect(updated.previousUnitPrice, isNull);
+    });
+
+    test('switching back to the line currency restores its own price list', () async {
+      final CartLine line = CartLine.of(
+        catalogItem(
+          currency: 'USD',
+          unitPrice: '0.01',
+          tiers: <CatalogTier>[
+            CatalogTier(minQty: Quantity.parse('1'), unitPrice: UnitPrice.parse('0.01', 'USD')),
+          ],
+        ),
+        Quantity.parse('2'),
+      );
+      final CatalogRepository repository = repositoryWith(<CatalogItem>[catalogItem()]);
+
+      final CartRevalidation result = await CartRevalidator(repository)
+          .revalidate(currency: 'SYP', lines: <CartLine>[line]);
+
+      expect(adapter.requests.single.queryParameters['currency'], 'SYP');
+      final CartLine updated = result.lines.single;
+      expect(updated.currency, 'SYP');
+      expect(updated.unitPrice.toApiString(), '100.000000');
+      expect(updated.quantity.toApiString(), '2');
+      expect(updated.notice, isNull);
+    });
+
     test('marks a line whose item left the price list as unavailable', () async {
       final CartLine line = CartLine.of(catalogItem(), Quantity.parse('1'));
       final CatalogRepository repository = repositoryWith(<CatalogItem>[
