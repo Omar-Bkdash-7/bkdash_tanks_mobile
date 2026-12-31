@@ -26,4 +26,4 @@ dev_dependencies:
   drift_dev: ^2.36.0
   # Test-only: the migration test writes a v1 file with the raw driver, so it
   # does not depend on the code it is checking.
-  sqlite3: ^3.9.3
+  sqlite3: ^3.9.4

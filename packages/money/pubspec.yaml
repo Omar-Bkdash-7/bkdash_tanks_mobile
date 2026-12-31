@@ -14,4 +14,4 @@ dependencies:
 
 dev_dependencies:
   # 1.31.1 is the last `test` whose test_api (0.7.12) matches the Flutter SDK pin.
-  test: 1.31.1
+  test: 1.32.0
