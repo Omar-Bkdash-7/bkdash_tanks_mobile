@@ -15,16 +15,10 @@ import 'order_status_labels.dart';
 /// retry; this widget only lays out what the order carries, and reloads the
 /// same order when the person pulls to refresh.
 class OrderDetailBody extends ConsumerWidget {
-  const OrderDetailBody({
-    super.key,
-    required this.orderId,
-    required this.order,
-    required this.onOrderAgain,
-  });
+  const OrderDetailBody({super.key, required this.orderId, required this.order});
 
   final String orderId;
   final CustomerOrder order;
-  final VoidCallback onOrderAgain;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -144,16 +138,6 @@ class OrderDetailBody extends ConsumerWidget {
           if (customerNote != null && customerNote.trim().isNotEmpty) ...<Widget>[
             const SizedBox(height: BkdSpacing.md),
             _NoteCard(note: customerNote),
-          ],
-          if (order.lines.isNotEmpty) ...<Widget>[
-            const SizedBox(height: BkdSpacing.lg),
-            BkdButton(
-              key: const Key('order_again'),
-              label: l10n.orderDetail_orderAgain,
-              icon: Icons.replay,
-              expand: true,
-              onPressed: onOrderAgain,
-            ),
           ],
           const SizedBox(height: BkdSpacing.lg),
         ],

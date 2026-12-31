@@ -85,6 +85,9 @@ final class CartState {
 /// and never blocks the tap that asked for it.
 final cartControllerProvider = NotifierProvider<CartController, CartState>(CartController.new);
 
+/// Why adding an item to the cart did or did not succeed.
+enum CartAddResult { added, cartFull, outOfStock, insufficientStock }
+
 final class CartController extends Notifier<CartState> {
   /// design/02: a cart holds at most 100 lines.
   static const int maxLines = 100;
@@ -139,7 +142,7 @@ final class CartController extends Notifier<CartState> {
   Money estimatedTotal(String currency, MoneyScale scale) {
     var total = Money.zero(currency, scale);
     for (final line in linesIn(currency)) {
-      if (line.isUnavailable) continue;
+      if (!line.isOrderable) continue;
       total = total.add(line.estimatedTotal(scale));
     }
     return total;
@@ -147,31 +150,51 @@ final class CartController extends Notifier<CartState> {
 
   /// Adds [quantity] of [item], merging with the same item and currency.
   ///
-  /// Returns false when the cart is full; the screen shows that as a business
+  /// Returns false when the cart is full, the item is out of stock or the
+  /// quantity exceeds the stock available; the screen shows that as a business
   /// refusal rather than silently dropping the tap.
-  bool add(CatalogItem item, Quantity quantity) {
+  bool add(CatalogItem item, Quantity quantity) => tryAdd(item, quantity) == CartAddResult.added;
+
+  /// Adds [quantity] of [item] and says why when it is refused.
+  CartAddResult tryAdd(CatalogItem item, Quantity quantity) {
     final int index = state.lines.indexWhere(
       (line) => line.itemId == item.id && line.currency == item.currency,
     );
+    final Quantity nextQuantity = index >= 0
+        ? Quantity(state.lines[index].quantity.value + quantity.value)
+        : quantity;
+    if (item.isOutOfStock) return CartAddResult.outOfStock;
+    if (!item.canOrder(nextQuantity)) return CartAddResult.insufficientStock;
     if (index >= 0) {
-      final CartLine current = state.lines[index];
-      final Quantity merged = Quantity(current.quantity.value + quantity.value);
       final List<CartLine> next = <CartLine>[...state.lines];
-      next[index] = CartLine.of(item, merged);
+      next[index] = CartLine.of(item, nextQuantity);
       _setLines(next);
-      return true;
+      return CartAddResult.added;
     }
-    if (state.lines.length >= maxLines) return false;
+    if (state.lines.length >= maxLines) return CartAddResult.cartFull;
     _setLines(<CartLine>[...state.lines, CartLine.of(item, quantity)]);
-    return true;
+    return CartAddResult.added;
   }
 
   /// Replaces the quantity of one line and re-prices it from its own snapshot.
   ///
-  /// The notice is cleared: the person is now looking at the line and at the
-  /// quantity that produced the price.
-  void setQuantity(String itemId, String currency, Quantity quantity) {
-    if (quantity.value <= Decimal.zero) return;
+  /// Returns false and leaves the line unchanged when the item left the price
+  /// list, is out of stock or the quantity would exceed the stock available.
+  /// A notice is cleared on success: the person is now looking at the line and
+  /// at the quantity that produced the price. An unavailable line cannot be
+  /// brought back by editing its quantity from the stale snapshot.
+  bool setQuantity(String itemId, String currency, Quantity quantity) {
+    if (quantity.value <= Decimal.zero) return false;
+    final int index = state.lines.indexWhere(
+      (line) => line.itemId == itemId && line.currency == currency,
+    );
+    if (index < 0) return false;
+    final CartLine target = state.lines[index];
+    if (target.notice == CartLineNotice.unavailable ||
+        target.item.isOutOfStock ||
+        !target.item.canOrder(quantity)) {
+      return false;
+    }
     _setLines(<CartLine>[
       for (final line in state.lines)
         if (line.itemId == itemId && line.currency == currency)
@@ -179,6 +202,7 @@ final class CartController extends Notifier<CartState> {
         else
           line,
     ]);
+    return true;
   }
 
   void remove(String itemId, {String? currency}) {
@@ -216,14 +240,6 @@ final class CartController extends Notifier<CartState> {
 
   /// Clears every line; the cart screen's "empty the cart" and the tests use it.
   void clear() => _setLines(const <CartLine>[]);
-
-  /// Replaces the cart's lines with [lines]; Order again uses it.
-  ///
-  /// The cap still applies: a reorder that would exceed 100 lines keeps as many
-  /// as fit and the caller reports the rest as not added.
-  void replaceWith(List<CartLine> lines) {
-    _setLines(<CartLine>[...lines].take(maxLines).toList(growable: false));
-  }
 
   void _setLines(List<CartLine> next) {
     _mutated = true;

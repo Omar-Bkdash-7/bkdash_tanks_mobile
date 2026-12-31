@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_design_system/bkdash_design_system.dart';
 import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:bkdash_money/bkdash_money.dart';
@@ -64,9 +65,17 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
     _checkingCurrency = currency;
     notifier.setRevalidating(true);
-    final CartRevalidation result = await ref
-        .read(cartRevalidatorProvider)
-        .revalidate(currency: currency, lines: lines);
+    CartRevalidation result;
+    try {
+      result = await ref.read(cartRevalidatorProvider).revalidate(currency: currency, lines: lines);
+    } on Object catch (error) {
+      // The revalidator already maps catalogue failures; this is the last
+      // guard so an unexpected error cannot leave `revalidating` stuck on.
+      result = CartRevalidation(
+        lines: lines,
+        failure: error is AppFailure ? error : UnknownFailure(cause: error.toString()),
+      );
+    }
     if (!mounted ||
         _checkingCurrency != currency ||
         ref.read(cartEffectiveCurrencyProvider) != currency) {
@@ -234,15 +243,19 @@ class _CartLineTileState extends ConsumerState<_CartLineTile> {
   @override
   void didUpdateWidget(_CartLineTile oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // A stepper tap changed the quantity: follow it, unless the field is being
-    // typed into (its own text already matches).
+    // A stepper tap or an accepted edit changed the quantity: follow it,
+    // unless the field is being typed into (its own text already matches).
+    _syncQuantityField();
+  }
+
+  /// Makes the visible field show the quantity the cart actually holds.
+  void _syncQuantityField() {
     final String quantity = widget.line.quantity.toApiString();
-    if (_quantity.text != quantity) {
-      _quantity.value = TextEditingValue(
-        text: quantity,
-        selection: TextSelection.collapsed(offset: quantity.length),
-      );
-    }
+    if (_quantity.text == quantity) return;
+    _quantity.value = TextEditingValue(
+      text: quantity,
+      selection: TextSelection.collapsed(offset: quantity.length),
+    );
   }
 
   @override
@@ -320,16 +333,27 @@ class _CartLineTileState extends ConsumerState<_CartLineTile> {
   }
 
   void _step(int direction) {
-    final Quantity next = stepQuantity(widget.line.quantity, direction);
+    final Quantity current = widget.line.quantity;
+    final Quantity? stock = widget.line.item.availableStock;
+    // A line can already sit above today's stock because the factory's balance
+    // changed after it was added. A minus tap then steps straight to the most
+    // that can be ordered instead of asking for another rejected quantity.
+    final bool overStock =
+        direction < 0 && stock != null && stock.value > Decimal.zero && current.value > stock.value;
+    final Quantity next = overStock ? Quantity(stock.value) : stepQuantity(current, direction);
     if (next.value <= Decimal.zero) {
       ref
           .read(cartControllerProvider.notifier)
           .remove(widget.line.itemId, currency: widget.line.currency);
       return;
     }
-    ref
+    final bool accepted = ref
         .read(cartControllerProvider.notifier)
         .setQuantity(widget.line.itemId, widget.line.currency, next);
+    if (!accepted) {
+      _syncQuantityField();
+      BkdSnackBars.error(context, _quantityErrorText());
+    }
   }
 
   void _onQuantityChanged(String raw) {
@@ -338,9 +362,24 @@ class _CartLineTileState extends ConsumerState<_CartLineTile> {
       BkdSnackBars.error(context, AppLocalizations.of(context).cart_quantityInvalid);
       return;
     }
-    ref
+    final bool accepted = ref
         .read(cartControllerProvider.notifier)
         .setQuantity(widget.line.itemId, widget.line.currency, quantity);
+    if (!accepted) {
+      // The cart did not move: do not leave the typed number on screen as if
+      // it were the line's quantity. An invalid partial input is left alone so
+      // the person can keep editing it.
+      _syncQuantityField();
+      BkdSnackBars.error(context, _quantityErrorText());
+    }
+  }
+
+  String _quantityErrorText() {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final CartLine line = widget.line;
+    if (line.notice == CartLineNotice.unavailable) return l10n.cart_unavailable;
+    if (line.item.isOutOfStock) return l10n.cart_outOfStock;
+    return l10n.cart_exceedsStock;
   }
 }
 
@@ -365,6 +404,7 @@ class _LineNotice extends StatelessWidget {
         theme.colorScheme.tertiary,
       ),
       CartLineNotice.outOfStock => (l10n.cart_outOfStock, theme.colorScheme.error),
+      CartLineNotice.insufficientStock => (l10n.cart_exceedsStock, theme.colorScheme.error),
       CartLineNotice.unavailable => (l10n.cart_unavailable, theme.colorScheme.error),
       null => ('', theme.colorScheme.onSurfaceVariant),
     };

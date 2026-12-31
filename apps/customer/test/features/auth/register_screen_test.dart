@@ -58,7 +58,7 @@ void main() {
     await submit(tester);
 
     expect(find.text('Enter a valid email address'), findsOneWidget);
-    expect(find.text('Enter a valid international phone number'), findsOneWidget);
+    expect(find.text('Enter a valid phone number for the selected country'), findsOneWidget);
     expect(requests, 0, reason: 'a value the contract would refuse never leaves the phone');
   });
 
@@ -97,7 +97,7 @@ void main() {
     expect(sent, isNotNull);
     expect(sent!['phone'], '+963999123456');
     expect(find.text('Enter a valid email address'), findsOneWidget);
-    expect(find.text('Enter a valid international phone number'), findsOneWidget);
+    expect(find.text('Enter a valid phone number for the selected country'), findsOneWidget);
   });
 
   testWidgets('a duplicate email offers sign-in with that address', (tester) async {
@@ -177,10 +177,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('+1'), findsOneWidget);
 
-    await fill(tester, phone: '555 010 9999');
+    await fill(tester, phone: '201 555 0123');
     await submit(tester);
 
-    expect(sent!['phone'], '+15550109999');
+    expect(sent!['phone'], '+12015550123');
     expect(sent!['locale'], 'en');
   });
 }

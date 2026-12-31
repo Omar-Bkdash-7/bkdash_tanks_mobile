@@ -70,6 +70,16 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   String? _imageError;
   bool _imageRemoved = false;
 
+  /// The stored key of the upload for [_pickedImageBytes], so a retry after a
+  /// failed item write reuses the uploaded picture instead of uploading a
+  /// second orphan copy. Cleared whenever the picked picture changes.
+  String? _uploadedImageKey;
+  BkdIdempotentIntent _imageIntent = BkdIdempotentIntent();
+
+  /// True while upload and write are in flight; the picture controls are
+  /// locked so the cached key always belongs to the bytes on screen.
+  bool _saving = false;
+
   bool get _editing => widget.itemId != null;
 
   bool get _imagePresent =>
@@ -155,10 +165,18 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
 
   Widget _form(AppLocalizations l10n) {
     final theme = Theme.of(context);
-    final List<MeasurementUnit> units =
+    final List<MeasurementUnit> allUnits =
         ref.watch(measurementUnitsProvider).asData?.value ?? const <MeasurementUnit>[];
-    final List<ItemCategory> categories =
+    final List<ItemCategory> allCategories =
         ref.watch(itemCategoriesProvider).asData?.value ?? const <ItemCategory>[];
+    final List<MeasurementUnit> units = <MeasurementUnit>[
+      for (final unit in allUnits)
+        if (unitAppliesToItemType(unit, _type)) unit,
+    ];
+    final List<ItemCategory> categories = <ItemCategory>[
+      for (final category in allCategories)
+        if (categoryAppliesToItemType(category, _type)) category,
+    ];
 
     return ListView(
       padding: const EdgeInsets.all(BkdSpacing.md),
@@ -215,12 +233,12 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
               label: _imagePresent ? l10n.inventory_imageChange : l10n.inventory_imageChoose,
               icon: Icons.photo_library_outlined,
               variant: BkdButtonVariant.secondary,
-              onPressed: _pickImage,
+              onPressed: _saving ? null : _pickImage,
             ),
             if (_imagePresent)
               TextButton(
                 key: const Key('inventory_image_remove'),
-                onPressed: _removeImage,
+                onPressed: _saving ? null : _removeImage,
                 child: Text(l10n.inventory_imageRemove),
               ),
           ],
@@ -230,9 +248,12 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           l10n.inventory_imageHint,
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
-        if (_imageError != null) ...<Widget>[
+        if (_imageError != null || _fieldErrors['image'] != null) ...<Widget>[
           const SizedBox(height: BkdSpacing.xxs),
-          Text(_imageError!, style: TextStyle(color: theme.colorScheme.error)),
+          Text(
+            _imageError ?? _fieldErrors['image']!,
+            style: TextStyle(color: theme.colorScheme.error),
+          ),
         ],
         const SizedBox(height: BkdSpacing.sm),
         BkdTextField(
@@ -255,13 +276,16 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                 key: Key('inventory_type_${type.wireName}'),
                 label: Text(itemTypeLabel(l10n, type)),
                 selected: _type == type,
-                onSelected: (_) => setState(() => _type = type),
+                // The item type is immutable after creation: the update
+                // contract carries no type, so the chips stay read-only here.
+                onSelected: _editing ? null : (_) => _onTypeChanged(type, allUnits, allCategories),
               ),
           ],
         ),
         const SizedBox(height: BkdSpacing.md),
         _UnitField(
           units: units,
+          allUnits: allUnits,
           unitCode: _unitCode,
           errorText: _fieldErrors['unitCode'],
           onChanged: (code) => setState(() => _unitCode = code),
@@ -269,8 +293,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
         const SizedBox(height: BkdSpacing.sm),
         _CategoryField(
           categories: categories,
+          allCategories: allCategories,
           categoryId: _categoryId,
-          onChanged: (id) => _onCategoryChanged(id, categories),
+          onChanged: (id) => _onCategoryChanged(id, allCategories),
         ),
         BkdAnimatedReveal(
           visible: _type == ItemType.finishedGood,
@@ -278,7 +303,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             padding: const EdgeInsets.only(top: BkdSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: _tankSpecFields(l10n, categories, theme),
+              children: _tankSpecFields(l10n, allCategories, theme),
             ),
           ),
         ),
@@ -319,11 +344,35 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           label: _editing ? l10n.common_actionSave : l10n.inventory_itemCreate,
           icon: Icons.save_outlined,
           expand: true,
-          onPressed: _save,
+          onSubmit: _save,
         ),
         const SizedBox(height: BkdSpacing.md),
       ],
     );
+  }
+
+  /// Switching the item type clears a unit or category that the new type does
+  /// not offer, so the form never keeps a hidden invalid choice.
+  void _onTypeChanged(
+    ItemType type,
+    List<MeasurementUnit> allUnits,
+    List<ItemCategory> allCategories,
+  ) {
+    if (_type == type) return;
+    setState(() {
+      _type = type;
+      final MeasurementUnit? unit = _find(allUnits, _unitCode);
+      if (unit != null && !unitAppliesToItemType(unit, type)) {
+        _unitCode = null;
+      }
+      final ItemCategory? category = _categoryId == null
+          ? null
+          : categoryById(allCategories, _categoryId!);
+      if (category != null && !categoryAppliesToItemType(category, type)) {
+        _categoryId = null;
+        _capacityLiters = null;
+      }
+    });
   }
 
   void _onCategoryChanged(String? id, List<ItemCategory> categories) {
@@ -400,8 +449,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   }
 
   Future<void> _pickImage() async {
+    if (_saving) return;
     final PickedItemImage? picked = await ref.read(itemImagePickerProvider)();
-    if (!mounted || picked == null) return;
+    if (!mounted || picked == null || _saving) return;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String? contentType = picked.contentType;
     if (picked.bytes.isEmpty ||
@@ -419,35 +469,41 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       _pickedImageType = contentType;
       _imageRemoved = false;
       _imageError = null;
+      _fieldErrors.remove('image');
+      _uploadedImageKey = null;
+      _imageIntent = BkdIdempotentIntent();
     });
   }
 
   void _removeImage() {
+    if (_saving) return;
     setState(() {
       _pickedImageBytes = null;
       _pickedImageType = null;
       _imageRemoved = true;
       _imageError = null;
+      _uploadedImageKey = null;
+      _imageIntent = BkdIdempotentIntent();
     });
   }
 
-  Future<void> _save() async {
+  Future<void> _save(String writeKey) async {
     final l10n = AppLocalizations.of(context);
     final String sku = _sku.text.trim();
     final String name = _name.text.trim();
     final String unitCode = _unitCode ?? '';
     final String minStockLevel = _minStockLevel.text.trim();
     final bool isTank = _type == ItemType.finishedGood;
+    // A create needs the whole tank spec of a finished good; an edit only
+    // touches it once the clerk fills the capacity or color. The item type is
+    // fixed on edit, so the create and edit cases cannot mix.
     final bool tankRequired =
-        isTank &&
-        (!_editing ||
-            _baseline?.type != ItemType.finishedGood ||
-            _capacityLiters != null ||
-            _tankColor != null);
+        isTank && (!_editing || _capacityLiters != null || _tankColor != null);
 
     final Map<String, String> errors = <String, String>{
       if (!RegExp(r'^[A-Za-z0-9._-]{1,40}$').hasMatch(sku)) 'sku': l10n.inventory_skuInvalid,
       if (name.isEmpty) 'name': l10n.inventory_nameRequired,
+      if (!_imagePresent) 'image': l10n.inventory_imageRequired,
       if (unitCode.isEmpty) 'unitCode': l10n.inventory_unitRequired,
       if (minStockLevel.isNotEmpty && !RegExp(r'^\d{1,15}(\.\d{1,3})?$').hasMatch(minStockLevel))
         'minStockLevel': l10n.inventory_quantityInvalid,
@@ -467,87 +523,97 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       throw StateError('the form is not valid');
     }
 
-    String? imageKey = _imageRemoved ? null : _baseline?.imageKey;
-    if (_pickedImageBytes != null) {
-      final BkdIdempotentIntent imageIntent = BkdIdempotentIntent();
+    setState(() => _saving = true);
+    try {
+      String? imageKey = _imageRemoved ? null : _baseline?.imageKey;
+      if (_pickedImageBytes != null) {
+        if (_uploadedImageKey == null) {
+          try {
+            final ItemImageUpload uploaded = await ref
+                .read(itemWritesProvider)
+                .uploadImage(
+                  _pickedImageBytes!,
+                  _pickedImageType!,
+                  idempotencyKey: _imageIntent.key,
+                );
+            _uploadedImageKey = uploaded.imageKey;
+          } on AppFailure catch (failure) {
+            if (!mounted) return;
+            setState(() => _formError = ErrorMessageResolver(l10n).forFailure(failure));
+            rethrow;
+          }
+        }
+        imageKey = _uploadedImageKey;
+      }
+
+      final ItemWrite write = ItemWrite(
+        sku: sku,
+        type: _type,
+        name: name,
+        unitCode: unitCode,
+        barcode: _barcode.text,
+        nameEn: _nameEn.text,
+        description: _description.text,
+        categoryId: _categoryId,
+        groupCode: _groupCode.text,
+        minStockLevel: minStockLevel,
+        tankSpec: tankRequired && _capacityLiters != null && _tankColor != null
+            ? TankSpecWrite(capacityLiters: _capacityLiters!, shape: _shape, color: _tankColor!)
+            : null,
+        imageKey: imageKey,
+      );
+
       try {
-        final ItemImageUpload uploaded = await ref
-            .read(itemWritesProvider)
-            .uploadImage(_pickedImageBytes!, _pickedImageType!, idempotencyKey: imageIntent.key);
-        imageKey = uploaded.imageKey;
+        if (_editing) {
+          await ref
+              .read(itemWritesProvider)
+              .update(
+                widget.itemId!,
+                write,
+                baseline: _baseline ?? ItemIdentity.ofBalance(_seed!),
+                idempotencyKey: writeKey,
+              );
+        } else {
+          await ref.read(itemWritesProvider).create(write, idempotencyKey: writeKey);
+        }
+        if (!mounted) return;
+        BkdSnackBars.success(
+          context,
+          _editing ? l10n.inventory_itemSaved : l10n.inventory_itemCreated,
+        );
+        context.go(AppRoutes.inventory);
+      } on ValidationFailure catch (failure) {
+        if (!mounted) return;
+        setState(() {
+          _fieldErrors
+            ..clear()
+            ..addAll(<String, String>{
+              for (final path in failure.fieldErrors.keys)
+                path == 'imageKey' ? 'image' : path: failure.fieldErrors[path]!.join('\n'),
+            });
+        });
+        rethrow;
+      } on BusinessFailure catch (failure) {
+        if (!mounted) return;
+        setState(() {
+          if (failure.businessCode == 'duplicate_barcode') {
+            _fieldErrors['barcode'] = l10n.inventory_barcodeDuplicate;
+          } else {
+            _formError = ErrorMessageResolver(l10n).forFailure(failure);
+          }
+        });
+        rethrow;
+      } on ConflictFailure catch (failure) {
+        if (!mounted) return;
+        await _handleConflict(failure, l10n);
+        rethrow;
       } on AppFailure catch (failure) {
         if (!mounted) return;
         setState(() => _formError = ErrorMessageResolver(l10n).forFailure(failure));
         rethrow;
       }
-    }
-
-    final ItemWrite write = ItemWrite(
-      sku: sku,
-      type: _type,
-      name: name,
-      unitCode: unitCode,
-      barcode: _barcode.text,
-      nameEn: _nameEn.text,
-      description: _description.text,
-      categoryId: _categoryId,
-      groupCode: _groupCode.text,
-      minStockLevel: minStockLevel,
-      tankSpec: tankRequired && _capacityLiters != null && _tankColor != null
-          ? TankSpecWrite(capacityLiters: _capacityLiters!, shape: _shape, color: _tankColor!)
-          : null,
-      imageKey: imageKey,
-    );
-
-    final BkdIdempotentIntent intent = BkdIdempotentIntent();
-    try {
-      if (_editing) {
-        await ref
-            .read(itemWritesProvider)
-            .update(
-              widget.itemId!,
-              write,
-              baseline: _baseline ?? ItemIdentity.ofBalance(_seed!),
-              idempotencyKey: intent.key,
-            );
-      } else {
-        await ref.read(itemWritesProvider).create(write, idempotencyKey: intent.key);
-      }
-      if (!mounted) return;
-      BkdSnackBars.success(
-        context,
-        _editing ? l10n.inventory_itemSaved : l10n.inventory_itemCreated,
-      );
-      context.go(AppRoutes.inventory);
-    } on ValidationFailure catch (failure) {
-      if (!mounted) return;
-      setState(() {
-        _fieldErrors
-          ..clear()
-          ..addAll(<String, String>{
-            for (final path in failure.fieldErrors.keys)
-              path: failure.fieldErrors[path]!.join('\n'),
-          });
-      });
-      rethrow;
-    } on BusinessFailure catch (failure) {
-      if (!mounted) return;
-      setState(() {
-        if (failure.businessCode == 'duplicate_barcode') {
-          _fieldErrors['barcode'] = l10n.inventory_barcodeDuplicate;
-        } else {
-          _formError = ErrorMessageResolver(l10n).forFailure(failure);
-        }
-      });
-      rethrow;
-    } on ConflictFailure catch (failure) {
-      if (!mounted) return;
-      await _handleConflict(failure, l10n);
-      rethrow;
-    } on AppFailure catch (failure) {
-      if (!mounted) return;
-      setState(() => _formError = ErrorMessageResolver(l10n).forFailure(failure));
-      rethrow;
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -568,12 +634,18 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
 class _UnitField extends StatelessWidget {
   const _UnitField({
     required this.units,
+    this.allUnits,
     required this.unitCode,
     required this.onChanged,
     this.errorText,
   });
 
+  /// The units offered for the selected item type.
   final List<MeasurementUnit> units;
+
+  /// Every unit, so an existing item keeps showing a unit that an admin has
+  /// since removed from its type.
+  final List<MeasurementUnit>? allUnits;
   final String? unitCode;
   final ValueChanged<String?> onChanged;
   final String? errorText;
@@ -581,7 +653,8 @@ class _UnitField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final MeasurementUnit? selected = _find(units, unitCode);
+    final MeasurementUnit? selected = _find(allUnits ?? units, unitCode);
+    final bool hasAnyUnit = (allUnits ?? units).isNotEmpty;
 
     return InkWell(
       key: const Key('inventory_unit'),
@@ -611,7 +684,14 @@ class _UnitField extends StatelessWidget {
           errorText: errorText,
           suffixIcon: const Icon(Icons.arrow_drop_down),
         ),
-        child: Text(selected?.label ?? (units.isEmpty ? l10n.inventory_unitsUnavailable : '')),
+        child: Text(
+          selected?.label ??
+              (units.isEmpty
+                  ? (hasAnyUnit
+                        ? l10n.inventory_unitsForTypeEmpty
+                        : l10n.inventory_unitsUnavailable)
+                  : ''),
+        ),
       ),
     );
   }
@@ -622,11 +702,16 @@ class _UnitField extends StatelessWidget {
 class _CategoryField extends StatelessWidget {
   const _CategoryField({
     required this.categories,
+    this.allCategories,
     required this.categoryId,
     required this.onChanged,
   });
 
+  /// The active categories offered for the selected item type.
   final List<ItemCategory> categories;
+
+  /// Every active category, so the selected label still resolves when needed.
+  final List<ItemCategory>? allCategories;
   final String? categoryId;
   final ValueChanged<String?> onChanged;
 
@@ -635,7 +720,7 @@ class _CategoryField extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final ItemCategory? selected = categoryId == null
         ? null
-        : categoryById(categories, categoryId!);
+        : categoryById(allCategories ?? categories, categoryId!);
 
     return InkWell(
       key: const Key('inventory_category'),
@@ -643,17 +728,26 @@ class _CategoryField extends StatelessWidget {
         final ItemCategory? picked = await showModalBottomSheet<ItemCategory>(
           context: context,
           showDragHandle: true,
-          builder: (context) => ListView(
-            children: <Widget>[
-              for (final category in categories)
-                ListTile(
-                  key: Key('inventory_category_${category.categoryId}'),
-                  title: Text(category.label),
-                  selected: category.categoryId == categoryId,
-                  onTap: () => Navigator.of(context).pop(category),
+          builder: (context) => categories.isEmpty
+              ? ListView(
+                  children: <Widget>[
+                    ListTile(
+                      key: const Key('inventory_categories_empty'),
+                      title: Text(l10n.inventory_categoriesForTypeEmpty),
+                    ),
+                  ],
+                )
+              : ListView(
+                  children: <Widget>[
+                    for (final category in categories)
+                      ListTile(
+                        key: Key('inventory_category_${category.categoryId}'),
+                        title: Text(category.label),
+                        selected: category.categoryId == categoryId,
+                        onTap: () => Navigator.of(context).pop(category),
+                      ),
+                  ],
                 ),
-            ],
-          ),
         );
         if (picked != null) onChanged(picked.categoryId);
       },

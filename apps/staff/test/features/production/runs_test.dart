@@ -95,6 +95,19 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(runs.lastStatusFilter, 'IN_PROGRESS');
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Planned'));
+      await tester.pumpAndSettle();
+
+      expect(runs.lastStatusFilter, 'PLANNED');
+      expect(
+        tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Planned')).selected,
+        isTrue,
+      );
+      expect(
+        tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'In progress')).selected,
+        isFalse,
+      );
     });
 
     testWidgets('the plan action needs production:write', (tester) async {

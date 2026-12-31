@@ -6,7 +6,7 @@ Same format and Definition of Done as `platform/docs/tasks/00-conventions.md` (s
 | C0 | `c0.md` | Scaffold, backend state-matrix spike, guards | 3 |
 | C1 | `c1.md` | Register, OTP login, session UX, account gates | 5 |
 | C2 | `c2.md` | Catalogue, item detail, cache | 3 |
-| C3 | `c3.md` | Cart, checkout, orders, reorder | 5 |
+| C3 | `c3.md` | Cart, checkout, orders | 4 |
 | C4 | `c4.md` | Statement, account, notifications, deletion | 4 |
 | C5 | `c5.md` | Accessibility, performance, security, e2e, store, pilot | 6 |
 

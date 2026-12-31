@@ -126,11 +126,15 @@ tool\run_dev.cmd -App customer -Target usb
 tool\run_dev.cmd -App staff -Target emulator
 ```
 
-- **USB phone:** `run_dev.cmd` detects the host LAN address and compiles it in.
-  The phone and host must share Wi-Fi and the firewall must allow the port.
+- **USB phone:** with an authorized ADB device, `run_dev.cmd` automatically
+  runs `adb reverse tcp:8081 tcp:8081` and uses `http://127.0.0.1:8081`. This
+  bypasses Wi-Fi isolation and Windows Firewall, so changing IP addresses do
+  not break the app.
+- **LAN / Wi-Fi only:** pass `-Transport lan` (or disconnect ADB). The script
+  reads `config/dev-custom.json` when present, otherwise it derives the host
+  LAN address. The phone and host must share the network and the firewall must
+  allow the port. `-ApiBaseUrl http://<ip>:8081` overrides the origin directly.
 - **Emulator:** uses `10.0.2.2` to reach the host.
-- **Isolated network:** pass `-Transport adb-reverse` to run
-  `adb reverse tcp:8081 tcp:8081` and use `127.0.0.1`.
 - The script checks `GET /v1/config` before launching. Pass `-SkipBackendCheck`
   to skip that check.
 
@@ -166,6 +170,7 @@ ignored by staging and production builds.
 |---|---|---|
 | `config/dev.json` | dev, emulator | `http://10.0.2.2:8081` |
 | `config/dev-device.json` | dev, USB reverse tunnel | `http://127.0.0.1:8081` |
+| `config/dev-custom.json` (optional, ignored by git) | dev, LAN/custom phone | your host IP, e.g. `http://192.168.1.114:8081` |
 | `config/staging.json` | staging | `https://api.staging.bkdash.example` |
 | `config/prod.json` | production | `https://api.bkdash.example` |
 
@@ -329,8 +334,9 @@ per app.
 | Symptom | Cause | Fix |
 |---|---|---|
 | `Gradle build failed to produce an .apk file` | Unflavored `flutter run` | Use `.\run.cmd`, an IDE **dev** configuration, or pass `--flavor dev --dart-define-from-file=../../config/dev.json` |
-| Phone requests fail but emulator works | `10.0.2.2` is the emulator host alias | Use `run_dev.cmd -Target usb` with host and phone on the same Wi-Fi, or `-Transport adb-reverse` |
-| “We could not read the service configuration” | Gateway is not reachable at the compiled origin | Check `curl http://localhost:8081/v1/config`, start the Compose gateway, or use the dev server address field |
+| Phone requests fail but emulator works | `10.0.2.2` is the emulator host alias, or Windows Firewall blocks the LAN port | Use `run_dev.cmd` with the phone on ADB (automatic `adb reverse`), or allow TCP 8081 inbound for LocalSubnet and use `-Transport lan` with `config/dev-custom.json` |
+| “We could not read the service configuration” | Gateway is not reachable at the compiled origin, or an old saved dev address is unreachable | Check `curl http://localhost:8081/v1/config`, start the Compose gateway, reconnect the phone with ADB so `run_dev.cmd` uses `adb reverse`, or use the dev server address field. A stale saved dev address is cleared automatically once the compiled origin works |
+| `POST /v1/auth/refresh failed (server)` repeats in the console | Gateway answers 502 because Auth cannot reach PostgreSQL | Check `docker ps` / `docker logs bkdash-postgres`; recreate Postgres with `docker compose --profile apps up -d --force-recreate --no-deps postgres` from `bkdash_backend/deploy/compose`, then relaunch the app |
 | `pub get` returns 403 | pub.dev rate limit | Wait a few minutes and retry. Do not run `flutter pub cache repair` as routine maintenance |
 | SDK XML version warning | SDK tools and platform packages differ | Non-fatal; update Android Studio and command-line tools together |
 

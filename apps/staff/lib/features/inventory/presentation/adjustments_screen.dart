@@ -57,7 +57,7 @@ class AdjustmentsScreen extends ConsumerWidget {
                 if (state.query.status != null) state.query.status!.wireName,
               },
               onFiltersChanged: (ids) =>
-                  controller.setStatus(ids.isEmpty ? null : AdjustmentStatus.tryParse(ids.first)),
+                  controller.setStatus(ids.isEmpty ? null : AdjustmentStatus.tryParse(ids.last)),
               onRefresh: controller.refresh,
               onLoadMore: controller.loadMore,
               onRetryLoadMore: controller.loadMore,

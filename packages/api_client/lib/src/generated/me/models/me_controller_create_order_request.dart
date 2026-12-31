@@ -5,6 +5,7 @@ class MeControllerCreateOrderRequest {
   const MeControllerCreateOrderRequest({
     required this.currency,
     this.fxRate,
+    this.conversionRate,
     this.orderDate,
     this.requestedDeliveryDate,
     required this.deliveryMethod,
@@ -26,6 +27,7 @@ class MeControllerCreateOrderRequest {
     return MeControllerCreateOrderRequest(
       currency: json["currency"] as String,
       fxRate: json.containsKey("fxRate") ? json["fxRate"] as String : null,
+      conversionRate: json.containsKey("conversionRate") ? json["conversionRate"] as String : null,
       orderDate: json.containsKey("orderDate") ? json["orderDate"] as String : null,
       requestedDeliveryDate: json.containsKey("requestedDeliveryDate")
           ? json["requestedDeliveryDate"] as String
@@ -58,6 +60,8 @@ class MeControllerCreateOrderRequest {
 
   final String? fxRate;
 
+  final String? conversionRate;
+
   final String? orderDate;
 
   final String? requestedDeliveryDate;
@@ -85,6 +89,7 @@ class MeControllerCreateOrderRequest {
   static const _knownKeys = <String>{
     "currency",
     "fxRate",
+    "conversionRate",
     "orderDate",
     "requestedDeliveryDate",
     "deliveryMethod",
@@ -102,6 +107,7 @@ class MeControllerCreateOrderRequest {
   Map<String, Object?> toJson() => {
     "currency": this.currency,
     if (this.fxRate != null) "fxRate": this.fxRate,
+    if (this.conversionRate != null) "conversionRate": this.conversionRate,
     if (this.orderDate != null) "orderDate": this.orderDate,
     if (this.requestedDeliveryDate != null) "requestedDeliveryDate": this.requestedDeliveryDate,
     "deliveryMethod": this.deliveryMethod.toJson(),

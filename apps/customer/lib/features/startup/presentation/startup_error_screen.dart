@@ -21,13 +21,17 @@ class StartupErrorScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final isDev = ref.watch(appConfigProvider).environment == AppEnvironment.dev;
+    // A failed bootstrap may drop a stale saved address and move the effective
+    // origin back to the compiled one; keying the panel recreates its field
+    // with that recovered origin instead of showing the discarded address.
+    final String origin = ref.watch(effectiveAppConfigProvider).apiBaseUrl.toString();
     return Scaffold(
       body: SafeArea(
         child: BkdErrorState(
           title: l10n.startup_failed_title,
           message: l10n.startup_failed_body,
           onRetry: () => retryBootstrap(ref),
-          footer: isDev ? const DevServerPanel() : null,
+          footer: isDev ? DevServerPanel(key: ValueKey<String>(origin)) : null,
         ),
       ),
     );

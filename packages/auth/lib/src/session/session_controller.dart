@@ -425,9 +425,27 @@ final class SessionController {
   bool _expiresSoon(Session session) => session.tokens.expiresWithin(proactiveWindow, clock.now());
 
   void _set(SessionState state) {
+    if (_isSameState(_state, state)) return;
     _state = state;
     _revision++;
     if (_states.isClosed) return;
     _states.add(state);
+  }
+
+  /// Whether [next] describes the same situation as [current].
+  ///
+  /// A refresh that fails without ending the session leaves the state where
+  /// it already was. Re-emitting that equivalent state would wake every
+  /// watcher, and a watcher that reacts by reading the API would start another
+  /// refresh — turning one server-side failure into an endless refresh loop.
+  static bool _isSameState(SessionState current, SessionState next) {
+    return switch ((current, next)) {
+      (SessionUnknown(), SessionUnknown()) => true,
+      (SessionSignedOut(notice: final a), SessionSignedOut(notice: final b)) =>
+        a?.reason == b?.reason && a?.correlationId == b?.correlationId,
+      (SessionSignedIn(session: final a), SessionSignedIn(session: final b)) => identical(a, b),
+      (SessionExpired(session: final a), SessionExpired(session: final b)) => identical(a, b),
+      _ => false,
+    };
   }
 }

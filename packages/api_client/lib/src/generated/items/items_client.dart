@@ -102,7 +102,7 @@ class ItemsClient {
 
   /// Update an item
   ///
-  /// Absent = unchanged, null = cleared. sku and unitCode are immutable once the item has a movement (409). Replacing or clearing imageKey deletes the previous stored image on a best-effort basis.
+  /// Absent = unchanged, null = cleared (except imageKey, which cannot be cleared). An item without an image must supply imageKey when it is updated. sku and unitCode are immutable once the item has a movement (409). Replacing imageKey deletes the previous stored image on a best-effort basis.
   Future<models.ItemsControllerCreateResponse> itemsControllerUpdate({
     Map<String, Object?> extra = const {
       "openapi.servers": [

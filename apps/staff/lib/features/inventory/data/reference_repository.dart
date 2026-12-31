@@ -35,6 +35,17 @@ abstract interface class ReferenceSource {
   });
 
   Future<List<MeasurementUnit>> units();
+
+  /// `POST /v1/units`: adds a unit with its item-type availability.
+  Future<MeasurementUnit> createUnit(UnitWrite write, {required String idempotencyKey});
+
+  /// `PATCH /v1/units/:code`: edits the name, kind and item types. The code
+  /// stays because items reference it.
+  Future<MeasurementUnit> updateUnit(
+    String code,
+    UnitUpdate write, {
+    required String idempotencyKey,
+  });
 }
 
 /// `GET /v1/categories` and `GET /v1/units` in the app's types.
@@ -133,5 +144,36 @@ final class ReferenceRepository implements ReferenceSource {
         else
           throw const FormatException('a unit row must be an object'),
     ];
+  }
+
+  @override
+  Future<MeasurementUnit> createUnit(UnitWrite write, {required String idempotencyKey}) async {
+    final Response<dynamic> response = await _dio.post<dynamic>(
+      '/v1/units',
+      data: write.toJson(),
+      options: _keyed(idempotencyKey),
+    );
+    return _unitOf(response.data, 'POST /v1/units');
+  }
+
+  @override
+  Future<MeasurementUnit> updateUnit(
+    String code,
+    UnitUpdate write, {
+    required String idempotencyKey,
+  }) async {
+    final Response<dynamic> response = await _dio.patch<dynamic>(
+      '/v1/units/${Uri.encodeComponent(code)}',
+      data: write.toJson(),
+      options: _keyed(idempotencyKey),
+    );
+    return _unitOf(response.data, 'PATCH /v1/units/:code');
+  }
+
+  MeasurementUnit _unitOf(Object? data, String route) {
+    if (data is! Map<String, Object?> || data['unit'] is! Map<String, Object?>) {
+      throw FormatException('$route must carry a unit');
+    }
+    return MeasurementUnit.fromJson(data['unit']! as Map<String, Object?>);
   }
 }

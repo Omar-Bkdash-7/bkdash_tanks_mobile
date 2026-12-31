@@ -8,7 +8,7 @@
 Find a product and its price tier fast · place an order without calling · know the status of my orders · know my balance and statement · stay logged in safely.
 
 ## Scope (v1)
-Register/login (email OTP) · account gates (preparing / pending approval / blocked) · catalogue (search, currency, tiers, availability) · cart · checkout (pickup/delivery, note, date) · orders list/detail/status · reorder · statement per currency with CSV share · profile/settings · account deletion (store requirement, needs P0.8) · notifications (polling now, push when P0.7).
+Register/login (email OTP) · account gates (preparing / pending approval / blocked) · catalogue (search, currency, tiers, availability) · cart · checkout (pickup/delivery, note, date) · orders list/detail/status · statement per currency with CSV share · profile/settings · account deletion (store requirement, needs P0.8) · notifications (polling now, push when P0.7).
 
 ## Non-goals (v1)
 Online payment · invoices/payments lists (needs P0.6) · price negotiation · chat · images (backend has none) · tablets-specific layouts.

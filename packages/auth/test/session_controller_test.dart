@@ -257,6 +257,25 @@ void main() {
       expect(store.session, isNotNull);
     });
 
+    test('a server failure keeps an expired session without re-emitting it', () async {
+      onRefresh = (refreshToken) async => throw const ServerFailure();
+      final controller = controllerWith(
+        session: sessionAt(now.subtract(const Duration(minutes: 1))),
+      );
+      final states = <SessionState>[];
+      final subscription = controller.states.listen(states.add);
+      addTearDown(subscription.cancel);
+
+      await controller.restore();
+      await expectLater(controller.refresh(), throwsA(isA<ServerFailure>()));
+      await pumpEventQueue();
+
+      // Re-emitting the equivalent state wakes every watcher, and a watcher
+      // that reads the API on a session change starts another refresh.
+      expect(controller.state, isA<SessionExpired>());
+      expect(states.whereType<SessionExpired>(), hasLength(1));
+    });
+
     test('a rotated token this build cannot read signs the user out', () async {
       final controller = await expired();
       rotated = TokenPair(

@@ -190,6 +190,23 @@ void main() {
       expect(write.toPatchJson(baseline), <String, Object?>{'name': 'Tank 2000 L'});
     });
 
+    test('an edit never sends a changed item type', () {
+      const ItemWrite write = ItemWrite(
+        sku: 'TANK-2000',
+        type: ItemType.rawMaterial,
+        name: 'Tank 2000 L',
+        unitCode: 'PCS',
+      );
+      const ItemIdentity baseline = ItemIdentity(
+        sku: 'TANK-2000',
+        type: ItemType.finishedGood,
+        name: 'Tank 2000 L',
+        unitCode: 'PCS',
+      );
+
+      expect(write.toPatchJson(baseline), isEmpty);
+    });
+
     test('an image key travels on create, on change and as null when cleared', () {
       const ItemWrite created = ItemWrite(
         sku: 'TANK-2000',
@@ -243,7 +260,33 @@ void main() {
   });
 
   group('ItemFormScreen', () {
-    testWidgets('a create posts the barcode once and keeps one key', (tester) async {
+    testWidgets('a create uploads the image, posts the barcode once and keeps one key per write', (
+      tester,
+    ) async {
+      final items = FakeItems();
+      await _pumpForm(tester, items: items, pickImage: () async => _pickedPng());
+      await _fillCreate(tester);
+      await tester.ensureVisible(find.byKey(const Key('inventory_image_pick')));
+      await tester.tap(find.byKey(const Key('inventory_image_pick')));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const Key('inventory_save')));
+      await tester.tap(find.byKey(const Key('inventory_save')));
+      await tester.pumpAndSettle();
+
+      expect(items.lastUploadBytes, _pngBytes);
+      expect(items.lastCreate?.sku, 'TANK-2000');
+      expect(items.lastCreate?.barcode, 'TANK-1');
+      expect(items.lastCreate?.unitCode, 'PCS');
+      expect(items.lastCreate?.categoryId, 'cat-1');
+      expect(items.lastCreate?.tankSpec?.capacityLiters, 1000);
+      expect(items.lastCreate?.tankSpec?.color, 'Red');
+      expect(items.lastCreate?.imageKey, 'items/test-image.png');
+      expect(items.keys, hasLength(2));
+      expect(find.text('items'), findsOneWidget, reason: 'it returns to the list');
+    });
+
+    testWidgets('a create without an image is refused locally', (tester) async {
       final items = FakeItems();
       await _pumpForm(tester, items: items);
       await _fillCreate(tester);
@@ -252,14 +295,10 @@ void main() {
       await tester.tap(find.byKey(const Key('inventory_save')));
       await tester.pumpAndSettle();
 
-      expect(items.lastCreate?.sku, 'TANK-2000');
-      expect(items.lastCreate?.barcode, 'TANK-1');
-      expect(items.lastCreate?.unitCode, 'PCS');
-      expect(items.lastCreate?.categoryId, 'cat-1');
-      expect(items.lastCreate?.tankSpec?.capacityLiters, 1000);
-      expect(items.lastCreate?.tankSpec?.color, 'Red');
-      expect(items.keys, hasLength(1));
-      expect(find.text('items'), findsOneWidget, reason: 'it returns to the list');
+      expect(items.lastCreate, isNull);
+      expect(items.keys, isEmpty);
+      expect(find.text('Choose an image for the item.'), findsOneWidget);
+      expect(find.text('items'), findsNothing, reason: 'the form stays open');
     });
 
     testWidgets('a category size shows its barrel count and fills the capacity', (tester) async {
@@ -364,7 +403,7 @@ void main() {
       expect(find.text('items'), findsNothing);
     });
 
-    testWidgets('removing the current image patches imageKey to null', (tester) async {
+    testWidgets('removing the current image without a replacement is refused', (tester) async {
       final items = FakeItems();
       await _pumpForm(
         tester,
@@ -383,18 +422,112 @@ void main() {
       await tester.tap(find.byKey(const Key('inventory_save')));
       await tester.pumpAndSettle();
 
-      expect(items.lastUpdate?.imageKey, isNull);
+      expect(items.lastUpdate, isNull);
+      expect(items.keys, isEmpty);
+      expect(find.text('Choose an image for the item.'), findsOneWidget);
+      expect(find.text('items'), findsNothing, reason: 'the form stays open');
+    });
+
+    testWidgets('replacing the current image uploads it and patches the new key', (tester) async {
+      final items = FakeItems();
+      await _pumpForm(
+        tester,
+        items: items,
+        pickImage: () async => _pickedPng(),
+        location: '/inventory/items/i-1/edit',
+        balance: balanceRow(
+          imageKey: 'items/old.png',
+          imageUrl: 'https://media.example/items/old.png',
+        ),
+      );
+
+      await tester.ensureVisible(find.byKey(const Key('inventory_image_pick')));
+      await tester.tap(find.byKey(const Key('inventory_image_pick')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('inventory_save')));
+      await tester.tap(find.byKey(const Key('inventory_save')));
+      await tester.pumpAndSettle();
+
+      expect(items.lastUploadBytes, _pngBytes);
+      expect(items.lastUpdate?.imageKey, 'items/test-image.png');
       final Map<String, Object?> patch = items.lastUpdate!.toPatchJson(items.lastBaseline!);
-      expect(patch.containsKey('imageKey'), isTrue);
-      expect(patch['imageKey'], isNull);
-      expect(items.keys, hasLength(1));
+      expect(patch['imageKey'], 'items/test-image.png');
+      expect(items.keys, hasLength(2));
+    });
+
+    testWidgets('editing disables the item type chips and never patches the type', (tester) async {
+      final items = FakeItems();
+      await _pumpForm(
+        tester,
+        items: items,
+        location: '/inventory/items/i-1/edit',
+        balance: balanceRow(
+          imageKey: 'items/old.png',
+          imageUrl: 'https://media.example/items/old.png',
+        ),
+      );
+
+      final ChoiceChip rawChip = tester.widget<ChoiceChip>(
+        find.byKey(const Key('inventory_type_RAW_MATERIAL')),
+      );
+      expect(rawChip.onSelected, isNull);
+      final ChoiceChip finishedChip = tester.widget<ChoiceChip>(
+        find.byKey(const Key('inventory_type_FINISHED_GOOD')),
+      );
+      expect(finishedChip.selected, isTrue);
+      expect(finishedChip.onSelected, isNull);
+
+      await tester.enterText(find.byKey(const Key('inventory_name')), 'Tank renamed');
+      await tester.ensureVisible(find.byKey(const Key('inventory_save')));
+      await tester.tap(find.byKey(const Key('inventory_save')));
+      await tester.pumpAndSettle();
+
+      final Map<String, Object?> patch = items.lastUpdate!.toPatchJson(items.lastBaseline!);
+      expect(patch['name'], 'Tank renamed');
+      expect(patch.containsKey('type'), isFalse);
+    });
+
+    testWidgets('a retry after a failed write reuses the uploaded image and its key', (
+      tester,
+    ) async {
+      final items = FakeItems()
+        ..writeFailure = const BusinessFailure('duplicate_barcode', message: 'taken');
+      await _pumpForm(tester, items: items, pickImage: () async => _pickedPng());
+      await _fillCreate(tester);
+      await tester.ensureVisible(find.byKey(const Key('inventory_image_pick')));
+      await tester.tap(find.byKey(const Key('inventory_image_pick')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('inventory_save')));
+      await tester.tap(find.byKey(const Key('inventory_save')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('This barcode is already used by another item.'), findsOneWidget);
+      expect(items.uploadCalls, 1);
+      final String uploadKey = items.uploadIdempotencyKey!;
+      expect(items.keys, <String>[uploadKey]);
+
+      items.writeFailure = null;
+      await tester.enterText(find.byKey(const Key('inventory_barcode')), 'TANK-2');
+      await tester.ensureVisible(find.byKey(const Key('inventory_save')));
+      await tester.tap(find.byKey(const Key('inventory_save')));
+      await tester.pumpAndSettle();
+
+      expect(items.uploadCalls, 1, reason: 'the failed write must not upload a second image');
+      expect(items.lastCreate?.imageKey, 'items/test-image.png');
+      expect(items.keys, hasLength(2));
+      expect(items.keys.first, uploadKey);
+      expect(items.keys.last, isNot(uploadKey));
+      expect(find.text('items'), findsOneWidget);
     });
 
     testWidgets('a duplicate barcode lands under the barcode field', (tester) async {
       final items = FakeItems()
         ..writeFailure = const BusinessFailure('duplicate_barcode', message: 'taken');
-      await _pumpForm(tester, items: items);
+      await _pumpForm(tester, items: items, pickImage: () async => _pickedPng());
       await _fillCreate(tester);
+      await tester.ensureVisible(find.byKey(const Key('inventory_image_pick')));
+      await tester.tap(find.byKey(const Key('inventory_image_pick')));
+      await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.byKey(const Key('inventory_save')));
       await tester.tap(find.byKey(const Key('inventory_save')));
@@ -412,6 +545,53 @@ void main() {
 
       expect(find.byKey(const Key('inventory_category_cat-1')), findsOneWidget);
       expect(find.byKey(const Key('inventory_category_cat-2')), findsNothing);
+    });
+
+    testWidgets('unit and category options follow the item type and reset incompatible choices', (
+      tester,
+    ) async {
+      await _pumpForm(tester, items: FakeItems());
+
+      // Finished goods offer PCS and tank categories.
+      await tester.tap(find.byKey(const Key('inventory_unit')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('inventory_unit_PCS')), findsOneWidget);
+      expect(find.byKey(const Key('inventory_unit_KG')), findsNothing);
+      await tester.tap(find.byKey(const Key('inventory_unit_PCS')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('inventory_category')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('inventory_category_cat-1')), findsOneWidget);
+      expect(find.byKey(const Key('inventory_category_cat-3')), findsNothing);
+      await tester.tap(find.byKey(const Key('inventory_category_cat-1')));
+      await tester.pumpAndSettle();
+
+      // Raw materials offer KG and raw-material categories.
+      await tester.tap(find.byKey(const Key('inventory_type_RAW_MATERIAL')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('inventory_unit')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('inventory_unit_KG')), findsOneWidget);
+      expect(find.byKey(const Key('inventory_unit_PCS')), findsNothing);
+      await tester.tap(find.byKey(const Key('inventory_unit_KG')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('inventory_category')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('inventory_category_cat-3')), findsOneWidget);
+      expect(find.byKey(const Key('inventory_category_cat-1')), findsNothing);
+      await tester.tap(find.byKey(const Key('inventory_category_cat-3')));
+      await tester.pumpAndSettle();
+
+      // A type change clears the incompatible unit and category.
+      await tester.tap(find.byKey(const Key('inventory_type_FINISHED_GOOD')));
+      await tester.pumpAndSettle();
+      expect(find.text('No category'), findsOneWidget);
+      expect(find.textContaining('Kilogram'), findsNothing);
+      await tester.tap(find.byKey(const Key('inventory_category')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('inventory_category_cat-1')), findsOneWidget);
+      expect(find.byKey(const Key('inventory_category_cat-3')), findsNothing);
     });
 
     testWidgets('an invalid SKU stops the write before the request', (tester) async {
@@ -438,7 +618,15 @@ void main() {
     testWidgets('a lost race offers the conflict sheet, then reloads', (tester) async {
       final items = FakeItems()
         ..writeFailure = const ConflictFailure(ConflictReason.versionConflict, message: 'changed');
-      await _pumpForm(tester, items: items, location: '/inventory/items/i-1/edit');
+      await _pumpForm(
+        tester,
+        items: items,
+        location: '/inventory/items/i-1/edit',
+        balance: balanceRow(
+          imageKey: 'items/old.png',
+          imageUrl: 'https://media.example/items/old.png',
+        ),
+      );
 
       await tester.enterText(find.byKey(const Key('inventory_name')), 'Tank renamed');
       await tester.ensureVisible(find.byKey(const Key('inventory_save')));

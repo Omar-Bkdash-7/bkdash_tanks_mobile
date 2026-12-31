@@ -53,10 +53,20 @@ void main() {
       final FakeEquipment equipment = FakeEquipment();
       await pumpProduction(tester, equipment: equipment);
 
-      await tester.tap(find.text('Generator'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Generator'));
       await tester.pumpAndSettle();
 
       expect(equipment.lastType, EquipmentType.generator);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Mold'));
+      await tester.pumpAndSettle();
+
+      expect(equipment.lastType, EquipmentType.mold);
+      expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Mold')).selected, isTrue);
+      expect(
+        tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Generator')).selected,
+        isFalse,
+      );
     });
 
     testWidgets('the retired chip asks the server to include retired rows', (tester) async {

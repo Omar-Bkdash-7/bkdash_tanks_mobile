@@ -362,6 +362,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_register_country_search => 'ابحث بالاسم أو الرمز';
 
   @override
+  String get phone_countryCode => 'رمز الدولة';
+
+  @override
+  String get phone_number => 'رقم الهاتف';
+
+  @override
+  String get phone_required => 'أدخل رقم الهاتف';
+
+  @override
+  String get phone_invalid => 'أدخل رقم هاتف صالحاً للدولة المختارة';
+
+  @override
+  String get phone_countrySearch => 'ابحث بالاسم أو الرمز';
+
+  @override
   String get auth_register_locale => 'لغة الرسائل';
 
   @override
@@ -542,6 +557,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get catalogue_cartFull => 'السلة ممتلئة.';
+
+  @override
+  String get catalogue_cannotAddOutOfStock => 'هذا الصنف غير متوفر ولا يمكن إضافته إلى السلة.';
+
+  @override
+  String catalogue_exceedsStock(String quantity) {
+    return 'المتاح فقط $quantity.';
+  }
 
   @override
   String get catalogue_unitPrice => 'سعر الوحدة';
@@ -2552,6 +2575,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cart_outOfStock => 'لا يوجد رصيد متاح الآن.';
 
   @override
+  String get cart_exceedsStock => 'الكمية تتجاوز الرصيد المتاح.';
+
+  @override
   String get cart_unavailableHint => 'راجع هذه السطور قبل الإرسال.';
 
   @override
@@ -2701,9 +2727,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orderDetail_pickupAt => 'الاستلام من المعمل';
 
   @override
-  String get orderDetail_orderAgain => 'اطلب مرة أخرى';
-
-  @override
   String get orderDetail_note => 'ملاحظتك';
 
   @override
@@ -2733,32 +2756,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String orderDetail_updatedAt(String time) {
     return 'آخر تحديث $time';
-  }
-
-  @override
-  String get reorder_title => 'اطلب مرة أخرى';
-
-  @override
-  String get reorder_unavailableTitle => 'غير متوفر في قائمة الأسعار';
-
-  @override
-  String get reorder_priceChangesTitle => 'أسعار تغيّرت';
-
-  @override
-  String get reorder_add => 'أضف إلى السلة';
-
-  @override
-  String get reorder_cancel => 'إلغاء';
-
-  @override
-  String get reorder_added => 'أُضيفت الأصناف إلى السلة.';
-
-  @override
-  String get reorder_nothing => 'لا يوجد صنف يمكن إضافته.';
-
-  @override
-  String reorder_summary(int added, int changed, int unavailable) {
-    return '$added إلى السلة، $changed سعر تغيّر، $unavailable غير متوفر.';
   }
 
   @override
@@ -2913,6 +2910,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get inventory_imageTooLarge => 'حجم الصورة أكبر من 5 ميغابايت.';
 
   @override
+  String get inventory_imageRequired => 'اختر صورة للصنف.';
+
+  @override
   String get inventory_minStockLevel => 'الحد الأدنى للمخزون';
 
   @override
@@ -2923,6 +2923,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inventory_unitsUnavailable => 'الوحدات غير متاحة. تحقق من صلاحيتك.';
+
+  @override
+  String get inventory_unitsForTypeEmpty =>
+      'لا توجد وحدات محددة لهذا النوع من الأصناف. اطلب من المشرف إضافتها.';
+
+  @override
+  String get inventory_unitsTitle => 'الوحدات';
+
+  @override
+  String get inventory_unitsNote =>
+      'تظهر الوحدات لأنواع الأصناف المختارة هنا. يمكن للمشرف إضافة وحدة أو تعديلها.';
+
+  @override
+  String get inventory_unitNew => 'وحدة جديدة';
+
+  @override
+  String get inventory_unitEdit => 'تعديل الوحدة';
+
+  @override
+  String get inventory_unitCreated => 'تم إنشاء الوحدة';
+
+  @override
+  String get inventory_unitUpdated => 'تم تحديث الوحدة';
+
+  @override
+  String get inventory_unitCode => 'رمز الوحدة';
+
+  @override
+  String get inventory_unitName => 'اسم الوحدة';
+
+  @override
+  String get inventory_unitCodeHint => 'من 1 إلى 10 أحرف أو أرقام أو نقطة أو شرطة أو شرطة سفلية';
+
+  @override
+  String get inventory_unitCodeInvalid =>
+      'أدخل من 1 إلى 10 أحرف أو أرقام أو نقطة أو شرطة أو شرطة سفلية.';
+
+  @override
+  String get inventory_unitKind => 'نوع الوحدة';
+
+  @override
+  String get inventory_unitKindWeight => 'الوزن';
+
+  @override
+  String get inventory_unitKindVolume => 'الحجم';
+
+  @override
+  String get inventory_unitKindCount => 'العدد';
+
+  @override
+  String get inventory_unitKindLength => 'الطول';
+
+  @override
+  String get inventory_itemTypes => 'أنواع الأصناف';
+
+  @override
+  String get inventory_itemTypeAll => 'كل أنواع الأصناف';
+
+  @override
+  String get inventory_unitItemTypesHint =>
+      'اترك الكل غير محدد لإظهار هذه الوحدة لكل أنواع الأصناف.';
 
   @override
   String get inventory_category => 'الفئة';
@@ -2964,7 +3025,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inventory_categoriesNote =>
-      'تحمل الفئات سعات الخزانات وصورة. يمكن للمسؤول إضافة فئة أو تعديلها أو حذفها.';
+      'تحمل الفئات نوع الصنف وسعات الخزانات وصورة. يمكن للمسؤول إضافة فئة أو تعديلها أو حذفها.';
+
+  @override
+  String get inventory_categoryItemTypeHint =>
+      'تظهر هذه الفئة فقط لنوع الصنف المختار. اختر كل أنواع الأصناف لإظهارها لكل الأنواع.';
+
+  @override
+  String get inventory_categoriesForTypeEmpty =>
+      'لا توجد فئات محددة لهذا النوع من الأصناف. اطلب من المشرف إضافتها.';
 
   @override
   String get inventory_categorySizes => 'السعات بالليتر';

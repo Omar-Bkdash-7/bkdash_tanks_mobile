@@ -18,6 +18,7 @@ export 'src/logging/logger.dart';
 export 'src/paging/paged.dart';
 export 'src/permissions/permission.dart';
 export 'src/permissions/role.dart';
+export 'src/phone/phone_rules.dart';
 export 'src/time/business_date.dart';
 export 'src/time/clock.dart';
 export 'src/version/app_version.dart';

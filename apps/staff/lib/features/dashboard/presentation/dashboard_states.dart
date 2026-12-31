@@ -16,10 +16,18 @@ final class DashboardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DashboardCardGrid(
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        for (var index = 0; index < 5; index++)
-          const BkdSkeleton(height: 96, borderRadius: BkdRadii.mdAll),
+        BkdLoadingBanner(label: l10n.common_loading),
+        const SizedBox(height: BkdSpacing.sm),
+        DashboardCardGrid(
+          children: <Widget>[
+            for (var index = 0; index < 5; index++)
+              const BkdSkeleton(height: 96, borderRadius: BkdRadii.mdAll),
+          ],
+        ),
       ],
     );
   }
@@ -33,21 +41,13 @@ final class DashboardFailure extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final String message = error is AppFailure
-        ? (error as AppFailure).message ?? l10n.error_unexpected
-        : l10n.error_unexpected;
+    final AppFailure failure = error is AppFailure
+        ? error as AppFailure
+        : UnknownFailure(cause: error);
     return BkdCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(message, style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: BkdSpacing.xs),
-          TextButton(
-            onPressed: () => ref.read(dashboardProvider.notifier).refresh(),
-            child: Text(l10n.common_actionRetry),
-          ),
-        ],
+      child: BkdFailureView(
+        failure: failure,
+        onRetry: () => ref.read(dashboardProvider.notifier).refresh(),
       ),
     );
   }

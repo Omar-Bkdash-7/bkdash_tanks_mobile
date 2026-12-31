@@ -47,6 +47,20 @@ final class AppLockController extends Notifier<AppLockState> {
     });
     ref.listen<SessionState>(sessionStateProvider, _sessionChanged);
     ref.listen<AppPreferences>(preferencesProvider, _preferencesChanged);
+    // The provider can be created after a stored session was already restored
+    // (for example while startup localisations are still loading), so the
+    // cold-start lock cannot rely on observing the initial transition alone.
+    // Replay the current state once when it has already moved past Unknown.
+    final SessionState current = ref.read(sessionStateProvider);
+    if (current is! SessionUnknown) {
+      // Deferred: _sessionChanged may update this notifier's state, which is
+      // not allowed while it is still being built.
+      Future<void>.microtask(() {
+        if (_disposed) return;
+        final SessionState latest = ref.read(sessionStateProvider);
+        if (latest is! SessionUnknown) _sessionChanged(null, latest);
+      });
+    }
     return AppLockState.unlocked;
   }
 

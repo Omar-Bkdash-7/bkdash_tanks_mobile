@@ -73,7 +73,7 @@ void main() {
       expect(find.text('New worker'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('worker_code')), 'W-010');
       await tester.enterText(find.byKey(const Key('worker_full_name')), 'Sara Ali');
-      await tester.enterText(find.byKey(const Key('worker_phone')), '0922000000');
+      await tester.enterText(find.byKey(const Key('worker_phone')), '0933111222');
       await tester.enterText(find.byKey(const Key('worker_job_title')), 'Welder');
       await tester.ensureVisible(find.byKey(const Key('worker_save')));
       await tester.tap(find.byKey(const Key('worker_save')));
@@ -84,7 +84,7 @@ void main() {
       final Map<String, Object?> body = workers.lastCreate!.toJson(includeNulls: false);
       expect(body['code'], 'W-010');
       expect(body['fullName'], 'Sara Ali');
-      expect(body['phone'], '0922000000');
+      expect(body['phone'], '+963933111222');
       expect(body['jobTitle'], 'Welder');
       expect(body['status'], 'ACTIVE');
       expect(body['payType'], 'DAILY');

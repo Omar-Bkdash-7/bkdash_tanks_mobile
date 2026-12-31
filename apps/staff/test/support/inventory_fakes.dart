@@ -155,6 +155,7 @@ class FakeItems implements ItemsSource {
   ItemImageUpload? lastUpload;
   String? uploadIdempotencyKey;
   AppFailure? uploadFailure;
+  int uploadCalls = 0;
 
   @override
   Future<ItemImageUpload> uploadImage(
@@ -162,6 +163,7 @@ class FakeItems implements ItemsSource {
     String contentType, {
     required String idempotencyKey,
   }) async {
+    uploadCalls++;
     lastUploadBytes = bytes;
     lastUploadContentType = contentType;
     uploadIdempotencyKey = idempotencyKey;
@@ -342,6 +344,9 @@ class FakeReference implements ReferenceSource {
   AppFailure? writeFailure;
   Uint8List? lastUploadBytes;
   String? lastUploadContentType;
+  UnitWrite? lastUnit;
+  String? lastUnitUpdateCode;
+  UnitUpdate? lastUnitUpdate;
 
   @override
   Future<CategoryPage> categories({bool includeInactive = false, int limit = 100}) async {
@@ -352,6 +357,7 @@ class FakeReference implements ReferenceSource {
           'categoryId': 'cat-1',
           'name': 'Tanks',
           'nameEn': 'Tanks',
+          'itemType': 'FINISHED_GOOD',
           'sortOrder': 1,
           'isActive': true,
           'sizes': <int>[500, 1000],
@@ -363,8 +369,16 @@ class FakeReference implements ReferenceSource {
           'sortOrder': 2,
           'isActive': false,
         },
+        <String, Object?>{
+          'categoryId': 'cat-3',
+          'name': 'Red material',
+          'nameEn': 'Red material',
+          'itemType': 'RAW_MATERIAL',
+          'sortOrder': 3,
+          'isActive': true,
+        },
       ],
-      'total': 2,
+      'total': 3,
       'limit': limit,
       'offset': 0,
     });
@@ -380,6 +394,7 @@ class FakeReference implements ReferenceSource {
       'nameEn': write.nameEn,
       'sortOrder': write.sortOrder,
       'isActive': true,
+      'itemType': write.itemType?.wireName,
       'sizes': write.sizes,
       'imageKey': write.imageKey,
     });
@@ -400,6 +415,7 @@ class FakeReference implements ReferenceSource {
       'nameEn': write.nameEn,
       'sortOrder': write.sortOrder,
       'isActive': true,
+      'itemType': write.itemType?.wireName,
       'sizes': write.sizes,
       'imageKey': write.imageKey,
     });
@@ -428,9 +444,52 @@ class FakeReference implements ReferenceSource {
 
   @override
   Future<List<MeasurementUnit>> units() async => <MeasurementUnit>[
-    const MeasurementUnit(code: 'PCS', name: 'Piece', nameEn: 'Piece'),
-    const MeasurementUnit(code: 'KG', name: 'Kilogram', nameEn: 'Kilogram'),
+    const MeasurementUnit(
+      code: 'PCS',
+      name: 'Piece',
+      nameEn: 'Piece',
+      kind: UnitKind.count,
+      itemTypes: <ItemType>[ItemType.finishedGood, ItemType.tradedGood],
+    ),
+    const MeasurementUnit(
+      code: 'KG',
+      name: 'Kilogram',
+      nameEn: 'Kilogram',
+      kind: UnitKind.weight,
+      itemTypes: <ItemType>[ItemType.rawMaterial, ItemType.consumable],
+    ),
   ];
+
+  @override
+  Future<MeasurementUnit> createUnit(UnitWrite write, {required String idempotencyKey}) async {
+    if (writeFailure != null) throw writeFailure!;
+    lastUnit = write;
+    return MeasurementUnit(
+      code: write.code,
+      name: write.name,
+      nameEn: write.nameEn,
+      kind: write.kind,
+      itemTypes: write.itemTypes,
+    );
+  }
+
+  @override
+  Future<MeasurementUnit> updateUnit(
+    String code,
+    UnitUpdate write, {
+    required String idempotencyKey,
+  }) async {
+    if (writeFailure != null) throw writeFailure!;
+    lastUnitUpdateCode = code;
+    lastUnitUpdate = write;
+    return MeasurementUnit(
+      code: code,
+      name: write.name,
+      nameEn: write.nameEn,
+      kind: write.kind,
+      itemTypes: write.itemTypes,
+    );
+  }
 }
 
 /// Adjustments: list, one document, and the three writes.

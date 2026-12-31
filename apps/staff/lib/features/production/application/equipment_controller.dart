@@ -78,7 +78,7 @@ final class EquipmentController extends PagedController<Equipment, EquipmentQuer
   /// The filter chips: any `type:` id picks one type, `retired` asks the
   /// server to include retired equipment in the same read.
   void applyFilters(Set<String> selected) {
-    final String? typeId = selected.where((id) => id.startsWith('type:')).firstOrNull;
+    final String? typeId = selected.where((id) => id.startsWith('type:')).lastOrNull;
     _apply(
       EquipmentQuery(
         search: state.query.search,

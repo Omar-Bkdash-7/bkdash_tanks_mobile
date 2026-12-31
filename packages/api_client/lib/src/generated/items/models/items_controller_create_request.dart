@@ -14,7 +14,7 @@ class ItemsControllerCreateRequest {
     this.groupCode,
     this.minStockLevel,
     this.allowNegative,
-    this.imageKey,
+    required this.imageKey,
     this.tankSpec,
   });
 
@@ -34,7 +34,7 @@ class ItemsControllerCreateRequest {
       groupCode: json.containsKey("groupCode") ? json["groupCode"] as String : null,
       minStockLevel: json.containsKey("minStockLevel") ? json["minStockLevel"] as String : null,
       allowNegative: json.containsKey("allowNegative") ? json["allowNegative"] as bool : null,
-      imageKey: json.containsKey("imageKey") ? json["imageKey"] as String : null,
+      imageKey: json["imageKey"] as String,
       tankSpec: json.containsKey("tankSpec")
           ? ItemsControllerCreateRequestTankSpec.fromJson(json["tankSpec"] as Map<String, Object?>)
           : null,
@@ -63,7 +63,7 @@ class ItemsControllerCreateRequest {
 
   final bool? allowNegative;
 
-  final String? imageKey;
+  final String imageKey;
 
   final ItemsControllerCreateRequestTankSpec? tankSpec;
 
@@ -95,7 +95,7 @@ class ItemsControllerCreateRequest {
     if (this.groupCode != null) "groupCode": this.groupCode,
     if (this.minStockLevel != null) "minStockLevel": this.minStockLevel,
     if (this.allowNegative != null) "allowNegative": this.allowNegative,
-    if (this.imageKey != null) "imageKey": this.imageKey,
+    "imageKey": this.imageKey,
     if (this.tankSpec != null) "tankSpec": this.tankSpec?.toJson(),
   };
 }

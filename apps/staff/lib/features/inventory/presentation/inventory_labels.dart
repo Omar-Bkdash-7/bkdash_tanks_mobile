@@ -14,6 +14,14 @@ String itemTypeLabel(AppLocalizations l10n, ItemType type) => switch (type) {
   ItemType.tradedGood => l10n.inventory_typeTradedGood,
 };
 
+/// The localised measurement unit kind.
+String unitKindLabel(AppLocalizations l10n, UnitKind kind) => switch (kind) {
+  UnitKind.weight => l10n.inventory_unitKindWeight,
+  UnitKind.volume => l10n.inventory_unitKindVolume,
+  UnitKind.count => l10n.inventory_unitKindCount,
+  UnitKind.length => l10n.inventory_unitKindLength,
+};
+
 /// The localised movement kind.
 String movementTypeLabel(AppLocalizations l10n, MovementType type) => switch (type) {
   MovementType.opening => l10n.inventory_movementOpening,

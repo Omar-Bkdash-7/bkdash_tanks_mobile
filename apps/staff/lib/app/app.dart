@@ -139,7 +139,12 @@ class _BkdashStaffAppState extends ConsumerState<BkdashStaffApp> with WidgetsBin
       // screen changes it. Numerals are always Latin, whatever the language.
       locale: Locale(preferences.language.name),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+        ...AppLocalizations.localizationsDelegates,
+        // The phone fields open the bundled country list; its names follow
+        // the same app locale as every other string.
+        bkdCountryLocalizationsDelegate,
+      ],
       routerConfig: router,
       builder: (context, child) {
         final bool locked = ref.watch(appLockProvider.select((state) => state.locked));

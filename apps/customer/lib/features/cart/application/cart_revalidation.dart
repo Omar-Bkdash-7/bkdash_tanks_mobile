@@ -28,10 +28,11 @@ final class CartRevalidation {
 
 /// Re-reads the price list for the lines of one currency.
 ///
-/// Stock is not a pre-condition of ordering (design/03), so a line the factory
-/// reports as unavailable stays in the cart with a notice; only an item that
-/// left the price list altogether is marked unavailable and left out of the
-/// order later.
+/// A line the factory reports out of stock or above the available quantity
+/// stays in the cart with a notice, but is left out of the order and estimate
+/// until the person lowers the quantity. An item that left this currency's
+/// price list is marked unavailable. A fallback price in another currency is
+/// not a price for this cart line, so it counts as unavailable here too.
 final class CartRevalidator {
   CartRevalidator(this._repository);
 
@@ -63,6 +64,10 @@ final class CartRevalidator {
         }
         if (!result.hasMore || result.items.isEmpty) break;
       }
+
+      return CartRevalidation(
+        lines: <CartLine>[for (final line in lines) _revalidateLine(line, current[line.itemId])],
+      );
     } on AppFailure catch (failure) {
       return CartRevalidation(lines: lines, failure: failure);
     } on Object catch (error) {
@@ -71,14 +76,10 @@ final class CartRevalidator {
         failure: UnknownFailure(cause: error.toString()),
       );
     }
-
-    return CartRevalidation(
-      lines: <CartLine>[for (final line in lines) _revalidateLine(line, current[line.itemId])],
-    );
   }
 
   CartLine _revalidateLine(CartLine line, CatalogItem? fresh) {
-    if (fresh == null) {
+    if (fresh == null || fresh.currency != line.currency) {
       return line.copyWith(notice: CartLineNotice.unavailable, previousUnitPrice: null);
     }
 
@@ -90,8 +91,13 @@ final class CartRevalidator {
       return updated.copyWith(notice: CartLineNotice.priceChanged, previousUnitPrice: previous);
     }
     final availability = fresh.availability;
-    if (availability != null && !availability.isAvailable) {
-      return updated.copyWith(notice: CartLineNotice.outOfStock);
+    if (availability != null) {
+      if (!availability.isAvailable) {
+        return updated.copyWith(notice: CartLineNotice.outOfStock);
+      }
+      if (!fresh.canOrder(line.quantity)) {
+        return updated.copyWith(notice: CartLineNotice.insufficientStock);
+      }
     }
     return updated.copyWith(notice: null);
   }

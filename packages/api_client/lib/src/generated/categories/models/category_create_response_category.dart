@@ -1,8 +1,11 @@
+import 'category_create_response_category_item_type.dart';
+
 class CategoryCreateResponseCategory {
   const CategoryCreateResponseCategory({
     required this.categoryId,
     required this.name,
     required this.nameEn,
+    this.itemType,
     required this.sortOrder,
     required this.isActive,
     this.sizes,
@@ -21,6 +24,9 @@ class CategoryCreateResponseCategory {
       categoryId: json["categoryId"] as String,
       name: json["name"] as String,
       nameEn: json["nameEn"] as String?,
+      itemType: json.containsKey("itemType")
+          ? CategoryCreateResponseCategoryItemType.fromJson(json["itemType"])
+          : null,
       sortOrder: _readJsonInteger(json["sortOrder"]),
       isActive: json["isActive"] as bool,
       sizes: json.containsKey("sizes")
@@ -37,6 +43,8 @@ class CategoryCreateResponseCategory {
 
   final String? nameEn;
 
+  final CategoryCreateResponseCategoryItemType? itemType;
+
   final int sortOrder;
 
   final bool isActive;
@@ -51,6 +59,7 @@ class CategoryCreateResponseCategory {
     "categoryId",
     "name",
     "nameEn",
+    "itemType",
     "sortOrder",
     "isActive",
     "sizes",
@@ -62,6 +71,7 @@ class CategoryCreateResponseCategory {
     "categoryId": this.categoryId,
     "name": this.name,
     "nameEn": this.nameEn,
+    if (this.itemType != null) "itemType": this.itemType?.toJson(),
     "sortOrder": this.sortOrder,
     "isActive": this.isActive,
     if (this.sizes != null) "sizes": this.sizes?.map((item) => item).toList(),

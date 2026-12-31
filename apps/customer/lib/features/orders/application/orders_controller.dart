@@ -8,17 +8,35 @@ import '../../../app/providers.dart';
 import '../domain/customer_order.dart';
 import 'order_providers.dart';
 
-/// The status filter of the orders list; null is "every status".
-final ordersStatusFilterProvider = NotifierProvider<OrdersStatusFilter, String?>(
+/// The status filters of the orders list; an empty set is "every status".
+final ordersStatusFilterProvider = NotifierProvider<OrdersStatusFilter, Set<String>>(
   OrdersStatusFilter.new,
 );
 
-final class OrdersStatusFilter extends Notifier<String?> {
+final class OrdersStatusFilter extends Notifier<Set<String>> {
   @override
-  String? build() => null;
+  Set<String> build() => const <String>{};
 
-  /// One chip at a time: the contract's `status` is a single value.
-  void select(String? status) => state = state == status ? null : status;
+  /// Toggles one status in the selection; null clears every status.
+  void select(String? status) {
+    if (status == null) {
+      if (state.isEmpty) return;
+      state = const <String>{};
+      return;
+    }
+    final Set<String> next = <String>{...state};
+    if (!next.remove(status)) next.add(status);
+    state = Set<String>.unmodifiable(next);
+  }
+
+  /// Replaces the selection with [statuses]; an empty set shows every status.
+  ///
+  /// Re-sending the same selection is a no-op so the list is not rebuilt and
+  /// re-read for a chip tap that changed nothing.
+  void setAll(Set<String> statuses) {
+    if (state.length == statuses.length && state.containsAll(statuses)) return;
+    state = Set<String>.unmodifiable(statuses);
+  }
 }
 
 /// The orders list as the screen renders it.
@@ -29,7 +47,8 @@ final class OrdersState {
   const OrdersState({
     this.orders = const <CustomerOrder>[],
     this.total = 0,
-    this.status,
+    this.fetched = 0,
+    this.statuses = const <String>{},
     this.loadingFirstPage = false,
     this.loadingMore = false,
     this.refreshing = false,
@@ -40,7 +59,18 @@ final class OrdersState {
 
   final List<CustomerOrder> orders;
   final int total;
-  final String? status;
+
+  /// How many rows the server has returned so far; it is the next offset. With
+  /// more than one status the server cannot filter, so rows of other statuses
+  /// were read and dropped between [orders].
+  final int fetched;
+
+  /// The statuses selected on screen; empty means every status.
+  final Set<String> statuses;
+
+  /// The single wire status, when exactly one is selected.
+  String? get status => statuses.length == 1 ? statuses.first : null;
+
   final bool loadingFirstPage;
   final bool loadingMore;
   final bool refreshing;
@@ -48,15 +78,24 @@ final class OrdersState {
   final AppFailure? footerFailure;
   final DateTime? updatedAt;
 
-  bool get hasMore => orders.length < total;
+  bool get hasMore => fetched < total;
 
-  /// Whether any row on screen can still change, which decides auto-refresh.
-  bool get hasNonTerminal => orders.any((order) => !order.isTerminal);
+  /// Whether any row on screen can still change, or a selected non-terminal
+  /// status (or every status, when none is selected) may still have matching
+  /// rows on pages not read yet, which decides auto-refresh. Several statuses
+  /// are filtered on the device while the server pages unfiltered rows, so
+  /// visible rows alone are not enough.
+  bool get hasNonTerminal {
+    if (orders.any((order) => !order.isTerminal)) return true;
+    if (!hasMore) return false;
+    return statuses.isEmpty || statuses.any((status) => !OrderStatus.fromWire(status).isTerminal);
+  }
 
   OrdersState copyWith({
     List<CustomerOrder>? orders,
     int? total,
-    String? status,
+    int? fetched,
+    Set<String>? statuses,
     bool? loadingFirstPage,
     bool? loadingMore,
     bool? refreshing,
@@ -67,7 +106,8 @@ final class OrdersState {
     return OrdersState(
       orders: orders ?? this.orders,
       total: total ?? this.total,
-      status: status ?? this.status,
+      fetched: fetched ?? this.fetched,
+      statuses: statuses ?? this.statuses,
       loadingFirstPage: loadingFirstPage ?? this.loadingFirstPage,
       loadingMore: loadingMore ?? this.loadingMore,
       refreshing: refreshing ?? this.refreshing,
@@ -93,13 +133,19 @@ final class OrdersController extends Notifier<OrdersState> {
   /// The contract's default page for a list.
   static const int pageSize = 20;
 
+  /// How many server pages one load call may read while skipping rows of the
+  /// other statuses in a multi-status filter. The footer's load-more continues
+  /// from [OrdersState.fetched] if a list is longer than this; the ceiling keeps
+  /// one call from walking a huge list when nothing matches.
+  static const int pagesPerBatch = 20;
+
   CancelToken? _token;
   int _generation = 0;
   bool _disposed = false;
 
   @override
   OrdersState build() {
-    final String? status = ref.watch(ordersStatusFilterProvider);
+    final Set<String> statuses = ref.watch(ordersStatusFilterProvider);
     final int generation = ++_generation;
 
     _cancelInFlight();
@@ -110,14 +156,14 @@ final class OrdersController extends Notifier<OrdersState> {
       _cancelInFlight();
     });
 
-    unawaited(_loadFirstPage(status, token, generation));
-    return OrdersState(status: status, loadingFirstPage: true);
+    unawaited(_loadFirstPage(statuses, token, generation));
+    return OrdersState(statuses: statuses, loadingFirstPage: true);
   }
 
   /// Re-reads the first page; the rows stay on screen while it runs.
   Future<void> refresh() async {
     if (_disposed) return;
-    final String? status = state.status;
+    final Set<String> statuses = state.statuses;
     final int generation = ++_generation;
 
     _cancelInFlight();
@@ -126,10 +172,11 @@ final class OrdersController extends Notifier<OrdersState> {
     state = state.copyWith(
       loadingFirstPage: state.orders.isEmpty,
       refreshing: state.orders.isNotEmpty,
+      loadingMore: false,
       firstPageFailure: null,
       footerFailure: null,
     );
-    await _fetchFirstPage(status, token, generation);
+    await _fetchFirstPage(statuses, token, generation);
   }
 
   /// Reads the next page and appends it, dropping rows that repeat.
@@ -138,19 +185,24 @@ final class OrdersController extends Notifier<OrdersState> {
     if (!state.hasMore) return;
 
     final int generation = _generation;
-    final String? status = state.status;
-    final int offset = state.orders.length;
+    final Set<String> statuses = state.statuses;
+    final int offset = state.fetched;
     final CancelToken? token = _token;
     state = state.copyWith(loadingMore: true, footerFailure: null);
 
     try {
-      final OrdersPage page = await ref
-          .read(orderRepositoryProvider)
-          .list(offset: offset, limit: pageSize, status: status, cancelToken: token);
-      if (!_current(generation)) return;
+      final _OrdersBatch? batch = await _readBatch(
+        statuses: statuses,
+        startOffset: offset,
+        total: state.total,
+        token: token,
+        generation: generation,
+      );
+      if (batch == null) return;
       state = state.copyWith(
-        orders: _merge(state.orders, page.orders),
-        total: page.total,
+        orders: _merge(state.orders, batch.matches),
+        total: batch.total,
+        fetched: batch.nextOffset,
         loadingMore: false,
         footerFailure: null,
       );
@@ -167,20 +219,50 @@ final class OrdersController extends Notifier<OrdersState> {
     }
   }
 
-  Future<void> _loadFirstPage(String? status, CancelToken token, int generation) async {
-    await _fetchFirstPage(status, token, generation);
+  Future<void> _loadFirstPage(Set<String> statuses, CancelToken token, int generation) async {
+    await _fetchFirstPage(statuses, token, generation);
   }
 
-  Future<void> _fetchFirstPage(String? status, CancelToken token, int generation) async {
+  Future<OrdersPage> _readPage({
+    required Set<String> statuses,
+    required int offset,
+    CancelToken? token,
+  }) {
+    return ref
+        .read(orderRepositoryProvider)
+        .list(
+          offset: offset,
+          limit: pageSize,
+          // The contract filters by one status. For several statuses the rows
+          // are read unfiltered and matched on the device.
+          status: statuses.length == 1 ? statuses.first : null,
+          cancelToken: token,
+        );
+  }
+
+  static List<CustomerOrder> _filter(List<CustomerOrder> orders, Set<String> statuses) {
+    if (statuses.isEmpty) return orders;
+    return <CustomerOrder>[
+      for (final order in orders)
+        if (statuses.contains(order.status.wire)) order,
+    ];
+  }
+
+  Future<void> _fetchFirstPage(Set<String> statuses, CancelToken token, int generation) async {
     try {
-      final OrdersPage page = await ref
-          .read(orderRepositoryProvider)
-          .list(limit: pageSize, status: status, cancelToken: token);
-      if (!_current(generation)) return;
+      final _OrdersBatch? batch = await _readBatch(
+        statuses: statuses,
+        startOffset: 0,
+        total: 0,
+        token: token,
+        generation: generation,
+      );
+      if (batch == null) return;
       state = OrdersState(
-        orders: page.orders,
-        total: page.total,
-        status: status,
+        orders: _merge(const <CustomerOrder>[], batch.matches),
+        total: batch.total,
+        fetched: batch.nextOffset,
+        statuses: statuses,
         updatedAt: ref.read(clockProvider).now(),
       );
     } on AppFailure catch (failure) {
@@ -195,6 +277,35 @@ final class OrdersController extends Notifier<OrdersState> {
         firstPageFailure: UnknownFailure(cause: error.toString()),
       );
     }
+  }
+
+  /// Reads from [startOffset] until a page yields matching rows, the list ends
+  /// or [pagesPerBatch] pages were read.
+  ///
+  /// With several statuses the server pages all orders and the device keeps
+  /// the selected ones; reading only one raw page would leave an empty list
+  /// with nothing to press to reach the matches on the next page.
+  Future<_OrdersBatch?> _readBatch({
+    required Set<String> statuses,
+    required int startOffset,
+    required int total,
+    required CancelToken? token,
+    required int generation,
+  }) async {
+    final List<CustomerOrder> matches = <CustomerOrder>[];
+    int offset = startOffset;
+    int knownTotal = total;
+    int pages = 0;
+    do {
+      final OrdersPage page = await _readPage(statuses: statuses, offset: offset, token: token);
+      if (!_current(generation)) return null;
+      pages++;
+      knownTotal = page.total;
+      offset += page.orders.length;
+      matches.addAll(_filter(page.orders, statuses));
+      if (matches.isNotEmpty || page.orders.isEmpty) break;
+    } while (offset < knownTotal && pages < pagesPerBatch);
+    return _OrdersBatch(matches: matches, total: knownTotal, nextOffset: offset);
   }
 
   bool _current(int generation) => !_disposed && generation == _generation;
@@ -218,4 +329,16 @@ final class OrdersController extends Notifier<OrdersState> {
         if (seen.add(order.orderId)) order,
     ];
   }
+}
+
+/// What one batch of server pages produced.
+final class _OrdersBatch {
+  const _OrdersBatch({required this.matches, required this.total, required this.nextOffset});
+
+  final List<CustomerOrder> matches;
+  final int total;
+
+  /// The raw server offset after the pages read, including rows dropped by the
+  /// status filter.
+  final int nextOffset;
 }

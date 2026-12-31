@@ -59,8 +59,8 @@ final class RunsController extends PagedController<ProductionRun, RunsQuery> {
   /// The chips: a `status:` id picks the run state, and `inventory:` picks the
   /// stock posting behind a completed run.
   void applyFilters(Set<String> selected) {
-    final String? statusId = selected.where((id) => id.startsWith('status:')).firstOrNull;
-    final String? inventoryId = selected.where((id) => id.startsWith('inventory:')).firstOrNull;
+    final String? statusId = selected.where((id) => id.startsWith('status:')).lastOrNull;
+    final String? inventoryId = selected.where((id) => id.startsWith('inventory:')).lastOrNull;
     final RunsQuery next = RunsQuery(
       status: statusId == null ? null : RunStatus.tryParse(statusId.substring(7)),
       inventoryStatus: inventoryId == null

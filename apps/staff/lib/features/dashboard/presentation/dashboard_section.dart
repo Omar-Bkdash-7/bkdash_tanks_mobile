@@ -27,20 +27,30 @@ class DashboardSection extends ConsumerWidget {
     }
 
     final AsyncValue<DashboardSnapshot> dashboard = ref.watch(dashboardProvider);
+    final String phase = dashboard.hasValue
+        ? 'data'
+        : dashboard.hasError
+        ? 'error'
+        : 'loading';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         _Header(asOf: dashboard.hasValue ? dashboard.requireValue.generatedAt : null),
         const SizedBox(height: BkdSpacing.sm),
-        switch (dashboard) {
-          AsyncValue<DashboardSnapshot>(:final DashboardSnapshot value?) => DashboardCards(
-            snapshot: value,
-          ),
-          AsyncValue<DashboardSnapshot>(error: final Object error?) => DashboardFailure(
-            error: error,
-          ),
-          _ => const DashboardSkeleton(),
-        },
+        BkdFadeSlideIn(
+          key: ValueKey<String>(phase),
+          duration: BkdMotion.normal,
+          rise: 8,
+          child: switch (dashboard) {
+            AsyncValue<DashboardSnapshot>(:final DashboardSnapshot value?) => DashboardCards(
+              snapshot: value,
+            ),
+            AsyncValue<DashboardSnapshot>(error: final Object error?) => DashboardFailure(
+              error: error,
+            ),
+            _ => const DashboardSkeleton(),
+          },
+        ),
       ],
     );
   }

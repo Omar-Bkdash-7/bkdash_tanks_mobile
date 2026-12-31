@@ -53,8 +53,18 @@ final devServerOverrideProvider = NotifierProvider<DevServerOverrideController, 
 );
 
 final class DevServerOverrideController extends Notifier<Uri?> {
+  bool _restoredFromStorage = false;
+
+  /// Whether the current override was loaded from a previous launch rather than
+  /// typed on the startup screen in this session. Only a value restored from
+  /// storage may be dropped automatically when it turns out unreachable.
+  bool get restoredFromStorage => _restoredFromStorage;
+
   @override
-  Uri? build() => null;
+  Uri? build() {
+    _restoredFromStorage = false;
+    return null;
+  }
 
   /// Reads the stored origin for [environment]. Only `dev` has an override;
   /// a staging or production build keeps its compiled origin no matter what
@@ -62,17 +72,27 @@ final class DevServerOverrideController extends Notifier<Uri?> {
   Future<void> load(AppEnvironment environment) async {
     if (environment != AppEnvironment.dev) {
       state = null;
+      _restoredFromStorage = false;
       return;
     }
 
+    // An address typed on the startup screen during this session is newer
+    // than the disk record; retrying bootstrap must not overwrite it.
+    if (state != null && !_restoredFromStorage) return;
+
     try {
       final stored = await ref.read(devServerStoreProvider).read();
-      if (stored == null) return;
+      if (stored == null) {
+        _restoredFromStorage = false;
+        return;
+      }
       state = _validated(stored);
+      _restoredFromStorage = true;
     } on Object {
       // A corrupt or unreadable record must not block the launch: drop it and
       // let the compiled origin try instead.
       state = null;
+      _restoredFromStorage = false;
       try {
         await ref.read(devServerStoreProvider).write(null);
       } on Object {
@@ -87,6 +107,7 @@ final class DevServerOverrideController extends Notifier<Uri?> {
       throw StateError('the API origin can only be overridden in a dev build');
     }
     final validated = _validated(origin);
+    _restoredFromStorage = false;
     state = validated;
     try {
       await ref.read(devServerStoreProvider).write(validated);
@@ -99,6 +120,7 @@ final class DevServerOverrideController extends Notifier<Uri?> {
   /// Drops the override and returns to the compiled `API_BASE_URL`.
   Future<void> clear() async {
     state = null;
+    _restoredFromStorage = false;
     try {
       await ref.read(devServerStoreProvider).write(null);
     } on Object {

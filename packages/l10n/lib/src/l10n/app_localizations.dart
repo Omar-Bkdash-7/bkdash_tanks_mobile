@@ -711,6 +711,36 @@ abstract class AppLocalizations {
   /// **'ابحث بالاسم أو الرمز'**
   String get auth_register_country_search;
 
+  /// No description provided for @phone_countryCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الدولة'**
+  String get phone_countryCode;
+
+  /// No description provided for @phone_number.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف'**
+  String get phone_number;
+
+  /// No description provided for @phone_required.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم الهاتف'**
+  String get phone_required;
+
+  /// No description provided for @phone_invalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم هاتف صالحاً للدولة المختارة'**
+  String get phone_invalid;
+
+  /// No description provided for @phone_countrySearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو الرمز'**
+  String get phone_countrySearch;
+
   /// Label of the account message-language choice.
   ///
   /// In ar, this message translates to:
@@ -1028,6 +1058,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'السلة ممتلئة.'**
   String get catalogue_cartFull;
+
+  /// Refusal when the item has no available stock.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الصنف غير متوفر ولا يمكن إضافته إلى السلة.'**
+  String get catalogue_cannotAddOutOfStock;
+
+  /// Error when the requested quantity exceeds the stock available.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح فقط {quantity}.'**
+  String catalogue_exceedsStock(String quantity);
 
   /// Label of the current unit price on item detail.
   ///
@@ -4827,6 +4869,12 @@ abstract class AppLocalizations {
   /// **'لا يوجد رصيد متاح الآن.'**
   String get cart_outOfStock;
 
+  /// No description provided for @cart_exceedsStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية تتجاوز الرصيد المتاح.'**
+  String get cart_exceedsStock;
+
   /// No description provided for @cart_unavailableHint.
   ///
   /// In ar, this message translates to:
@@ -5121,12 +5169,6 @@ abstract class AppLocalizations {
   /// **'الاستلام من المعمل'**
   String get orderDetail_pickupAt;
 
-  /// No description provided for @orderDetail_orderAgain.
-  ///
-  /// In ar, this message translates to:
-  /// **'اطلب مرة أخرى'**
-  String get orderDetail_orderAgain;
-
   /// No description provided for @orderDetail_note.
   ///
   /// In ar, this message translates to:
@@ -5186,54 +5228,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'آخر تحديث {time}'**
   String orderDetail_updatedAt(String time);
-
-  /// No description provided for @reorder_title.
-  ///
-  /// In ar, this message translates to:
-  /// **'اطلب مرة أخرى'**
-  String get reorder_title;
-
-  /// No description provided for @reorder_unavailableTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'غير متوفر في قائمة الأسعار'**
-  String get reorder_unavailableTitle;
-
-  /// No description provided for @reorder_priceChangesTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أسعار تغيّرت'**
-  String get reorder_priceChangesTitle;
-
-  /// No description provided for @reorder_add.
-  ///
-  /// In ar, this message translates to:
-  /// **'أضف إلى السلة'**
-  String get reorder_add;
-
-  /// No description provided for @reorder_cancel.
-  ///
-  /// In ar, this message translates to:
-  /// **'إلغاء'**
-  String get reorder_cancel;
-
-  /// No description provided for @reorder_added.
-  ///
-  /// In ar, this message translates to:
-  /// **'أُضيفت الأصناف إلى السلة.'**
-  String get reorder_added;
-
-  /// No description provided for @reorder_nothing.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا يوجد صنف يمكن إضافته.'**
-  String get reorder_nothing;
-
-  /// No description provided for @reorder_summary.
-  ///
-  /// In ar, this message translates to:
-  /// **'{added} إلى السلة، {changed} سعر تغيّر، {unavailable} غير متوفر.'**
-  String reorder_summary(int added, int changed, int unavailable);
 
   /// No description provided for @cart_priceChanged.
   ///
@@ -5529,6 +5523,12 @@ abstract class AppLocalizations {
   /// **'حجم الصورة أكبر من 5 ميغابايت.'**
   String get inventory_imageTooLarge;
 
+  /// No description provided for @inventory_imageRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر صورة للصنف.'**
+  String get inventory_imageRequired;
+
   /// No description provided for @inventory_minStockLevel.
   ///
   /// In ar, this message translates to:
@@ -5552,6 +5552,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الوحدات غير متاحة. تحقق من صلاحيتك.'**
   String get inventory_unitsUnavailable;
+
+  /// No description provided for @inventory_unitsForTypeEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد وحدات محددة لهذا النوع من الأصناف. اطلب من المشرف إضافتها.'**
+  String get inventory_unitsForTypeEmpty;
+
+  /// No description provided for @inventory_unitsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدات'**
+  String get inventory_unitsTitle;
+
+  /// No description provided for @inventory_unitsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر الوحدات لأنواع الأصناف المختارة هنا. يمكن للمشرف إضافة وحدة أو تعديلها.'**
+  String get inventory_unitsNote;
+
+  /// No description provided for @inventory_unitNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'وحدة جديدة'**
+  String get inventory_unitNew;
+
+  /// No description provided for @inventory_unitEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الوحدة'**
+  String get inventory_unitEdit;
+
+  /// No description provided for @inventory_unitCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الوحدة'**
+  String get inventory_unitCreated;
+
+  /// No description provided for @inventory_unitUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث الوحدة'**
+  String get inventory_unitUpdated;
+
+  /// No description provided for @inventory_unitCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الوحدة'**
+  String get inventory_unitCode;
+
+  /// No description provided for @inventory_unitName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الوحدة'**
+  String get inventory_unitName;
+
+  /// No description provided for @inventory_unitCodeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'من 1 إلى 10 أحرف أو أرقام أو نقطة أو شرطة أو شرطة سفلية'**
+  String get inventory_unitCodeHint;
+
+  /// No description provided for @inventory_unitCodeInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل من 1 إلى 10 أحرف أو أرقام أو نقطة أو شرطة أو شرطة سفلية.'**
+  String get inventory_unitCodeInvalid;
+
+  /// No description provided for @inventory_unitKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الوحدة'**
+  String get inventory_unitKind;
+
+  /// No description provided for @inventory_unitKindWeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوزن'**
+  String get inventory_unitKindWeight;
+
+  /// No description provided for @inventory_unitKindVolume.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم'**
+  String get inventory_unitKindVolume;
+
+  /// No description provided for @inventory_unitKindCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'العدد'**
+  String get inventory_unitKindCount;
+
+  /// No description provided for @inventory_unitKindLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطول'**
+  String get inventory_unitKindLength;
+
+  /// No description provided for @inventory_itemTypes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنواع الأصناف'**
+  String get inventory_itemTypes;
+
+  /// No description provided for @inventory_itemTypeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل أنواع الأصناف'**
+  String get inventory_itemTypeAll;
+
+  /// No description provided for @inventory_unitItemTypesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اترك الكل غير محدد لإظهار هذه الوحدة لكل أنواع الأصناف.'**
+  String get inventory_unitItemTypesHint;
 
   /// No description provided for @inventory_category.
   ///
@@ -5628,8 +5742,20 @@ abstract class AppLocalizations {
   /// No description provided for @inventory_categoriesNote.
   ///
   /// In ar, this message translates to:
-  /// **'تحمل الفئات سعات الخزانات وصورة. يمكن للمسؤول إضافة فئة أو تعديلها أو حذفها.'**
+  /// **'تحمل الفئات نوع الصنف وسعات الخزانات وصورة. يمكن للمسؤول إضافة فئة أو تعديلها أو حذفها.'**
   String get inventory_categoriesNote;
+
+  /// No description provided for @inventory_categoryItemTypeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر هذه الفئة فقط لنوع الصنف المختار. اختر كل أنواع الأصناف لإظهارها لكل الأنواع.'**
+  String get inventory_categoryItemTypeHint;
+
+  /// No description provided for @inventory_categoriesForTypeEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فئات محددة لهذا النوع من الأصناف. اطلب من المشرف إضافتها.'**
+  String get inventory_categoriesForTypeEmpty;
 
   /// No description provided for @inventory_categorySizes.
   ///

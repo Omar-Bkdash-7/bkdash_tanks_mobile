@@ -1,7 +1,10 @@
+import 'category_update_request_item_type.dart';
+
 class CategoryUpdateRequest {
   const CategoryUpdateRequest({
     this.name,
     this.nameEn,
+    this.itemType,
     this.sortOrder,
     this.isActive,
     this.sizes,
@@ -15,6 +18,9 @@ class CategoryUpdateRequest {
     return CategoryUpdateRequest(
       name: json.containsKey("name") ? json["name"] as String : null,
       nameEn: json.containsKey("nameEn") ? json["nameEn"] as String? : null,
+      itemType: json.containsKey("itemType")
+          ? CategoryUpdateRequestItemType.fromJson(json["itemType"])
+          : null,
       sortOrder: json.containsKey("sortOrder") ? _readJsonInteger(json["sortOrder"]) : null,
       isActive: json.containsKey("isActive") ? json["isActive"] as bool : null,
       sizes: json.containsKey("sizes")
@@ -28,6 +34,8 @@ class CategoryUpdateRequest {
 
   final String? nameEn;
 
+  final CategoryUpdateRequestItemType? itemType;
+
   final int? sortOrder;
 
   final bool? isActive;
@@ -39,6 +47,7 @@ class CategoryUpdateRequest {
   static const _knownKeys = <String>{
     "name",
     "nameEn",
+    "itemType",
     "sortOrder",
     "isActive",
     "sizes",
@@ -48,6 +57,7 @@ class CategoryUpdateRequest {
   Map<String, Object?> toJson() => {
     if (this.name != null) "name": this.name,
     if (this.nameEn != null) "nameEn": this.nameEn,
+    if (this.itemType != null) "itemType": this.itemType?.toJson(),
     if (this.sortOrder != null) "sortOrder": this.sortOrder,
     if (this.isActive != null) "isActive": this.isActive,
     if (this.sizes != null) "sizes": this.sizes?.map((item) => item).toList(),

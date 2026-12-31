@@ -382,7 +382,8 @@ class _DocumentKitScreenState extends ConsumerState<DocumentKitScreen> {
               BkdFilterOption(id: 'confirmed', label: l10n.document_kit_statusConfirmed),
             ],
             selectedFilters: _filters,
-            onFiltersChanged: (next) => setState(() => _filters = next),
+            onFiltersChanged: (next) =>
+                setState(() => _filters = next.length <= 1 ? next : <String>{next.last}),
             empty: Center(
               child: Padding(
                 padding: const EdgeInsets.all(BkdSpacing.lg),

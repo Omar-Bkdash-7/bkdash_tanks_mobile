@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:bkdash_core/bkdash_core.dart';
 import 'package:bkdash_staff/features/inventory/application/item_image_picker.dart';
+import 'package:bkdash_staff/features/inventory/domain/item.dart';
+import 'package:bkdash_staff/features/inventory/domain/item_write.dart';
 import 'package:bkdash_staff/features/inventory/domain/stock_adjustment.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,10 +46,23 @@ void main() {
       expect(find.text('Draft'), findsWidgets);
       expect(find.text('Confirmed'), findsWidgets);
 
-      await tester.tap(find.text('Confirmed').first);
+      await tester.tap(find.widgetWithText(FilterChip, 'Confirmed'));
       await tester.pumpAndSettle();
 
       expect(adjustments.lastStatus, AdjustmentStatus.confirmed);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Cancelled'));
+      await tester.pumpAndSettle();
+
+      expect(adjustments.lastStatus, AdjustmentStatus.cancelled);
+      expect(
+        tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Cancelled')).selected,
+        isTrue,
+      );
+      expect(
+        tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Confirmed')).selected,
+        isFalse,
+      );
     });
 
     testWidgets('the new-stocktake action opens the counting loop', (tester) async {
@@ -248,6 +263,24 @@ void main() {
       expect(find.text('Category created'), findsOneWidget);
     });
 
+    testWidgets('a new category saves the chosen item type', (tester) async {
+      final reference = FakeReference();
+      await pumpInventory(tester, location: '/inventory/categories', reference: reference);
+
+      await tester.tap(find.byKey(const Key('inventory_category_new')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('category_name')), 'Red material');
+      await tester.ensureVisible(find.byKey(const Key('category_type_RAW_MATERIAL')));
+      await tester.tap(find.byKey(const Key('category_type_RAW_MATERIAL')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('category_save')));
+      await tester.tap(find.byKey(const Key('category_save')));
+      await tester.pumpAndSettle();
+
+      expect(reference.lastCategory?.itemType, ItemType.rawMaterial);
+      expect(find.text('Category created'), findsOneWidget);
+    });
+
     testWidgets('a create asks for a name and sends it once', (tester) async {
       final reference = FakeReference();
       await pumpInventory(tester, location: '/inventory/categories', reference: reference);
@@ -300,6 +333,73 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('no inventory:read'), findsOneWidget);
+    });
+  });
+
+  group('UnitsScreen', () {
+    testWidgets('renders units with kind, item types and admin actions', (tester) async {
+      await pumpInventory(tester, location: '/inventory/units');
+
+      expect(find.byKey(const Key('unit_PCS')), findsOneWidget);
+      expect(find.text('Piece / Piece (PCS)'), findsOneWidget);
+      expect(find.byKey(const Key('unit_kind_PCS')), findsOneWidget);
+      expect(find.byKey(const Key('unit_types_PCS')), findsOneWidget);
+      expect(find.byKey(const Key('unit_edit_PCS')), findsOneWidget);
+      expect(find.byKey(const Key('inventory_unit_new')), findsOneWidget);
+    });
+
+    testWidgets('a new unit saves its kind and item types', (tester) async {
+      final reference = FakeReference();
+      await pumpInventory(tester, location: '/inventory/units', reference: reference);
+
+      await tester.tap(find.byKey(const Key('inventory_unit_new')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('unit_code')), 'bag');
+      await tester.enterText(find.byKey(const Key('unit_name')), 'Bag');
+      await tester.tap(find.byKey(const Key('unit_kind_COUNT')));
+      await tester.tap(find.byKey(const Key('unit_type_RAW_MATERIAL')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('unit_save')));
+      await tester.tap(find.byKey(const Key('unit_save')));
+      await tester.pumpAndSettle();
+
+      expect(reference.lastUnit?.code, 'BAG');
+      expect(reference.lastUnit?.kind, UnitKind.count);
+      expect(reference.lastUnit?.itemTypes, <ItemType>[ItemType.rawMaterial]);
+      expect(find.text('Unit created'), findsOneWidget);
+    });
+
+    testWidgets('an edit changes item-type availability and keeps the code', (tester) async {
+      final reference = FakeReference();
+      await pumpInventory(tester, location: '/inventory/units', reference: reference);
+
+      await tester.tap(find.byKey(const Key('unit_edit_KG')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('unit_type_FINISHED_GOOD')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('unit_save')));
+      await tester.tap(find.byKey(const Key('unit_save')));
+      await tester.pumpAndSettle();
+
+      expect(reference.lastUnitUpdateCode, 'KG');
+      expect(reference.lastUnitUpdate?.kind, UnitKind.weight);
+      expect(
+        reference.lastUnitUpdate?.itemTypes,
+        containsAll(<ItemType>[ItemType.rawMaterial, ItemType.finishedGood]),
+      );
+      expect(find.text('Unit updated'), findsOneWidget);
+    });
+
+    testWidgets('without inventory:adjust the screen has no write actions', (tester) async {
+      await pumpInventory(
+        tester,
+        location: '/inventory/units',
+        permissions: const <String>['inventory:read'],
+      );
+
+      expect(find.byKey(const Key('unit_PCS')), findsOneWidget);
+      expect(find.byKey(const Key('inventory_unit_new')), findsNothing);
+      expect(find.byKey(const Key('unit_edit_PCS')), findsNothing);
     });
   });
 }

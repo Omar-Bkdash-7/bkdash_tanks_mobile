@@ -56,6 +56,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(boms.lastStatus, BomStatus.active);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Draft'));
+      await tester.pumpAndSettle();
+
+      expect(boms.lastStatus, BomStatus.draft);
+      expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Draft')).selected, isTrue);
+      expect(
+        tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Active')).selected,
+        isFalse,
+      );
     });
 
     testWidgets('a 403 shows the forbidden state', (tester) async {

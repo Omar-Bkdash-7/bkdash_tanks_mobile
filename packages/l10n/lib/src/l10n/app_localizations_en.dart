@@ -357,6 +357,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_register_country_search => 'Search by name or code';
 
   @override
+  String get phone_countryCode => 'Country code';
+
+  @override
+  String get phone_number => 'Phone number';
+
+  @override
+  String get phone_required => 'Enter a phone number';
+
+  @override
+  String get phone_invalid => 'Enter a valid phone number for the selected country';
+
+  @override
+  String get phone_countrySearch => 'Search by name or code';
+
+  @override
   String get auth_register_locale => 'Message language';
 
   @override
@@ -540,6 +555,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catalogue_cartFull => 'The cart is full.';
+
+  @override
+  String get catalogue_cannotAddOutOfStock =>
+      'This item is out of stock and cannot be added to the cart.';
+
+  @override
+  String catalogue_exceedsStock(String quantity) {
+    return 'Only $quantity is available.';
+  }
 
   @override
   String get catalogue_unitPrice => 'Unit price';
@@ -2560,6 +2584,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cart_outOfStock => 'No stock is available now.';
 
   @override
+  String get cart_exceedsStock => 'The quantity exceeds the available stock.';
+
+  @override
   String get cart_unavailableHint => 'Review these lines before you submit.';
 
   @override
@@ -2713,9 +2740,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderDetail_pickupAt => 'Pick up at the factory';
 
   @override
-  String get orderDetail_orderAgain => 'Order again';
-
-  @override
   String get orderDetail_note => 'Your note';
 
   @override
@@ -2745,32 +2769,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String orderDetail_updatedAt(String time) {
     return 'Updated $time';
-  }
-
-  @override
-  String get reorder_title => 'Order again';
-
-  @override
-  String get reorder_unavailableTitle => 'Not in the price list';
-
-  @override
-  String get reorder_priceChangesTitle => 'Prices that changed';
-
-  @override
-  String get reorder_add => 'Add to the cart';
-
-  @override
-  String get reorder_cancel => 'Cancel';
-
-  @override
-  String get reorder_added => 'The items were added to the cart.';
-
-  @override
-  String get reorder_nothing => 'No item can be added.';
-
-  @override
-  String reorder_summary(int added, int changed, int unavailable) {
-    return '$added added, $changed with a new price, $unavailable unavailable.';
   }
 
   @override
@@ -2926,6 +2924,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventory_imageTooLarge => 'The image is larger than 5 MiB.';
 
   @override
+  String get inventory_imageRequired => 'Choose an image for the item.';
+
+  @override
   String get inventory_minStockLevel => 'Minimum stock';
 
   @override
@@ -2936,6 +2937,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventory_unitsUnavailable => 'Units are unavailable. Check your permission.';
+
+  @override
+  String get inventory_unitsForTypeEmpty =>
+      'No units are set for this item type. Ask an administrator.';
+
+  @override
+  String get inventory_unitsTitle => 'Units';
+
+  @override
+  String get inventory_unitsNote =>
+      'Units show for the item types selected here. Admins can add or edit a unit.';
+
+  @override
+  String get inventory_unitNew => 'New unit';
+
+  @override
+  String get inventory_unitEdit => 'Edit unit';
+
+  @override
+  String get inventory_unitCreated => 'Unit created';
+
+  @override
+  String get inventory_unitUpdated => 'Unit updated';
+
+  @override
+  String get inventory_unitCode => 'Unit code';
+
+  @override
+  String get inventory_unitName => 'Unit name';
+
+  @override
+  String get inventory_unitCodeHint => '1 to 10 letters, digits, dot, dash or underscore';
+
+  @override
+  String get inventory_unitCodeInvalid => 'Enter 1 to 10 letters, digits, dot, dash or underscore.';
+
+  @override
+  String get inventory_unitKind => 'Unit kind';
+
+  @override
+  String get inventory_unitKindWeight => 'Weight';
+
+  @override
+  String get inventory_unitKindVolume => 'Volume';
+
+  @override
+  String get inventory_unitKindCount => 'Count';
+
+  @override
+  String get inventory_unitKindLength => 'Length';
+
+  @override
+  String get inventory_itemTypes => 'Item types';
+
+  @override
+  String get inventory_itemTypeAll => 'All item types';
+
+  @override
+  String get inventory_unitItemTypesHint =>
+      'Leave all unselected to show this unit for every item type.';
 
   @override
   String get inventory_category => 'Category';
@@ -2977,7 +3038,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventory_categoriesNote =>
-      'Categories carry tank sizes and a picture. Admins can add, edit or delete a category.';
+      'Categories carry an item type, tank sizes and a picture. Admins can add, edit or delete a category.';
+
+  @override
+  String get inventory_categoryItemTypeHint =>
+      'This category shows only for the selected item type. Choose all item types to show it for every type.';
+
+  @override
+  String get inventory_categoriesForTypeEmpty =>
+      'No categories are set for this item type. Ask an administrator.';
 
   @override
   String get inventory_categorySizes => 'Sizes in liters';

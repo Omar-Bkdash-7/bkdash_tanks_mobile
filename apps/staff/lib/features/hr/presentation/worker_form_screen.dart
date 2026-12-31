@@ -77,7 +77,7 @@ class _WorkerFormState extends ConsumerState<_WorkerForm> {
 
   late final TextEditingController _code = TextEditingController(text: widget.worker?.code);
   late final TextEditingController _fullName = TextEditingController(text: widget.worker?.fullName);
-  late final TextEditingController _phone = TextEditingController(text: widget.worker?.phone);
+  late final BkdPhoneController _phone = BkdPhoneController(initialValue: widget.worker?.phone);
   late final TextEditingController _jobTitle = TextEditingController(text: widget.worker?.jobTitle);
   late final TextEditingController _notes = TextEditingController(text: widget.worker?.notes);
 
@@ -91,9 +91,10 @@ class _WorkerFormState extends ConsumerState<_WorkerForm> {
 
   @override
   void dispose() {
-    for (final controller in <TextEditingController>[_code, _fullName, _phone, _jobTitle, _notes]) {
+    for (final controller in <TextEditingController>[_code, _fullName, _jobTitle, _notes]) {
       controller.dispose();
     }
+    _phone.dispose();
     super.dispose();
   }
 
@@ -150,14 +151,10 @@ class _WorkerFormState extends ConsumerState<_WorkerForm> {
                           validator: _validateName,
                         ),
                         const SizedBox(height: BkdSpacing.sm),
-                        BkdTextField(
-                          key: const Key('worker_phone'),
+                        BkdPhoneField(
                           controller: _phone,
-                          label: l10n.workers_phone,
-                          keyboardType: TextInputType.phone,
-                          inputFormatters: <TextInputFormatter>[
-                            LengthLimitingTextInputFormatter(20),
-                          ],
+                          fieldKey: const Key('worker_phone'),
+                          countryKey: const Key('worker_phone_country'),
                           validator: _validatePhone,
                         ),
                         const SizedBox(height: BkdSpacing.sm),
@@ -306,9 +303,8 @@ class _WorkerFormState extends ConsumerState<_WorkerForm> {
 
   String? _validatePhone(String? value) {
     final l10n = AppLocalizations.of(context);
-    final String phone = value?.trim() ?? '';
-    if (phone.isEmpty) return null;
-    return phone.length > 20 ? l10n.workers_fieldPhone : null;
+    final PhoneProblem? problem = _phone.problem(required: false);
+    return problem == PhoneProblem.invalid ? l10n.phone_invalid : null;
   }
 
   String? _validateJobTitle(String? value) {
@@ -334,7 +330,7 @@ class _WorkerFormState extends ConsumerState<_WorkerForm> {
     final WorkerWrite write = WorkerWrite(
       code: _code.text.trim(),
       fullName: _fullName.text.trim(),
-      phone: _optional(_phone),
+      phone: _phone.isEmpty ? null : _phone.e164,
       jobTitle: _optional(_jobTitle),
       hireDate: _hireDate,
       terminationDate: _terminationDate,

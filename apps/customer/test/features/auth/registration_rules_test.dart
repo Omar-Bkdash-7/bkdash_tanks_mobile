@@ -59,7 +59,7 @@ void main() {
       expect(RegistrationRules.toE164(callingCode: '+963', input: '999123456'), '+963999123456');
     });
 
-    test('keeps a full international number, with + or 00', () {
+    test('keeps a full international number of the selected country, with + or 00', () {
       expect(
         RegistrationRules.toE164(callingCode: '963', input: '+963 999 123 456'),
         '+963999123456',
@@ -69,8 +69,21 @@ void main() {
         '+963999123456',
       );
       expect(
-        RegistrationRules.toE164(callingCode: '963', input: '+1 (555) 010-9999'),
-        '+15550109999',
+        RegistrationRules.toE164(callingCode: '1', isoCode: 'US', input: '+1 (201) 555-0123'),
+        '+12015550123',
+      );
+      expect(
+        RegistrationRules.toE164(callingCode: '963', input: '+1 (201) 555-0123'),
+        isNull,
+        reason: 'a number from another country is refused',
+      );
+    });
+
+    test('validates the national number against the selected country', () {
+      expect(RegistrationRules.toE164(callingCode: '963', input: '0912345678'), isNull);
+      expect(
+        RegistrationRules.toE164(callingCode: '1', isoCode: 'US', input: '555 010 9999'),
+        isNull,
       );
     });
 

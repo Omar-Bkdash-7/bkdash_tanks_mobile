@@ -24,6 +24,7 @@ import 'package:bkdash_staff/features/sales/domain/payment.dart';
 import 'package:bkdash_staff/features/sales/domain/price_list.dart';
 import 'package:bkdash_staff/features/sales/domain/statement.dart';
 import 'package:bkdash_staff/features/sales/presentation/cash_sale_screen.dart';
+import 'package:bkdash_staff/features/sales/presentation/cash_sale_totals_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -67,22 +68,23 @@ Map<String, Object?> customerBody({
   'notes': null,
 };
 
-Map<String, Object?> priceListBody({bool usd = false}) => <String, Object?>{
+Map<String, Object?> priceListBody({bool syp = true, bool usd = false}) => <String, Object?>{
   'priceListId': 'pl-1',
   'code': 'DEFAULT',
   'name': 'Default',
   'isDefault': true,
   'isActive': true,
   'items': <Object?>[
-    <String, Object?>{
-      'itemId': 'i-1',
-      'itemSku': 'CEM-1',
-      'itemName': 'Cement',
-      'currency': 'SYP',
-      'minQty': '1',
-      'unitPrice': '6000',
-      'updatedAt': '2026-01-01T00:00:00Z',
-    },
+    if (syp)
+      <String, Object?>{
+        'itemId': 'i-1',
+        'itemSku': 'CEM-1',
+        'itemName': 'Cement',
+        'currency': 'SYP',
+        'minQty': '1',
+        'unitPrice': '6000',
+        'updatedAt': '2026-01-01T00:00:00Z',
+      },
     if (usd)
       <String, Object?>{
         'itemId': 'i-1',
@@ -278,8 +280,9 @@ final class _FakeCatalogue implements CatalogueSource {
 }
 
 final class _FakePriceLists implements PriceListsSource {
-  _FakePriceLists({this.usd = false});
+  _FakePriceLists({this.syp = true, this.usd = false});
 
+  bool syp;
   bool usd;
   bool missingTier = false;
   AppFailure? failure;
@@ -290,7 +293,7 @@ final class _FakePriceLists implements PriceListsSource {
     calls++;
     final AppFailure? error = failure;
     if (error != null) throw error;
-    final Map<String, Object?> body = priceListBody(usd: usd);
+    final Map<String, Object?> body = priceListBody(syp: syp, usd: usd);
     if (missingTier) body['items'] = <Object?>[];
     return PriceListDetail.fromJson(body);
   }
@@ -379,13 +382,20 @@ final class _FakePayments implements PaymentsSource {
 }
 
 final class _FakeRates implements ExchangeRatesSource {
-  const _FakeRates();
+  const _FakeRates({this.usdRate = '12500'});
+
+  final String? usdRate;
 
   @override
   Future<OfficialRates> current() async => OfficialRates.fromJson(<String, Object?>{
     'baseCurrency': 'SYP',
     'rates': <Object?>[
-      <String, Object?>{'currency': 'USD', 'rate': '12500', 'effectiveAt': '2026-01-01T00:00:00Z'},
+      if (usdRate != null)
+        <String, Object?>{
+          'currency': 'USD',
+          'rate': usdRate,
+          'effectiveAt': '2026-01-01T00:00:00Z',
+        },
     ],
   });
 }
@@ -405,15 +415,21 @@ final class _MemoryCashSalePreferences implements CashSalePreferences {
 }
 
 final class _Backend {
-  _Backend({_MemoryCashSalePreferences? preferences, bool usd = false})
-    : preferences = preferences ?? _MemoryCashSalePreferences(),
-      prices = _FakePriceLists(usd: usd);
+  _Backend({
+    _MemoryCashSalePreferences? preferences,
+    bool syp = true,
+    bool usd = false,
+    ExchangeRatesSource? rates,
+  }) : preferences = preferences ?? _MemoryCashSalePreferences(),
+       prices = _FakePriceLists(syp: syp, usd: usd),
+       rates = rates ?? const _FakeRates();
 
   final _FakeCustomers customers = _FakeCustomers();
   final _FakeCatalogue catalogue = _FakeCatalogue();
   final _FakePriceLists prices;
   final _FakePayments payments = _FakePayments();
   final _MemoryCashSalePreferences preferences;
+  final ExchangeRatesSource rates;
 }
 
 Future<void> _pump(
@@ -446,7 +462,7 @@ Future<void> _pump(
         catalogueRepositoryProvider.overrideWithValue(backend.catalogue),
         priceListsRepositoryProvider.overrideWithValue(backend.prices),
         paymentsRepositoryProvider.overrideWithValue(backend.payments),
-        exchangeRatesRepositoryProvider.overrideWithValue(const _FakeRates()),
+        exchangeRatesRepositoryProvider.overrideWithValue(backend.rates),
         cashSalePreferencesProvider.overrideWithValue(backend.preferences),
         systemConfigProvider.overrideWith((ref) async => staffTestConfig()),
         clockProvider.overrideWithValue(FixedClock(DateTime.utc(2026, 1, 2, 10))),
@@ -710,6 +726,73 @@ void main() {
     expect(draft.tenderAmount, '4.00');
     expect(draft.tenderFxRate, '12500');
     expect(draft.lines.single.quantity.toApiString(), '1');
+  });
+
+  testWidgets('a USD-only tier sold in SYP is converted at the official rate', (tester) async {
+    final _Backend backend = _Backend(syp: false, usd: true);
+    await _pump(tester, backend);
+
+    await _addItem(tester);
+    await _scrollTo(tester, find.text('Total'));
+    final CashSaleTotalsSection totals = tester.widget(find.byType(CashSaleTotalsSection));
+    expect(totals.totalText, contains('50,000'));
+    expect(totals.baseTotalText, contains('50,000'));
+
+    await _enterTender(tester, '50000');
+    await _post(tester);
+
+    final CashSaleDraft draft = backend.payments.lastDraft!;
+    expect(draft.currency, 'SYP');
+    expect(draft.fxRate, '1');
+    expect(draft.tenderCurrency, 'SYP');
+    expect(draft.tenderAmount, '50000.00');
+  });
+
+  testWidgets('a SYP-only tier sold in USD is converted at the official rate', (tester) async {
+    final _Backend backend = _Backend();
+    await _pump(tester, backend);
+
+    await _addItem(tester);
+    await _scrollTo(tester, find.text('Sale currency'));
+    await tester.tap(find.text('USD').first);
+    await tester.pumpAndSettle();
+
+    await _scrollTo(tester, find.textContaining('Official rate'));
+    expect(find.textContaining('12500'), findsOneWidget);
+
+    final CashSaleTotalsSection totals = tester.widget(find.byType(CashSaleTotalsSection));
+    expect(totals.totalText, contains('0.48'));
+    expect(totals.baseTotalText, contains('6,000'));
+
+    await _enterTender(tester, '0.48');
+    await _post(tester);
+
+    final CashSaleDraft draft = backend.payments.lastDraft!;
+    expect(draft.currency, 'USD');
+    expect(draft.fxRate, '12500');
+    expect(draft.tenderCurrency, 'USD');
+    expect(draft.tenderAmount, '0.48');
+    expect(draft.tenderFxRate, '12500');
+  });
+
+  testWidgets('a tier in the other currency without a rate has no price', (tester) async {
+    final _Backend backend = _Backend(rates: const _FakeRates(usdRate: null));
+    await _pump(tester, backend);
+
+    await _addItem(tester);
+    await _scrollTo(tester, find.text('Sale currency'));
+    await tester.tap(find.text('USD').first);
+    await tester.pumpAndSettle();
+
+    final CashSaleTotalsSection totals = tester.widget(find.byType(CashSaleTotalsSection));
+    expect(totals.totalText, '—');
+    expect(totals.baseTotalText, '—');
+
+    await _enterTender(tester, '1');
+    await _post(tester);
+
+    expect(find.text('No price for this item in the sale currency.'), findsOneWidget);
+    expect(backend.payments.keys, isEmpty);
   });
 
   testWidgets('the last tender currency is preselected', (tester) async {

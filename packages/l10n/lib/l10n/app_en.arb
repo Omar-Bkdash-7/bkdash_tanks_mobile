@@ -372,6 +372,26 @@
     "description": "Tooltip and label of the phone country picker."
   },
   "auth_register_country_search": "Search by name or code",
+  "phone_countryCode": "Country code",
+  "@phone_countryCode": {
+    "description": "Label of the phone country code field."
+  },
+  "phone_number": "Phone number",
+  "@phone_number": {
+    "description": "Label of the phone number field."
+  },
+  "phone_required": "Enter a phone number",
+  "@phone_required": {
+    "description": "Validation when the phone number is empty."
+  },
+  "phone_invalid": "Enter a valid phone number for the selected country",
+  "@phone_invalid": {
+    "description": "Validation when the phone number does not match the selected country's numbering plan."
+  },
+  "phone_countrySearch": "Search by name or code",
+  "@phone_countrySearch": {
+    "description": "Search hint in the phone country picker."
+  },
   "@auth_register_country_search": {
     "description": "Hint of the country list's search field."
   },
@@ -641,6 +661,19 @@
   "catalogue_cartFull": "The cart is full.",
   "@catalogue_cartFull": {
     "description": "Refusal when the cart already holds its 100-line cap."
+  },
+  "catalogue_cannotAddOutOfStock": "This item is out of stock and cannot be added to the cart.",
+  "@catalogue_cannotAddOutOfStock": {
+    "description": "Refusal when the item has no available stock."
+  },
+  "catalogue_exceedsStock": "Only {quantity} is available.",
+  "@catalogue_exceedsStock": {
+    "description": "Error when the requested quantity exceeds the stock available.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
   },
   "catalogue_unitPrice": "Unit price",
   "@catalogue_unitPrice": {
@@ -2156,6 +2189,7 @@
   "cart_remove": "Remove",
   "cart_unavailable": "This item is no longer in the price list.",
   "cart_outOfStock": "No stock is available now.",
+  "cart_exceedsStock": "The quantity exceeds the available stock.",
   "cart_unavailableHint": "Review these lines before you submit.",
   "cart_checkingPrices": "Checking the prices…",
   "cart_checkFailed": "Could not check the prices. These are the last prices that arrived.",
@@ -2205,7 +2239,6 @@
   "orderDetail_reservationNotRequired": "No stock check is needed.",
   "orderDetail_deliveryTo": "Deliver to",
   "orderDetail_pickupAt": "Pick up at the factory",
-  "orderDetail_orderAgain": "Order again",
   "orderDetail_note": "Your note",
   "orderDetail_placedAt": "Order date",
   "orderDetail_requestedFor": "Requested for",
@@ -2216,14 +2249,6 @@
   "orderDetail_timelineRejected": "Rejected",
   "orderDetail_timelineCancelled": "Cancelled",
   "orderDetail_updatedAt": "Updated {time}",
-  "reorder_title": "Order again",
-  "reorder_unavailableTitle": "Not in the price list",
-  "reorder_priceChangesTitle": "Prices that changed",
-  "reorder_add": "Add to the cart",
-  "reorder_cancel": "Cancel",
-  "reorder_added": "The items were added to the cart.",
-  "reorder_nothing": "No item can be added.",
-  "reorder_summary": "{added} added, {changed} with a new price, {unavailable} unavailable.",
   "cart_priceChanged": "The price changed from {from} to {to}.",
   "checkout_totals": "Totals",
   "businessDate": "Business date",
@@ -2280,10 +2305,30 @@
   "inventory_imageHint": "JPEG, PNG or WebP, up to 5 MiB.",
   "inventory_imageInvalidType": "Choose a JPEG, PNG or WebP image.",
   "inventory_imageTooLarge": "The image is larger than 5 MiB.",
+  "inventory_imageRequired": "Choose an image for the item.",
   "inventory_minStockLevel": "Minimum stock",
   "inventory_unit": "Unit",
   "inventory_unitRequired": "Choose a unit.",
   "inventory_unitsUnavailable": "Units are unavailable. Check your permission.",
+  "inventory_unitsForTypeEmpty": "No units are set for this item type. Ask an administrator.",
+  "inventory_unitsTitle": "Units",
+  "inventory_unitsNote": "Units show for the item types selected here. Admins can add or edit a unit.",
+  "inventory_unitNew": "New unit",
+  "inventory_unitEdit": "Edit unit",
+  "inventory_unitCreated": "Unit created",
+  "inventory_unitUpdated": "Unit updated",
+  "inventory_unitCode": "Unit code",
+  "inventory_unitName": "Unit name",
+  "inventory_unitCodeHint": "1 to 10 letters, digits, dot, dash or underscore",
+  "inventory_unitCodeInvalid": "Enter 1 to 10 letters, digits, dot, dash or underscore.",
+  "inventory_unitKind": "Unit kind",
+  "inventory_unitKindWeight": "Weight",
+  "inventory_unitKindVolume": "Volume",
+  "inventory_unitKindCount": "Count",
+  "inventory_unitKindLength": "Length",
+  "inventory_itemTypes": "Item types",
+  "inventory_itemTypeAll": "All item types",
+  "inventory_unitItemTypesHint": "Leave all unselected to show this unit for every item type.",
   "inventory_category": "Category",
   "inventory_categoryNone": "No category",
   "inventory_categoryName": "Category name",
@@ -2303,7 +2348,9 @@
   },
   "inventory_categoriesTitle": "Categories",
   "inventory_categoriesEmpty": "No categories",
-  "inventory_categoriesNote": "Categories carry tank sizes and a picture. Admins can add, edit or delete a category.",
+  "inventory_categoriesNote": "Categories carry an item type, tank sizes and a picture. Admins can add, edit or delete a category.",
+  "inventory_categoryItemTypeHint": "This category shows only for the selected item type. Choose all item types to show it for every type.",
+  "inventory_categoriesForTypeEmpty": "No categories are set for this item type. Ask an administrator.",
   "inventory_categorySizes": "Sizes in liters",
   "inventory_categorySizesHint": "Positive whole numbers in liters, separated by commas, e.g. 500, 1000",
   "inventory_categorySizesInvalid": "Enter positive whole numbers in liters, separated by commas.",

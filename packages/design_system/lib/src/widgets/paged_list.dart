@@ -2,6 +2,7 @@ import 'package:bkdash_l10n/bkdash_l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../tokens/bkd_tokens.dart';
+import 'motion.dart';
 import 'search_bar.dart';
 import 'states.dart';
 
@@ -130,14 +131,18 @@ class _BkdPagedListState<T> extends State<BkdPagedList<T>> {
         (widget.filters.isNotEmpty && widget.onFiltersChanged != null);
 
     final Widget body;
+    final String phase;
     if (widget.loadingFirstPage) {
-      body = BkdSkeletonList(itemCount: widget.skeletonRows, padding: widget.padding);
+      phase = 'loading';
+      body = BkdLoadingList(itemCount: widget.skeletonRows, padding: widget.padding);
     } else if (widget.forbidden) {
+      phase = 'forbidden';
       body = SingleChildScrollView(
         padding: widget.padding,
         child: BkdForbiddenState(message: widget.forbiddenMessage),
       );
     } else if (widget.errorMessage != null) {
+      phase = 'error';
       body = SingleChildScrollView(
         padding: widget.padding,
         child: BkdErrorState(
@@ -147,7 +152,8 @@ class _BkdPagedListState<T> extends State<BkdPagedList<T>> {
         ),
       );
     } else if (widget.items.isEmpty) {
-      body =
+      phase = 'empty';
+      final Widget empty =
           widget.empty ??
           BkdEmptyState(
             actionLabel: widget.onRefresh == null ? null : l10n.common_actionRetry,
@@ -157,7 +163,37 @@ class _BkdPagedListState<T> extends State<BkdPagedList<T>> {
                     await widget.onRefresh!();
                   },
           );
+      final bool hasFooter = widget.hasMore || widget.loadingMore || widget.footerError != null;
+      if (!hasFooter) {
+        body = empty;
+      } else {
+        // A filtered page can be empty while later pages still hold matching
+        // rows (or the page that failed). Keep the footer reachable so the
+        // empty state cannot strand the person with no way to load more.
+        final Widget list = ListView(
+          controller: widget.controller,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: widget.padding,
+          children: <Widget>[
+            empty,
+            _Footer(
+              hasMore: widget.hasMore,
+              loadingMore: widget.loadingMore,
+              onLoadMore: widget.onLoadMore,
+              footerError: widget.footerError,
+              onRetryLoadMore: widget.onRetryLoadMore,
+            ),
+          ],
+        );
+        body = NotificationListener<ScrollNotification>(
+          onNotification: _onScroll,
+          child: widget.onRefresh == null
+              ? list
+              : RefreshIndicator(onRefresh: widget.onRefresh!, child: list),
+        );
+      }
     } else {
+      phase = 'list';
       final list = ListView.separated(
         controller: widget.controller,
         physics: const AlwaysScrollableScrollPhysics(),
@@ -244,7 +280,14 @@ class _BkdPagedListState<T> extends State<BkdPagedList<T>> {
             ],
           ),
         ),
-        Expanded(child: body),
+        Expanded(
+          child: BkdFadeSlideIn(
+            key: ValueKey<String>(phase),
+            duration: BkdMotion.normal,
+            rise: 6,
+            child: body,
+          ),
+        ),
       ],
     );
   }

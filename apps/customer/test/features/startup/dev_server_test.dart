@@ -111,12 +111,50 @@ void main() {
   });
 
   group('StartupErrorScreen development panel', () {
-    testWidgets('offers the stored origin in a dev build', (tester) async {
-      final store = MemoryDevServerStore(Uri.parse('http://10.0.0.9:8081'));
+    testWidgets('keeps an override equal to the compiled origin on a failed read', (tester) async {
+      final store = MemoryDevServerStore(Uri.parse('https://api.test'));
       await pumpCustomer(tester, failConfig: true, devServerStore: store);
 
       expect(find.byKey(const Key('dev_server_field')), findsOneWidget);
-      expect(find.text('http://10.0.0.9:8081'), findsOneWidget);
+      expect(find.text('https://api.test'), findsOneWidget);
+      expect(store.stored, Uri.parse('https://api.test'));
+    });
+
+    testWidgets('drops a stale saved origin and retries the compiled origin', (tester) async {
+      final store = MemoryDevServerStore(Uri.parse('http://10.0.0.9:8081'));
+      var attempts = 0;
+      await pumpCustomer(
+        tester,
+        devServerStore: store,
+        systemConfigLoader: () async {
+          attempts++;
+          if (attempts == 1) throw const NetworkFailure(message: 'offline');
+          return testConfig();
+        },
+      );
+
+      expect(attempts, 2);
+      expect(store.stored, isNull);
+      expect(find.byKey(const Key('dev_server_field')), findsNothing);
+    });
+
+    testWidgets('shows the compiled origin when both saved and compiled fail', (tester) async {
+      final store = MemoryDevServerStore(Uri.parse('http://10.0.0.9:8081'));
+      var attempts = 0;
+      await pumpCustomer(
+        tester,
+        devServerStore: store,
+        systemConfigLoader: () async {
+          attempts++;
+          throw const NetworkFailure(message: 'offline');
+        },
+      );
+
+      expect(attempts, 2);
+      expect(store.stored, isNull);
+      expect(find.byKey(const Key('dev_server_field')), findsOneWidget);
+      expect(find.text('https://api.test'), findsOneWidget);
+      expect(find.byKey(const Key('dev_server_reset')), findsNothing);
     });
 
     testWidgets('is absent outside a dev build', (tester) async {
