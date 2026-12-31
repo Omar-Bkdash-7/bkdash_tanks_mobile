@@ -50,12 +50,12 @@ final bootstrapProvider = FutureProvider<Bootstrap>((ref) async {
   final compiledConfig = ref.read(appConfigProvider);
   final environment = compiledConfig.environment;
   final devServer = ref.read(devServerOverrideProvider.notifier);
-  await devServer.load(environment);
+  final bool restoredOverride = await devServer.load(environment);
 
   final Uri? override = ref.read(devServerOverrideProvider);
   final bool hasStaleOverride =
       environment == AppEnvironment.dev &&
-      devServer.restoredFromStorage &&
+      restoredOverride &&
       override != null &&
       override != compiledConfig.apiBaseUrl;
 

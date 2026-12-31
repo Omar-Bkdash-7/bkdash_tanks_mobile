@@ -55,11 +55,6 @@ final devServerOverrideProvider = NotifierProvider<DevServerOverrideController, 
 final class DevServerOverrideController extends Notifier<Uri?> {
   bool _restoredFromStorage = false;
 
-  /// Whether the current override was loaded from a previous launch rather than
-  /// typed on the startup screen in this session. Only a value restored from
-  /// storage may be dropped automatically when it turns out unreachable.
-  bool get restoredFromStorage => _restoredFromStorage;
-
   @override
   Uri? build() {
     _restoredFromStorage = false;
@@ -69,25 +64,31 @@ final class DevServerOverrideController extends Notifier<Uri?> {
   /// Reads the stored origin for [environment]. Only `dev` has an override;
   /// a staging or production build keeps its compiled origin no matter what
   /// an older dev install left on the device.
-  Future<void> load(AppEnvironment environment) async {
+  ///
+  /// Returns whether the current override was loaded from a previous launch
+  /// rather than typed on the startup screen in this session. Only a value
+  /// restored from storage may be dropped automatically when it turns out
+  /// unreachable.
+  Future<bool> load(AppEnvironment environment) async {
     if (environment != AppEnvironment.dev) {
       state = null;
       _restoredFromStorage = false;
-      return;
+      return false;
     }
 
     // An address typed on the startup screen during this session is newer
     // than the disk record; retrying bootstrap must not overwrite it.
-    if (state != null && !_restoredFromStorage) return;
+    if (state != null && !_restoredFromStorage) return false;
 
     try {
       final stored = await ref.read(devServerStoreProvider).read();
       if (stored == null) {
         _restoredFromStorage = false;
-        return;
+        return false;
       }
       state = _validated(stored);
       _restoredFromStorage = true;
+      return true;
     } on Object {
       // A corrupt or unreadable record must not block the launch: drop it and
       // let the compiled origin try instead.
@@ -98,6 +99,7 @@ final class DevServerOverrideController extends Notifier<Uri?> {
       } on Object {
         // The record is already ignored; a failed cleanup is not fatal.
       }
+      return false;
     }
   }
 
